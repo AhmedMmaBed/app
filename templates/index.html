@@ -13,7 +13,7 @@
       <h1 class="dsh-hello">{{ _('dash2.hello') }}، <span>{{ session.full_name or session.username }}</span></h1>
       <p class="dsh-sub">{{ settings.company_name if settings and settings.company_name else '' }}<span class="dsh-dot">·</span><span id="dshToday"></span></p>
     </div>
-    <div class="dsh-faces" id="dshFaces" aria-label="{{ _('dash2.new_joiners') }}"></div>
+    <div class="dsh-faces" id="dshFaces" aria-label="{{ _('dash2.team_today') }}"></div>
   </div>
 
   <!-- اختصارات المهام -->
@@ -166,7 +166,8 @@
 .dsh-faces:empty { display: none; }
 .dsh-face { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   background: var(--md-n100); color: var(--md-n700); font-weight: 600; font-size: .9rem; border: 1px solid var(--md-n200); }
-.dsh-face::after { content: ""; position: absolute; inset-block-end: -1px; inset-inline-end: -1px; width: 12px; height: 12px;
+.dsh-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.dsh-face.is-in::after { content: ""; position: absolute; inset-block-end: -1px; inset-inline-end: -1px; width: 12px; height: 12px;
   border-radius: 50%; background: #16a34a; border: 2px solid var(--md-n0); }
 
 .dsh-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--g); }
@@ -375,10 +376,23 @@
   function loadRA() {
     fetch('/api/recent-activities').then(r => r.json()).then(d => {
       RA = d; renderRA();
-      $('dshFaces').innerHTML = (d.recent_employees || []).slice(0, 7).map(e =>
-        `<span class="dsh-face" title="${esc(nm(e))}">${esc(initials(nm(e)))}</span>`).join('');
     }).catch(() => { $('recent-activities').innerHTML = `<div class="dsh-empty">${esc(T.error)}</div>`; });
   }
+  // فريق اليوم: الصور من أجهزة البصمة، والنقطة الخضراء لمن بصم اليوم فقط
+  {% if has_permission('employee.view') %}
+  function loadTeam() {
+    fetch({{ url_for('main.api_team_today')|tojson }}).then(r => r.json()).then(d => {
+      if (!d.success) return;
+      $('dshFaces').innerHTML = d.team.map(e => {
+        return `<span class="dsh-face${e.present ? ' is-in' : ''}" title="${esc(e.name)}">${e.has_photo
+          ? `<img src="${esc(PHOTO.replace('__P__', encodeURIComponent(e.employee_number)))}" alt="" loading="lazy">`
+          : esc(initials(e.name))}</span>`;
+      }).join('');
+    }).catch(() => {});
+  }
+  const PHOTO = {{ url_for('main.api_employee_photo', pin='__P__')|tojson }};
+  loadTeam(); setInterval(loadTeam, 60000);
+  {% endif %}
   loadRA(); setInterval(loadRA, 30000);
 })();
 </script>

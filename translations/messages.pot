@@ -394,3 +394,6 @@ msgstr ""
 
 msgid "dash2.view_all"
 msgstr ""
+
+msgid "dash2.team_today"
+msgstr ""

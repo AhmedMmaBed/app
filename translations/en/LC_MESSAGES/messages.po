@@ -10300,6 +10300,9 @@ msgstr "Rejected"
 msgid "dash2.view_all"
 msgstr "View all"
 
+msgid "dash2.team_today"
+msgstr "Today's team"
+
 #~ msgid "btn.back"
 #~ msgstr "Back"
 

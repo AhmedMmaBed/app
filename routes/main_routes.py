@@ -721,6 +721,53 @@ def api_recent_activities():
     })
 
 
+@main_bp.route('/api/team/today')
+@login_required
+@require_permission('employee.view')
+def api_team_today():
+    """فريق اليوم للوحة التحكم: من بصم اليوم أولًا ثم الباقون، مع علامة
+    وجود صورة من جهاز البصمة (user_photos، مفتاحها PIN = رقم الموظف)."""
+    conn = get_db_connection()
+    today = datetime.now().strftime('%Y-%m-%d')
+    rows = conn.execute("""
+        SELECT e.employee_number, e.name,
+               EXISTS(SELECT 1 FROM attendance_records a
+                      WHERE a.employee_id = e.id AND DATE(a.check_time) = ?) AS present,
+               EXISTS(SELECT 1 FROM user_photos p WHERE p.pin = e.employee_number) AS has_photo
+        FROM employees e
+        WHERE e.is_active = 1
+        ORDER BY present DESC, has_photo DESC, e.name
+        LIMIT 8""", (today,)).fetchall()
+    return jsonify({'success': True, 'team': [dict(r) for r in rows]})
+
+
+@main_bp.route('/api/employee-photo/<pin>')
+@login_required
+@require_permission('employee.view')
+def api_employee_photo(pin):
+    """صورة الموظف كما سحبها جهاز البصمة (Base64 في user_photos)."""
+    import base64
+    from flask import Response, abort
+    row = get_db_connection().execute(
+        'SELECT photo_data FROM user_photos WHERE pin = ?', (pin,)).fetchone()
+    if not row or not row['photo_data']:
+        abort(404)
+    data = row['photo_data'].strip()
+    mime = 'image/jpeg'
+    if data.startswith('data:'):
+        head, _, data = data.partition(',')
+        mime = head[5:].split(';')[0] or mime
+    try:
+        raw = base64.b64decode(data, validate=False)
+    except Exception:
+        abort(404)
+    if raw[:8] == b'\x89PNG\r\n\x1a\n':
+        mime = 'image/png'
+    resp = Response(raw, mimetype=mime)
+    resp.headers['Cache-Control'] = 'private, max-age=3600'
+    return resp
+
+
 @main_bp.route('/api/dashboard/analytics')
 @login_required
 def api_dashboard_analytics():

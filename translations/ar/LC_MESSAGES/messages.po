@@ -10244,6 +10244,9 @@ msgstr "مرفوض"
 msgid "dash2.view_all"
 msgstr "عرض الكل"
 
+msgid "dash2.team_today"
+msgstr "فريق اليوم"
+
 #~ msgid "btn.back"
 #~ msgstr "عودة"
 
