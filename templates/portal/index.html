@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ get_locale() }}" dir="{{ get_direction() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>بوابة الموظف | HR Portal</title>
+    <title>{{ _('portal.app_title') }} | HR Portal</title>
     
     <!-- PWA Settings -->
     <link rel="manifest" href="/static/portal/manifest.json">
     <meta name="theme-color" content="#F3F1EA">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="بوابة الموظف">
+    <meta name="apple-mobile-web-app-title" content="{{ _('portal.app_title') }}">
     <link rel="apple-touch-icon" href="/static/portal/apple-touch-icon.png">
     
     <!-- Fonts & Icons -->
@@ -23,12 +23,12 @@
             --ios-border: rgba(0, 0, 0, 0.06);
             --ios-text: #1C1C1E;
             --ios-subtext: #6C6C70;   /* كان #8E8E93: 2.9:1 على الرماديّ الفاتح */
-            --ios-blue: #007AFF;
-            --ios-green: #1E7E34;     /* كان #34C759: نصٌّ أخضر بـ 2.2:1 */
-            --ios-red: #FF3B30;
-            --ios-orange: #FF9500;
-            --ios-purple: #AF52DE;
-            --ios-indigo: #5856D6;
+            --ios-blue: #2a2d34;
+            --ios-green: #1E7E34;     /* كان #15803d: نصٌّ أخضر بـ 2.2:1 */
+            --ios-red: #b91c1c;
+            --ios-orange: #b45309;
+            --ios-purple: #475467;
+            --ios-indigo: #16181d;
             --ios-tab-bar: rgba(255, 255, 255, 0.85);
             --ios-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
             --ios-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
@@ -94,7 +94,7 @@
         .ios-bell-count {
             position: absolute; top: -4px; inset-inline-end: -4px;
             min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
-            background: #ff3b30; color: #fff; font-size: .68rem; font-weight: 800;
+            background: #b91c1c; color: #fff; font-size: .68rem; font-weight: 800;
             display: flex; align-items: center; justify-content: center;
         }
         .notif-overlay {
@@ -119,7 +119,7 @@
         }
         .notif-allread {
             border: 0; background: transparent; cursor: pointer; font-weight: 700;
-            color: var(--ios-blue, #007aff); font-size: .85rem;
+            color: var(--ios-blue, #2a2d34); font-size: .85rem;
         }
         .notif-list { padding: 8px 12px 16px 12px; }
         .notif-item {
@@ -127,7 +127,7 @@
             border-radius: 12px; background: #fff; cursor: pointer;
             box-shadow: 0 1px 4px rgba(0,0,0,.06);
         }
-        .notif-item.unread { background: rgba(0,122,255,.10); }
+        .notif-item.unread { background: rgba(42, 45, 52,.10); }
         .notif-item h6 { margin: 0 0 2px 0; font-weight: 800; font-size: .92rem; }
         .notif-item p { margin: 0; font-size: .82rem; color: var(--ios-subtext, #666); }
         .notif-when { font-size: .72rem; color: var(--ios-subtext, #888); }
@@ -146,7 +146,7 @@
             justify-content: center;
             font-size: 1.1rem;
             font-weight: 700;
-            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+            box-shadow: 0 4px 12px rgba(42, 45, 52, 0.25);
             border: 2px solid white;
             cursor: pointer;
             transition: transform 0.2s ease;
@@ -224,7 +224,7 @@
         }
 
         .pill-status.manager {
-            background: rgba(88, 86, 214, 0.15);
+            background: rgba(16, 19, 24, 0.15);
             color: var(--ios-indigo);
         }
 
@@ -296,9 +296,9 @@
             margin-bottom: 12px;
         }
 
-        .icon-leave { background: rgba(0, 122, 255, 0.12); color: var(--ios-blue); }
-        .icon-excuse { background: rgba(255, 149, 0, 0.12); color: var(--ios-orange); }
-        .icon-team { background: rgba(88, 86, 214, 0.12); color: var(--ios-indigo); }
+        .icon-leave { background: rgba(42, 45, 52, 0.12); color: var(--ios-blue); }
+        .icon-excuse { background: rgba(180, 83, 9, 0.12); color: var(--ios-orange); }
+        .icon-team { background: rgba(16, 19, 24, 0.12); color: var(--ios-indigo); }
         .icon-salary { background: rgba(52, 199, 89, 0.12); color: var(--ios-green); }
 
         .action-card h4 {
@@ -398,7 +398,7 @@
         }
 
         .badge-tag.approved { background: rgba(52, 199, 89, 0.12); color: var(--ios-green); }
-        .badge-tag.pending { background: rgba(255, 149, 0, 0.12); color: var(--ios-orange); }
+        .badge-tag.pending { background: rgba(180, 83, 9, 0.12); color: var(--ios-orange); }
         .badge-tag.rejected { background: rgba(255, 59, 48, 0.12); color: var(--ios-red); }
 
         /* Direct Manager Team Cards */
@@ -418,7 +418,7 @@
             width: 44px;
             height: 44px;
             border-radius: 14px;
-            background: rgba(88, 86, 214, 0.12);
+            background: rgba(16, 19, 24, 0.12);
             color: var(--ios-indigo);
             font-weight: 800;
             display: flex;
@@ -621,7 +621,7 @@
             border: none;
             cursor: pointer;
             margin-top: 10px;
-            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.28);
+            box-shadow: 0 4px 16px rgba(42, 45, 52, 0.28);
             transition: transform 0.15s ease;
         }
 
@@ -684,17 +684,17 @@
 
         .ios-alert-icon-wrap.success {
             background: rgba(52, 199, 89, 0.16);
-            color: #34C759;
+            color: #15803d;
         }
 
         .ios-alert-icon-wrap.error {
             background: rgba(255, 59, 48, 0.16);
-            color: #FF3B30;
+            color: #b91c1c;
         }
 
         .ios-alert-icon-wrap.info {
-            background: rgba(0, 122, 255, 0.16);
-            color: #007AFF;
+            background: rgba(42, 45, 52, 0.16);
+            color: #2a2d34;
         }
 
         .ios-alert-title {
@@ -723,7 +723,7 @@
             font-size: 1rem;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.25);
+            box-shadow: 0 4px 14px rgba(42, 45, 52, 0.25);
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
 
@@ -791,17 +791,17 @@
 
         .ios-toast.success .ios-toast-icon {
             background: rgba(52, 199, 89, 0.15);
-            color: #34C759;
+            color: #15803d;
         }
 
         .ios-toast.error .ios-toast-icon {
             background: rgba(255, 59, 48, 0.15);
-            color: #FF3B30;
+            color: #b91c1c;
         }
 
         .ios-toast.info .ios-toast-icon {
-            background: rgba(0, 122, 255, 0.15);
-            color: #007AFF;
+            background: rgba(42, 45, 52, 0.15);
+            color: #2a2d34;
         }
 
         .ios-toast-content {
@@ -826,7 +826,7 @@
         /* PUNCH / MOBILE ATTENDANCE STYLES                               */
         /* ============================================================== */
         .quick-punch-banner {
-            background: linear-gradient(135deg, rgba(52, 199, 89, 0.12), rgba(0, 122, 255, 0.08));
+            background: linear-gradient(135deg, rgba(52, 199, 89, 0.12), rgba(42, 45, 52, 0.08));
             border: 1px solid rgba(52, 199, 89, 0.25);
             border-radius: 18px;
             padding: 14px 18px;
@@ -955,7 +955,7 @@
             position: absolute;
             inset: 0;
             border-radius: 50%;
-            background: rgba(0, 122, 255, 0.2);
+            background: rgba(42, 45, 52, 0.2);
             animation: radarPulse 2s infinite ease-out;
         }
         .radar-dot {
@@ -963,7 +963,7 @@
             height: 16px;
             border-radius: 50%;
             background: var(--ios-blue);
-            box-shadow: 0 0 10px rgba(0, 122, 255, 0.5);
+            box-shadow: 0 0 10px rgba(42, 45, 52, 0.5);
             z-index: 2;
         }
         .radar-wrap.success .radar-circle { background: rgba(52, 199, 89, 0.25); }
@@ -1004,13 +1004,13 @@
         }
 
         .punch-giant-btn.btn-check-out {
-            background: linear-gradient(145deg, #FF3B30, #D32F2F);
+            background: linear-gradient(145deg, #b91c1c, #D32F2F);
             box-shadow: 0 16px 36px rgba(255, 59, 48, 0.38), 0 0 0 12px rgba(255, 59, 48, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.4);
         }
 
         .punch-giant-btn.btn-presence {
-            background: linear-gradient(145deg, #007AFF, #0051A8);
-            box-shadow: 0 16px 36px rgba(0, 122, 255, 0.38), 0 0 0 12px rgba(0, 122, 255, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+            background: linear-gradient(145deg, #2a2d34, #0051A8);
+            box-shadow: 0 16px 36px rgba(42, 45, 52, 0.38), 0 0 0 12px rgba(42, 45, 52, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.4);
         }
 
         .punch-mode-selector {
@@ -1106,7 +1106,7 @@
             background: rgba(0,0,0,.05);
         }
         .presence-card.ok   { background: rgba(52,199,89,.15);  color: #1d6b32; }
-        .presence-card.due  { background: rgba(255,149,0,.18);  color: #8a4b00; }
+        .presence-card.due  { background: rgba(180, 83, 9,.18);  color: #8a4b00; }
         .presence-card.miss { background: rgba(255,59,48,.15);  color: #9b1b12; }
         .punch-security-pill {
             display: inline-flex;
@@ -1123,6 +1123,8 @@
     </style>
 {% include '_partials/assets.html' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='portal/glass.css') }}?v=2.26">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='portal/madar-portal.css') }}?v=3.0">
 </head>
 <body>
 
@@ -1136,10 +1138,10 @@
                 display:flex;align-items:center;gap:10px;line-height:1.6">
         <i class="fas fa-eye"></i>
         <span>
-            <b>استعراض فقط.</b>
-            حسابك غير مرتبط بموظف، فتُعرض لك بوابة <b>{{ preview_of }}</b> —
-            بياناتها ليست بياناتك، ولا يُسجَّل باسمك شيء.
-            اربط حسابك بموظف من «المستخدمون» لترى بوابتك أنت.
+            <b>{{ _('portal.preview_only') }}</b>
+            {{ _('portal.preview_showing') }} <b>{{ preview_of }}</b> —
+            {{ _('portal.preview_not_yours') }}
+            {{ _('portal.preview_link_hint') }}
         </span>
     </div>
     {% endif %}
@@ -1148,14 +1150,14 @@
     <header class="ios-topbar">
         <div>
             <div class="ios-date-badge">{{ today_display }}</div>
-            <h1 class="ios-page-title" id="pageHeaderTitle">اليوم</h1>
+            <h1 class="ios-page-title" id="pageHeaderTitle">{{ _('portal.today') }}</h1>
         </div>
         <div style="display:flex; align-items:center; gap:10px">
-            <div class="ios-bell-btn" onclick="openNotifications()" title="الإشعارات">
+            <div class="ios-bell-btn" onclick="openNotifications()" title="{{ _('portal.notifications') }}">
                 <i class="fas fa-bell"></i>
                 <span class="ios-bell-count" id="notifCount" style="display:none">0</span>
             </div>
-            <div class="ios-avatar-btn" onclick="switchTab('tab-profile')" title="حسابي">
+            <div class="ios-avatar-btn" onclick="switchTab('tab-profile')" title="{{ _('portal.my_account') }}">
                 {{ (employee.name[0] if employee and employee.name else 'M') | upper }}
             </div>
         </div>
@@ -1166,10 +1168,10 @@
     <div class="notif-overlay" id="notifOverlay" onclick="closeNotifications(event)">
         <div class="notif-panel" onclick="event.stopPropagation()">
             <div class="notif-head">
-                <b>الإشعارات</b>
+                <b>{{ _('portal.notifications') }}</b>
                 <div>
                     <button class="notif-allread" id="notifAllRead"
-                            onclick="markAllNotificationsRead()">علّم الكل</button>
+                            onclick="markAllNotificationsRead()">{{ _('portal.mark_all') }}</button>
                     <button class="notif-close" onclick="closeNotifications()">&times;</button>
                 </div>
             </div>
@@ -1190,85 +1192,85 @@
             <div class="hero-card hero-today">
                 <div class="hero-header" style="margin-bottom: 14px;">
                     <div>
-                        <div class="hero-label">حالة الدوام الآن</div>
+                        <div class="hero-label">{{ _('portal.work_status_now') }}</div>
                         <h3 style="font-weight: 800; font-size: 1.15rem; margin-top: 2px;" id="heroEmpName">
-                            {{ employee.name or 'الموظف' }}
+                            {{ employee.name or _('portal.the_employee') }}
                         </h3>
                     </div>
                     <span class="pill-status present" id="todayStatusBadge">
                         <i class="fas fa-circle" style="font-size: 0.5rem;"></i>
-                        <span id="todayStatusText">جاري التحميل...</span>
+                        <span id="todayStatusText">{{ _('label.loading') }}</span>
                     </span>
                 </div>
 
                 <div class="hero-clock" id="heroClock">--:--</div>
                 <div class="hero-foot" style="margin: 6px 0 16px;">
-                    <span>{{ employee.position_name or employee.position or 'موظف' }}</span>
-                    <span>الوقت الآن</span>
+                    <span>{{ employee.position_name or employee.position or _('portal.employee') }}</span>
+                    <span>{{ _('portal.time_now') }}</span>
                 </div>
 
                 <div class="hero-time-row">
                     <div class="hero-time-item">
                         <h3 id="heroCheckIn">--:--</h3>
-                        <p>الحضور</p>
+                        <p>{{ _('portal.check_in_lbl') }}</p>
                     </div>
                     <div class="time-divider"></div>
                     <div class="hero-time-item">
                         <h3 id="heroPresence">--:--</h3>
-                        <p>التواجد</p>
+                        <p>{{ _('portal.presence_lbl') }}</p>
                     </div>
                     <div class="time-divider"></div>
                     <div class="hero-time-item">
                         <h3 id="heroCheckOut">--:--</h3>
-                        <p>الانصراف</p>
+                        <p>{{ _('portal.check_out_lbl') }}</p>
                     </div>
                 </div>
 
                 <div class="hero-foot" style="margin-top: 12px;">
-                    <span><i class="fas fa-fingerprint me-1"></i> <span id="heroPunchesCount">0</span> حركات مسجّلة اليوم</span>
+                    <span><i class="fas fa-fingerprint me-1"></i> <span id="heroPunchesCount">0</span> {{ _('portal.moves_today') }}</span>
                 </div>
 
                 {% if portal_att and portal_att.enabled and office_punch %}
                 <button type="button" class="hero-cta" onclick="switchTab('tab-punch')">
-                    <i class="fas fa-fingerprint"></i> سجّل البصمة الآن
+                    <i class="fas fa-fingerprint"></i> {{ _('portal.punch_now') }}
                 </button>
                 {% endif %}
             </div>
 
             <!-- الإجراءات السريعة: شبكةُ أيقونات -->
             <div class="section-header" style="margin-top: 4px;">
-                <h3 class="section-title">خدماتي</h3>
+                <h3 class="section-title">{{ _('portal.my_services') }}</h3>
             </div>
             <div class="quick-grid">
                 <div class="quick-tile" onclick="openLeaveModal()">
-                    <div class="qi g1"><i class="fas fa-calendar-plus"></i></div><span>طلب إجازة</span>
+                    <div class="qi g1"><i class="fas fa-calendar-plus"></i></div><span>{{ _('portal.request_leave') }}</span>
                 </div>
                 <div class="quick-tile" onclick="openExcuseModal()">
-                    <div class="qi g2"><i class="fas fa-stopwatch"></i></div><span>استئذان</span>
+                    <div class="qi g2"><i class="fas fa-stopwatch"></i></div><span>{{ _('portal.permission') }}</span>
                 </div>
                 {% if portal_att and portal_att.enabled and office_punch %}
                 <div class="quick-tile" onclick="switchTab('tab-punch')">
-                    <div class="qi g3"><i class="fas fa-fingerprint"></i></div><span>البصمة</span>
+                    <div class="qi g3"><i class="fas fa-fingerprint"></i></div><span>{{ _('portal.punch') }}</span>
                 </div>
                 {% endif %}
                 {# رحلة اليوم: للمندوبين وحدهم — من أُسنِدت له منطقة. #}
                 {% if is_field_rep %}
                 <div class="quick-tile" onclick="location.href='/portal/trip'">
-                    <div class="qi g3"><i class="fas fa-route"></i></div><span>رحلة اليوم</span>
+                    <div class="qi g3"><i class="fas fa-route"></i></div><span>{{ _('portal.todays_trip') }}</span>
                 </div>
                 {% endif %}
                 <div class="quick-tile" onclick="switchTab('tab-attendance')">
-                    <div class="qi g5"><i class="fas fa-clock-rotate-left"></i></div><span>سجل الحضور</span>
+                    <div class="qi g5"><i class="fas fa-clock-rotate-left"></i></div><span>{{ _('portal.attendance_log') }}</span>
                 </div>
                 <div class="quick-tile" onclick="switchTab('tab-leaves')">
-                    <div class="qi g1"><i class="fas fa-umbrella-beach"></i></div><span>إجازاتي</span>
+                    <div class="qi g1"><i class="fas fa-umbrella-beach"></i></div><span>{{ _('portal.my_leaves') }}</span>
                 </div>
                 <div class="quick-tile" onclick="switchTab('tab-profile')">
-                    <div class="qi g2"><i class="fas fa-file-invoice-dollar"></i></div><span>قسيمة الراتب</span>
+                    <div class="qi g2"><i class="fas fa-file-invoice-dollar"></i></div><span>{{ _('btn.salary_slip') }}</span>
                 </div>
                 {% if is_manager %}
                 <div class="quick-tile" onclick="switchTab('tab-team')">
-                    <div class="qi g6"><i class="fas fa-users-gear"></i></div><span>فريقي</span>
+                    <div class="qi g6"><i class="fas fa-users-gear"></i></div><span>{{ _('portal.my_team') }}</span>
                 </div>
                 {% endif %}
             </div>
@@ -1278,28 +1280,28 @@
                 <div class="kpi-box">
                     <div class="kpi-ico"><i class="fas fa-umbrella-beach"></i></div>
                     <div class="kpi-val" id="kpiLeaveBal">--</div>
-                    <div class="kpi-title">رصيد الإجازات — حتى اليوم</div>
+                    <div class="kpi-title">{{ _('portal.leave_balance_to_date') }}</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-ico"><i class="fas fa-calendar-check"></i></div>
                     <div class="kpi-val" id="kpiWorkedDays">--</div>
-                    <div class="kpi-title" id="kpiWorkedTitle">أيام الحضور</div>
+                    <div class="kpi-title" id="kpiWorkedTitle">{{ _('label.attendance_days') }}</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-ico"><i class="fas fa-hand-holding-dollar"></i></div>
                     <div class="kpi-val" id="kpiLoans">--</div>
-                    <div class="kpi-title">رصيد السلف القائم</div>
+                    <div class="kpi-title">{{ _('portal.outstanding_loans') }}</div>
                 </div>
             </div>
 
             <!-- Recent Leave Requests -->
             <div class="section-header">
-                <h3 class="section-title">آخر الطلبات</h3>
-                <span class="section-link" onclick="switchTab('tab-leaves')">عرض الكل</span>
+                <h3 class="section-title">{{ _('portal.latest_requests') }}</h3>
+                <span class="section-link" onclick="switchTab('tab-leaves')">{{ _('dash2.view_all') }}</span>
             </div>
             <div id="todayRecentRequests">
                 <div style="text-align: center; color: var(--ios-subtext); padding: 20px;">
-                    <i class="fas fa-spinner fa-spin me-2"></i> جاري تحميل الطلبات...
+                    <i class="fas fa-spinner fa-spin me-2"></i> {{ _('portal.loading_requests') }}
                 </div>
             </div>
 
@@ -1312,9 +1314,9 @@
             {% if not office_punch %}
             <div class="card-ios" style="text-align:center;padding:42px 20px;background:var(--ios-card-solid);border-radius:24px;box-shadow:var(--ios-shadow);border:1px solid var(--ios-border);margin-top:10px;">
                 <i class="fas fa-route" style="font-size:2rem;color:var(--ios-subtext);margin-bottom:12px"></i>
-                <h3 style="font-weight:800;font-size:1.2rem;margin-bottom:8px;color:var(--ios-text);">أنت مندوب ميداني</h3>
+                <h3 style="font-weight:800;font-size:1.2rem;margin-bottom:8px;color:var(--ios-text);">{{ _('portal.you_are_field_rep') }}</h3>
                 <p style="color:var(--ios-subtext);font-size:.88rem;margin:0">
-                    حضورك يُسجَّل من زيارات محطاتك في «رحلة اليوم»، لا من بصمة المكتب.
+                    {{ _('portal.field_rep_note') }}
                 </p>
             </div>
             {% elif not portal_att or not portal_att.enabled %}
@@ -1323,12 +1325,12 @@
                 <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(255, 59, 48, 0.12); color: var(--ios-red); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 18px auto;">
                     <i class="fas fa-ban"></i>
                 </div>
-                <h3 style="font-weight: 800; font-size: 1.25rem; margin-bottom: 10px; color: var(--ios-text);">البصمة الذاتية غير مفعّلة</h3>
+                <h3 style="font-weight: 800; font-size: 1.25rem; margin-bottom: 10px; color: var(--ios-text);">{{ _('portal.self_punch_disabled') }}</h3>
                 <p style="color: var(--ios-subtext); font-size: 0.92rem; line-height: 1.6; max-width: 360px; margin: 0 auto 20px auto; font-weight: 600;">
-                    تسجيل الحضور والانصراف عبر الهاتف غير مفعّل وفق السياسة المعتمدة لشركتكم. يرجى تسجيل البصمة عبر أجهزة البصمة المعتمدة في مقر العمل.
+                    {{ _('portal.self_punch_disabled_desc') }}
                 </p>
                 <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 12px; background: #f2f2f7; font-size: 0.8rem; font-weight: 700; color: var(--ios-subtext);">
-                    <i class="fas fa-building text-primary"></i> يرجى مراجعة إدارة الموارد البشرية
+                    <i class="fas fa-building text-dark"></i> {{ _('portal.contact_hr') }}
                 </div>
             </div>
             {% else %}
@@ -1338,7 +1340,7 @@
                 <div class="punch-clock-wrap">
                     <span class="punch-date-badge">{{ today_display }}</span>
                     <h2 class="punch-live-clock" id="punchLiveClock">--:--:--</h2>
-                    <small style="color: var(--ios-subtext); font-weight: 700;">التوقيت الرسمي المعتمد</small>
+                    <small style="color: var(--ios-subtext); font-weight: 700;">{{ _('portal.official_time') }}</small>
                 </div>
 
                 <!-- GPS Status / Radar Banner -->
@@ -1348,10 +1350,10 @@
                         <div class="radar-dot"></div>
                     </div>
                     <div style="flex: 1;">
-                        <h5 class="gps-status-title" id="gpsStatusTitle">جاري فحص الموقع الجغرافي (GPS)...</h5>
-                        <p class="gps-status-desc" id="gpsStatusDesc">يرجى الانتظار لحساب المسافة بدقة</p>
+                        <h5 class="gps-status-title" id="gpsStatusTitle">{{ _('portal.gps_checking') }}</h5>
+                        <p class="gps-status-desc" id="gpsStatusDesc">{{ _('portal.gps_wait') }}</p>
                     </div>
-                    <button type="button" class="btn-gps-refresh" onclick="checkUserLocation(true)" title="تحديث الإحداثيات">
+                    <button type="button" class="btn-gps-refresh" onclick="checkUserLocation(true)" title="{{ _('portal.refresh_coords') }}">
                         <i class="fas fa-arrows-rotate" id="gpsRefreshIcon"></i>
                     </button>
                 </div>
@@ -1359,13 +1361,13 @@
                 <!-- 3-Mode Punch Selector: حضور | تواجد | انصراف -->
                 <div class="punch-mode-selector" id="punchModeSelector">
                     <button type="button" class="punch-mode-btn mode-check-in active" id="modeBtn_check_in" onclick="setPunchMode('check_in')">
-                        <i class="fas fa-sign-in-alt"></i> الحضور
+                        <i class="fas fa-sign-in-alt"></i> {{ _('portal.check_in_lbl') }}
                     </button>
                     <button type="button" class="punch-mode-btn mode-presence" id="modeBtn_presence" onclick="setPunchMode('presence')">
-                        <i class="fas fa-user-check"></i> التواجد
+                        <i class="fas fa-user-check"></i> {{ _('portal.presence_lbl') }}
                     </button>
                     <button type="button" class="punch-mode-btn mode-check-out" id="modeBtn_check_out" onclick="setPunchMode('check_out')">
-                        <i class="fas fa-sign-out-alt"></i> الانصراف
+                        <i class="fas fa-sign-out-alt"></i> {{ _('portal.check_out_lbl') }}
                     </button>
                 </div>
 
@@ -1374,8 +1376,8 @@
                     <button type="button" class="punch-giant-btn btn-check-in" id="mainPunchBtn" onclick="doPortalPunch()">
                         <div class="punch-btn-inner">
                             <i class="fas fa-fingerprint punch-fingerprint-icon" id="mainPunchIcon"></i>
-                            <span class="punch-btn-text" id="mainPunchBtnText">تسجيل الحضور</span>
-                            <small class="punch-btn-sub" id="mainPunchBtnSub">انقر للبصمة</small>
+                            <span class="punch-btn-text" id="mainPunchBtnText">{{ _('portal.do_check_in') }}</span>
+                            <small class="punch-btn-sub" id="mainPunchBtnSub">{{ _('portal.tap_to_punch') }}</small>
                         </div>
                     </button>
                 </div>
@@ -1385,7 +1387,7 @@
 
                 <div class="punch-security-pill">
                     <i class="fas fa-shield-halved text-success me-1"></i>
-                    <span>بصمة رسمية موثقة بنظام الحماية الجغرافية GPS ومسجلة بالسيرفر</span>
+                    <span>{{ _('portal.official_punch_note') }}</span>
                 </div>
             </div>
 
@@ -1393,13 +1395,13 @@
             <div style="margin-top: 24px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <h4 style="font-weight: 800; font-size: 1.1rem; color: var(--ios-text); margin: 0;">
-                        <i class="fas fa-history text-primary me-2"></i> حركات البصمة المسجلة اليوم
+                        <i class="fas fa-history text-dark me-2"></i> {{ _('portal.todays_punches') }}
                     </h4>
-                    <span class="badge-tag approved" id="punchCountBadge">0 حركات</span>
+                    <span class="badge-tag approved" id="punchCountBadge">{{ _('portal.n_moves')|replace('{n}', '0') }}</span>
                 </div>
                 <div id="punchTimelineContainer">
                     <div style="text-align: center; color: var(--ios-subtext); padding: 24px; font-weight: 600;">
-                        لا توجد حركات بصمة مسجلة لهذا اليوم حتى الآن
+                        {{ _('portal.no_punches_today') }}
                     </div>
                 </div>
             </div>
@@ -1411,51 +1413,51 @@
         <!-- ============================================================== -->
         {% if is_manager %}
         <section id="view-team" class="portal-view">
-            <div class="hero-card" style="background: linear-gradient(135deg, rgba(88, 86, 214, 0.08), rgba(255, 255, 255, 0.95));">
+            <div class="hero-card" style="background: linear-gradient(135deg, rgba(16, 19, 24, 0.08), rgba(255, 255, 255, 0.95));">
                 <div class="hero-header">
                     <div>
-                        <div class="hero-label">إدارة الفريق المباشر</div>
-                        <h3 style="font-weight: 800; font-size: 1.35rem;">لوحة المدير المباشر</h3>
+                        <div class="hero-label">{{ _('portal.direct_team_mgmt') }}</div>
+                        <h3 style="font-weight: 800; font-size: 1.35rem;">{{ _('portal.manager_board') }}</h3>
                     </div>
                     <span class="pill-status manager">
-                        <i class="fas fa-user-tie me-1"></i> مدير مباشر
+                        <i class="fas fa-user-tie me-1"></i> {{ _('portal.direct_manager_badge') }}
                     </span>
                 </div>
                 <div class="hero-time-row" style="background: rgba(255, 255, 255, 0.8);">
                     <div class="hero-time-item">
                         <h3 id="teamTotalCount">0</h3>
-                        <p>إجمالي الفريق</p>
+                        <p>{{ _('portal.team_total') }}</p>
                     </div>
                     <div class="time-divider"></div>
                     <div class="hero-time-item">
                         <h3 id="teamPresentCount" style="color: var(--ios-green);">0</h3>
-                        <p>حاضر اليوم</p>
+                        <p>{{ _('portal.present_today') }}</p>
                     </div>
                     <div class="time-divider"></div>
                     <div class="hero-time-item">
                         <h3 id="teamPendingCount" style="color: var(--ios-orange);">0</h3>
-                        <p>طلبات معلقة</p>
+                        <p>{{ _('portal.pending_requests') }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Subordinates Pending Approvals -->
             <div class="section-header">
-                <h3 class="section-title">طلبات تنتظر اعتمادك</h3>
+                <h3 class="section-title">{{ _('portal.awaiting_your_approval') }}</h3>
             </div>
             <div id="teamApprovalsContainer">
                 <div style="text-align: center; color: var(--ios-subtext); padding: 20px;">
-                    <i class="fas fa-spinner fa-spin me-2"></i> جاري فحص الطلبات...
+                    <i class="fas fa-spinner fa-spin me-2"></i> {{ _('portal.checking_requests') }}
                 </div>
             </div>
 
             <!-- Team Members Live Status -->
             <div class="section-header" style="margin-top: 24px;">
-                <h3 class="section-title">حالة حضور أفراد الفريق اليوم</h3>
+                <h3 class="section-title">{{ _('portal.team_attendance_today') }}</h3>
             </div>
             <div id="teamMembersListContainer">
                 <div style="text-align: center; color: var(--ios-subtext); padding: 20px;">
-                    جاري تحميل الفريق...
+                    {{ _('portal.loading_team') }}
                 </div>
             </div>
         </section>
@@ -1466,8 +1468,8 @@
         <!-- ============================================================== -->
         <section id="view-attendance" class="portal-view">
             <div class="section-header">
-                <h3 class="section-title">سجل الحضور والانصراف</h3>
-                <span class="badge-tag approved" id="attMonthBadge">هذا الشهر</span>
+                <h3 class="section-title">{{ _('portal.attendance_history') }}</h3>
+                <span class="badge-tag approved" id="attMonthBadge">{{ _('portal.this_month') }}</span>
             </div>
             <div style="display:flex; gap:8px; margin-bottom:12px">
                 <select id="attMonth" class="form-select" style="flex:1" onchange="loadAttendanceLog()"></select>
@@ -1475,7 +1477,7 @@
             </div>
             <div id="attendanceListContainer">
                 <div style="text-align: center; color: var(--ios-subtext); padding: 30px;">
-                    <i class="fas fa-spinner fa-spin me-2"></i> جاري تحميل السجل...
+                    <i class="fas fa-spinner fa-spin me-2"></i> {{ _('portal.loading_log') }}
                 </div>
             </div>
         </section>
@@ -1487,29 +1489,29 @@
             <div class="hero-card">
                 <div class="hero-header">
                     <div>
-                        <div class="hero-label">رصيد الإجازات السنوية</div>
+                        <div class="hero-label">{{ _('portal.annual_leave_balance') }}</div>
                         <h2 style="font-weight: 900; font-size: 2.2rem; color: var(--ios-blue);" id="leavesMainBalance">
-                            -- <span style="font-size: 1rem; font-weight: 700; color: var(--ios-subtext);">يوم متبقي</span>
+                            -- <span style="font-size: 1rem; font-weight: 700; color: var(--ios-subtext);">{{ _('portal.days_remaining') }}</span>
                         </h2>
                     </div>
                     <button class="btn-approve" onclick="openLeaveModal()" style="padding: 10px 18px;">
-                        <i class="fas fa-plus me-1"></i> طلب جديد
+                        <i class="fas fa-plus me-1"></i> {{ _('portal.new_request') }}
                     </button>
                 </div>
                 <div style="display: flex; gap: 12px; margin-top: 10px;">
                     <div style="flex: 1; background: #F8F8FA; padding: 12px; border-radius: 14px; text-align: center;">
                         <div style="font-weight: 800; font-size: 1.1rem;" id="leaveAccrued">--</div>
-                        <small style="color: var(--ios-subtext); font-weight: 600;">المستحق</small>
+                        <small style="color: var(--ios-subtext); font-weight: 600;">{{ _('x.lb_accrued') }}</small>
                     </div>
                     <div style="flex: 1; background: #F8F8FA; padding: 12px; border-radius: 14px; text-align: center;">
                         <div style="font-weight: 800; font-size: 1.1rem; color: var(--ios-orange);" id="leaveTaken">--</div>
-                        <small style="color: var(--ios-subtext); font-weight: 600;">المستهلك</small>
+                        <small style="color: var(--ios-subtext); font-weight: 600;">{{ _('portal.taken') }}</small>
                     </div>
                 </div>
             </div>
 
             <div class="section-header">
-                <h3 class="section-title">تاريخ جميع الطلبات</h3>
+                <h3 class="section-title">{{ _('portal.all_requests_history') }}</h3>
             </div>
             <div id="allLeavesListContainer">
                 <!-- Dynamically filled -->
@@ -1522,44 +1524,44 @@
         <section id="view-profile" class="portal-view">
             <!-- Profile Card -->
             <div class="hero-card" style="text-align: center;">
-                <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--ios-blue), var(--ios-indigo)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; margin: 0 auto 14px auto; box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);">
+                <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--ios-blue), var(--ios-indigo)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; margin: 0 auto 14px auto; box-shadow: 0 6px 20px rgba(42, 45, 52, 0.3);">
                     {{ (employee.name[0] if employee and employee.name else 'M') | upper }}
                 </div>
-                <h3 style="font-weight: 800; font-size: 1.4rem; margin-bottom: 4px;">{{ employee.name or 'موظف' }}</h3>
+                <h3 style="font-weight: 800; font-size: 1.4rem; margin-bottom: 4px;">{{ employee.name or _('portal.employee') }}</h3>
                 <p style="color: var(--ios-subtext); font-weight: 600; font-size: 0.9rem;">
-                    {{ employee.position_name or employee.position or 'موظف' }} • {{ employee.department_name or employee.department or 'عام' }}
+                    {{ employee.position_name or employee.position or _('portal.employee') }} • {{ employee.department_name or employee.department or _('portal.general_dept') }}
                 </p>
                 <span class="pill-status present" style="margin-top: 10px;">
-                    رقم الموظف: {{ employee.employee_number or '-' }}
+                    {{ _('portal.employee_no') }} {{ employee.employee_number or '-' }}
                 </span>
             </div>
 
             <!-- Details Section -->
             <div class="section-header">
-                <h3 class="section-title">البيانات الوظيفية والمالية</h3>
+                <h3 class="section-title">{{ _('portal.job_financial_data') }}</h3>
             </div>
             <div class="list-card">
                 <div class="list-info">
-                    <h5>الراتب الأساسي</h5>
-                    <p>المعتمد في العقد</p>
+                    <h5>{{ _('label.basic_salary') }}</h5>
+                    <p>{{ _('portal.per_contract') }}</p>
                 </div>
                 <div style="font-weight: 800; font-size: 1.15rem; color: var(--ios-green);" id="profileSalary">
-                    {{ employee.salary or 0 }} د.ك
+                    {{ employee.salary or 0 }} {{ _('currency.default') }}
                 </div>
             </div>
             <div class="list-card">
                 <div class="list-info">
-                    <h5>المدير المباشر</h5>
-                    <p>مسؤول الاعتماد</p>
+                    <h5>{{ _('x.direct_manager') }}</h5>
+                    <p>{{ _('portal.approver') }}</p>
                 </div>
                 <div style="font-weight: 700; color: var(--ios-text);">
-                    {{ employee.manager_name or 'إدارة الموارد البشرية' }}
+                    {{ employee.manager_name or _('portal.hr_dept') }}
                 </div>
             </div>
             <div class="list-card">
                 <div class="list-info">
-                    <h5>تاريخ التعيين</h5>
-                    <p>بداية الخدمة</p>
+                    <h5>{{ _('label.hire_date') }}</h5>
+                    <p>{{ _('portal.service_start') }}</p>
                 </div>
                 <div style="font-weight: 700; color: var(--ios-text);">
                     {{ employee.hire_date or '-' }}
@@ -1584,8 +1586,8 @@
                 <div style="display:flex; align-items:center; gap:12px;">
                     <img src="/static/portal/icon-192.png" alt="" width="44" height="44" style="border-radius:12px">
                     <div class="list-info">
-                        <h5>ثبّت التطبيق على هاتفك</h5>
-                        <p>يفتح من الشاشة الرئيسيّة كتطبيق، بلا متصفّح</p>
+                        <h5>{{ _('portal.install_on_phone') }}</h5>
+                        <p>{{ _('portal.install_desc') }}</p>
                     </div>
                 </div>
                 <i class="fas fa-download" style="color: var(--ios-blue);"></i>
@@ -1594,7 +1596,7 @@
             <!-- Logout Button -->
             <a href="{{ url_for('auth.logout') }}" style="text-decoration: none;">
                 <button class="btn-ios-submit btn-logout" style="margin-top: 24px;">
-                    <i class="fas fa-arrow-right-from-bracket me-2"></i> تسجيل الخروج
+                    <i class="fas fa-arrow-right-from-bracket me-2"></i> {{ _('auth.logout') }}
                 </button>
             </a>
         </section>
@@ -1609,23 +1611,23 @@
         <div class="ios-sheet install-sheet" onclick="event.stopPropagation()">
             <div class="sheet-handle"></div>
             <img src="/static/portal/icon-192.png" alt="" width="72" height="72" class="install-icon">
-            <h3 class="sheet-title" style="text-align:center">ثبّت تطبيق بوابة الموظف</h3>
-            <p class="install-lede">بصمتك وإجازاتك وقسيمة راتبك من الشاشة الرئيسيّة — يفتح كتطبيق، أسرع، وبلا شريط متصفّح.</p>
+            <h3 class="sheet-title" style="text-align:center">{{ _('portal.install_title') }}</h3>
+            <p class="install-lede">{{ _('portal.install_lede') }}</p>
 
             <div id="installAuto" style="display:none">
-                <button type="button" class="btn-ios-submit" onclick="runInstall()"><i class="fas fa-download me-2"></i> تثبيت الآن</button>
+                <button type="button" class="btn-ios-submit" onclick="runInstall()"><i class="fas fa-download me-2"></i> {{ _('portal.install_now') }}</button>
             </div>
             <ol class="install-steps" id="installIos" style="display:none">
-                <li>اضغط زرّ <b>المشاركة</b> <i class="fas fa-arrow-up-from-bracket"></i> أسفل الشاشة</li>
-                <li>اختر <b>«إضافة إلى الشاشة الرئيسيّة»</b></li>
-                <li>اضغط <b>«إضافة»</b> — وتجد الأيقونة على شاشتك</li>
+                <li>{{ _('portal.ios_tap_button') }} <b>{{ _('portal.share') }}</b> <i class="fas fa-arrow-up-from-bracket"></i> {{ _('portal.bottom_of_screen') }}</li>
+                <li>{{ _('portal.choose') }} <b>{{ _('portal.add_to_home') }}</b></li>
+                <li>{{ _('portal.tap') }} <b>{{ _('portal.add_q') }}</b> {{ _('portal.icon_on_screen') }}</li>
             </ol>
             <ol class="install-steps" id="installOther" style="display:none">
-                <li>افتح قائمة المتصفّح <b><i class="fas fa-ellipsis-vertical"></i></b> أعلى الشاشة</li>
-                <li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسيّة»</b></li>
-                <li>اضغط <b>«تثبيت»</b> — وتجد الأيقونة على شاشتك</li>
+                <li>{{ _('portal.open_browser_menu') }} <b><i class="fas fa-ellipsis-vertical"></i></b> {{ _('portal.top_of_screen') }}</li>
+                <li>{{ _('portal.choose') }} <b>{{ _('portal.install_app_q') }}</b> {{ _('portal.or') }} <b>{{ _('portal.add_to_home') }}</b></li>
+                <li>{{ _('portal.tap') }} <b>{{ _('portal.install_q') }}</b> {{ _('portal.icon_on_screen') }}</li>
             </ol>
-            <button type="button" class="install-later" onclick="closeInstallSheet()">لاحقًا</button>
+            <button type="button" class="install-later" onclick="closeInstallSheet()">{{ _('portal.later') }}</button>
         </div>
     </div>
 
@@ -1635,11 +1637,11 @@
     <div class="ios-sheet-overlay" id="leaveModalOverlay" onclick="closeModals(event)">
         <div class="ios-sheet" onclick="event.stopPropagation()">
             <div class="sheet-handle"></div>
-            <h3 class="sheet-title">تقديم طلب إجازة جديدة 🏖️</h3>
+            <h3 class="sheet-title">{{ _('portal.new_leave_title') }}</h3>
             
             <form id="leaveForm" onsubmit="submitLeave(event)">
                 <div class="form-group">
-                    <label>نوع الإجازة</label>
+                    <label>{{ _('label.leave_type') }}</label>
                     <select class="form-control-ios" name="leave_type_id" required id="leaveTypeSelect">
                         {% for lt in leave_types %}
                         <option value="{{ lt.id }}">{{ lt.name }}</option>
@@ -1648,19 +1650,19 @@
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div class="form-group">
-                        <label>من تاريخ</label>
+                        <label>{{ _('label.from_date') }}</label>
                         <input type="date" class="form-control-ios" name="start_date" required id="leaveStartDate" value="{{ today_date }}">
                     </div>
                     <div class="form-group">
-                        <label>إلى تاريخ</label>
+                        <label>{{ _('label.to_date') }}</label>
                         <input type="date" class="form-control-ios" name="end_date" required id="leaveEndDate" value="{{ today_date }}">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>السبب / ملاحظات (اختياري)</label>
-                    <textarea class="form-control-ios" name="reason" rows="2" placeholder="اكتب سبب طلب الإجازة..."></textarea>
+                    <label>{{ _('portal.reason_optional') }}</label>
+                    <textarea class="form-control-ios" name="reason" rows="2" placeholder="{{ _('portal.leave_reason_ph') }}"></textarea>
                 </div>
-                <button type="submit" class="btn-ios-submit" id="submitLeaveBtn">إرسال الطلب</button>
+                <button type="submit" class="btn-ios-submit" id="submitLeaveBtn">{{ _('btn.send_request') }}</button>
             </form>
         </div>
     </div>
@@ -1671,26 +1673,26 @@
     <div class="ios-sheet-overlay" id="excuseModalOverlay" onclick="closeModals(event)">
         <div class="ios-sheet" onclick="event.stopPropagation()">
             <div class="sheet-handle"></div>
-            <h3 class="sheet-title">طلب استئذان / مهمة عمل ⏱️</h3>
+            <h3 class="sheet-title">{{ _('portal.excuse_title') }}</h3>
             
             <form id="excuseForm" onsubmit="submitExcuse(event)">
                 <div class="form-group">
-                    <label>نوع الطلب</label>
+                    <label>{{ _('portal.request_type') }}</label>
                     <select class="form-control-ios" name="type" required>
-                        <option value="mission">مهمة عمل خارجية</option>
-                        <option value="personal">استئذان شخصي</option>
-                        <option value="manual_override">تصحيح بصمة</option>
+                        <option value="mission">{{ _('portal.excuse_mission') }}</option>
+                        <option value="personal">{{ _('portal.excuse_personal') }}</option>
+                        <option value="manual_override">{{ _('x.act_punch') }}</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>التاريخ</label>
+                    <label>{{ _('label.date') }}</label>
                     <input type="date" class="form-control-ios" name="date" required value="{{ today_date }}">
                 </div>
                 <div class="form-group">
-                    <label>السبب</label>
-                    <textarea class="form-control-ios" name="reason" rows="2" placeholder="يرجى توضيح سبب الاستئذان..." required></textarea>
+                    <label>{{ _('label.reason') }}</label>
+                    <textarea class="form-control-ios" name="reason" rows="2" placeholder="{{ _('portal.excuse_reason_ph') }}" required></textarea>
                 </div>
-                <button type="submit" class="btn-ios-submit" id="submitExcuseBtn">إرسال الطلب</button>
+                <button type="submit" class="btn-ios-submit" id="submitExcuseBtn">{{ _('btn.send_request') }}</button>
             </form>
         </div>
     </div>
@@ -1705,9 +1707,9 @@
             <div class="ios-alert-icon-wrap success" id="portalAlertIcon">
                 <i class="fas fa-check"></i>
             </div>
-            <h4 class="ios-alert-title" id="portalAlertTitle">تم بنجاح</h4>
-            <p class="ios-alert-msg" id="portalAlertMsg">تفاصيل الرسالة...</p>
-            <button type="button" class="ios-alert-btn" id="portalAlertBtn" onclick="closePortalAlert()">حسناً</button>
+            <h4 class="ios-alert-title" id="portalAlertTitle">{{ _('portal.done_ok') }}</h4>
+            <p class="ios-alert-msg" id="portalAlertMsg">{{ _('portal.msg_details') }}</p>
+            <button type="button" class="ios-alert-btn" id="portalAlertBtn" onclick="closePortalAlert()">{{ _('btn.ok') }}</button>
         </div>
     </div>
 
@@ -1717,64 +1719,64 @@
     <nav class="ios-tabbar">
         <div class="tab-item active" onclick="switchTab('tab-today')" id="btn-tab-today">
             <i class="fas fa-calendar-day"></i>
-            <span>اليوم</span>
+            <span>{{ _('portal.today') }}</span>
         </div>
 
         {# المندوب الخالص لا يبصم في المكتب، فلا تبويب بصمة له. #}
         {% if office_punch %}
         <div class="tab-item" onclick="switchTab('tab-punch')" id="btn-tab-punch">
             <i class="fas fa-fingerprint"></i>
-            <span>البصمة</span>
+            <span>{{ _('portal.punch') }}</span>
         </div>
         {% endif %}
 
         {% if is_field_rep %}
         <div class="tab-item" onclick="location.href='/portal/trip'">
             <i class="fas fa-route"></i>
-            <span>الرحلة</span>
+            <span>{{ _('portal.trip') }}</span>
         </div>
         {% endif %}
         
         {% if is_manager %}
         <div class="tab-item" onclick="switchTab('tab-team')" id="btn-tab-team">
             <i class="fas fa-users-gear"></i>
-            <span>الفريق</span>
+            <span>{{ _('portal.team') }}</span>
             <span class="tab-badge" id="teamTabBadge" style="display: none;">0</span>
         </div>
         {% endif %}
 
         <div class="tab-item" onclick="switchTab('tab-attendance')" id="btn-tab-attendance">
             <i class="fas fa-clock-rotate-left"></i>
-            <span>الحضور</span>
+            <span>{{ _('portal.check_in_lbl') }}</span>
         </div>
         
         <div class="tab-item" onclick="switchTab('tab-leaves')" id="btn-tab-leaves">
             <i class="fas fa-umbrella-beach"></i>
-            <span>الإجازات</span>
+            <span>{{ _('nav.leaves') }}</span>
         </div>
         
         <div class="tab-item" onclick="switchTab('tab-profile')" id="btn-tab-profile">
             <i class="fas fa-user-circle"></i>
-            <span>حسابي</span>
+            <span>{{ _('portal.my_account') }}</span>
         </div>
     </nav>
 
     <script>
         // Tab switching logic
         const TITLES = {
-            'tab-today': 'اليوم',
-            'tab-punch': 'البصمة الذاتية',
-            'tab-team': 'فريق العمل',
-            'tab-attendance': 'سجل الحضور',
-            'tab-leaves': 'الإجازات',
-            'tab-profile': 'حسابي'
+            'tab-today': {{ _('portal.today')|tojson }},
+            'tab-punch': {{ _('portal.self_punch')|tojson }},
+            'tab-team': {{ _('portal.work_team')|tojson }},
+            'tab-attendance': {{ _('portal.attendance_log')|tojson }},
+            'tab-leaves': {{ _('nav.leaves')|tojson }},
+            'tab-profile': {{ _('portal.my_account')|tojson }}
         };
 
         // تحيّةُ الوقت في عنوان «اليوم»، والساعةُ الحيّة في بطاقة الحضور.
         (function () {
             const h = new Date().getHours();
             const first = {{ ((employee.name or '').split(' ')[0]) | tojson }};
-            TITLES['tab-today'] = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (first ? '، ' + first : '');
+            TITLES['tab-today'] = (h < 12 ? {{ _('portal.good_morning')|tojson }} : {{ _('portal.good_evening')|tojson }}) + (first ? {{ _('x.comma_space')|tojson }} + first : '');
             const t = document.getElementById('pageHeaderTitle');
             if (t && document.getElementById('view-today').classList.contains('active')) t.textContent = TITLES['tab-today'];
             const clock = document.getElementById('heroClock');
@@ -1796,7 +1798,7 @@
             const targetView = document.getElementById('view-' + viewKey);
             if (targetView) targetView.classList.add('active');
 
-            document.getElementById('pageHeaderTitle').textContent = TITLES[tabId] || 'البوابة';
+            document.getElementById('pageHeaderTitle').textContent = TITLES[tabId] || {{ _('portal.portal')|tojson }};
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // Specific refresh on tab switch
@@ -1877,7 +1879,7 @@
         async function openNotifications() {
             document.getElementById('notifOverlay').classList.add('open');
             const list = document.getElementById('notifList');
-            list.innerHTML = '<div class="notif-empty">جارٍ التحميل…</div>';
+            list.innerHTML = '<div class="notif-empty">' + {{ _('portal.loading2')|tojson }} + '</div>';
             try {
                 const res = await fetch('/portal/api/notifications');
                 const data = await res.json();
@@ -1885,14 +1887,14 @@
 
                 list.innerHTML = '';
                 if (!data.items || data.items.length === 0) {
-                    list.innerHTML = '<div class="notif-empty">لا إشعارات</div>';
+                    list.innerHTML = '<div class="notif-empty">' + {{ _('portal.no_notifications')|tojson }} + '</div>';
                 } else {
                     data.items.forEach(function (n) { list.appendChild(notifNode(n)); });
                 }
                 document.getElementById('notifAllRead').style.display =
                     data.unread > 0 ? '' : 'none';
             } catch (e) {
-                list.innerHTML = '<div class="notif-empty">تعذّر تحميل الإشعارات</div>';
+                list.innerHTML = '<div class="notif-empty">' + {{ _('portal.notifications_failed')|tojson }} + '</div>';
             }
         }
 
@@ -1956,10 +1958,10 @@
                 
                 if (today.is_present) {
                     statusBadge.className = 'pill-status present';
-                    statusText.textContent = 'حاضر اليوم';
+                    statusText.textContent = {{ _('portal.present_today')|tojson }};
                 } else {
                     statusBadge.className = 'pill-status absent';
-                    statusText.textContent = 'لم يسجل بعد';
+                    statusText.textContent = {{ _('portal.not_checked_in_yet')|tojson }};
                 }
 
                 document.getElementById('heroCheckIn').textContent = today.check_in || '--:--';
@@ -1969,17 +1971,17 @@
                 document.getElementById('heroPunchesCount').textContent = today.punches_count || 0;
 
                 // KPIs
-                document.getElementById('kpiLeaveBal').textContent = data.stats.annual_balance + ' يوم';
+                document.getElementById('kpiLeaveBal').textContent = data.stats.annual_balance + ' ' + {{ _('portal.days_unit')|tojson }};
                 document.getElementById('kpiWorkedDays').textContent = data.stats.days_worked;
-                const _mn = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+                const _mn = {{ [_('x.m1'), _('x.m2'), _('x.m3'), _('x.m4'), _('x.m5'), _('x.m6'), _('x.m7'), _('x.m8'), _('x.m9'), _('x.m10'), _('x.m11'), _('x.m12')]|tojson }};
                 const _now = new Date();
-                document.getElementById('kpiWorkedTitle').textContent = 'أيام الحضور — ' + _mn[_now.getMonth()] + ' ' + _now.getFullYear();
-                document.getElementById('kpiLoans').textContent = data.stats.loan_remaining > 0 ? (data.stats.loan_remaining + ' د.ك') : 'لا يوجد';
+                document.getElementById('kpiWorkedTitle').textContent = ({{ _('label.attendance_days')|tojson }} + ' — ') + _mn[_now.getMonth()] + ' ' + _now.getFullYear();
+                document.getElementById('kpiLoans').textContent = data.stats.loan_remaining > 0 ? (data.stats.loan_remaining + ' ' + {{ _('currency.default')|tojson }}) : {{ _('status.none')|tojson }};
 
                 // Leaves view elements
-                document.getElementById('leavesMainBalance').innerHTML = `${data.stats.annual_balance} <span style="font-size: 1rem; font-weight: 700; color: var(--ios-subtext);">يوم متبقي</span>`;
-                document.getElementById('leaveAccrued').textContent = data.stats.annual_accrued + ' يوم';
-                document.getElementById('leaveTaken').textContent = data.stats.annual_taken + ' يوم';
+                document.getElementById('leavesMainBalance').innerHTML = `${data.stats.annual_balance} <span style="font-size: 1rem; font-weight: 700; color: var(--ios-subtext);">${ {{ _('portal.days_remaining')|tojson }} }</span>`;
+                document.getElementById('leaveAccrued').textContent = data.stats.annual_accrued + ' ' + {{ _('portal.days_unit')|tojson }};
+                document.getElementById('leaveTaken').textContent = data.stats.annual_taken + ' ' + {{ _('portal.days_unit')|tojson }};
 
                 // Render Recent Requests
                 renderRecentRequests(data.recent_leaves);
@@ -1993,7 +1995,7 @@
             const fullContainer = document.getElementById('allLeavesListContainer');
             
             if (!leaves || leaves.length === 0) {
-                const emptyHtml = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px; font-weight: 600;">لا توجد طلبات إجازة مسجلة مؤخراً</div>';
+                const emptyHtml = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px; font-weight: 600;">' + {{ _('portal.no_recent_leaves')|tojson }} + '</div>';
                 container.innerHTML = emptyHtml;
                 if (fullContainer) fullContainer.innerHTML = emptyHtml;
                 return;
@@ -2002,20 +2004,20 @@
             let html = '';
             leaves.forEach(l => {
                 let statusClass = 'pending';
-                let statusText = 'قيد المراجعة ⏳';
+                let statusText = {{ _('portal.st_pending')|tojson }};
                 if (l.status === 'approved') {
                     statusClass = 'approved';
-                    statusText = 'معتمد ✅';
+                    statusText = {{ _('portal.st_approved')|tojson }};
                 } else if (l.status === 'rejected') {
                     statusClass = 'rejected';
-                    statusText = 'مرفوض ❌';
+                    statusText = {{ _('portal.st_rejected')|tojson }};
                 }
 
                 html += `
                     <div class="list-card">
                         <div class="list-info">
-                            <h5>${l.leave_type_name || 'إجازة'} (${l.days_count} يوم)</h5>
-                            <p>${l.start_date} إلى ${l.end_date}</p>
+                            <h5>${l.leave_type_name || {{ _('x.leave')|tojson }} } (${l.days_count} ${ {{ _('portal.days_unit')|tojson }} })</h5>
+                            <p>${l.start_date} ${ {{ _('x.to')|tojson }} } ${l.end_date}</p>
                         </div>
                         <span class="badge-tag ${statusClass}">${statusText}</span>
                     </div>
@@ -2029,11 +2031,11 @@
         // Attendance Log
         async function loadAttendanceLog() {
             const container = document.getElementById('attendanceListContainer');
-            container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;"><i class="fas fa-spinner fa-spin me-2"></i> جاري تحميل السجل...</div>';
+            container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;"><i class="fas fa-spinner fa-spin me-2"></i> ' + {{ _('portal.loading_log')|tojson }} + '</div>';
             
             try {
                 const mSel = document.getElementById('attMonth'), ySel = document.getElementById('attYear');
-                const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+                const MN = {{ [_('x.m1'), _('x.m2'), _('x.m3'), _('x.m4'), _('x.m5'), _('x.m6'), _('x.m7'), _('x.m8'), _('x.m9'), _('x.m10'), _('x.m11'), _('x.m12')]|tojson }};
                 if (!mSel.options.length) {
                     const n = new Date();
                     MN.forEach((t, i) => mSel.add(new Option(t, i + 1, false, i === n.getMonth())));
@@ -2045,7 +2047,7 @@
                 if (badge) badge.textContent = MN[data.month - 1] + ' ' + data.year +
                     (data.period && data.period.start ? ` (${data.period.start} → ${data.period.end})` : '');
                 if (!data.success || !data.records.length) {
-                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">لا توجد أيام في هذه الدورة</div>';
+                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">' + {{ _('portal.no_days_in_cycle')|tojson }} + '</div>';
                     return;
                 }
 
@@ -2065,7 +2067,7 @@
                 });
                 container.innerHTML = html;
             } catch (err) {
-                container.innerHTML = '<div style="text-align: center; color: var(--ios-red); padding: 20px;">تعذر تحميل السجل</div>';
+                container.innerHTML = '<div style="text-align: center; color: var(--ios-red); padding: 20px;">' + {{ _('portal.log_failed')|tojson }} + '</div>';
             }
         }
 
@@ -2093,7 +2095,7 @@
                     // Render Team List
                     const membersCont = document.getElementById('teamMembersListContainer');
                     if (!dataSummary.team_members.length) {
-                        membersCont.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px;">لا يوجد موظفون تابعون لك حالياً</div>';
+                        membersCont.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px;">' + {{ _('portal.no_subordinates')|tojson }} + '</div>';
                     } else {
                         let html = '';
                         dataSummary.team_members.forEach(m => {
@@ -2108,7 +2110,7 @@
                                     </div>
                                     <div>
                                         <span class="badge-tag ${m.is_present ? 'approved' : 'rejected'}">
-                                            ${m.is_present ? ('حاضر ' + m.first_punch) : 'غائب اليوم'}
+                                            ${m.is_present ? ({{ _('status.present')|tojson }} + ' ' + m.first_punch) : {{ _('portal.absent_today')|tojson }} }
                                         </span>
                                     </div>
                                 </div>
@@ -2129,15 +2131,15 @@
                             <div class="list-card" id="req-card-${r.id}">
                                 <div class="list-info">
                                     <h5>${r.employee_name} • ${r.leave_type_name}</h5>
-                                    <p>${r.start_date} إلى ${r.end_date} (${r.days_count} يوم)</p>
+                                    <p>${r.start_date} ${ {{ _('x.to')|tojson }} } ${r.end_date} (${r.days_count} ${ {{ _('portal.days_unit')|tojson }} })</p>
                                     ${r.reason ? `<small style="color: var(--ios-subtext); display:block; margin-top:2px;">"${r.reason}"</small>` : ''}
                                 </div>
                                 <div class="approval-actions">
                                     <button class="btn-approve" onclick="handleApproval(${r.id}, 'approve')">
-                                        <i class="fas fa-check me-1"></i> موافقة
+                                        <i class="fas fa-check me-1"></i> ${ {{ _('portal.approve')|tojson }} }
                                     </button>
                                     <button class="btn-reject" onclick="handleApproval(${r.id}, 'reject')">
-                                        <i class="fas fa-times me-1"></i> رفض
+                                        <i class="fas fa-times me-1"></i> ${ {{ _('btn.reject')|tojson }} }
                                     </button>
                                 </div>
                             </div>
@@ -2145,7 +2147,7 @@
                     });
                     appCont.innerHTML = html;
                 } else {
-                    appCont.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px; font-weight: 600;">لا توجد طلبات معلقة تنتظر الاعتماد حالياً 🎉</div>';
+                    appCont.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 20px; font-weight: 600;">' + {{ _('portal.no_pending_approvals')|tojson }} + '</div>';
                 }
 
             } catch (err) {
@@ -2169,7 +2171,7 @@
 
             alertCallback = onConfirm;
 
-            titleEl.textContent = title || (type === 'success' ? 'تم بنجاح' : 'تنبيه');
+            titleEl.textContent = title || (type === 'success' ? {{ _('portal.done_ok')|tojson }} : {{ _('x.notice')|tojson }});
             msgEl.textContent = message || '';
 
             // Set Type Styling
@@ -2245,7 +2247,7 @@
 
         // Intercept native alert() so any script calls render as stylish HTML!
         window.alert = function(message) {
-            showPortalAlert('تنبيه', message, 'info');
+            showPortalAlert({{ _('x.notice')|tojson }}, message, 'info');
         };
 
         async function handleApproval(requestId, action) {
@@ -2264,14 +2266,14 @@
                         card.innerHTML = `<div style="padding: 8px; text-align: center; font-weight: 700; width: 100%; color: ${action === 'approve' ? 'var(--ios-green)' : 'var(--ios-red)'}">${data.message}</div>`;
                         setTimeout(() => card.remove(), 1200);
                     }
-                    showToast(data.message, action === 'approve' ? 'success' : 'error', 'اعتماد الطلب');
+                    showToast(data.message, action === 'approve' ? 'success' : 'error', {{ _('portal.request_approval')|tojson }});
                     loadTeamData(); // Refresh counter
                 } else {
-                    showPortalAlert('تعذر اتخاذ الإجراء', data.message || 'تعذر اتخاذ الإجراء المطلوب', 'error');
+                    showPortalAlert({{ _('portal.action_failed')|tojson }}, data.message || {{ _('portal.action_failed_desc')|tojson }}, 'error');
                     if (card) card.style.opacity = '1';
                 }
             } catch (e) {
-                showPortalAlert('خطأ بالاتصال', 'حدث خطأ في الاتصال، يرجى المحاولة لاحقاً', 'error');
+                showPortalAlert({{ _('portal.conn_error')|tojson }}, {{ _('portal.conn_error_desc')|tojson }}, 'error');
                 if (card) card.style.opacity = '1';
             }
         }
@@ -2281,7 +2283,7 @@
             e.preventDefault();
             const btn = document.getElementById('submitLeaveBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري الإرسال...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> ' + {{ _('portal.sending')|tojson }} + '';
 
             const formData = new FormData(document.getElementById('leaveForm'));
             const data = Object.fromEntries(formData.entries());
@@ -2297,15 +2299,15 @@
                     closeModals();
                     document.getElementById('leaveForm').reset();
                     loadMyData();
-                    showPortalAlert('تم تقديم الطلب بنجاح', json.message, 'success');
+                    showPortalAlert({{ _('portal.request_submitted')|tojson }}, json.message, 'success');
                 } else {
-                    showPortalAlert('تعذر تقديم الطلب', json.message || 'حدث خطأ أثناء تقديم طلب الإجازة', 'error');
+                    showPortalAlert({{ _('portal.request_failed')|tojson }}, json.message || {{ _('portal.leave_submit_error')|tojson }}, 'error');
                 }
             } catch (err) {
-                showPortalAlert('خطأ بالاتصال', 'تعذر إرسال الطلب، يرجى التحقق من الشبكة والمحاولة لاحقاً', 'error');
+                showPortalAlert({{ _('portal.conn_error')|tojson }}, {{ _('portal.request_send_failed')|tojson }}, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = 'إرسال الطلب';
+                btn.innerHTML = {{ _('btn.send_request')|tojson }};
             }
         }
 
@@ -2314,7 +2316,7 @@
             e.preventDefault();
             const btn = document.getElementById('submitExcuseBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري الإرسال...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> ' + {{ _('portal.sending')|tojson }} + '';
 
             const formData = new FormData(document.getElementById('excuseForm'));
             const data = Object.fromEntries(formData.entries());
@@ -2329,15 +2331,15 @@
                 if (json.success) {
                     closeModals();
                     document.getElementById('excuseForm').reset();
-                    showPortalAlert('تم تسجيل الاستئذان بنجاح', json.message, 'success');
+                    showPortalAlert({{ _('portal.excuse_ok')|tojson }}, json.message, 'success');
                 } else {
-                    showPortalAlert('تنبيه', json.message || 'حدث خطأ أثناء تسجيل الاستئذان', 'error');
+                    showPortalAlert({{ _('x.notice')|tojson }}, json.message || {{ _('portal.excuse_error')|tojson }}, 'error');
                 }
             } catch (err) {
-                showPortalAlert('خطأ بالاتصال', 'تعذر إرسال طلب الاستئذان، يرجى المحاولة لاحقاً', 'error');
+                showPortalAlert({{ _('portal.conn_error')|tojson }}, {{ _('portal.excuse_send_failed')|tojson }}, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = 'إرسال الطلب';
+                btn.innerHTML = {{ _('btn.send_request')|tojson }};
             }
         }
 
@@ -2353,6 +2355,9 @@
             cooldown_minutes: 5,
             next_action: 'حضور'
         };
+        // نوع البصمة يصل قيمةً عربيّة ثابتة (حضور/تواجد/انصراف) — تُعرض بلغة الواجهة
+        const PT_LABELS = {'حضور': {{ _('portal.check_in_punch')|tojson }}, 'تواجد': {{ _('x.presence_punch')|tojson }}, 'انصراف': {{ _('portal.check_out_punch')|tojson }}};
+        function ptLabel(t) { return PT_LABELS[t] || t; }
         let userCurrentPosition = null;
         let isLocating = false;
 
@@ -2404,18 +2409,18 @@
 
             if (mode === 'presence') {
                 mainBtn.classList.add('btn-presence');
-                btnText.textContent = 'بصمة التواجد';
-                if (btnSub) btnSub.textContent = 'إثبات التواجد أثناء الدوام';
+                btnText.textContent = {{ _('x.presence_punch')|tojson }};
+                if (btnSub) btnSub.textContent = {{ _('portal.presence_sub')|tojson }};
                 if (iconEl) iconEl.className = 'fas fa-user-check punch-fingerprint-icon';
             } else if (mode === 'check_out') {
                 mainBtn.classList.add('btn-check-out');
-                btnText.textContent = 'تسجيل الانصراف';
-                if (btnSub) btnSub.textContent = 'نهاية الدوام اليومي';
+                btnText.textContent = {{ _('portal.do_check_out')|tojson }};
+                if (btnSub) btnSub.textContent = {{ _('portal.end_of_day')|tojson }};
                 if (iconEl) iconEl.className = 'fas fa-fingerprint punch-fingerprint-icon';
             } else {
                 mainBtn.classList.add('btn-check-in');
-                btnText.textContent = 'تسجيل الحضور';
-                if (btnSub) btnSub.textContent = 'بدء الدوام اليومي';
+                btnText.textContent = {{ _('portal.do_check_in')|tojson }};
+                if (btnSub) btnSub.textContent = {{ _('portal.start_of_day')|tojson }};
                 if (iconEl) iconEl.className = 'fas fa-fingerprint punch-fingerprint-icon';
             }
         }
@@ -2432,17 +2437,17 @@
             }
 
             const win = p.start + ' – ' + p.end;
-            let cls = '', icon = 'fa-clock', text = 'نافذة بصمة التواجد اليوم: ' + win;
+            let cls = '', icon = 'fa-clock', text = {{ _('portal.presence_window')|tojson }}.replace('{win}', win);
 
             if (p.state === 'done') {
                 cls = 'ok'; icon = 'fa-circle-check';
-                text = 'بصمة التواجد مسجَّلة الساعة ' + p.punched_at;
+                text = {{ _('portal.presence_done')|tojson }}.replace('{time}', p.punched_at);
             } else if (p.state === 'due') {
                 cls = 'due'; icon = 'fa-hourglass-half';
-                text = 'بصمة التواجد مطلوبة الآن — نافذتها ' + win;
+                text = {{ _('portal.presence_due')|tojson }}.replace('{win}', win);
             } else if (p.state === 'missed') {
                 cls = 'miss'; icon = 'fa-triangle-exclamation';
-                text = 'فاتتك بصمة التواجد (' + win + '). قدّم «تصحيح بصمة» إن كان لديك عذر.';
+                text = {{ _('portal.presence_missed')|tojson }}.replace('{win}', win);
             }
 
             card.className = 'presence-card ' + cls;
@@ -2498,12 +2503,12 @@
             if (!container) return;
 
             if (!punches || punches.length === 0) {
-                container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 24px; font-weight: 600;">لا توجد حركات بصمة مسجلة لهذا اليوم حتى الآن</div>';
-                if (countBadge) countBadge.textContent = '0 حركات';
+                container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 24px; font-weight: 600;">' + {{ _('portal.no_punches_today')|tojson }} + '</div>';
+                if (countBadge) countBadge.textContent = {{ _('portal.n_moves')|tojson }}.replace('{n}', 0);
                 return;
             }
 
-            if (countBadge) countBadge.textContent = punches.length + ' حركات';
+            if (countBadge) countBadge.textContent = {{ _('portal.n_moves')|tojson }}.replace('{n}', punches.length);
 
             let html = '';
             punches.forEach(p => {
@@ -2511,7 +2516,7 @@
                 const isPresence = p.type === 'تواجد';
                 
                 let iconColor = isCheckIn ? 'var(--ios-green)' : (isPresence ? 'var(--ios-blue)' : 'var(--ios-red)');
-                let bgLight = isCheckIn ? 'rgba(52, 199, 89, 0.12)' : (isPresence ? 'rgba(0, 122, 255, 0.12)' : 'rgba(255, 59, 48, 0.12)');
+                let bgLight = isCheckIn ? 'rgba(52, 199, 89, 0.12)' : (isPresence ? 'rgba(42, 45, 52, 0.12)' : 'rgba(255, 59, 48, 0.12)');
                 let iconClass = isCheckIn ? 'fa-sign-in-alt' : (isPresence ? 'fa-user-check' : 'fa-sign-out-alt');
                 let typeColor = isCheckIn ? 'approved' : (isPresence ? 'manager' : 'rejected');
 
@@ -2522,13 +2527,13 @@
                                 <i class="fas ${iconClass}"></i>
                             </div>
                             <div class="list-info">
-                                <h5 style="margin-bottom: 2px;">بصمة ${p.type}</h5>
-                                <p style="margin: 0; font-size: 0.76rem;">${p.source_display || 'البوابة الذاتية'} • ${p.note || 'نظامي'}</p>
+                                <h5 style="margin-bottom: 2px;">${ptLabel(p.type)}</h5>
+                                <p style="margin: 0; font-size: 0.76rem;">${p.source_display || {{ _('portal.self_service')|tojson }} } • ${p.note || {{ _('portal.regular')|tojson }} }</p>
                             </div>
                         </div>
                         <div style="text-align: left;">
                             <div style="font-weight: 800; font-size: 1.1rem; color: var(--ios-text); font-family: monospace;">${p.time}</div>
-                            <span class="badge-tag ${typeColor}" style="padding: 2px 8px; font-size: 0.7rem;">مسجلة</span>
+                            <span class="badge-tag ${typeColor}" style="padding: 2px 8px; font-size: 0.7rem;">${ {{ _('portal.recorded')|tojson }} }</span>
                         </div>
                     </div>
                 `;
@@ -2551,8 +2556,8 @@
             if (!isGeofenceActive()) {
                 radarWrap.className = 'radar-wrap success';
                 statusCard.className = 'gps-status-card in-range';
-                statusTitle.textContent = 'نظام البصمة جاهز للتسجيل';
-                statusDesc.textContent = 'يمكنك النقر على زر البصمة للتسجيل مباشرة';
+                statusTitle.textContent = {{ _('portal.punch_ready')|tojson }};
+                statusDesc.textContent = {{ _('portal.punch_ready_desc')|tojson }};
                 if (mainBtn) mainBtn.disabled = false;
 
                 // Grab coordinates in background if available
@@ -2575,16 +2580,16 @@
             if (!navigator.geolocation) {
                 radarWrap.className = 'radar-wrap danger';
                 statusCard.className = 'gps-status-card out-range';
-                statusTitle.textContent = 'الموقع غير مدعوم في المتصفح';
-                statusDesc.textContent = 'متصفحك لا يدعم نظام الـ GPS أو الموقع محظور';
+                statusTitle.textContent = {{ _('portal.geo_unsupported_browser')|tojson }};
+                statusDesc.textContent = {{ _('portal.geo_unsupported_desc')|tojson }};
                 if (mainBtn) mainBtn.disabled = true;
                 return;
             }
 
             if (refreshIcon) refreshIcon.classList.add('fa-spin');
             isLocating = true;
-            statusTitle.textContent = 'جاري فحص الموقع الجغرافي (GPS)...';
-            statusDesc.textContent = 'يرجى السماح بالوصول للموقع لحساب المسافة بدقة';
+            statusTitle.textContent = {{ _('portal.gps_checking')|tojson }};
+            statusDesc.textContent = {{ _('portal.geo_allow_distance')|tojson }};
 
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
@@ -2608,14 +2613,14 @@
                     if (dist <= maxAllowed) {
                         radarWrap.className = 'radar-wrap success';
                         statusCard.className = 'gps-status-card in-range';
-                        statusTitle.textContent = 'أنت الآن داخل نطاق العمل المعتمد ✅';
-                        statusDesc.textContent = `المسافة الحالية: ${dist}م (المسموح حتى: ${punchSettings.radius}م)`;
+                        statusTitle.textContent = {{ _('portal.in_range')|tojson }};
+                        statusDesc.textContent = {{ _('portal.distance_info')|tojson }}.replace('{dist}', dist).replace('{radius}', punchSettings.radius);
                         if (mainBtn) mainBtn.disabled = false;
                     } else {
                         radarWrap.className = 'radar-wrap danger';
                         statusCard.className = 'gps-status-card out-range';
-                        statusTitle.textContent = 'أنت خارج نطاق مقر العمل 📍';
-                        statusDesc.textContent = `المسافة الحالية: ${dist}م (المسموح حتى: ${punchSettings.radius}م)`;
+                        statusTitle.textContent = {{ _('portal.out_range')|tojson }};
+                        statusDesc.textContent = {{ _('portal.distance_info')|tojson }}.replace('{dist}', dist).replace('{radius}', punchSettings.radius);
                         if (mainBtn) mainBtn.disabled = true;
                     }
                 },
@@ -2624,11 +2629,11 @@
                     isLocating = false;
                     radarWrap.className = 'radar-wrap danger';
                     statusCard.className = 'gps-status-card out-range';
-                    let msg = 'تعذر الحصول على إحداثيات الموقع';
-                    if (err.code === 1) msg = 'تم رفض الإذن بالوصول للموقع. يرجى تفعيله من إعدادات المتصفح.';
-                    else if (err.code === 2) msg = 'تعذر التقاط إشارة GPS. تأكد من فتح الموقع في الهاتف.';
-                    else if (err.code === 3) msg = 'استغرق تحديد الموقع وقتاً طويلاً. اضغط زر التحديث.';
-                    statusTitle.textContent = 'تعذر تحديد الموقع';
+                    let msg = {{ _('portal.geo_failed')|tojson }};
+                    if (err.code === 1) msg = {{ _('portal.geo_denied')|tojson }};
+                    else if (err.code === 2) msg = {{ _('portal.geo_no_signal')|tojson }};
+                    else if (err.code === 3) msg = {{ _('portal.geo_timeout_refresh')|tojson }};
+                    statusTitle.textContent = {{ _('portal.geo_locate_failed')|tojson }};
                     statusDesc.textContent = msg;
                     if (mainBtn) mainBtn.disabled = true;
                 },
@@ -2652,7 +2657,7 @@
 
             mainBtn.disabled = true;
             if (iconEl) iconEl.className = 'fas fa-spinner fa-spin punch-fingerprint-icon';
-            if (textEl) textEl.textContent = 'جاري التحقق والتوثيق...';
+            if (textEl) textEl.textContent = {{ _('portal.verifying')|tojson }};
 
             try {
                 const payload = {
@@ -2674,19 +2679,19 @@
 
                 if (data.success) {
                     showPortalAlert(
-                        `تم تسجيل بصمة ${data.punch_type} بنجاح ✅`,
-                        `تم توثيق بصمتك في تمام الساعة ${data.punch_time}.\nشكراً لالتزامك!`,
+                        {{ _('portal.punch_recorded_title')|tojson }}.replace('{type}', ptLabel(data.punch_type)),
+                        {{ _('portal.punch_recorded_msg')|tojson }}.replace('{time}', data.punch_time),
                         'success'
                     );
-                    showToast(`تم تسجيل بصمة ${data.punch_type} بنجاح (${data.punch_time})`, 'success', 'البصمة الذاتية');
+                    showToast({{ _('portal.punch_recorded_toast')|tojson }}.replace('{type}', ptLabel(data.punch_type)).replace('{time}', data.punch_time), 'success', {{ _('portal.self_punch')|tojson }});
                     await loadPunchStatus();
                     loadMyData();
                 } else {
-                    showPortalAlert('تعذر تسجيل البصمة', data.message || 'حدث خطأ أثناء معالجة البصمة', 'error');
+                    showPortalAlert({{ _('portal.punch_failed')|tojson }}, data.message || {{ _('portal.punch_error')|tojson }}, 'error');
                 }
             } catch (err) {
                 console.error('Punch error:', err);
-                showPortalAlert('خطأ في الاتصال', 'تعذر الاتصال بالسيرفر لتسجيل البصمة، يرجى المحاولة لاحقاً', 'error');
+                showPortalAlert({{ _('error.connection')|tojson }}, {{ _('portal.punch_server_failed')|tojson }}, 'error');
             } finally {
                 mainBtn.disabled = false;
                 setPunchMode(currentPunchMode);
@@ -2699,7 +2704,7 @@
             const textEl = document.getElementById('mainPunchBtnText');
 
             if (!punchSettings.enabled) {
-                showPortalAlert('البصمة الذاتية معطلة', 'تسجيل البصمة الذاتية غير مفعّل وفق سياسة الشركة حالياً.', 'error');
+                showPortalAlert({{ _('portal.self_punch_off')|tojson }}, {{ _('portal.self_punch_off_desc')|tojson }}, 'error');
                 return;
             }
 
@@ -2709,13 +2714,13 @@
             // IF GEOFENCE IS ACTIVE: ALWAYS acquire a fresh, un-cached GPS reading at this exact moment!
             if (isGeofenceActive()) {
                 if (!navigator.geolocation) {
-                    showPortalAlert('الموقع غير مدعوم', 'متصفحك لا يدعم نظام تحديد الموقع GPS.', 'error');
+                    showPortalAlert({{ _('portal.geo_unsupported')|tojson }}, {{ _('portal.geo_unsupported_desc2')|tojson }}, 'error');
                     mainBtn.disabled = false;
                     setPunchMode(currentPunchMode);
                     return;
                 }
 
-                if (textEl) textEl.textContent = 'جاري التحقق اللحظي من موقعك (GPS)...';
+                if (textEl) textEl.textContent = {{ _('portal.gps_live_check')|tojson }};
 
                 navigator.geolocation.getCurrentPosition(
                     async (pos) => {
@@ -2734,11 +2739,11 @@
                         mainBtn.disabled = false;
                         setPunchMode(currentPunchMode);
 
-                        let msg = 'يرجى السماح للمتصفح بالوصول لموقعك الجغرافي لتسجيل البصمة اللحظية.';
-                        if (err.code === 1) msg = 'تم رفض إذن الوصول للموقع. يرجى تفعيله من إعدادات المتصفح.';
-                        else if (err.code === 2) msg = 'تعذر التقاط إشارة GPS. تأكد من فتح الموقع في الهاتف.';
-                        else if (err.code === 3) msg = 'استغرق تحديد الموقع وقتاً طويلاً. يرجى إعادة المحاولة.';
-                        showPortalAlert('الموقع الجغرافي مطلوب', msg, 'error');
+                        let msg = {{ _('portal.geo_allow_punch')|tojson }};
+                        if (err.code === 1) msg = {{ _('portal.geo_denied2')|tojson }};
+                        else if (err.code === 2) msg = {{ _('portal.geo_no_signal')|tojson }};
+                        else if (err.code === 3) msg = {{ _('portal.geo_timeout_retry')|tojson }};
+                        showPortalAlert({{ _('portal.geo_required')|tojson }}, msg, 'error');
                     },
                     { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
                 );
@@ -2746,7 +2751,7 @@
             }
 
             // If geofence is not required by policy:
-            if (textEl) textEl.textContent = 'جاري توثيق البصمة...';
+            if (textEl) textEl.textContent = {{ _('portal.recording_punch')|tojson }};
             const freshPayload = {
                 latitude: null,
                 longitude: null,
@@ -2816,7 +2821,7 @@
             const card = document.getElementById('pwaInstallCard');
             if (card) card.style.display = 'none';
             closeInstallSheet();
-            if (typeof showToast === 'function') showToast('تجد «بوابة الموظف» على شاشتك الرئيسيّة.', 'success', 'تمّ التثبيت');
+            if (typeof showToast === 'function') showToast({{ _('portal.installed_desc')|tojson }}, 'success', {{ _('portal.installed')|tojson }});
         }
         window.addEventListener('beforeinstallprompt', e => {
             e.preventDefault();

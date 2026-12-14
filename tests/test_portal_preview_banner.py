@@ -132,7 +132,11 @@ def test_the_banner_is_in_the_page_and_names_the_employee():
 
     assert '{% if preview_of %}' in html, 'اللافتة غير مشروطة — ستظهر للجميع'
     assert '{{ preview_of }}' in html, 'اللافتة لا تسمّي الموظف المستعرَض'
-    assert 'ولا يُسجَّل باسمك شيء' in html, 'لا تقول إن الكتابة لا تقع'
+    # النص يمرّ عبر طبقة الترجمة: المفتاح في القالب، والعبارة في ترجمته العربية
+    assert "_('portal.preview_not_yours')" in html, 'لا تقول إن الكتابة لا تقع'
+    po = open(os.path.join(ROOT, 'translations', 'ar', 'LC_MESSAGES', 'messages.po'),
+              encoding='utf-8').read()
+    assert 'ولا يُسجَّل باسمك شيء' in po.split('msgid "portal.preview_not_yours"', 1)[1].split('msgid', 1)[0]
 
 
 def test_the_dashboard_passes_the_preview_to_the_template():

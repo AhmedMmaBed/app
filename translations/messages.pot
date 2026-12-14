@@ -400,3 +400,927 @@ msgstr ""
 
 msgid "dash2.leaves_this_month"
 msgstr ""
+
+msgid "portal.payslip_withdrawn"
+msgstr ""
+
+msgid "portal.payslip_approved_pending"
+msgstr ""
+
+msgid "portal.payslip_not_approved"
+msgstr ""
+
+msgid "portal.no_linked_employee"
+msgstr ""
+
+msgid "portal.no_employee"
+msgstr ""
+
+msgid "portal.late_n_min"
+msgstr ""
+
+msgid "portal.early_leave_n_min"
+msgstr ""
+
+msgid "portal.employee_account_unset"
+msgstr ""
+
+msgid "portal.fill_required"
+msgstr ""
+
+msgid "portal.bad_date_format"
+msgstr ""
+
+msgid "portal.end_before_start"
+msgstr ""
+
+msgid "portal.leave_type_not_found"
+msgstr ""
+
+msgid "portal.leave_overlap"
+msgstr ""
+
+msgid "portal.leave_submitted"
+msgstr ""
+
+msgid "portal.excuse_submitted"
+msgstr ""
+
+msgid "portal.excuse_exists"
+msgstr ""
+
+msgid "portal.err_x"
+msgstr ""
+
+msgid "portal.general_dept"
+msgstr ""
+
+msgid "portal.bad_action_data"
+msgstr ""
+
+msgid "portal.cannot_approve_unlinked"
+msgstr ""
+
+msgid "portal.no_manager_admin_approves"
+msgstr ""
+
+msgid "portal.no_approve_permission"
+msgstr ""
+
+msgid "portal.req_approved"
+msgstr ""
+
+msgid "portal.req_rejected"
+msgstr ""
+
+msgid "portal.mobile_punch_disabled"
+msgstr ""
+
+msgid "portal.wifi_required"
+msgstr ""
+
+msgid "portal.gps_permission"
+msgstr ""
+
+msgid "portal.gps_stale"
+msgstr ""
+
+msgid "portal.hq"
+msgstr ""
+
+msgid "portal.out_of_range"
+msgstr ""
+
+msgid "portal.punch_cooldown"
+msgstr ""
+
+msgid "portal.check_out_lbl"
+msgstr ""
+
+msgid "portal.punch_ok"
+msgstr ""
+
+msgid "field.module_disabled"
+msgstr ""
+
+msgid "field.not_linked"
+msgstr ""
+
+msgid "field.unknown_trip"
+msgstr ""
+
+msgid "field.trip_ended"
+msgstr ""
+
+msgid "field.trip_stale"
+msgstr ""
+
+msgid "field.bad_step"
+msgstr ""
+
+msgid "field.unknown_station"
+msgstr ""
+
+msgid "field.photo_required"
+msgstr ""
+
+msgid "field.photo_empty"
+msgstr ""
+
+msgid "field.photo_too_big"
+msgstr ""
+
+msgid "field.not_image"
+msgstr ""
+
+msgid "field.station_not_in_plan"
+msgstr ""
+
+msgid "field.already_visited"
+msgstr ""
+
+msgid "field.gps_required"
+msgstr ""
+
+msgid "field.unknown_visit"
+msgstr ""
+
+msgid "field.visit_closed"
+msgstr ""
+
+msgid "field.territory_name_required"
+msgstr ""
+
+msgid "field.employee_required"
+msgstr ""
+
+msgid "field.cannot_follow"
+msgstr ""
+
+msgid "field.unknown_schedule"
+msgstr ""
+
+msgid "field.emp_start_required"
+msgstr ""
+
+msgid "field.bad_days"
+msgstr ""
+
+msgid "field.schedule_past"
+msgstr ""
+
+msgid "field.not_found"
+msgstr ""
+
+msgid "field.no_photo_access"
+msgstr ""
+
+msgid "field.file_missing"
+msgstr ""
+
+msgid "field.admin_only"
+msgstr ""
+
+msgid "field.no_territory"
+msgstr ""
+
+msgid "field.name_coords_required"
+msgstr ""
+
+msgid "field.coords_out_of_range"
+msgstr ""
+
+msgid "field.emp_stations_required"
+msgstr ""
+
+msgid "field.past_plan"
+msgstr ""
+
+msgid "field.unknown_employee"
+msgstr ""
+
+msgid "field.stopped"
+msgstr ""
+
+msgid "field.no_territories"
+msgstr ""
+
+msgid "field.cache_empty"
+msgstr ""
+
+msgid "field.choose_bundle"
+msgstr ""
+
+msgid "field.tile_bounds_required"
+msgstr ""
+
+msgid "field.coords_required"
+msgstr ""
+
+msgid "field.open_visit_on_end"
+msgstr ""
+
+msgid "field.photo_not_fresh"
+msgstr ""
+
+msgid "field.checkout_first"
+msgstr ""
+
+msgid "field.out_of_station"
+msgstr ""
+
+msgid "field.photo_save_failed"
+msgstr ""
+
+msgid "field.checked_in"
+msgstr ""
+
+msgid "field.min_stay"
+msgstr ""
+
+msgid "field.checkout_at_station"
+msgstr ""
+
+msgid "field.checked_out"
+msgstr ""
+
+msgid "field.stray_stations"
+msgstr ""
+
+msgid "portal.check_in_lbl"
+msgstr ""
+
+msgid "portal.employee"
+msgstr ""
+
+msgid "portal.days_unit"
+msgstr ""
+
+msgid "portal.app_title"
+msgstr ""
+
+msgid "portal.n_moves"
+msgstr ""
+
+msgid "portal.absent_today"
+msgstr ""
+
+msgid "portal.presence_window"
+msgstr ""
+
+msgid "portal.presence_done"
+msgstr ""
+
+msgid "portal.presence_due"
+msgstr ""
+
+msgid "portal.presence_missed"
+msgstr ""
+
+msgid "portal.self_service"
+msgstr ""
+
+msgid "portal.regular"
+msgstr ""
+
+msgid "portal.distance_info"
+msgstr ""
+
+msgid "portal.punch_recorded_title"
+msgstr ""
+
+msgid "portal.punch_recorded_msg"
+msgstr ""
+
+msgid "portal.punch_recorded_toast"
+msgstr ""
+
+msgid "portal.check_in_punch"
+msgstr ""
+
+msgid "portal.check_out_punch"
+msgstr ""
+
+msgid "portal.the_employee"
+msgstr ""
+
+msgid "portal.hr_dept"
+msgstr ""
+
+msgid "portal.preview_only"
+msgstr ""
+
+msgid "portal.preview_showing"
+msgstr ""
+
+msgid "portal.preview_not_yours"
+msgstr ""
+
+msgid "portal.preview_link_hint"
+msgstr ""
+
+msgid "portal.today"
+msgstr ""
+
+msgid "portal.notifications"
+msgstr ""
+
+msgid "portal.my_account"
+msgstr ""
+
+msgid "portal.mark_all"
+msgstr ""
+
+msgid "portal.work_status_now"
+msgstr ""
+
+msgid "portal.time_now"
+msgstr ""
+
+msgid "portal.presence_lbl"
+msgstr ""
+
+msgid "portal.moves_today"
+msgstr ""
+
+msgid "portal.punch_now"
+msgstr ""
+
+msgid "portal.my_services"
+msgstr ""
+
+msgid "portal.request_leave"
+msgstr ""
+
+msgid "portal.permission"
+msgstr ""
+
+msgid "portal.punch"
+msgstr ""
+
+msgid "portal.todays_trip"
+msgstr ""
+
+msgid "portal.attendance_log"
+msgstr ""
+
+msgid "portal.my_leaves"
+msgstr ""
+
+msgid "portal.my_team"
+msgstr ""
+
+msgid "portal.leave_balance_to_date"
+msgstr ""
+
+msgid "portal.outstanding_loans"
+msgstr ""
+
+msgid "portal.latest_requests"
+msgstr ""
+
+msgid "portal.loading_requests"
+msgstr ""
+
+msgid "portal.you_are_field_rep"
+msgstr ""
+
+msgid "portal.field_rep_note"
+msgstr ""
+
+msgid "portal.self_punch_disabled"
+msgstr ""
+
+msgid "portal.self_punch_disabled_desc"
+msgstr ""
+
+msgid "portal.contact_hr"
+msgstr ""
+
+msgid "portal.official_time"
+msgstr ""
+
+msgid "portal.gps_checking"
+msgstr ""
+
+msgid "portal.gps_wait"
+msgstr ""
+
+msgid "portal.refresh_coords"
+msgstr ""
+
+msgid "portal.do_check_in"
+msgstr ""
+
+msgid "portal.tap_to_punch"
+msgstr ""
+
+msgid "portal.official_punch_note"
+msgstr ""
+
+msgid "portal.todays_punches"
+msgstr ""
+
+msgid "portal.no_punches_today"
+msgstr ""
+
+msgid "portal.direct_team_mgmt"
+msgstr ""
+
+msgid "portal.manager_board"
+msgstr ""
+
+msgid "portal.direct_manager_badge"
+msgstr ""
+
+msgid "portal.team_total"
+msgstr ""
+
+msgid "portal.present_today"
+msgstr ""
+
+msgid "portal.pending_requests"
+msgstr ""
+
+msgid "portal.awaiting_your_approval"
+msgstr ""
+
+msgid "portal.checking_requests"
+msgstr ""
+
+msgid "portal.team_attendance_today"
+msgstr ""
+
+msgid "portal.loading_team"
+msgstr ""
+
+msgid "portal.attendance_history"
+msgstr ""
+
+msgid "portal.this_month"
+msgstr ""
+
+msgid "portal.loading_log"
+msgstr ""
+
+msgid "portal.annual_leave_balance"
+msgstr ""
+
+msgid "portal.days_remaining"
+msgstr ""
+
+msgid "portal.new_request"
+msgstr ""
+
+msgid "portal.taken"
+msgstr ""
+
+msgid "portal.all_requests_history"
+msgstr ""
+
+msgid "portal.employee_no"
+msgstr ""
+
+msgid "portal.job_financial_data"
+msgstr ""
+
+msgid "portal.per_contract"
+msgstr ""
+
+msgid "portal.approver"
+msgstr ""
+
+msgid "portal.service_start"
+msgstr ""
+
+msgid "portal.install_on_phone"
+msgstr ""
+
+msgid "portal.install_desc"
+msgstr ""
+
+msgid "portal.install_title"
+msgstr ""
+
+msgid "portal.install_lede"
+msgstr ""
+
+msgid "portal.install_now"
+msgstr ""
+
+msgid "portal.ios_tap_button"
+msgstr ""
+
+msgid "portal.share"
+msgstr ""
+
+msgid "portal.bottom_of_screen"
+msgstr ""
+
+msgid "portal.choose"
+msgstr ""
+
+msgid "portal.add_to_home"
+msgstr ""
+
+msgid "portal.tap"
+msgstr ""
+
+msgid "portal.add_q"
+msgstr ""
+
+msgid "portal.icon_on_screen"
+msgstr ""
+
+msgid "portal.open_browser_menu"
+msgstr ""
+
+msgid "portal.top_of_screen"
+msgstr ""
+
+msgid "portal.install_app_q"
+msgstr ""
+
+msgid "portal.or"
+msgstr ""
+
+msgid "portal.install_q"
+msgstr ""
+
+msgid "portal.later"
+msgstr ""
+
+msgid "portal.new_leave_title"
+msgstr ""
+
+msgid "portal.reason_optional"
+msgstr ""
+
+msgid "portal.leave_reason_ph"
+msgstr ""
+
+msgid "portal.excuse_title"
+msgstr ""
+
+msgid "portal.request_type"
+msgstr ""
+
+msgid "portal.excuse_mission"
+msgstr ""
+
+msgid "portal.excuse_personal"
+msgstr ""
+
+msgid "portal.excuse_reason_ph"
+msgstr ""
+
+msgid "portal.done_ok"
+msgstr ""
+
+msgid "portal.msg_details"
+msgstr ""
+
+msgid "portal.trip"
+msgstr ""
+
+msgid "portal.team"
+msgstr ""
+
+msgid "portal.self_punch"
+msgstr ""
+
+msgid "portal.work_team"
+msgstr ""
+
+msgid "portal.good_morning"
+msgstr ""
+
+msgid "portal.good_evening"
+msgstr ""
+
+msgid "portal.portal"
+msgstr ""
+
+msgid "portal.loading2"
+msgstr ""
+
+msgid "portal.no_notifications"
+msgstr ""
+
+msgid "portal.notifications_failed"
+msgstr ""
+
+msgid "portal.not_checked_in_yet"
+msgstr ""
+
+msgid "portal.no_recent_leaves"
+msgstr ""
+
+msgid "portal.st_pending"
+msgstr ""
+
+msgid "portal.st_approved"
+msgstr ""
+
+msgid "portal.st_rejected"
+msgstr ""
+
+msgid "portal.no_days_in_cycle"
+msgstr ""
+
+msgid "portal.log_failed"
+msgstr ""
+
+msgid "portal.no_subordinates"
+msgstr ""
+
+msgid "portal.approve"
+msgstr ""
+
+msgid "portal.no_pending_approvals"
+msgstr ""
+
+msgid "portal.request_approval"
+msgstr ""
+
+msgid "portal.action_failed"
+msgstr ""
+
+msgid "portal.action_failed_desc"
+msgstr ""
+
+msgid "portal.conn_error"
+msgstr ""
+
+msgid "portal.conn_error_desc"
+msgstr ""
+
+msgid "portal.sending"
+msgstr ""
+
+msgid "portal.request_submitted"
+msgstr ""
+
+msgid "portal.request_failed"
+msgstr ""
+
+msgid "portal.leave_submit_error"
+msgstr ""
+
+msgid "portal.request_send_failed"
+msgstr ""
+
+msgid "portal.excuse_ok"
+msgstr ""
+
+msgid "portal.excuse_error"
+msgstr ""
+
+msgid "portal.excuse_send_failed"
+msgstr ""
+
+msgid "portal.presence_sub"
+msgstr ""
+
+msgid "portal.do_check_out"
+msgstr ""
+
+msgid "portal.end_of_day"
+msgstr ""
+
+msgid "portal.start_of_day"
+msgstr ""
+
+msgid "portal.recorded"
+msgstr ""
+
+msgid "portal.punch_ready"
+msgstr ""
+
+msgid "portal.punch_ready_desc"
+msgstr ""
+
+msgid "portal.geo_unsupported_browser"
+msgstr ""
+
+msgid "portal.geo_unsupported_desc"
+msgstr ""
+
+msgid "portal.geo_allow_distance"
+msgstr ""
+
+msgid "portal.in_range"
+msgstr ""
+
+msgid "portal.out_range"
+msgstr ""
+
+msgid "portal.geo_failed"
+msgstr ""
+
+msgid "portal.geo_denied"
+msgstr ""
+
+msgid "portal.geo_no_signal"
+msgstr ""
+
+msgid "portal.geo_timeout_refresh"
+msgstr ""
+
+msgid "portal.geo_locate_failed"
+msgstr ""
+
+msgid "portal.verifying"
+msgstr ""
+
+msgid "portal.punch_failed"
+msgstr ""
+
+msgid "portal.punch_error"
+msgstr ""
+
+msgid "portal.punch_server_failed"
+msgstr ""
+
+msgid "portal.self_punch_off"
+msgstr ""
+
+msgid "portal.self_punch_off_desc"
+msgstr ""
+
+msgid "portal.geo_unsupported"
+msgstr ""
+
+msgid "portal.geo_unsupported_desc2"
+msgstr ""
+
+msgid "portal.gps_live_check"
+msgstr ""
+
+msgid "portal.geo_allow_punch"
+msgstr ""
+
+msgid "portal.geo_denied2"
+msgstr ""
+
+msgid "portal.geo_timeout_retry"
+msgstr ""
+
+msgid "portal.geo_required"
+msgstr ""
+
+msgid "portal.recording_punch"
+msgstr ""
+
+msgid "portal.installed_desc"
+msgstr ""
+
+msgid "portal.installed"
+msgstr ""
+
+msgid "trip.keep_open_1"
+msgstr ""
+
+msgid "trip.keep_open_gap"
+msgstr ""
+
+msgid "trip.keep_open_2"
+msgstr ""
+
+msgid "trip.location_off_desc"
+msgstr ""
+
+msgid "trip.location_read_failed"
+msgstr ""
+
+msgid "trip.camera_failed"
+msgstr ""
+
+msgid "trip.min_stay"
+msgstr ""
+
+msgid "trip.photo_in"
+msgstr ""
+
+msgid "trip.photo_out"
+msgstr ""
+
+msgid "trip.stay_n_min"
+msgstr ""
+
+msgid "trip.end_anyway"
+msgstr ""
+
+msgid "trip.not_visited"
+msgstr ""
+
+msgid "trip.not_started"
+msgstr ""
+
+msgid "trip.stations_done"
+msgstr ""
+
+msgid "trip.in_plan"
+msgstr ""
+
+msgid "trip.track_points"
+msgstr ""
+
+msgid "trip.location_off"
+msgstr ""
+
+msgid "trip.start"
+msgstr ""
+
+msgid "trip.end"
+msgstr ""
+
+msgid "trip.todays_stations"
+msgstr ""
+
+msgid "trip.take_photo_at_station"
+msgstr ""
+
+msgid "trip.capture"
+msgstr ""
+
+msgid "trip.paused_location_off"
+msgstr ""
+
+msgid "trip.no_geolocation"
+msgstr ""
+
+msgid "trip.capture_cancelled"
+msgstr ""
+
+msgid "trip.no_location_service"
+msgstr ""
+
+msgid "trip.location_blocked"
+msgstr ""
+
+msgid "trip.locate_failed"
+msgstr ""
+
+msgid "trip.step_failed"
+msgstr ""
+
+msgid "trip.no_stations"
+msgstr ""
+
+msgid "trip.no_checkout"
+msgstr ""
+
+msgid "trip.resumed"
+msgstr ""
+
+msgid "trip.running"
+msgstr ""
+
+msgid "trip.started"
+msgstr ""
+
+msgid "trip.offline_retry"
+msgstr ""
+
+msgid "trip.end_failed"
+msgstr ""
+
+msgid "trip.ended"
+msgstr ""
+
+msgid "trip.offline_still_running"
+msgstr ""
+
+msgid "portal.st_present"
+msgstr ""
+
+msgid "portal.st_partial"
+msgstr ""
+
+msgid "portal.st_absent"
+msgstr ""
+
+msgid "portal.st_weekly_off"
+msgstr ""
+
+msgid "portal.st_holiday"
+msgstr ""
+
+msgid "portal.st_leave_sick"
+msgstr ""
+
+msgid "portal.st_leave_paid"
+msgstr ""
+
+msgid "portal.st_leave_unpaid"
+msgstr ""
+
+msgid "portal.st_excused"
+msgstr ""
+
+msgid "portal.st_not_hired"
+msgstr ""
+
+msgid "portal.st_ended"
+msgstr ""

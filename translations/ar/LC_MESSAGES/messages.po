@@ -10290,3 +10290,927 @@ msgstr "طلبات الإجازة المقدَّمة هذا الشهر"
 #~ msgstr ""
 #~ "اختر تاريخ انتهاء الصلاحية (اختياري) - سيتم التنبيه قبل 10 أيام من انتهاء "
 #~ "الصلاحية"
+
+msgid "portal.payslip_withdrawn"
+msgstr "سُحبت قسيمة هذا الشهر للتعديل — ستظهر النسخة المعدّلة هنا بعد اعتمادها."
+
+msgid "portal.payslip_approved_pending"
+msgstr "اعتُمد كشف هذا الشهر — ستظهر القسيمة هنا عند نشرها."
+
+msgid "portal.payslip_not_approved"
+msgstr "لم يُعتمد كشف هذا الشهر بعد — ستظهر القسيمة هنا بعد الاعتماد."
+
+msgid "portal.no_linked_employee"
+msgstr "لا يوجد حساب موظف مرتبط"
+
+msgid "portal.no_employee"
+msgstr "لا يوجد موظف"
+
+msgid "portal.late_n_min"
+msgstr "تأخير %(n)s دقيقة"
+
+msgid "portal.early_leave_n_min"
+msgstr "انصراف مبكر %(n)s دقيقة"
+
+msgid "portal.employee_account_unset"
+msgstr "حساب الموظف غير محدد"
+
+msgid "portal.fill_required"
+msgstr "يرجى تعبئة كافة الحقول الإلزامية"
+
+msgid "portal.bad_date_format"
+msgstr "صيغة التاريخ غير صحيحة (المطلوب YYYY-MM-DD)"
+
+msgid "portal.end_before_start"
+msgstr "تاريخ النهاية قبل تاريخ البداية"
+
+msgid "portal.leave_type_not_found"
+msgstr "نوع الإجازة غير موجود"
+
+msgid "portal.leave_overlap"
+msgstr "يوجد طلب قائم يتداخل مع هذه المدة (%(start)s — %(end)s)"
+
+msgid "portal.leave_submitted"
+msgstr "تم تقديم طلب الإجازة بنجاح وهو بانتظار الاعتماد."
+
+msgid "portal.excuse_submitted"
+msgstr "تم تسجيل طلب الاستئذان/المهمة بنجاح."
+
+msgid "portal.excuse_exists"
+msgstr "يوجد استئذان مسجل بالفعل لهذا التاريخ"
+
+msgid "portal.err_x"
+msgstr "خطأ: %(msg)s"
+
+msgid "portal.general_dept"
+msgstr "عام"
+
+msgid "portal.bad_action_data"
+msgstr "بيانات الإجراء غير صحيحة"
+
+msgid "portal.cannot_approve_unlinked"
+msgstr "حسابك غير مرتبط بموظف، فلا يمكن اعتماد الطلبات"
+
+msgid "portal.no_manager_admin_approves"
+msgstr "لا مدير مُسنَد لهذا الموظف — الاعتماد لمسؤول النظام"
+
+msgid "portal.no_approve_permission"
+msgstr "لا تملك صلاحية اعتماد هذا الطلب"
+
+msgid "portal.req_approved"
+msgstr "تمت الموافقة على الطلب بنجاح ✅"
+
+msgid "portal.req_rejected"
+msgstr "تم رفض الطلب ❌"
+
+msgid "portal.mobile_punch_disabled"
+msgstr "تسجيل البصمة الذاتية عبر الهاتف غير مفعّل وفق سياسة الشركة. يرجى استخدام جهاز البصمة المكتبي."
+
+msgid "portal.wifi_required"
+msgstr "يجب الاتصال بشبكة واي فاي الفرع المعتمدة لتسجيل البصمة (عنوان IP الحالي: %(ip)s)."
+
+msgid "portal.gps_permission"
+msgstr "يرجى السماح بصلاحية الوصول إلى موقعك الجغرافي (GPS) للتحقق من تواجدك بمقر العمل."
+
+msgid "portal.gps_stale"
+msgstr "بيانات الموقع الجغرافي قديمة أو تم حفظها مسبقاً. يرجى الضغط للبصمة اللحظية الآن."
+
+msgid "portal.hq"
+msgstr "المقر الرئيسي"
+
+msgid "portal.out_of_range"
+msgstr "أنت خارج النطاق الجغرافي المسموح به لمقر العمل%(target)s (المسافة: %(dist)s متراً)."
+
+msgid "portal.punch_cooldown"
+msgstr "تم تسجيل بصمة مسبقاً قبل قليل. يرجى الانتظار %(n)s دقيقة قبل تسجيل بصمة أخرى."
+
+msgid "portal.check_out_lbl"
+msgstr "الانصراف"
+
+msgid "portal.punch_ok"
+msgstr "تم تسجيل %(label)s بنجاح الساعة %(time)s 🎯%(branch)s"
+
+msgid "field.module_disabled"
+msgstr "وحدة المناديب غير مُفعَّلة في هذا النظام"
+
+msgid "field.not_linked"
+msgstr "حسابك غير مرتبط بموظف"
+
+msgid "field.unknown_trip"
+msgstr "رحلة غير معروفة"
+
+msgid "field.trip_ended"
+msgstr "الرحلة منتهية"
+
+msgid "field.trip_stale"
+msgstr "رحلة يوم سابق — ابدأ رحلة اليوم"
+
+msgid "field.bad_step"
+msgstr "نوع الخطوة غير صحيح"
+
+msgid "field.unknown_station"
+msgstr "المحطة غير معروفة"
+
+msgid "field.photo_required"
+msgstr "الصورة مطلوبة — التقطها من الكاميرا"
+
+msgid "field.photo_empty"
+msgstr "الصورة فارغة"
+
+msgid "field.photo_too_big"
+msgstr "الصورة أكبر من الحدّ المسموح"
+
+msgid "field.not_image"
+msgstr "الملف ليس صورة صالحة"
+
+msgid "field.station_not_in_plan"
+msgstr "هذه المحطة ليست في خطة يومك"
+
+msgid "field.already_visited"
+msgstr "سُجّلت زيارة لهذه المحطة اليوم"
+
+msgid "field.gps_required"
+msgstr "الموقع مطلوب — فعّل GPS"
+
+msgid "field.unknown_visit"
+msgstr "الزيارة غير معروفة"
+
+msgid "field.visit_closed"
+msgstr "الزيارة مغلقة بالفعل"
+
+msgid "field.territory_name_required"
+msgstr "اسم المنطقة مطلوب"
+
+msgid "field.employee_required"
+msgstr "الموظف مطلوب"
+
+msgid "field.cannot_follow"
+msgstr "لا تملك متابعة هذا الموظف"
+
+msgid "field.unknown_schedule"
+msgstr "جدول غير معروف"
+
+msgid "field.emp_start_required"
+msgstr "الموظف وتاريخ البداية مطلوبان"
+
+msgid "field.bad_days"
+msgstr "صيغة الأيام غير صحيحة"
+
+msgid "field.schedule_past"
+msgstr "يجب أن يكون تاريخ بداية الجدول اليوم أو بعده — الأيام الماضية لا تتغيّر"
+
+msgid "field.not_found"
+msgstr "غير موجودة"
+
+msgid "field.no_photo_access"
+msgstr "لا تملك رؤية هذه الصورة"
+
+msgid "field.file_missing"
+msgstr "الملف مفقود"
+
+msgid "field.admin_only"
+msgstr "هذه الصفحة لمسؤول النظام"
+
+msgid "field.no_territory"
+msgstr "لا منطقة مُسنَدة لهذا المندوب"
+
+msgid "field.name_coords_required"
+msgstr "الاسم والإحداثيات مطلوبة"
+
+msgid "field.coords_out_of_range"
+msgstr "إحداثيات خارج المدى"
+
+msgid "field.emp_stations_required"
+msgstr "الموظف والمحطات مطلوبة"
+
+msgid "field.past_plan"
+msgstr "لا يمكن تغيير خطة يوم مضى"
+
+msgid "field.unknown_employee"
+msgstr "موظف غير معروف"
+
+msgid "field.stopped"
+msgstr "أُوقف"
+
+msgid "field.no_territories"
+msgstr "لا مناطق مرسومة — ارسم منطقة أولًا"
+
+msgid "field.cache_empty"
+msgstr "المخزن فارغ"
+
+msgid "field.choose_bundle"
+msgstr "اختر ملف الحزمة"
+
+msgid "field.tile_bounds_required"
+msgstr "حدود الرقعة مطلوبة"
+
+msgid "field.coords_required"
+msgstr "الإحداثيات مطلوبة"
+
+msgid "field.open_visit_on_end"
+msgstr "لم تسجّل خروجك من «%(station)s» — إذا أنهيت الرحلة الآن ستُحتسب الزيارة بلا خروج."
+
+msgid "field.photo_not_fresh"
+msgstr "الصورة ليست جديدة — التُقطت قبل %(n)s دقيقة. افتح المحطة والتقطها الآن."
+
+msgid "field.checkout_first"
+msgstr "سجّل خروجك من «%(station)s» أولًا"
+
+msgid "field.out_of_station"
+msgstr "أنت خارج نطاق المحطة (تبعد %(dist)s متراً)"
+
+msgid "field.photo_save_failed"
+msgstr "تعذّر حفظ الصورة: %(msg)s"
+
+msgid "field.checked_in"
+msgstr "سُجّل الدخول إلى %(station)s الساعة %(time)s"
+
+msgid "field.min_stay"
+msgstr "أقلّ مدة للوقوف %(n)s دقيقة — بقي %(left)s"
+
+msgid "field.checkout_at_station"
+msgstr "سجّل الخروج وأنت في المحطة — أنت تبعد %(dist)s متراً"
+
+msgid "field.checked_out"
+msgstr "سُجّل الخروج من %(station)s بعد %(n)s دقيقة"
+
+msgid "field.stray_stations"
+msgstr "محطات خارج مناطق هذا المندوب: %(names)s"
+
+msgid "portal.check_in_lbl"
+msgstr "الحضور"
+
+msgid "portal.employee"
+msgstr "موظف"
+
+msgid "portal.days_unit"
+msgstr "يوم"
+
+msgid "portal.app_title"
+msgstr "بوابة الموظف"
+
+msgid "portal.n_moves"
+msgstr "{n} حركات"
+
+msgid "portal.absent_today"
+msgstr "غائب اليوم"
+
+msgid "portal.presence_window"
+msgstr "نافذة بصمة التواجد اليوم: {win}"
+
+msgid "portal.presence_done"
+msgstr "بصمة التواجد مسجَّلة الساعة {time}"
+
+msgid "portal.presence_due"
+msgstr "بصمة التواجد مطلوبة الآن — نافذتها {win}"
+
+msgid "portal.presence_missed"
+msgstr "فاتتك بصمة التواجد ({win}). قدّم «تصحيح بصمة» إن كان لديك عذر."
+
+msgid "portal.self_service"
+msgstr "البوابة الذاتية"
+
+msgid "portal.regular"
+msgstr "نظامي"
+
+msgid "portal.distance_info"
+msgstr "المسافة الحالية: {dist}م (المسموح حتى: {radius}م)"
+
+msgid "portal.punch_recorded_title"
+msgstr "تم تسجيل {type} بنجاح ✅"
+
+msgid "portal.punch_recorded_msg"
+msgstr "تم توثيق بصمتك في تمام الساعة {time}.\nشكراً لالتزامك!"
+
+msgid "portal.punch_recorded_toast"
+msgstr "تم تسجيل {type} بنجاح ({time})"
+
+msgid "portal.check_in_punch"
+msgstr "بصمة الحضور"
+
+msgid "portal.check_out_punch"
+msgstr "بصمة الانصراف"
+
+msgid "portal.the_employee"
+msgstr "الموظف"
+
+msgid "portal.hr_dept"
+msgstr "إدارة الموارد البشرية"
+
+msgid "portal.preview_only"
+msgstr "استعراض فقط."
+
+msgid "portal.preview_showing"
+msgstr "حسابك غير مرتبط بموظف، فتُعرض لك بوابة"
+
+msgid "portal.preview_not_yours"
+msgstr "بياناتها ليست بياناتك، ولا يُسجَّل باسمك شيء."
+
+msgid "portal.preview_link_hint"
+msgstr "اربط حسابك بموظف من «المستخدمون» لترى بوابتك أنت."
+
+msgid "portal.today"
+msgstr "اليوم"
+
+msgid "portal.notifications"
+msgstr "الإشعارات"
+
+msgid "portal.my_account"
+msgstr "حسابي"
+
+msgid "portal.mark_all"
+msgstr "علّم الكل"
+
+msgid "portal.work_status_now"
+msgstr "حالة الدوام الآن"
+
+msgid "portal.time_now"
+msgstr "الوقت الآن"
+
+msgid "portal.presence_lbl"
+msgstr "التواجد"
+
+msgid "portal.moves_today"
+msgstr "حركات مسجّلة اليوم"
+
+msgid "portal.punch_now"
+msgstr "سجّل البصمة الآن"
+
+msgid "portal.my_services"
+msgstr "خدماتي"
+
+msgid "portal.request_leave"
+msgstr "طلب إجازة"
+
+msgid "portal.permission"
+msgstr "استئذان"
+
+msgid "portal.punch"
+msgstr "البصمة"
+
+msgid "portal.todays_trip"
+msgstr "رحلة اليوم"
+
+msgid "portal.attendance_log"
+msgstr "سجل الحضور"
+
+msgid "portal.my_leaves"
+msgstr "إجازاتي"
+
+msgid "portal.my_team"
+msgstr "فريقي"
+
+msgid "portal.leave_balance_to_date"
+msgstr "رصيد الإجازات — حتى اليوم"
+
+msgid "portal.outstanding_loans"
+msgstr "رصيد السلف القائم"
+
+msgid "portal.latest_requests"
+msgstr "آخر الطلبات"
+
+msgid "portal.loading_requests"
+msgstr "جاري تحميل الطلبات..."
+
+msgid "portal.you_are_field_rep"
+msgstr "أنت مندوب ميداني"
+
+msgid "portal.field_rep_note"
+msgstr "حضورك يُسجَّل من زيارات محطاتك في «رحلة اليوم»، لا من بصمة المكتب."
+
+msgid "portal.self_punch_disabled"
+msgstr "البصمة الذاتية غير مفعّلة"
+
+msgid "portal.self_punch_disabled_desc"
+msgstr "تسجيل الحضور والانصراف عبر الهاتف غير مفعّل وفق السياسة المعتمدة لشركتكم. يرجى تسجيل البصمة عبر أجهزة البصمة المعتمدة في مقر العمل."
+
+msgid "portal.contact_hr"
+msgstr "يرجى مراجعة إدارة الموارد البشرية"
+
+msgid "portal.official_time"
+msgstr "التوقيت الرسمي المعتمد"
+
+msgid "portal.gps_checking"
+msgstr "جاري فحص الموقع الجغرافي (GPS)..."
+
+msgid "portal.gps_wait"
+msgstr "يرجى الانتظار لحساب المسافة بدقة"
+
+msgid "portal.refresh_coords"
+msgstr "تحديث الإحداثيات"
+
+msgid "portal.do_check_in"
+msgstr "تسجيل الحضور"
+
+msgid "portal.tap_to_punch"
+msgstr "انقر للبصمة"
+
+msgid "portal.official_punch_note"
+msgstr "بصمة رسمية موثقة بنظام الحماية الجغرافية GPS ومسجلة بالسيرفر"
+
+msgid "portal.todays_punches"
+msgstr "حركات البصمة المسجلة اليوم"
+
+msgid "portal.no_punches_today"
+msgstr "لا توجد حركات بصمة مسجلة لهذا اليوم حتى الآن"
+
+msgid "portal.direct_team_mgmt"
+msgstr "إدارة الفريق المباشر"
+
+msgid "portal.manager_board"
+msgstr "لوحة المدير المباشر"
+
+msgid "portal.direct_manager_badge"
+msgstr "مدير مباشر"
+
+msgid "portal.team_total"
+msgstr "إجمالي الفريق"
+
+msgid "portal.present_today"
+msgstr "حاضر اليوم"
+
+msgid "portal.pending_requests"
+msgstr "طلبات معلقة"
+
+msgid "portal.awaiting_your_approval"
+msgstr "طلبات تنتظر اعتمادك"
+
+msgid "portal.checking_requests"
+msgstr "جاري فحص الطلبات..."
+
+msgid "portal.team_attendance_today"
+msgstr "حالة حضور أفراد الفريق اليوم"
+
+msgid "portal.loading_team"
+msgstr "جاري تحميل الفريق..."
+
+msgid "portal.attendance_history"
+msgstr "سجل الحضور والانصراف"
+
+msgid "portal.this_month"
+msgstr "هذا الشهر"
+
+msgid "portal.loading_log"
+msgstr "جاري تحميل السجل..."
+
+msgid "portal.annual_leave_balance"
+msgstr "رصيد الإجازات السنوية"
+
+msgid "portal.days_remaining"
+msgstr "يوم متبقي"
+
+msgid "portal.new_request"
+msgstr "طلب جديد"
+
+msgid "portal.taken"
+msgstr "المستهلك"
+
+msgid "portal.all_requests_history"
+msgstr "تاريخ جميع الطلبات"
+
+msgid "portal.employee_no"
+msgstr "رقم الموظف:"
+
+msgid "portal.job_financial_data"
+msgstr "البيانات الوظيفية والمالية"
+
+msgid "portal.per_contract"
+msgstr "المعتمد في العقد"
+
+msgid "portal.approver"
+msgstr "مسؤول الاعتماد"
+
+msgid "portal.service_start"
+msgstr "بداية الخدمة"
+
+msgid "portal.install_on_phone"
+msgstr "ثبّت التطبيق على هاتفك"
+
+msgid "portal.install_desc"
+msgstr "يفتح من الشاشة الرئيسيّة كتطبيق، بلا متصفّح"
+
+msgid "portal.install_title"
+msgstr "ثبّت تطبيق بوابة الموظف"
+
+msgid "portal.install_lede"
+msgstr "بصمتك وإجازاتك وقسيمة راتبك من الشاشة الرئيسيّة — يفتح كتطبيق، أسرع، وبلا شريط متصفّح."
+
+msgid "portal.install_now"
+msgstr "تثبيت الآن"
+
+msgid "portal.ios_tap_button"
+msgstr "اضغط زرّ"
+
+msgid "portal.share"
+msgstr "المشاركة"
+
+msgid "portal.bottom_of_screen"
+msgstr "أسفل الشاشة"
+
+msgid "portal.choose"
+msgstr "اختر"
+
+msgid "portal.add_to_home"
+msgstr "«إضافة إلى الشاشة الرئيسيّة»"
+
+msgid "portal.tap"
+msgstr "اضغط"
+
+msgid "portal.add_q"
+msgstr "«إضافة»"
+
+msgid "portal.icon_on_screen"
+msgstr "— وتجد الأيقونة على شاشتك"
+
+msgid "portal.open_browser_menu"
+msgstr "افتح قائمة المتصفّح"
+
+msgid "portal.top_of_screen"
+msgstr "أعلى الشاشة"
+
+msgid "portal.install_app_q"
+msgstr "«تثبيت التطبيق»"
+
+msgid "portal.or"
+msgstr "أو"
+
+msgid "portal.install_q"
+msgstr "«تثبيت»"
+
+msgid "portal.later"
+msgstr "لاحقًا"
+
+msgid "portal.new_leave_title"
+msgstr "تقديم طلب إجازة جديدة 🏖️"
+
+msgid "portal.reason_optional"
+msgstr "السبب / ملاحظات (اختياري)"
+
+msgid "portal.leave_reason_ph"
+msgstr "اكتب سبب طلب الإجازة..."
+
+msgid "portal.excuse_title"
+msgstr "طلب استئذان / مهمة عمل ⏱️"
+
+msgid "portal.request_type"
+msgstr "نوع الطلب"
+
+msgid "portal.excuse_mission"
+msgstr "مهمة عمل خارجية"
+
+msgid "portal.excuse_personal"
+msgstr "استئذان شخصي"
+
+msgid "portal.excuse_reason_ph"
+msgstr "يرجى توضيح سبب الاستئذان..."
+
+msgid "portal.done_ok"
+msgstr "تم بنجاح"
+
+msgid "portal.msg_details"
+msgstr "تفاصيل الرسالة..."
+
+msgid "portal.trip"
+msgstr "الرحلة"
+
+msgid "portal.team"
+msgstr "الفريق"
+
+msgid "portal.self_punch"
+msgstr "البصمة الذاتية"
+
+msgid "portal.work_team"
+msgstr "فريق العمل"
+
+msgid "portal.good_morning"
+msgstr "صباح الخير"
+
+msgid "portal.good_evening"
+msgstr "مساء الخير"
+
+msgid "portal.portal"
+msgstr "البوابة"
+
+msgid "portal.loading2"
+msgstr "جارٍ التحميل…"
+
+msgid "portal.no_notifications"
+msgstr "لا إشعارات"
+
+msgid "portal.notifications_failed"
+msgstr "تعذّر تحميل الإشعارات"
+
+msgid "portal.not_checked_in_yet"
+msgstr "لم يسجل بعد"
+
+msgid "portal.no_recent_leaves"
+msgstr "لا توجد طلبات إجازة مسجلة مؤخراً"
+
+msgid "portal.st_pending"
+msgstr "قيد المراجعة ⏳"
+
+msgid "portal.st_approved"
+msgstr "معتمد ✅"
+
+msgid "portal.st_rejected"
+msgstr "مرفوض ❌"
+
+msgid "portal.no_days_in_cycle"
+msgstr "لا توجد أيام في هذه الدورة"
+
+msgid "portal.log_failed"
+msgstr "تعذر تحميل السجل"
+
+msgid "portal.no_subordinates"
+msgstr "لا يوجد موظفون تابعون لك حالياً"
+
+msgid "portal.approve"
+msgstr "موافقة"
+
+msgid "portal.no_pending_approvals"
+msgstr "لا توجد طلبات معلقة تنتظر الاعتماد حالياً 🎉"
+
+msgid "portal.request_approval"
+msgstr "اعتماد الطلب"
+
+msgid "portal.action_failed"
+msgstr "تعذر اتخاذ الإجراء"
+
+msgid "portal.action_failed_desc"
+msgstr "تعذر اتخاذ الإجراء المطلوب"
+
+msgid "portal.conn_error"
+msgstr "خطأ بالاتصال"
+
+msgid "portal.conn_error_desc"
+msgstr "حدث خطأ في الاتصال، يرجى المحاولة لاحقاً"
+
+msgid "portal.sending"
+msgstr "جاري الإرسال..."
+
+msgid "portal.request_submitted"
+msgstr "تم تقديم الطلب بنجاح"
+
+msgid "portal.request_failed"
+msgstr "تعذر تقديم الطلب"
+
+msgid "portal.leave_submit_error"
+msgstr "حدث خطأ أثناء تقديم طلب الإجازة"
+
+msgid "portal.request_send_failed"
+msgstr "تعذر إرسال الطلب، يرجى التحقق من الشبكة والمحاولة لاحقاً"
+
+msgid "portal.excuse_ok"
+msgstr "تم تسجيل الاستئذان بنجاح"
+
+msgid "portal.excuse_error"
+msgstr "حدث خطأ أثناء تسجيل الاستئذان"
+
+msgid "portal.excuse_send_failed"
+msgstr "تعذر إرسال طلب الاستئذان، يرجى المحاولة لاحقاً"
+
+msgid "portal.presence_sub"
+msgstr "إثبات التواجد أثناء الدوام"
+
+msgid "portal.do_check_out"
+msgstr "تسجيل الانصراف"
+
+msgid "portal.end_of_day"
+msgstr "نهاية الدوام اليومي"
+
+msgid "portal.start_of_day"
+msgstr "بدء الدوام اليومي"
+
+msgid "portal.recorded"
+msgstr "مسجلة"
+
+msgid "portal.punch_ready"
+msgstr "نظام البصمة جاهز للتسجيل"
+
+msgid "portal.punch_ready_desc"
+msgstr "يمكنك النقر على زر البصمة للتسجيل مباشرة"
+
+msgid "portal.geo_unsupported_browser"
+msgstr "الموقع غير مدعوم في المتصفح"
+
+msgid "portal.geo_unsupported_desc"
+msgstr "متصفحك لا يدعم نظام الـ GPS أو الموقع محظور"
+
+msgid "portal.geo_allow_distance"
+msgstr "يرجى السماح بالوصول للموقع لحساب المسافة بدقة"
+
+msgid "portal.in_range"
+msgstr "أنت الآن داخل نطاق العمل المعتمد ✅"
+
+msgid "portal.out_range"
+msgstr "أنت خارج نطاق مقر العمل 📍"
+
+msgid "portal.geo_failed"
+msgstr "تعذر الحصول على إحداثيات الموقع"
+
+msgid "portal.geo_denied"
+msgstr "تم رفض الإذن بالوصول للموقع. يرجى تفعيله من إعدادات المتصفح."
+
+msgid "portal.geo_no_signal"
+msgstr "تعذر التقاط إشارة GPS. تأكد من فتح الموقع في الهاتف."
+
+msgid "portal.geo_timeout_refresh"
+msgstr "استغرق تحديد الموقع وقتاً طويلاً. اضغط زر التحديث."
+
+msgid "portal.geo_locate_failed"
+msgstr "تعذر تحديد الموقع"
+
+msgid "portal.verifying"
+msgstr "جاري التحقق والتوثيق..."
+
+msgid "portal.punch_failed"
+msgstr "تعذر تسجيل البصمة"
+
+msgid "portal.punch_error"
+msgstr "حدث خطأ أثناء معالجة البصمة"
+
+msgid "portal.punch_server_failed"
+msgstr "تعذر الاتصال بالسيرفر لتسجيل البصمة، يرجى المحاولة لاحقاً"
+
+msgid "portal.self_punch_off"
+msgstr "البصمة الذاتية معطلة"
+
+msgid "portal.self_punch_off_desc"
+msgstr "تسجيل البصمة الذاتية غير مفعّل وفق سياسة الشركة حالياً."
+
+msgid "portal.geo_unsupported"
+msgstr "الموقع غير مدعوم"
+
+msgid "portal.geo_unsupported_desc2"
+msgstr "متصفحك لا يدعم نظام تحديد الموقع GPS."
+
+msgid "portal.gps_live_check"
+msgstr "جاري التحقق اللحظي من موقعك (GPS)..."
+
+msgid "portal.geo_allow_punch"
+msgstr "يرجى السماح للمتصفح بالوصول لموقعك الجغرافي لتسجيل البصمة اللحظية."
+
+msgid "portal.geo_denied2"
+msgstr "تم رفض إذن الوصول للموقع. يرجى تفعيله من إعدادات المتصفح."
+
+msgid "portal.geo_timeout_retry"
+msgstr "استغرق تحديد الموقع وقتاً طويلاً. يرجى إعادة المحاولة."
+
+msgid "portal.geo_required"
+msgstr "الموقع الجغرافي مطلوب"
+
+msgid "portal.recording_punch"
+msgstr "جاري توثيق البصمة..."
+
+msgid "portal.installed_desc"
+msgstr "تجد «بوابة الموظف» على شاشتك الرئيسيّة."
+
+msgid "portal.installed"
+msgstr "تمّ التثبيت"
+
+msgid "trip.keep_open_1"
+msgstr "أبقِ هذه الشاشة مفتوحة أثناء الرحلة. المتصفح يتوقّف عن قراءة الموقع حين تُقفل الشاشة، وما ينقطع يظهر لمديرك"
+
+msgid "trip.keep_open_gap"
+msgstr "فجوةً معلَّمة"
+
+msgid "trip.keep_open_2"
+msgstr "في خط السير."
+
+msgid "trip.location_off_desc"
+msgstr "لا تُسجَّل الرحلة بدون إذن الموقع — افتح إعدادات المتصفّح واسمح لهذا الموقع بالوصول إلى موقعك، ثم ارجع إلى الصفحة."
+
+msgid "trip.location_read_failed"
+msgstr "تعذّرت قراءة الموقع: "
+
+msgid "trip.camera_failed"
+msgstr "تعذّر فتح الكاميرا: "
+
+msgid "trip.min_stay"
+msgstr "أقلّ مدة للوقوف {n} دقيقة — بقي {left}"
+
+msgid "trip.photo_in"
+msgstr "صورة الدخول — "
+
+msgid "trip.photo_out"
+msgstr "صورة الخروج — "
+
+msgid "trip.stay_n_min"
+msgstr "وقوف {n} دقيقة"
+
+msgid "trip.end_anyway"
+msgstr "هل تريد إنهاء الرحلة على أي حال؟"
+
+msgid "trip.not_visited"
+msgstr "لم تُزَر: "
+
+msgid "trip.not_started"
+msgstr "لم تبدأ بعد"
+
+msgid "trip.stations_done"
+msgstr "محطة مُنجزة"
+
+msgid "trip.in_plan"
+msgstr "في الخطة"
+
+msgid "trip.track_points"
+msgstr "نقطة مسار"
+
+msgid "trip.location_off"
+msgstr "الموقع مغلق."
+
+msgid "trip.start"
+msgstr "ابدأ الرحلة"
+
+msgid "trip.end"
+msgstr "أنهِ الرحلة"
+
+msgid "trip.todays_stations"
+msgstr "محطات اليوم"
+
+msgid "trip.take_photo_at_station"
+msgstr "التقط الصورة من مكان المحطة"
+
+msgid "trip.capture"
+msgstr "التقاط"
+
+msgid "trip.paused_location_off"
+msgstr "الرحلة متوقّفة — الموقع مغلق"
+
+msgid "trip.no_geolocation"
+msgstr "هذا الجهاز لا يدعم تحديد الموقع"
+
+msgid "trip.capture_cancelled"
+msgstr "أُلغي الالتقاط"
+
+msgid "trip.no_location_service"
+msgstr "لا خدمة موقع"
+
+msgid "trip.location_blocked"
+msgstr "الموقع مغلق — اسمح بالوصول إلى الموقع من إعدادات المتصفّح"
+
+msgid "trip.locate_failed"
+msgstr "تعذّر تحديد موقعك — اقترب من باب المحل أو من نافذة وحاول مرة أخرى"
+
+msgid "trip.step_failed"
+msgstr "تعذّر إتمام الخطوة"
+
+msgid "trip.no_stations"
+msgstr "لا محطات مسنَدة لك اليوم."
+
+msgid "trip.no_checkout"
+msgstr "بلا خروج"
+
+msgid "trip.resumed"
+msgstr "الرحلة مستأنَفة"
+
+msgid "trip.running"
+msgstr "الرحلة جارية"
+
+msgid "trip.started"
+msgstr "الرحلة بدأت — أبقِ الشاشة مفتوحة"
+
+msgid "trip.offline_retry"
+msgstr "لا يوجد اتصال — حاول مرة أخرى"
+
+msgid "trip.end_failed"
+msgstr "تعذّر إنهاء الرحلة"
+
+msgid "trip.ended"
+msgstr "انتهت الرحلة"
+
+msgid "trip.offline_still_running"
+msgstr "لا يوجد اتصال — الرحلة ما زالت جارية، حاول مرة أخرى"
+
+msgid "portal.st_present"
+msgstr "حاضر"
+
+msgid "portal.st_partial"
+msgstr "بصمة ناقصة"
+
+msgid "portal.st_absent"
+msgstr "غياب"
+
+msgid "portal.st_weekly_off"
+msgstr "راحة أسبوعية"
+
+msgid "portal.st_holiday"
+msgstr "عطلة رسمية"
+
+msgid "portal.st_leave_sick"
+msgstr "إجازة مرضية"
+
+msgid "portal.st_leave_paid"
+msgstr "إجازة مدفوعة"
+
+msgid "portal.st_leave_unpaid"
+msgstr "إجازة بدون راتب"
+
+msgid "portal.st_excused"
+msgstr "عذر"
+
+msgid "portal.st_not_hired"
+msgstr "قبل التعيين"
+
+msgid "portal.st_ended"
+msgstr "بعد نهاية الخدمة"

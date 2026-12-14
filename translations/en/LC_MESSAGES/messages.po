@@ -10329,3 +10329,927 @@ msgstr "Leave requests submitted this month"
 
 #~ msgid "header.payroll_generation"
 #~ msgstr "Payroll Generation"
+
+msgid "portal.payslip_withdrawn"
+msgstr "This month's payslip was withdrawn for revision — the revised version will appear here once approved."
+
+msgid "portal.payslip_approved_pending"
+msgstr "This month's payroll is approved — your payslip will appear here once published."
+
+msgid "portal.payslip_not_approved"
+msgstr "This month's payroll is not approved yet — your payslip will appear here after approval."
+
+msgid "portal.no_linked_employee"
+msgstr "No linked employee account"
+
+msgid "portal.no_employee"
+msgstr "No employee"
+
+msgid "portal.late_n_min"
+msgstr "Late %(n)s min"
+
+msgid "portal.early_leave_n_min"
+msgstr "Left early %(n)s min"
+
+msgid "portal.employee_account_unset"
+msgstr "Employee account not set"
+
+msgid "portal.fill_required"
+msgstr "Please fill in all required fields"
+
+msgid "portal.bad_date_format"
+msgstr "Invalid date format (expected YYYY-MM-DD)"
+
+msgid "portal.end_before_start"
+msgstr "End date is before start date"
+
+msgid "portal.leave_type_not_found"
+msgstr "Leave type not found"
+
+msgid "portal.leave_overlap"
+msgstr "An existing request overlaps this period (%(start)s — %(end)s)"
+
+msgid "portal.leave_submitted"
+msgstr "Leave request submitted successfully and is pending approval."
+
+msgid "portal.excuse_submitted"
+msgstr "Permission/mission request recorded successfully."
+
+msgid "portal.excuse_exists"
+msgstr "A permission is already recorded for this date"
+
+msgid "portal.err_x"
+msgstr "Error: %(msg)s"
+
+msgid "portal.general_dept"
+msgstr "General"
+
+msgid "portal.bad_action_data"
+msgstr "Invalid action data"
+
+msgid "portal.cannot_approve_unlinked"
+msgstr "Your account is not linked to an employee, so you cannot approve requests"
+
+msgid "portal.no_manager_admin_approves"
+msgstr "No manager is assigned to this employee — approval is up to the system administrator"
+
+msgid "portal.no_approve_permission"
+msgstr "You are not allowed to approve this request"
+
+msgid "portal.req_approved"
+msgstr "Request approved successfully ✅"
+
+msgid "portal.req_rejected"
+msgstr "Request rejected ❌"
+
+msgid "portal.mobile_punch_disabled"
+msgstr "Self check-in from mobile is disabled by company policy. Please use the office fingerprint device."
+
+msgid "portal.wifi_required"
+msgstr "You must be connected to the branch's approved Wi-Fi network to punch (current IP address: %(ip)s)."
+
+msgid "portal.gps_permission"
+msgstr "Please allow access to your location (GPS) to verify you are at the workplace."
+
+msgid "portal.gps_stale"
+msgstr "Location data is stale or was cached. Please tap to punch live now."
+
+msgid "portal.hq"
+msgstr "Head office"
+
+msgid "portal.out_of_range"
+msgstr "You are outside the allowed area of the workplace%(target)s (distance: %(dist)s m)."
+
+msgid "portal.punch_cooldown"
+msgstr "A punch was recorded a moment ago. Please wait %(n)s minutes before punching again."
+
+msgid "portal.check_out_lbl"
+msgstr "Check-out"
+
+msgid "portal.punch_ok"
+msgstr "%(label)s recorded successfully at %(time)s 🎯%(branch)s"
+
+msgid "field.module_disabled"
+msgstr "The field reps module is not enabled on this system"
+
+msgid "field.not_linked"
+msgstr "Your account is not linked to an employee"
+
+msgid "field.unknown_trip"
+msgstr "Unknown trip"
+
+msgid "field.trip_ended"
+msgstr "The trip has ended"
+
+msgid "field.trip_stale"
+msgstr "This is a previous day's trip — start today's trip"
+
+msgid "field.bad_step"
+msgstr "Invalid step type"
+
+msgid "field.unknown_station"
+msgstr "Unknown station"
+
+msgid "field.photo_required"
+msgstr "A photo is required — take it with the camera"
+
+msgid "field.photo_empty"
+msgstr "The photo is empty"
+
+msgid "field.photo_too_big"
+msgstr "The photo exceeds the allowed size"
+
+msgid "field.not_image"
+msgstr "The file is not a valid image"
+
+msgid "field.station_not_in_plan"
+msgstr "This station is not in today's plan"
+
+msgid "field.already_visited"
+msgstr "A visit to this station was already recorded today"
+
+msgid "field.gps_required"
+msgstr "Location is required — turn on GPS"
+
+msgid "field.unknown_visit"
+msgstr "Unknown visit"
+
+msgid "field.visit_closed"
+msgstr "The visit is already closed"
+
+msgid "field.territory_name_required"
+msgstr "Territory name is required"
+
+msgid "field.employee_required"
+msgstr "Employee is required"
+
+msgid "field.cannot_follow"
+msgstr "You are not allowed to follow this employee"
+
+msgid "field.unknown_schedule"
+msgstr "Unknown schedule"
+
+msgid "field.emp_start_required"
+msgstr "Employee and start date are required"
+
+msgid "field.bad_days"
+msgstr "Invalid days format"
+
+msgid "field.schedule_past"
+msgstr "The schedule start date must be today or later — past days cannot change"
+
+msgid "field.not_found"
+msgstr "Not found"
+
+msgid "field.no_photo_access"
+msgstr "You are not allowed to view this photo"
+
+msgid "field.file_missing"
+msgstr "The file is missing"
+
+msgid "field.admin_only"
+msgstr "This page is for the system administrator"
+
+msgid "field.no_territory"
+msgstr "No territory is assigned to this rep"
+
+msgid "field.name_coords_required"
+msgstr "Name and coordinates are required"
+
+msgid "field.coords_out_of_range"
+msgstr "Coordinates out of range"
+
+msgid "field.emp_stations_required"
+msgstr "Employee and stations are required"
+
+msgid "field.past_plan"
+msgstr "A past day's plan cannot be changed"
+
+msgid "field.unknown_employee"
+msgstr "Unknown employee"
+
+msgid "field.stopped"
+msgstr "Stopped"
+
+msgid "field.no_territories"
+msgstr "No territories drawn — draw a territory first"
+
+msgid "field.cache_empty"
+msgstr "The cache is empty"
+
+msgid "field.choose_bundle"
+msgstr "Choose the bundle file"
+
+msgid "field.tile_bounds_required"
+msgstr "Tile bounds are required"
+
+msgid "field.coords_required"
+msgstr "Coordinates are required"
+
+msgid "field.open_visit_on_end"
+msgstr "You have not checked out of “%(station)s” — if you end the trip now, the visit will count without a check-out."
+
+msgid "field.photo_not_fresh"
+msgstr "The photo is not fresh — it was taken %(n)s minutes ago. Open the station and take it now."
+
+msgid "field.checkout_first"
+msgstr "Check out of “%(station)s” first"
+
+msgid "field.out_of_station"
+msgstr "You are outside the station range (%(dist)s m away)"
+
+msgid "field.photo_save_failed"
+msgstr "Could not save the photo: %(msg)s"
+
+msgid "field.checked_in"
+msgstr "Checked in to %(station)s at %(time)s"
+
+msgid "field.min_stay"
+msgstr "Minimum stay is %(n)s minutes — %(left)s left"
+
+msgid "field.checkout_at_station"
+msgstr "Check out while at the station — you are %(dist)s m away"
+
+msgid "field.checked_out"
+msgstr "Checked out of %(station)s after %(n)s minutes"
+
+msgid "field.stray_stations"
+msgstr "Stations outside this rep's territories: %(names)s"
+
+msgid "portal.check_in_lbl"
+msgstr "Check-in"
+
+msgid "portal.employee"
+msgstr "Employee"
+
+msgid "portal.days_unit"
+msgstr "days"
+
+msgid "portal.app_title"
+msgstr "Employee Portal"
+
+msgid "portal.n_moves"
+msgstr "{n} punches"
+
+msgid "portal.absent_today"
+msgstr "Absent today"
+
+msgid "portal.presence_window"
+msgstr "Today's presence punch window: {win}"
+
+msgid "portal.presence_done"
+msgstr "Presence punch recorded at {time}"
+
+msgid "portal.presence_due"
+msgstr "Presence punch required now — window {win}"
+
+msgid "portal.presence_missed"
+msgstr "You missed the presence punch ({win}). Submit a “Punch correction” if you have an excuse."
+
+msgid "portal.self_service"
+msgstr "Self-service portal"
+
+msgid "portal.regular"
+msgstr "Regular"
+
+msgid "portal.distance_info"
+msgstr "Current distance: {dist} m (allowed up to: {radius} m)"
+
+msgid "portal.punch_recorded_title"
+msgstr "{type} recorded successfully ✅"
+
+msgid "portal.punch_recorded_msg"
+msgstr "Your punch was recorded at {time}.\nThank you for your commitment!"
+
+msgid "portal.punch_recorded_toast"
+msgstr "{type} recorded successfully ({time})"
+
+msgid "portal.check_in_punch"
+msgstr "Check-in punch"
+
+msgid "portal.check_out_punch"
+msgstr "Check-out punch"
+
+msgid "portal.the_employee"
+msgstr "The employee"
+
+msgid "portal.hr_dept"
+msgstr "Human Resources"
+
+msgid "portal.preview_only"
+msgstr "Preview only."
+
+msgid "portal.preview_showing"
+msgstr "Your account isn't linked to an employee, so you are viewing the portal of"
+
+msgid "portal.preview_not_yours"
+msgstr "Its data is not yours, and nothing is recorded in your name."
+
+msgid "portal.preview_link_hint"
+msgstr "Link your account to an employee under “Users” to see your own portal."
+
+msgid "portal.today"
+msgstr "Today"
+
+msgid "portal.notifications"
+msgstr "Notifications"
+
+msgid "portal.my_account"
+msgstr "My account"
+
+msgid "portal.mark_all"
+msgstr "Mark all"
+
+msgid "portal.work_status_now"
+msgstr "Work status now"
+
+msgid "portal.time_now"
+msgstr "Time now"
+
+msgid "portal.presence_lbl"
+msgstr "Presence"
+
+msgid "portal.moves_today"
+msgstr "punches recorded today"
+
+msgid "portal.punch_now"
+msgstr "Punch now"
+
+msgid "portal.my_services"
+msgstr "My services"
+
+msgid "portal.request_leave"
+msgstr "Request leave"
+
+msgid "portal.permission"
+msgstr "Permission"
+
+msgid "portal.punch"
+msgstr "Punch"
+
+msgid "portal.todays_trip"
+msgstr "Today's trip"
+
+msgid "portal.attendance_log"
+msgstr "Attendance log"
+
+msgid "portal.my_leaves"
+msgstr "My leaves"
+
+msgid "portal.my_team"
+msgstr "My team"
+
+msgid "portal.leave_balance_to_date"
+msgstr "Leave balance — to date"
+
+msgid "portal.outstanding_loans"
+msgstr "Outstanding loans"
+
+msgid "portal.latest_requests"
+msgstr "Latest requests"
+
+msgid "portal.loading_requests"
+msgstr "Loading requests..."
+
+msgid "portal.you_are_field_rep"
+msgstr "You are a field rep"
+
+msgid "portal.field_rep_note"
+msgstr "Your attendance is recorded from your station visits in “Today's trip”, not from the office punch."
+
+msgid "portal.self_punch_disabled"
+msgstr "Self punch is not enabled"
+
+msgid "portal.self_punch_disabled_desc"
+msgstr "Check-in and check-out by phone is not enabled under your company's policy. Please punch using the approved fingerprint devices at the workplace."
+
+msgid "portal.contact_hr"
+msgstr "Please contact Human Resources"
+
+msgid "portal.official_time"
+msgstr "Official time"
+
+msgid "portal.gps_checking"
+msgstr "Checking your location (GPS)..."
+
+msgid "portal.gps_wait"
+msgstr "Please wait while the distance is calculated precisely"
+
+msgid "portal.refresh_coords"
+msgstr "Refresh coordinates"
+
+msgid "portal.do_check_in"
+msgstr "Check in"
+
+msgid "portal.tap_to_punch"
+msgstr "Tap to punch"
+
+msgid "portal.official_punch_note"
+msgstr "Official punch verified by GPS geofencing and recorded on the server"
+
+msgid "portal.todays_punches"
+msgstr "Today's recorded punches"
+
+msgid "portal.no_punches_today"
+msgstr "No punches recorded for today yet"
+
+msgid "portal.direct_team_mgmt"
+msgstr "Direct team management"
+
+msgid "portal.manager_board"
+msgstr "Manager's dashboard"
+
+msgid "portal.direct_manager_badge"
+msgstr "Direct manager"
+
+msgid "portal.team_total"
+msgstr "Team total"
+
+msgid "portal.present_today"
+msgstr "Present today"
+
+msgid "portal.pending_requests"
+msgstr "Pending requests"
+
+msgid "portal.awaiting_your_approval"
+msgstr "Requests awaiting your approval"
+
+msgid "portal.checking_requests"
+msgstr "Checking requests..."
+
+msgid "portal.team_attendance_today"
+msgstr "Team members' attendance today"
+
+msgid "portal.loading_team"
+msgstr "Loading team..."
+
+msgid "portal.attendance_history"
+msgstr "Attendance history"
+
+msgid "portal.this_month"
+msgstr "This month"
+
+msgid "portal.loading_log"
+msgstr "Loading log..."
+
+msgid "portal.annual_leave_balance"
+msgstr "Annual leave balance"
+
+msgid "portal.days_remaining"
+msgstr "days remaining"
+
+msgid "portal.new_request"
+msgstr "New request"
+
+msgid "portal.taken"
+msgstr "Taken"
+
+msgid "portal.all_requests_history"
+msgstr "All requests history"
+
+msgid "portal.employee_no"
+msgstr "Employee no.:"
+
+msgid "portal.job_financial_data"
+msgstr "Job & financial details"
+
+msgid "portal.per_contract"
+msgstr "As per contract"
+
+msgid "portal.approver"
+msgstr "Approver"
+
+msgid "portal.service_start"
+msgstr "Start of service"
+
+msgid "portal.install_on_phone"
+msgstr "Install the app on your phone"
+
+msgid "portal.install_desc"
+msgstr "Opens from your home screen like an app, without a browser"
+
+msgid "portal.install_title"
+msgstr "Install the Employee Portal app"
+
+msgid "portal.install_lede"
+msgstr "Your punches, leaves and payslip from the home screen — opens as an app, faster, with no browser bar."
+
+msgid "portal.install_now"
+msgstr "Install now"
+
+msgid "portal.ios_tap_button"
+msgstr "Tap the"
+
+msgid "portal.share"
+msgstr "Share"
+
+msgid "portal.bottom_of_screen"
+msgstr "button at the bottom of the screen"
+
+msgid "portal.choose"
+msgstr "Choose"
+
+msgid "portal.add_to_home"
+msgstr "“Add to Home Screen”"
+
+msgid "portal.tap"
+msgstr "Tap"
+
+msgid "portal.add_q"
+msgstr "“Add”"
+
+msgid "portal.icon_on_screen"
+msgstr "— and the icon will be on your screen"
+
+msgid "portal.open_browser_menu"
+msgstr "Open the browser menu"
+
+msgid "portal.top_of_screen"
+msgstr "at the top of the screen"
+
+msgid "portal.install_app_q"
+msgstr "“Install app”"
+
+msgid "portal.or"
+msgstr "or"
+
+msgid "portal.install_q"
+msgstr "“Install”"
+
+msgid "portal.later"
+msgstr "Later"
+
+msgid "portal.new_leave_title"
+msgstr "Submit a new leave request 🏖️"
+
+msgid "portal.reason_optional"
+msgstr "Reason / notes (optional)"
+
+msgid "portal.leave_reason_ph"
+msgstr "Write the reason for your leave..."
+
+msgid "portal.excuse_title"
+msgstr "Permission / work mission request ⏱️"
+
+msgid "portal.request_type"
+msgstr "Request type"
+
+msgid "portal.excuse_mission"
+msgstr "External work mission"
+
+msgid "portal.excuse_personal"
+msgstr "Personal permission"
+
+msgid "portal.excuse_reason_ph"
+msgstr "Please explain the reason for the permission..."
+
+msgid "portal.done_ok"
+msgstr "Done successfully"
+
+msgid "portal.msg_details"
+msgstr "Message details..."
+
+msgid "portal.trip"
+msgstr "Trip"
+
+msgid "portal.team"
+msgstr "Team"
+
+msgid "portal.self_punch"
+msgstr "Self punch"
+
+msgid "portal.work_team"
+msgstr "Work team"
+
+msgid "portal.good_morning"
+msgstr "Good morning"
+
+msgid "portal.good_evening"
+msgstr "Good evening"
+
+msgid "portal.portal"
+msgstr "Portal"
+
+msgid "portal.loading2"
+msgstr "Loading…"
+
+msgid "portal.no_notifications"
+msgstr "No notifications"
+
+msgid "portal.notifications_failed"
+msgstr "Could not load notifications"
+
+msgid "portal.not_checked_in_yet"
+msgstr "Not checked in yet"
+
+msgid "portal.no_recent_leaves"
+msgstr "No recent leave requests"
+
+msgid "portal.st_pending"
+msgstr "Under review ⏳"
+
+msgid "portal.st_approved"
+msgstr "Approved ✅"
+
+msgid "portal.st_rejected"
+msgstr "Rejected ❌"
+
+msgid "portal.no_days_in_cycle"
+msgstr "No days in this cycle"
+
+msgid "portal.log_failed"
+msgstr "Could not load the log"
+
+msgid "portal.no_subordinates"
+msgstr "You have no direct reports at the moment"
+
+msgid "portal.approve"
+msgstr "Approve"
+
+msgid "portal.no_pending_approvals"
+msgstr "No pending requests awaiting approval 🎉"
+
+msgid "portal.request_approval"
+msgstr "Request approval"
+
+msgid "portal.action_failed"
+msgstr "Action failed"
+
+msgid "portal.action_failed_desc"
+msgstr "Could not perform the requested action"
+
+msgid "portal.conn_error"
+msgstr "Connection error"
+
+msgid "portal.conn_error_desc"
+msgstr "A connection error occurred, please try again later"
+
+msgid "portal.sending"
+msgstr "Sending..."
+
+msgid "portal.request_submitted"
+msgstr "Request submitted successfully"
+
+msgid "portal.request_failed"
+msgstr "Could not submit the request"
+
+msgid "portal.leave_submit_error"
+msgstr "An error occurred while submitting the leave request"
+
+msgid "portal.request_send_failed"
+msgstr "Could not send the request, please check your network and try again later"
+
+msgid "portal.excuse_ok"
+msgstr "Permission recorded successfully"
+
+msgid "portal.excuse_error"
+msgstr "An error occurred while recording the permission"
+
+msgid "portal.excuse_send_failed"
+msgstr "Could not send the permission request, please try again later"
+
+msgid "portal.presence_sub"
+msgstr "Confirm presence during work hours"
+
+msgid "portal.do_check_out"
+msgstr "Check out"
+
+msgid "portal.end_of_day"
+msgstr "End of the work day"
+
+msgid "portal.start_of_day"
+msgstr "Start of the work day"
+
+msgid "portal.recorded"
+msgstr "Recorded"
+
+msgid "portal.punch_ready"
+msgstr "Punch system ready"
+
+msgid "portal.punch_ready_desc"
+msgstr "You can tap the punch button to record directly"
+
+msgid "portal.geo_unsupported_browser"
+msgstr "Location is not supported in this browser"
+
+msgid "portal.geo_unsupported_desc"
+msgstr "Your browser does not support GPS or location is blocked"
+
+msgid "portal.geo_allow_distance"
+msgstr "Please allow location access to calculate the distance precisely"
+
+msgid "portal.in_range"
+msgstr "You are within the approved work area ✅"
+
+msgid "portal.out_range"
+msgstr "You are outside the workplace area 📍"
+
+msgid "portal.geo_failed"
+msgstr "Could not get location coordinates"
+
+msgid "portal.geo_denied"
+msgstr "Location access was denied. Please enable it in your browser settings."
+
+msgid "portal.geo_no_signal"
+msgstr "Could not get a GPS signal. Make sure location is on in your phone."
+
+msgid "portal.geo_timeout_refresh"
+msgstr "Locating took too long. Tap the refresh button."
+
+msgid "portal.geo_locate_failed"
+msgstr "Could not determine location"
+
+msgid "portal.verifying"
+msgstr "Verifying..."
+
+msgid "portal.punch_failed"
+msgstr "Could not record the punch"
+
+msgid "portal.punch_error"
+msgstr "An error occurred while processing the punch"
+
+msgid "portal.punch_server_failed"
+msgstr "Could not reach the server to record the punch, please try again later"
+
+msgid "portal.self_punch_off"
+msgstr "Self punch is disabled"
+
+msgid "portal.self_punch_off_desc"
+msgstr "Self punch is currently disabled by company policy."
+
+msgid "portal.geo_unsupported"
+msgstr "Location not supported"
+
+msgid "portal.geo_unsupported_desc2"
+msgstr "Your browser does not support GPS location."
+
+msgid "portal.gps_live_check"
+msgstr "Checking your live location (GPS)..."
+
+msgid "portal.geo_allow_punch"
+msgstr "Please allow the browser to access your location to record a live punch."
+
+msgid "portal.geo_denied2"
+msgstr "Location permission was denied. Please enable it in your browser settings."
+
+msgid "portal.geo_timeout_retry"
+msgstr "Locating took too long. Please try again."
+
+msgid "portal.geo_required"
+msgstr "Location required"
+
+msgid "portal.recording_punch"
+msgstr "Recording punch..."
+
+msgid "portal.installed_desc"
+msgstr "You will find “Employee Portal” on your home screen."
+
+msgid "portal.installed"
+msgstr "Installed"
+
+msgid "trip.keep_open_1"
+msgstr "Keep this screen open during the trip. The browser stops reading your location when the screen locks, and any interruption shows to your manager as"
+
+msgid "trip.keep_open_gap"
+msgstr "a marked gap"
+
+msgid "trip.keep_open_2"
+msgstr "in the route."
+
+msgid "trip.location_off_desc"
+msgstr "The trip isn't recorded without location permission — open your browser settings, allow this site to access your location, then come back to this page."
+
+msgid "trip.location_read_failed"
+msgstr "Could not read location: "
+
+msgid "trip.camera_failed"
+msgstr "Could not open the camera: "
+
+msgid "trip.min_stay"
+msgstr "Minimum stay is {n} minutes — {left} left"
+
+msgid "trip.photo_in"
+msgstr "Check-in photo — "
+
+msgid "trip.photo_out"
+msgstr "Check-out photo — "
+
+msgid "trip.stay_n_min"
+msgstr "stay {n} min"
+
+msgid "trip.end_anyway"
+msgstr "Do you want to end the trip anyway?"
+
+msgid "trip.not_visited"
+msgstr "Not visited: "
+
+msgid "trip.not_started"
+msgstr "Not started yet"
+
+msgid "trip.stations_done"
+msgstr "stations done"
+
+msgid "trip.in_plan"
+msgstr "in plan"
+
+msgid "trip.track_points"
+msgstr "track points"
+
+msgid "trip.location_off"
+msgstr "Location is off."
+
+msgid "trip.start"
+msgstr "Start trip"
+
+msgid "trip.end"
+msgstr "End trip"
+
+msgid "trip.todays_stations"
+msgstr "Today's stations"
+
+msgid "trip.take_photo_at_station"
+msgstr "Take the photo at the station"
+
+msgid "trip.capture"
+msgstr "Capture"
+
+msgid "trip.paused_location_off"
+msgstr "Trip paused — location is off"
+
+msgid "trip.no_geolocation"
+msgstr "This device does not support location"
+
+msgid "trip.capture_cancelled"
+msgstr "Capture cancelled"
+
+msgid "trip.no_location_service"
+msgstr "No location service"
+
+msgid "trip.location_blocked"
+msgstr "Location is off — allow location access in your browser settings"
+
+msgid "trip.locate_failed"
+msgstr "Could not determine your location — move closer to the shop door or a window and try again"
+
+msgid "trip.step_failed"
+msgstr "Could not complete the step"
+
+msgid "trip.no_stations"
+msgstr "No stations assigned to you today."
+
+msgid "trip.no_checkout"
+msgstr "No check-out"
+
+msgid "trip.resumed"
+msgstr "Trip resumed"
+
+msgid "trip.running"
+msgstr "Trip in progress"
+
+msgid "trip.started"
+msgstr "Trip started — keep the screen on"
+
+msgid "trip.offline_retry"
+msgstr "No connection — try again"
+
+msgid "trip.end_failed"
+msgstr "Could not end the trip"
+
+msgid "trip.ended"
+msgstr "Trip ended"
+
+msgid "trip.offline_still_running"
+msgstr "No connection — the trip is still running, try again"
+
+msgid "portal.st_present"
+msgstr "Present"
+
+msgid "portal.st_partial"
+msgstr "Missing punch"
+
+msgid "portal.st_absent"
+msgstr "Absent"
+
+msgid "portal.st_weekly_off"
+msgstr "Weekly off"
+
+msgid "portal.st_holiday"
+msgstr "Public holiday"
+
+msgid "portal.st_leave_sick"
+msgstr "Sick leave"
+
+msgid "portal.st_leave_paid"
+msgstr "Paid leave"
+
+msgid "portal.st_leave_unpaid"
+msgstr "Unpaid leave"
+
+msgid "portal.st_excused"
+msgstr "Excused"
+
+msgid "portal.st_not_hired"
+msgstr "Before hire date"
+
+msgid "portal.st_ended"
+msgstr "After end of service"

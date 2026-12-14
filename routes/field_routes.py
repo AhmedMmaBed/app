@@ -18,6 +18,8 @@ from functools import wraps
 from flask import (Blueprint, jsonify, redirect, render_template, request,
                    send_file, session, url_for)
 
+from flask_babel import gettext
+
 from utils import field
 from utils.auth import get_current_user, login_required
 from utils.db import get_db_connection
@@ -37,7 +39,7 @@ def module_required(f):
         if not field.module_enabled(get_db_connection()):
             if request.path.startswith('/api/') or request.path.startswith('/portal/api/'):
                 return jsonify({'success': False,
-                                'message': 'وحدة المناديب غير مُفعَّلة في هذا النظام'}), 404
+                                'message': gettext('field.module_disabled')}), 404
             return render_template('field_off.html'), 404
         return f(*args, **kwargs)
     return wrapper
@@ -127,7 +129,7 @@ def trip_screen():
 def api_start():
     emp_id = _emp_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
 
     conn = get_db_connection()
     field.init_schema(conn)
@@ -148,7 +150,7 @@ def api_start():
 def api_track():
     emp_id = _emp_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
 
     conn = get_db_connection()
     data = request.get_json(silent=True) or {}
@@ -158,13 +160,13 @@ def api_track():
     trip = conn.execute('SELECT id, employee_id, ended_at, trip_date FROM field_trips WHERE id = ?',
                         (trip_id,)).fetchone()
     if not trip or trip['employee_id'] != emp_id:
-        return jsonify({'success': False, 'message': 'رحلة غير معروفة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_trip')}), 404
     if trip['ended_at']:
-        return jsonify({'success': False, 'code': 'ended', 'message': 'الرحلة منتهية'}), 400
+        return jsonify({'success': False, 'code': 'ended', 'message': gettext('field.trip_ended')}), 400
     if trip['trip_date'] != datetime.now().strftime('%Y-%m-%d'):
         # رحلةُ أمس المفتوحة لا تأخذ نقاط اليوم: الشاشةُ تبدأ رحلةَ اليوم.
         field.close_stale(conn, emp_id)
-        return jsonify({'success': False, 'code': 'stale', 'message': 'رحلة يوم سابق — ابدأ رحلة اليوم'}), 400
+        return jsonify({'success': False, 'code': 'stale', 'message': gettext('field.trip_stale')}), 400
 
     points = data.get('points') if isinstance(data.get('points'), list) else []
     n = field.add_points(conn, trip_id, emp_id, points)
@@ -185,14 +187,13 @@ def api_stop():
     trip = conn.execute('SELECT id, employee_id FROM field_trips WHERE id = ?',
                         (data.get('trip_id'),)).fetchone()
     if not trip or trip['employee_id'] != emp_id:
-        return jsonify({'success': False, 'message': 'رحلة غير معروفة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_trip')}), 404
 
     # إنهاءُ الرحلة وهو داخل محطة: تبقى الزيارةُ بلا خروج — يُنبَّه أوّلًا.
     ov = field.open_visit(conn, emp_id)
     if ov and not data.get('force'):
         return jsonify({'success': False, 'code': 'open_visit', 'station': ov['station_name'],
-                        'message': f"لم تسجّل خروجك من «{ov['station_name']}» — "
-                                   'إذا أنهيت الرحلة الآن ستُحتسب الزيارة بلا خروج.'}), 409
+                        'message': gettext('field.open_visit_on_end', station=ov['station_name'])}), 409
 
     field.close_trip(conn, trip['id'], (data.get('reason') or 'manual')[:32])
     return jsonify({'success': True, 'summary': field.day_summary(conn, emp_id)})
@@ -204,7 +205,7 @@ def api_stop():
 def api_plan():
     emp_id = _emp_id(for_write=False)
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
     conn = get_db_connection()
     field.init_schema(conn)
     field.close_stale(conn, emp_id)
@@ -226,18 +227,18 @@ def api_token():
     """رمز الزيارة — يُطلب عند فتح شاشة المحطة، قبل الصورة مباشرةً."""
     emp_id = _emp_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
 
     data = request.get_json(silent=True) or {}
     kind = data.get('kind')
     if kind not in ('in', 'out'):
-        return jsonify({'success': False, 'message': 'نوع الخطوة غير صحيح'}), 400
+        return jsonify({'success': False, 'message': gettext('field.bad_step')}), 400
 
     conn = get_db_connection()
     station_id = data.get('station_id')
     if not conn.execute('SELECT 1 FROM field_stations WHERE id = ? AND is_active = 1',
                         (station_id,)).fetchone():
-        return jsonify({'success': False, 'message': 'المحطة غير معروفة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_station')}), 404
 
     field.purge_tokens(conn)
     return jsonify({'success': True,
@@ -249,19 +250,19 @@ def _check_photo():
     """(البايتات، رسالة الخطأ). الصورة إلزامية ومن الكاميرا."""
     f = request.files.get('photo')
     if not f:
-        return None, 'الصورة مطلوبة — التقطها من الكاميرا'
+        return None, gettext('field.photo_required')
     raw = f.read()
     if not raw:
-        return None, 'الصورة فارغة'
+        return None, gettext('field.photo_empty')
     if len(raw) > field.MAX_PHOTO_BYTES:
-        return None, 'الصورة أكبر من الحدّ المسموح'
+        return None, gettext('field.photo_too_big')
 
     # يُفتح الملف فعلًا: ما لا يُفتح ليس صورة مهما قال نوعه المُعلَن.
     try:
         from PIL import Image
         Image.open(__import__('io').BytesIO(raw)).verify()
     except Exception:
-        return None, 'الملف ليس صورة صالحة'
+        return None, gettext('field.not_image')
 
     # العمر لا الوجود: كاميرا التطبيق الأصلية تُخرج EXIF دائمًا، فرفضُ
     # كل ما يحمله كان يرفض التطبيق نفسه. والسؤال الذي يهمّ: متى
@@ -269,8 +270,7 @@ def _check_photo():
     # ويحرسه الرمز والنطاق.
     age = field.photo_age_seconds(raw)
     if age is not None and age > field.PHOTO_FRESH_SECONDS:
-        return None, (f'الصورة ليست جديدة — التُقطت قبل {int(age // 60)} دقيقة. '
-                      'افتح المحطة والتقطها الآن.')
+        return None, gettext('field.photo_not_fresh', n=int(age // 60))
     return raw, None
 
 
@@ -280,7 +280,7 @@ def _check_photo():
 def api_check_in():
     emp_id = _emp_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
 
     conn = get_db_connection()
     field.init_schema(conn)
@@ -293,7 +293,7 @@ def api_check_in():
     station = conn.execute(
         'SELECT * FROM field_stations WHERE id = ? AND is_active = 1', (station_id,)).fetchone()
     if not station:
-        return jsonify({'success': False, 'message': 'المحطة غير معروفة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_station')}), 404
 
     today = datetime.now().strftime('%Y-%m-%d')
     assignment = conn.execute('''
@@ -302,18 +302,18 @@ def api_check_in():
     ''', (emp_id, station_id, today)).fetchone()
     if not assignment:
         return jsonify({'success': False,
-                        'message': 'هذه المحطة ليست في خطة يومك'}), 403
+                        'message': gettext('field.station_not_in_plan')}), 403
 
     if conn.execute('''SELECT 1 FROM field_visits
                        WHERE employee_id = ? AND station_id = ? AND DATE(check_in_at) = ?''',
                     (emp_id, station_id, today)).fetchone():
-        return jsonify({'success': False, 'message': 'سُجّلت زيارة لهذه المحطة اليوم'}), 400
+        return jsonify({'success': False, 'message': gettext('field.already_visited')}), 400
 
     # زيارةٌ واحدة مفتوحة في وقتٍ واحد: لا يكون المندوبُ «داخل» محطتين.
     ov = field.open_visit(conn, emp_id)
     if ov:
         return jsonify({'success': False, 'code': 'open_visit',
-                        'message': f"سجّل خروجك من «{ov['station_name']}» أولًا"}), 400
+                        'message': gettext('field.checkout_first', station=ov['station_name'])}), 400
 
     # رقمُ الرحلة من الطلب يُقبل إن كان رحلةَ هذا المندوب اليوم، وإلّا رحلتُه
     # المفتوحة — كان يُخزَّن كما وصل، فتُنسب الزيارةُ لرحلة غيره.
@@ -324,13 +324,13 @@ def api_check_in():
     trip_id = trip_row['id'] if trip_row else None
 
     if lat is None or lon is None:
-        return jsonify({'success': False, 'message': 'الموقع مطلوب — فعّل GPS'}), 400
+        return jsonify({'success': False, 'message': gettext('field.gps_required')}), 400
 
     distance = field.haversine(lat, lon, station['latitude'], station['longitude'])
     allowed = (station['radius_meters'] or 100) + max(0, min(accuracy, 30))
     if distance > allowed:
         return jsonify({'success': False,
-                        'message': f'أنت خارج نطاق المحطة (تبعد {int(distance)} متراً)'}), 400
+                        'message': gettext('field.out_of_station', dist=int(distance))}), 400
 
     ok, why = field.consume_token(conn, request.form.get('token'), emp_id, station_id, 'in')
     if not ok:
@@ -362,12 +362,12 @@ def api_check_in():
         # لا زيارة بلا صورتها: الصفّ يُلغى بدل أن يبقى بلا دليل.
         conn.execute('DELETE FROM field_visits WHERE id = ?', (visit_id,))
         conn.commit()
-        return jsonify({'success': False, 'message': f'تعذّر حفظ الصورة: {e}'}), 500
+        return jsonify({'success': False, 'message': gettext('field.photo_save_failed', msg=e)}), 500
 
     field.mark_visit_presence(conn, emp_id, field._parse(now), station['name'])
     conn.commit()
     return jsonify({'success': True, 'visit_id': visit_id,
-                    'message': f"سُجّل الدخول إلى {station['name']} الساعة {now[11:16]}",
+                    'message': gettext('field.checked_in', station=station['name'], time=now[11:16]),
                     'distance': round(distance),
                     'summary': field.day_summary(conn, emp_id)})
 
@@ -378,7 +378,7 @@ def api_check_in():
 def api_check_out():
     emp_id = _emp_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حسابك غير مرتبط بموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('field.not_linked')}), 400
 
     conn = get_db_connection()
     visit_id = request.form.get('visit_id', type=int)
@@ -393,18 +393,18 @@ def api_check_out():
     ''', (visit_id,)).fetchone()
 
     if not visit or visit['employee_id'] != emp_id:
-        return jsonify({'success': False, 'message': 'الزيارة غير معروفة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_visit')}), 404
     if visit['status'] != 'open':
-        return jsonify({'success': False, 'message': 'الزيارة مغلقة بالفعل'}), 400
+        return jsonify({'success': False, 'message': gettext('field.visit_closed')}), 400
     if lat is None or lon is None:
-        return jsonify({'success': False, 'message': 'الموقع مطلوب — فعّل GPS'}), 400
+        return jsonify({'success': False, 'message': gettext('field.gps_required')}), 400
 
     started = field._parse(visit['check_in_at'])
     minutes = (datetime.now() - started).total_seconds() / 60 if started else 0
     if visit['min_minutes'] and minutes < visit['min_minutes']:
         left = int(visit['min_minutes'] - minutes) + 1
         return jsonify({'success': False,
-                        'message': f'أقلّ مدة للوقوف {visit["min_minutes"]} دقيقة — بقي {left}'}), 400
+                        'message': gettext('field.min_stay', n=visit['min_minutes'], left=left)}), 400
 
     distance = field.haversine(lat, lon, visit['latitude'], visit['longitude'])
     # الخروجُ من المحطة نفسها كالدخول: كان يُقبل من أيّ مكان (٤٧ كم في التجربة)
@@ -412,7 +412,7 @@ def api_check_out():
     allowed = (visit['radius_meters'] or 100) + max(0, min(accuracy, 30))
     if distance > allowed:
         return jsonify({'success': False,
-                        'message': f'سجّل الخروج وأنت في المحطة — أنت تبعد {int(distance)} متراً'}), 400
+                        'message': gettext('field.checkout_at_station', dist=int(distance))}), 400
 
     ok, why = field.consume_token(conn, request.form.get('token'),
                                   emp_id, visit['station_id'], 'out')
@@ -432,7 +432,7 @@ def api_check_out():
             'employee_name': emp['name'] if emp else '', 'at': now,
         })
     except Exception as e:
-        return jsonify({'success': False, 'message': f'تعذّر حفظ الصورة: {e}'}), 500
+        return jsonify({'success': False, 'message': gettext('field.photo_save_failed', msg=e)}), 500
 
     conn.execute('''
         UPDATE field_visits
@@ -443,7 +443,7 @@ def api_check_out():
     conn.commit()
 
     return jsonify({'success': True,
-                    'message': f"سُجّل الخروج من {visit['station_name']} بعد {int(minutes)} دقيقة",
+                    'message': gettext('field.checked_out', station=visit['station_name'], n=int(minutes)),
                     'minutes': int(minutes),
                     'summary': field.day_summary(conn, emp_id)})
 
@@ -528,7 +528,7 @@ def api_territories():
     d = request.get_json(silent=True) or {}
     name = (d.get('name') or '').strip()
     if not name:
-        return jsonify({'success': False, 'message': 'اسم المنطقة مطلوب'}), 400
+        return jsonify({'success': False, 'message': gettext('field.territory_name_required')}), 400
 
     pts, why = geo.parse_polygon(d.get('points'))
     if not pts:
@@ -571,15 +571,15 @@ def api_schedule():
     if request.method == 'GET':
         emp = request.args.get('employee_id', type=int)
         if not emp:
-            return jsonify({'success': False, 'message': 'الموظف مطلوب'}), 400
+            return jsonify({'success': False, 'message': gettext('field.employee_required')}), 400
         if not _may_view(conn, emp):
-            return jsonify({'success': False, 'message': 'لا تملك متابعة هذا الموظف'}), 403
+            return jsonify({'success': False, 'message': gettext('field.cannot_follow')}), 403
 
         history = field.schedule_history(conn, emp)
         sid = request.args.get('schedule_id', type=int)
         if sid and sid not in {h['id'] for h in history}:
             # جدولُ موظّفٍ آخر برقمه — المتابعةُ لهذا الموظّف لا لغيره.
-            return jsonify({'success': False, 'message': 'جدول غير معروف'}), 404
+            return jsonify({'success': False, 'message': gettext('field.unknown_schedule')}), 404
         if not sid:
             day = request.args.get('date') or datetime.now().strftime('%Y-%m-%d')
             cur = field.active_schedule(conn, emp, day)
@@ -601,15 +601,15 @@ def api_schedule():
     emp = d.get('employee_id')
     starts_on = d.get('starts_on')
     if not emp or not starts_on:
-        return jsonify({'success': False, 'message': 'الموظف وتاريخ البداية مطلوبان'}), 400
+        return jsonify({'success': False, 'message': gettext('field.emp_start_required')}), 400
 
     days = d.get('days') or {}
     if not isinstance(days, dict):
-        return jsonify({'success': False, 'message': 'صيغة الأيام غير صحيحة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.bad_days')}), 400
     if str(starts_on)[:10] < datetime.now().strftime('%Y-%m-%d'):
         # جدولٌ يبدأ في الماضي يُعيد كتابة خطط أيّامٍ نُفّذت وحُسب التزامُها.
         return jsonify({'success': False,
-                        'message': 'يجب أن يكون تاريخ بداية الجدول اليوم أو بعده — الأيام الماضية لا تتغيّر'}), 400
+                        'message': gettext('field.schedule_past')}), 400
 
     # محطات خارج مناطقه لا تدخل جدوله — كالخطة اليومية تمامًا.
     terrs = {t['id'] for t in field.territories_of(conn, emp)}
@@ -622,8 +622,7 @@ def api_schedule():
         stray = [r['name'] for r in rows if r['territory_id'] not in terrs]
         if stray:
             return jsonify({'success': False,
-                            'message': 'محطات خارج مناطق هذا المندوب: '
-                                       + '، '.join(stray[:5])}), 400
+                            'message': gettext('field.stray_stations', names=gettext('x.comma_space').join(stray[:5]))}), 400
 
     try:
         sid = field.save_schedule(conn, emp, starts_on, days, d.get('name'))
@@ -647,7 +646,7 @@ def api_schedule_preview():
     conn = get_db_connection()
     emp = request.args.get('employee_id', type=int)
     if not emp or not _may_view(conn, emp):
-        return jsonify({'success': False, 'message': 'الموظف مطلوب'}), 400
+        return jsonify({'success': False, 'message': gettext('field.employee_required')}), 400
 
     from datetime import timedelta
     import json as _json
@@ -660,7 +659,7 @@ def api_schedule_preview():
             draft = {int(k): [int(x) for x in v] for k, v in _json.loads(request.args['days']).items()}
             draft_from = (request.args.get('starts_on') or '')[:10] or datetime.now().strftime('%Y-%m-%d')
         except (ValueError, TypeError, AttributeError):
-            return jsonify({'success': False, 'message': 'صيغة الأيام غير صحيحة'}), 400
+            return jsonify({'success': False, 'message': gettext('field.bad_days')}), 400
     names_by_id = {r['id']: r['name'] for r in conn.execute('SELECT id, name FROM field_stations')}
 
     start = datetime.now()
@@ -830,7 +829,7 @@ def api_rep_day(employee_id):
     """خط السير والزيارات ليوم واحد."""
     conn = get_db_connection()
     if not _may_view(conn, employee_id):
-        return jsonify({'success': False, 'message': 'لا تملك متابعة هذا الموظف'}), 403
+        return jsonify({'success': False, 'message': gettext('field.cannot_follow')}), 403
 
     day = request.args.get('date') or datetime.now().strftime('%Y-%m-%d')
 
@@ -898,18 +897,18 @@ def api_photo(photo_id):
     ''', (photo_id,)).fetchone()
 
     if not row:
-        return jsonify({'success': False, 'message': 'غير موجودة'}), 404
+        return jsonify({'success': False, 'message': gettext('field.not_found')}), 404
 
     me = _emp_id(for_write=False)
     if row['employee_id'] != me and not _may_view(conn, row['employee_id']):
-        return jsonify({'success': False, 'message': 'لا تملك رؤية هذه الصورة'}), 403
+        return jsonify({'success': False, 'message': gettext('field.no_photo_access')}), 403
 
     base = os.path.abspath(field.photos_dir())
     full = os.path.abspath(os.path.join(base, row['file_path']))
     # المسار من القاعدة، لكنّه يُتحقَّق منه: صفٌّ مكتوب بمسار خارجي
     # يقرأ ملفات الخادم.
     if os.path.commonpath([full, base]) != base or not os.path.exists(full):
-        return jsonify({'success': False, 'message': 'الملف مفقود'}), 404
+        return jsonify({'success': False, 'message': gettext('field.file_missing')}), 404
 
     return send_file(full, mimetype='image/jpeg')
 
@@ -918,7 +917,7 @@ def api_photo(photo_id):
 
 def _admin_only():
     return None if _is_admin() else (
-        jsonify({'success': False, 'message': 'هذه الصفحة لمسؤول النظام'}), 403)
+        jsonify({'success': False, 'message': gettext('field.admin_only')}), 403)
 
 
 @field_bp.route('/api/field/stations', methods=['GET', 'POST'])
@@ -941,7 +940,7 @@ def api_stations():
             terrs = [t['id'] for t in field.territories_of(conn, emp)]
             if not terrs:
                 return jsonify({'success': True, 'stations': [],
-                                'message': 'لا منطقة مُسنَدة لهذا المندوب'})
+                                'message': gettext('field.no_territory')})
             marks = ','.join('?' * len(terrs))
             rows = conn.execute(
                 f'''SELECT s.*, t.name AS territory_name, t.color AS territory_color
@@ -965,9 +964,9 @@ def api_stations():
     name = (d.get('name') or '').strip()
     lat, lon = _f(d.get('latitude')), _f(d.get('longitude'))
     if not name or lat is None or lon is None:
-        return jsonify({'success': False, 'message': 'الاسم والإحداثيات مطلوبة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.name_coords_required')}), 400
     if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
-        return jsonify({'success': False, 'message': 'إحداثيات خارج المدى'}), 400
+        return jsonify({'success': False, 'message': gettext('field.coords_out_of_range')}), 400
 
     radius = int(_f(d.get('radius_meters')) or 100)
     radius = max(20, min(radius, 5000))
@@ -1018,7 +1017,7 @@ def api_assignments():
     if request.method == 'GET':
         emp = request.args.get('employee_id', type=int)
         if emp and not _may_view(conn, emp):
-            return jsonify({'success': False, 'message': 'لا تملك متابعة هذا الموظف'}), 403
+            return jsonify({'success': False, 'message': gettext('field.cannot_follow')}), 403
         if emp:
             return jsonify({'success': True, 'date': day,
                             'plan': field.day_plan(conn, emp, day)})
@@ -1046,10 +1045,10 @@ def api_assignments():
     visit_date = (d.get('visit_date') or day)[:10]
 
     if not emp or not isinstance(stations, list):
-        return jsonify({'success': False, 'message': 'الموظف والمحطات مطلوبة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.emp_stations_required')}), 400
     if visit_date < datetime.now().strftime('%Y-%m-%d'):
         # خطةُ يومٍ مضى سجلٌّ لما طُلب منه — تغييرُها يُغيّر التزامًا حُسب.
-        return jsonify({'success': False, 'message': 'لا يمكن تغيير خطة يوم مضى'}), 400
+        return jsonify({'success': False, 'message': gettext('field.past_plan')}), 400
 
     # محطة خارج مناطق المندوب لا تُسنَد إليه: الخطة التي لا يستطيع
     # تنفيذها تظهر في آخر اليوم «تخلّفًا» وهي ليست منه.
@@ -1063,7 +1062,7 @@ def api_assignments():
         if stray:
             return jsonify({
                 'success': False,
-                'message': 'محطات خارج مناطق هذا المندوب: ' + '، '.join(stray[:5])
+                'message': gettext('field.stray_stations', names=gettext('x.comma_space').join(stray[:5]))
             }), 400
 
     # الخطة تُستبدل لا تُضاف إليها: الإضافة تترك محطات يومٍ ملغًى قائمة.
@@ -1101,11 +1100,11 @@ def api_work_mode():
     emp = d.get('employee_id')
     mode = d.get('work_mode')
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف مطلوب'}), 400
+        return jsonify({'success': False, 'message': gettext('field.employee_required')}), 400
 
     conn = get_db_connection()
     if not conn.execute('SELECT 1 FROM employees WHERE id = ?', (emp,)).fetchone():
-        return jsonify({'success': False, 'message': 'موظف غير معروف'}), 404
+        return jsonify({'success': False, 'message': gettext('field.unknown_employee')}), 404
 
     try:
         field.set_work_mode(conn, emp, mode)
@@ -1203,7 +1202,7 @@ def api_maps():
 
     if action == 'stop':
         tiles.stop()
-        return jsonify({'success': True, 'message': 'أُوقف'})
+        return jsonify({'success': True, 'message': gettext('field.stopped')})
 
     scope = d.get('scope', 'territories')
     zmax = int(d.get('zmax') or tiles.MAX_ZOOM)
@@ -1220,7 +1219,7 @@ def api_maps():
                 boxes.append(geo.bounds(pts))
         if not boxes:
             return jsonify({'success': False,
-                            'message': 'لا مناطق مرسومة — ارسم منطقة أولًا'}), 400
+                            'message': gettext('field.no_territories')}), 400
 
     started, msg = tiles.download(boxes, zmax=zmax, conn=conn)
     return jsonify({'success': started, 'message': msg,
@@ -1241,7 +1240,7 @@ def api_maps_export():
 
     stats = tiles.cache_stats()
     if not stats['tiles']:
-        return jsonify({'success': False, 'message': 'المخزن فارغ'}), 400
+        return jsonify({'success': False, 'message': gettext('field.cache_empty')}), 400
 
     tmp = os.path.join(os.path.dirname(tiles.cache_dir()),
                        f'maps-{os.getpid()}-{os.urandom(4).hex()}.zip')
@@ -1272,7 +1271,7 @@ def api_maps_import():
 
     f = request.files.get('pack')
     if not f:
-        return jsonify({'success': False, 'message': 'اختر ملف الحزمة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.choose_bundle')}), 400
 
     tmp = os.path.join(os.path.dirname(tiles.cache_dir()),
                        f'inpack-{os.urandom(4).hex()}.zip')
@@ -1301,9 +1300,9 @@ def api_buildings():
 
     mn_la, mn_lo, mx_la, mx_lo = _n('min_lat'), _n('min_lon'), _n('max_lat'), _n('max_lon')
     if None in (mn_la, mn_lo, mx_la, mx_lo):
-        return jsonify({'success': False, 'message': 'حدود الرقعة مطلوبة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.tile_bounds_required')}), 400
     if not (-90 <= mn_la <= 90 and -90 <= mx_la <= 90):
-        return jsonify({'success': False, 'message': 'إحداثيات خارج المدى'}), 400
+        return jsonify({'success': False, 'message': gettext('field.coords_out_of_range')}), 400
 
     found, fetched = buildings.in_bbox(mn_la, mn_lo, mx_la, mx_lo)
     return jsonify({'success': True, 'buildings': found,
@@ -1319,7 +1318,7 @@ def api_place():
 
     lat, lon = _f(request.args.get('lat')), _f(request.args.get('lon'))
     if lat is None or lon is None:
-        return jsonify({'success': False, 'message': 'الإحداثيات مطلوبة'}), 400
+        return jsonify({'success': False, 'message': gettext('field.coords_required')}), 400
 
     hits = buildings.at_point(lat, lon)
     return jsonify({'success': True, 'places': hits,

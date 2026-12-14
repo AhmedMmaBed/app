@@ -52,3 +52,4 @@ body::before{
 .form-control-ios:focus{box-shadow:0 0 0 3px rgba(42,45,52,.15) !important}
 #tripBadge{background:rgba(16,19,24,.92) !important}
 .install-icon{box-shadow:0 14px 28px -12px rgba(16,19,24,.6) !important}
+.btn-ios-submit,.hero-cta,button{white-space:nowrap}
