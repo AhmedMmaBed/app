@@ -91,7 +91,6 @@
           <div><b id="dshPending">—</b><small>{{ _('stats.pending_leaves') }}</small></div>
           <div><b id="dshLoans">—</b><small>{{ _('x.dash_loans_outstanding') }}</small></div>
         </div>
-        <div class="dsh-meter" id="dshMeter"><span></span></div>
       </section>
 
       <section class="dsh-card">
@@ -238,8 +237,6 @@
 .dsh-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dsh-pair b { font-size: 1.7rem; font-weight: 700; display: block; }
 .dsh-pair small { color: var(--md-n500); font-size: .82rem; }
-.dsh-meter { height: 10px; border-radius: 999px; background: var(--md-n200); margin-top: 14px; overflow: hidden; }
-.dsh-meter span { display: block; height: 100%; width: 0; background: var(--md-p); border-radius: 999px; transition: width .4s; }
 
 /* الوثائق */
 .dsh-docs { list-style: none; margin: 0; padding: 0; }
@@ -342,8 +339,6 @@
     $('dshPending').textContent = o.pending_leaves;
     $('dshLoans').textContent = num(o.loans_outstanding);
     const q = $('dshQPending'); if (q && o.pending_leaves) { q.textContent = o.pending_leaves; q.hidden = false; }
-    const tot = (o.pending_leaves || 0) + (o.active_loans || 0);
-    $('dshMeter').firstElementChild.style.width = tot ? Math.round(o.pending_leaves / tot * 100) + '%' : '0';
     // التوزيعات
     hbars($('chartDept'), d.charts.by_department);
     hbars($('chartTenure'), d.charts.tenure);
