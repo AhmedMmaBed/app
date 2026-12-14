@@ -2,12 +2,13 @@
 // v2: التصميم الزجاجيّ (٢.٢٦). v3: يُخدَم من /portal/sw.js فيتحكّم في البوّابة كلِّها. الملفّاتُ محلّيّةٌ لا من شبكات التوزيع —
 // البرنامجُ يعمل في شبكة الشركة، وقد لا يصل الإنترنت.
 // v4: صفحةُ «رحلة اليوم» تُحفظ عند كلّ فتحٍ بشبكة — المندوبُ يفتحها بلا شبكة في الطريق.
-const CACHE_NAME = 'portal-cache-v4';
+const CACHE_NAME = 'portal-cache-v5';
 // صفحاتٌ تُحدَّث نسختُها المحفوظة كلّما فُتحت بشبكة.
 const KEEP_FRESH = ['/portal/dashboard', '/portal/trip'];
 const STATIC_ASSETS = [
   '/portal/dashboard',
   '/static/portal/glass.css?v=2.26',
+  '/static/portal/madar-portal.css?v=3.0',
   '/static/portal/icon-192.png',
   '/static/portal/icon-512.png',
   '/static/vendor/bootstrap/bootstrap.rtl.min.css',

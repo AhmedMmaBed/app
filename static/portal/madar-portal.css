@@ -1,0 +1,54 @@
+/* بوابة الموظف — زجاجيّ كما هو، بألوان مدار (رمادي فحمي) بدل الأخضر والنحاسي.
+ * يُحمَّل بعد glass.css: يعيد تعريف المتغيّرات واستبدال تدرّجات العلامة القديمة فقط،
+ * والضبابية (backdrop-filter) والشفافية تبقى كما هي. */
+:root{
+  --brand:#2a2d34;--brand-dark:#16181d;--brand-deep:#101318;--brand-mint:rgba(42,45,52,.08);
+  --brass:#b45309;--brass-soft:#fffbeb;--debit:#b91c1c;--cream:#f7f8fa;
+  --ios-bg:#eef0f3;--ios-text:#101318;--ios-subtext:#475467;
+  --ios-blue:#2a2d34;--ios-indigo:#16181d;--ios-green:#15803d;--ios-red:#b91c1c;--ios-orange:#b45309;--ios-purple:#475467;
+  --ios-shadow:0 10px 30px -12px rgba(16,19,24,.22),0 1px 3px rgba(16,19,24,.06);
+  --ios-shadow-lg:0 22px 44px -18px rgba(16,19,24,.32),0 2px 6px rgba(16,19,24,.08);
+}
+*{font-family:"Alexandria","Tajawal","Noto Sans Arabic",sans-serif}
+
+/* الخلفيّة الحيّة خلف الزجاج: دوائر رمادية فحمية بدل الأخضر */
+body::before{
+  background:
+    radial-gradient(38vmax 38vmax at 88% 6%, rgba(42,45,52,.30), transparent 62%),
+    radial-gradient(30vmax 30vmax at 4% 30%, rgba(152,162,179,.35), transparent 60%),
+    radial-gradient(34vmax 34vmax at 70% 70%, rgba(102,112,133,.28), transparent 62%),
+    radial-gradient(28vmax 28vmax at 10% 96%, rgba(42,45,52,.18), transparent 60%),
+    linear-gradient(180deg,#f7f8fa 0%,#eceef2 100%) !important;
+}
+.ios-topbar{background:rgba(247,248,250,.6) !important}
+.ios-avatar-btn{background:linear-gradient(140deg,#475467,#16181d) !important}
+.hero-card::before{background:radial-gradient(circle,rgba(42,45,52,.16) 0%,rgba(42,45,52,0) 70%) !important}
+.hero-today,.trip-hero{background:linear-gradient(150deg,rgba(71,84,103,.92),rgba(42,45,52,.94) 55%,rgba(16,19,24,.96)) !important}
+.hero-today::before{background:radial-gradient(circle,rgba(208,213,221,.30) 0%,rgba(208,213,221,0) 70%) !important}
+.hero-today::after{background:radial-gradient(circle,rgba(152,162,179,.28) 0%,rgba(152,162,179,0) 70%) !important}
+.hero-cta{color:#16181d !important}
+
+.qi.g1{background:linear-gradient(140deg,#475467,#16181d) !important}
+.qi.g2{background:linear-gradient(140deg,#d97706,#92400e) !important}
+.qi.g3{background:linear-gradient(140deg,#667085,#2a2d34) !important}
+.qi.g4{background:linear-gradient(140deg,#dc2626,#991b1b) !important}
+.qi.g5{background:linear-gradient(140deg,#98a2b3,#475467) !important}
+.qi.g6{background:linear-gradient(140deg,#344054,#101318) !important}
+.kpi-box:nth-child(3) .kpi-ico{background:#fef2f2 !important}
+
+.btn-approve,.btn-ios-submit,.ios-alert-btn,.trip-wrap .btn-primary{background:linear-gradient(140deg,#475467,#16181d) !important}
+.btn-reject{background:rgba(185,28,28,.1) !important}
+.punch-giant-btn{background:linear-gradient(150deg,#475467,#16181d) !important}
+.punch-giant-btn.btn-check-out{background:linear-gradient(150deg,#dc2626,#7f1d1d) !important}
+.punch-giant-btn.btn-presence{background:linear-gradient(150deg,#d97706,#78350f) !important}
+.radar-circle{border-color:rgba(42,45,52,.35) !important}
+
+.pill-status.present,.badge-tag.approved{background:rgba(21,128,61,.12) !important}
+.pill-status.absent,.badge-tag.rejected{background:rgba(185,28,28,.12) !important}
+.pill-status.manager{background:rgba(42,45,52,.1) !important}
+.tab-item{color:#667085 !important}
+.tab-item.active{background:rgba(42,45,52,.1) !important}
+.station.done{background:rgba(236,238,242,.8) !important}
+.form-control-ios:focus{box-shadow:0 0 0 3px rgba(42,45,52,.15) !important}
+#tripBadge{background:rgba(16,19,24,.92) !important}
+.install-icon{box-shadow:0 14px 28px -12px rgba(16,19,24,.6) !important}
