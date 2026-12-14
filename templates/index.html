@@ -91,6 +91,13 @@
           <div><b id="dshPending">—</b><small>{{ _('stats.pending_leaves') }}</small></div>
           <div><b id="dshLoans">—</b><small>{{ _('x.dash_loans_outstanding') }}</small></div>
         </div>
+        <div class="dsh-stbar" id="dshStBar" role="img"></div>
+        <ul class="dsh-stleg">
+          <li><i class="dsh-sw dsh-sw--appr"></i>{{ _('dash2.st_approved') }} <b id="dshStA">0</b></li>
+          <li><i class="dsh-sw dsh-sw--pend"></i>{{ _('dash2.st_pending') }} <b id="dshStP">0</b></li>
+          <li><i class="dsh-sw dsh-sw--rej"></i>{{ _('dash2.st_rejected') }} <b id="dshStR">0</b></li>
+        </ul>
+        <small class="dsh-muted">{{ _('dash2.leaves_this_month') }}</small>
       </section>
 
       <section class="dsh-card">
@@ -238,6 +245,13 @@
 .dsh-pair b { font-size: 1.7rem; font-weight: 700; display: block; }
 .dsh-pair small { color: var(--md-n500); font-size: .82rem; }
 
+/* شريط حالة طلبات الإجازة هذا الشهر */
+.dsh-stbar { display: flex; gap: 3px; height: 10px; margin-top: 16px; border-radius: 999px; overflow: hidden; background: var(--md-n200); }
+.dsh-stbar span { height: 100%; }
+.dsh-stleg { list-style: none; padding: 0; margin: 10px 0 4px; display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--md-n600); }
+.dsh-stleg b { color: var(--md-n900); margin-inline-start: 2px; }
+.dsh-sw--appr { background: #16a34a; } .dsh-sw--pend { background: #f59e0b; } .dsh-sw--rej { background: #dc2626; }
+
 /* الوثائق */
 .dsh-docs { list-style: none; margin: 0; padding: 0; }
 .dsh-docs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--md-n200); }
@@ -338,6 +352,12 @@
     // الطلبات
     $('dshPending').textContent = o.pending_leaves;
     $('dshLoans').textContent = num(o.loans_outstanding);
+    const lm = o.leaves_month || {}, A = lm.approved || 0, P = lm.pending || 0, R = lm.rejected || 0, N = A + P + R;
+    $('dshStA').textContent = A; $('dshStP').textContent = P; $('dshStR').textContent = R;
+    const bar = $('dshStBar');
+    bar.setAttribute('aria-label', `${T.st.approved} ${A}، ${T.st.pending} ${P}، ${T.st.rejected} ${R}`);
+    bar.innerHTML = N ? [[A, '#16a34a'], [P, '#f59e0b'], [R, '#dc2626']].filter(x => x[0])
+        .map(x => `<span style="flex:${x[0]};background:${x[1]}"></span>`).join('') : '';
     const q = $('dshQPending'); if (q && o.pending_leaves) { q.textContent = o.pending_leaves; q.hidden = false; }
     // التوزيعات
     hbars($('chartDept'), d.charts.by_department);

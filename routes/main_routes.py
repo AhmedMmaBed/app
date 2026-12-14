@@ -865,6 +865,16 @@ def api_dashboard_analytics():
                            WHERE l2.status = 'active'), 0) AS outstanding
         FROM employee_loans l WHERE l.status = 'active'""").fetchone()
 
+    # طلبات الإجازة المقدَّمة هذا الشهر حسب حالتها (شريط حالة الطلبات)
+    month_start = now.strftime('%Y-%m-01')
+    by_status = {r['status']: r['n'] for r in conn.execute("""
+        SELECT status, COUNT(*) AS n FROM leave_requests
+        WHERE COALESCE(is_deleted, 0) = 0 AND DATE(created_at) >= ?
+        GROUP BY status""", (month_start,)).fetchall()}
+    leaves_month = {'approved': by_status.get('approved', 0),
+                    'pending': by_status.get('pending', 0),
+                    'rejected': by_status.get('rejected', 0)}
+
     ps, pe = resolve_period(conn, now.month, now.year)
     current_run = conn.execute(
         'SELECT status FROM payroll_runs WHERE month = ? AND year = ?',
@@ -880,7 +890,8 @@ def api_dashboard_analytics():
                   'date': today},
         'open_items': {'pending_leaves': pending_leaves,
                        'active_loans': active_loans['n'] or 0,
-                       'loans_outstanding': round(active_loans['outstanding'] or 0, 3)},
+                       'loans_outstanding': round(active_loans['outstanding'] or 0, 3),
+                       'leaves_month': leaves_month},
         'current_period': {'month': now.month, 'year': now.year,
                            'start': ps.isoformat(), 'end': pe.isoformat(),
                            'status': (current_run['status'] if current_run else None)},

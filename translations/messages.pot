@@ -397,3 +397,6 @@ msgstr ""
 
 msgid "dash2.team_today"
 msgstr ""
+
+msgid "dash2.leaves_this_month"
+msgstr ""
