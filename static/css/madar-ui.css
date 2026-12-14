@@ -390,3 +390,16 @@ code { color: var(--md-n800); background: var(--md-n100); padding: 1px 5px; bord
 [class*="progress-line"], [class*="step-progress"] { background: var(--md-p) !important; }
 .policy-preset-card { background: var(--md-n0) !important; border: 1px solid var(--md-n200) !important; border-radius: 12px !important; }
 .policy-preset-card.selected, .policy-preset-card.active { border-color: var(--md-p) !important; box-shadow: var(--md-ring) !important; }
+
+/* ---- page-level leftovers: unify colored headers, totals rows, stat icons ---- */
+.card > .card-header:is(.bg-dark,.bg-primary,.bg-secondary,.bg-info,.bg-gradient){
+  background:#fff !important;color:var(--md-n900) !important;border-bottom:1px solid var(--md-n200) !important;
+}
+.card > .card-header:is(.bg-dark,.bg-primary,.bg-secondary,.bg-info) :is(h1,h2,h3,h4,h5,h6,i,.text-white,small){color:inherit !important}
+.table :is(tr.table-success,tr.table-info,tr.table-primary) > *{
+  --bs-table-bg:var(--md-n50);--bs-table-color:var(--md-n900);background:var(--md-n50) !important;font-weight:600;
+}
+.nav-tabs .nav-link.active,.nav-pills .nav-link.active{background-color:var(--md-p) !important;border-color:var(--md-p) !important;color:#fff !important}
+.nav-tabs .nav-link.active{background-color:#fff !important;color:var(--md-n900) !important;border-color:var(--md-n200) var(--md-n200) #fff !important}
+:is(.stats-card,.stat-card,.card) :is(.stat-icon,.icon-box,.card-icon){background:var(--md-p-soft) !important;color:var(--md-p) !important}
+a.text-success,.link-success{color:var(--md-p) !important}

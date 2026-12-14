@@ -11,22 +11,22 @@
 <style>
   .fs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   @media (max-width:980px){.fs-grid{grid-template-columns:1fr}}
-  #fsMap{height:340px;border-radius:12px;border:1px solid #e3e6ea}
-  .st-row{border:1px solid #e3e6ea;border-radius:10px;padding:9px 12px;margin-bottom:7px;
+  #fsMap{height:340px;border-radius:12px;border:1px solid #e4e7ec}
+  .st-row{border:1px solid #e4e7ec;border-radius:10px;padding:9px 12px;margin-bottom:7px;
     display:flex;gap:10px;align-items:center;background:#fff}
   .st-row.off{opacity:.55}
   .st-row .grow{flex:1;min-width:0}
   .st-row b{display:block;font-size:.93rem}
   .st-row small{color:#6c757d;font-size:.77rem}
-  .pick{border:1px solid #e3e6ea;border-radius:10px;padding:8px 11px;margin-bottom:6px;
+  .pick{border:1px solid #e4e7ec;border-radius:10px;padding:8px 11px;margin-bottom:6px;
     display:flex;align-items:center;gap:9px;background:#fff;cursor:pointer}
-  .pick.on{border-color:#0d6efd;background:#f3f8ff}
-  .pick .ord{width:24px;height:24px;border-radius:50%;background:#eef1f4;flex:0 0 24px;
+  .pick.on{border-color:#2a2d34;background:#f7f8fa}
+  .pick .ord{width:24px;height:24px;border-radius:50%;background:#f0f2f5;flex:0 0 24px;
     display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700}
-  .pick.on .ord{background:#0d6efd;color:#fff}
+  .pick.on .ord{background:#2a2d34;color:#fff}
   .hint{font-size:.8rem;color:#6c757d}
   .kvrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;
-    border-bottom:1px dashed #eef1f4;font-size:.85rem}
+    border-bottom:1px dashed #f0f2f5;font-size:.85rem}
   .kvrow span{color:#6c757d}
 </style>
 
@@ -86,7 +86,7 @@
             <div class="col-4">
               <label class="form-label small mb-1">اللون</label>
               <input type="color" class="form-control form-control-sm form-control-color"
-                     id="trColor" value="#0d6efd">
+                     id="trColor" value="#2a2d34">
             </div>
             <div class="col-8">
               <label class="form-label small mb-1">المناديب المسنَدون</label>
@@ -116,7 +116,7 @@
           تترك ثلث الحيّ خارجها.
         </div>
         <div id="trMap" class="mt-2" style="height:360px;border-radius:12px;
-             border:1px solid #e3e6ea"></div>
+             border:1px solid #e4e7ec"></div>
       </div>
 
       <div>
@@ -407,7 +407,7 @@
     if (isNaN(lat) || isNaN(lon)) { return; }
     if (ring) { map.removeLayer(ring); }
     // النطاق يُرى لا يُتخيَّل: مئة متر في حيّ مزدحم تغطّي مبانيَ عدة.
-    ring = L.circle([lat, lon], { radius: r, color: '#0d6efd', fillOpacity: .1 }).addTo(map);
+    ring = L.circle([lat, lon], { radius: r, color: '#2a2d34', fillOpacity: .1 }).addTo(map);
   }
   $('stRadius').addEventListener('input', drawRing);
 
@@ -677,7 +677,7 @@
     host.innerHTML = '';
     territories.forEach(function (t) {
       if (t.points && t.points.length > 2) {
-        L.polygon(t.points, { color: t.color || '#0d6efd', fillOpacity: .08,
+        L.polygon(t.points, { color: t.color || '#2a2d34', fillOpacity: .08,
                               weight: 2 }).addTo(trLayer)
          .bindTooltip(t.name + ' · ' + t.station_count + ' محطة');
       }
@@ -686,7 +686,7 @@
       var who = (t.members || []).map(function (m) { return esc(m.name); }).join('، ');
       el.innerHTML =
         '<span style="width:12px;height:12px;border-radius:3px;flex:0 0 12px;' +
-        'background:' + esc(t.color || '#0d6efd') + '"></span>' +
+        'background:' + esc(t.color || '#2a2d34') + '"></span>' +
         '<div class="grow"><b>' + esc(t.name) + '</b><small>' +
         t.area_km2 + ' كم² · ' + t.station_count + ' محطة · ' +
         (who || '<span class="text-danger">لا مندوب مُسنَد</span>') +
@@ -707,7 +707,7 @@
     $('trFormTitle').textContent = 'تعديل: ' + t.name;
     $('trId').value = t.id;
     $('trName').value = t.name;
-    $('trColor').value = t.color || '#0d6efd';
+    $('trColor').value = t.color || '#2a2d34';
     var ids = (t.members || []).map(function (m) { return String(m.id); });
     Array.prototype.forEach.call($('trMembers').options, function (o) {
       o.selected = ids.indexOf(o.value) >= 0;

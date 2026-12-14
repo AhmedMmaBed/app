@@ -26,7 +26,7 @@
             --blue-light: #EBF5FF;
             --gold: #D97706;
             --gold-light: #FEF3C7;
-            --border: #E2E8F0;
+            --border: #e4e7ec;
             --radius-lg: 20px;
             --radius-md: 14px;
             --radius-sm: 10px;
@@ -41,7 +41,7 @@
             font-family: var(--font-sans);
             color: var(--ink);
             background-color: var(--paper);
-            background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--paper-line) 38px 39px);
+            background-image: none;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -74,7 +74,7 @@
         /* Header Card */
         .wizard-header-card {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 24px 30px;
@@ -97,7 +97,7 @@
             width: 52px;
             height: 52px;
             border-radius: 16px;
-            background: linear-gradient(135deg, var(--ledger), var(--ledger-dark));
+            background: #2a2d34;
             color: #FFFFFF;
             display: flex;
             align-items: center;
@@ -135,14 +135,14 @@
             gap: 6px;
         }
         .btn-skip-wizard:hover {
-            background: #F1F5F9;
+            background: #f0f2f5;
             color: var(--ledger-dark);
         }
 
         /* Stepper */
         .stepper-wrap {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 16px 20px;
@@ -172,7 +172,7 @@
             top: 24px;
             right: 40px;
             height: 4px;
-            background: linear-gradient(90deg, var(--ledger), var(--blue));
+            background: #2a2d34;
             z-index: 2;
             transition: width 0.35s ease;
             width: 0%;
@@ -216,8 +216,8 @@
         }
 
         .step-item.completed .step-circle {
-            background: #34C759;
-            border-color: #34C759;
+            background: #15803d;
+            border-color: #15803d;
             color: #FFFFFF;
         }
 
@@ -238,7 +238,7 @@
         /* Main Wizard Content Card */
         .wizard-main-card {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 34px 36px;
@@ -292,7 +292,7 @@
         }
 
         .form-control, .form-select {
-            border: 1.5px solid #E2E8F0;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 10px 14px;
             font-size: 0.92rem;
@@ -322,8 +322,8 @@
         }
 
         .chip-option {
-            background: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
+            background: #f7f8fa;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 10px 12px;
             display: flex;
@@ -364,8 +364,8 @@
 
         /* Presets Cards for Policies */
         .policy-preset-card {
-            background: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
+            background: #f7f8fa;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 14px 16px;
             cursor: pointer;
@@ -387,7 +387,7 @@
 
         /* GPS Radar Banner */
         .gps-capture-box {
-            background: linear-gradient(135deg, rgba(0, 122, 255, 0.06), rgba(42, 45, 52, 0.06));
+            background: #f7f8fa;
             border: 1.5px dashed rgba(0, 122, 255, 0.35);
             border-radius: var(--radius-md);
             padding: 20px;
@@ -430,7 +430,7 @@
         }
 
         .btn-wizard-prev {
-            background: #F1F5F9;
+            background: #f0f2f5;
             color: var(--ink-muted);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
@@ -444,7 +444,7 @@
             transition: all 0.2s;
         }
         .btn-wizard-prev:hover:not(:disabled) {
-            background: #E2E8F0;
+            background: #e4e7ec;
             color: var(--ink);
         }
         .btn-wizard-prev:disabled {
@@ -474,7 +474,7 @@
         }
 
         .btn-wizard-finish {
-            background: linear-gradient(135deg, #34C759, #28A745);
+            background: #15803d;
             color: #FFFFFF;
             border: none;
             border-radius: var(--radius-md);
