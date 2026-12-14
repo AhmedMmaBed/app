@@ -10,7 +10,7 @@
   <!-- الترحيب + آخر المنضمّين -->
   <div class="dsh-hero">
     <div>
-      <h1 class="dsh-hello">{{ _('dash2.hello') }}، <span>{{ session.full_name or session.username }}</span></h1>
+      <h1 class="dsh-hello">{{ _('dash2.hello') }}{{ _('x.comma_space') }}<span>{{ session.full_name or session.username }}</span></h1>
       <p class="dsh-sub">{{ settings.company_name if settings and settings.company_name else '' }}<span class="dsh-dot">·</span><span id="dshToday"></span></p>
     </div>
     <div class="dsh-faces" id="dshFaces" aria-label="{{ _('dash2.team_today') }}"></div>

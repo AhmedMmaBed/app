@@ -272,8 +272,7 @@ def terminate_employee():
         if prev:
             # كان بيتسجّل إنهاءُ خدمة تاني لنفس الموظف (سجلّين بصافيين مختلفين).
             # التصحيح بإلغاء السجل القديم من قائمة نهاية الخدمة ثم الإنهاء من جديد.
-            flash(f"الموظف له إنهاء خدمة مسجَّل بالفعل (بتاريخ {prev['termination_date']}). "
-                  "للتصحيح ألغِ السجل القديم من قائمة نهاية الخدمة ثم أعد الإنهاء.", "danger")
+            flash(gettext('gD.eos_exists', d=prev['termination_date']), "danger")
             return redirect(url_for('eos.list_eos'))
         err = _validate_reason(emp, reason, request.form.get('art41_clause'),
                                notes)
@@ -412,7 +411,7 @@ def cancel_eos(rec_id):
     rec = conn.execute("SELECT * FROM end_of_service_records WHERE id = ?",
                        (rec_id,)).fetchone()
     if not rec:
-        flash("السجل غير موجود.", "danger")
+        flash(gettext('gD.record_nf'), "danger")
         return redirect(url_for('eos.list_eos'))
     emp_id = rec['employee_id']
     uid = session.get('user_id')
@@ -425,7 +424,7 @@ def cancel_eos(rec_id):
                         "WHERE employee_id = ? ORDER BY id DESC LIMIT 1", (emp_id,)).fetchone()
     emp = conn.execute("SELECT is_active, end_of_service_date FROM employees WHERE id = ?",
                        (emp_id,)).fetchone()
-    msg = "تم إلغاء سجل إنهاء الخدمة."
+    msg = gettext('gD.eos_cancelled')
     if left:
         if emp and emp['end_of_service_date'] != left['termination_date']:
             conn.execute("UPDATE employees SET end_of_service_date = ? WHERE id = ?",
@@ -440,9 +439,9 @@ def cancel_eos(rec_id):
         if not emp['is_active']:
             log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
                                user_id=uid, source='eos_cancel')
-        msg += " الموظف رجع نشطًا — راجع حالته وأعد إضافته لجهاز البصمة لو لزم."
+        msg += ' ' + gettext('gD.eos_reactivated')
     if rec['loans_deducted']:
-        msg += " تنبيه: السلف التي سُوّيت مع هذا الإنهاء لم تُرجَع تلقائيًا، راجعها."
+        msg += ' ' + gettext('gD.eos_loans_note')
     conn.commit()
     flash(msg, "success")
     return redirect(url_for('eos.list_eos'))

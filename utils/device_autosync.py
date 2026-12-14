@@ -20,6 +20,18 @@ import threading
 import time
 from datetime import datetime
 
+
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
+
 SETTING_ENABLED = 'device_autosync_enabled'     # '1' افتراضًا
 SETTING_LAST = 'device_autosync_last'           # آخرُ تشغيلٍ تلقائيّ
 SETTING_LAST_RESULT = 'device_autosync_result'  # ملخّصُه للشاشة
@@ -250,6 +262,7 @@ def summary(punches, users):
 
 LOG_KEEP = 300                                  # سجلٌّ يُقرأ لا أرشيف: آخرُ ٣٠٠ تشغيل
 SOURCES = {'auto': 'تلقائيّة', 'manual': 'من البرنامج', 'portal': 'من بوّابة الشركة'}
+_SOURCE_KEYS = {'auto': 'gB.das_auto', 'manual': 'gB.das_manual', 'portal': 'gB.das_portal'}
 
 
 def _int(d, k):
@@ -304,7 +317,7 @@ def history(limit=20):
                                 (int(limit),)).fetchall()
         finally:
             conn.close()
-        return [dict(r, source_label=SOURCES.get(r['source'], r['source'] or '')) for r in rows]
+        return [dict(r, source_label=_tr(_SOURCE_KEYS[r['source']], SOURCES[r['source']]) if r['source'] in SOURCES else (r['source'] or '')) for r in rows]
     except Exception:
         return []
 

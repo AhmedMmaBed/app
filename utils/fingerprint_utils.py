@@ -4,6 +4,18 @@ import json
 from utils.db import get_db_connection
 from zk import ZK, const
 
+
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
+
 def get_sync_logs(limit=100, offset=0, device_ip=None, level=None, date_filter=None):
     """
     قراءة سجلات المزامنة مع دعم الفلترة والترقيم
@@ -62,7 +74,7 @@ def get_sync_logs(limit=100, offset=0, device_ip=None, level=None, date_filter=N
             return logs[offset : offset + limit]
             
     except Exception as e:
-        return [{'level': 'ERROR', 'message': f'خطأ في قراءة السجلات: {str(e)}', 'timestamp': '', 'device_ip': 'SYSTEM'}]
+        return [{'level': 'ERROR', 'message': _tr('gB.fu_logs_err', 'خطأ في قراءة السجلات: %(e)s', e=str(e)), 'timestamp': '', 'device_ip': 'SYSTEM'}]
 
 def test_fingerprint_device(device_id):
     """اختبار الاتصال بجهاز البصمة"""
@@ -71,7 +83,7 @@ def test_fingerprint_device(device_id):
     pass # conn.close() removed to prevent leak in Flask g
     
     if not device:
-        return False, "الجهاز غير موجود"
+        return False, _tr('gB.device_not_found', 'الجهاز غير موجود')
 
     # ADMS Check
     # sqlite3.Row access
@@ -83,7 +95,7 @@ def test_fingerprint_device(device_id):
         last_sync = device['last_sync_time'] if 'last_sync_time' in device.keys() else None
         
         if not last_sync:
-            return False, "لم يتم الاتصال بالجهاز بعد (No Heartbeat)"
+            return False, _tr('gB.fu_no_hb', 'لم يتم الاتصال بالجهاز بعد (No Heartbeat)')
         
         device_info = {
             'serial_number': device['device_name'] if 'device_name' in device.keys() else 'Unknown',
@@ -160,7 +172,7 @@ def test_fingerprint_device(device_id):
         
         return True, device_info
     except Exception as e:
-        return False, f"فشل الاتصال: {str(e)}"
+        return False, _tr('gB.fu_conn_failed', 'فشل الاتصال: %(e)s', e=str(e))
 
 def test_duplicate_prevention(device_id=None):
     """اختبار آلية منع التكرار"""
@@ -174,7 +186,7 @@ def test_duplicate_prevention(device_id=None):
         # التأكد من وجود موظف
         emp = conn.execute('SELECT id FROM employees LIMIT 1').fetchone()
         if not emp:
-            return {'success': False, 'message': 'لا يوجد موظفين للاختبار'}
+            return {'success': False, 'message': _tr('gB.fu_no_emp_test', 'لا يوجد موظفين للاختبار')}
             
         test_emp_id = emp['id']
         
@@ -202,12 +214,12 @@ def test_duplicate_prevention(device_id=None):
         
         return {
             'success': True,
-            'message': f'تم الاختبار: الإدخال الأول={first_insert}, الإدخال الثاني={second_insert} (يجب أن يكون 0)',
+            'message': _tr('gB.fu_test_done', 'تم الاختبار: الإدخال الأول=%(a)s, الإدخال الثاني=%(b)s (يجب أن يكون 0)', a=first_insert, b=second_insert),
             'duplicate_prevented': second_insert == 0
         }
         
     except Exception as e:
-        return {'success': False, 'message': f'خطأ في الاختبار: {e}'}
+        return {'success': False, 'message': _tr('gB.fu_test_err', 'خطأ في الاختبار: %(e)s', e=e)}
     finally:
         pass # conn.close() removed to prevent leak in Flask g
 
@@ -221,7 +233,7 @@ def upload_user_to_device(device_id, user_data):
     pass # conn.close() removed to prevent leak in Flask g
     
     if not device:
-        return {'success': False, 'message': 'الجهاز غير موجود'}
+        return {'success': False, 'message': _tr('gB.device_not_found', 'الجهاز غير موجود')}
         
     try:
         ip_address = device['device_ip']
@@ -242,15 +254,15 @@ def upload_user_to_device(device_id, user_data):
         # Set User
         try:
             conn.set_user(uid=uid, name=name, privilege=privilege, password=password, group_id=group_id, user_id=user_id, card=card)
-            result = {'success': True, 'message': f'تم رفع المستخدم {name} ({user_id}) بنجاح'}
+            result = {'success': True, 'message': _tr('gB.fu_user_up', 'تم رفع المستخدم %(n)s (%(i)s) بنجاح', n=name, i=user_id)}
         except Exception as e:
-            result = {'success': False, 'message': f'فشل رفع المستخدم {name}: {str(e)}'}
+            result = {'success': False, 'message': _tr('gB.fu_user_up_fail', 'فشل رفع المستخدم %(n)s: %(e)s', n=name, e=str(e))}
             
         conn.disconnect()
         return result
         
     except Exception as e:
-        return {'success': False, 'message': f'خطأ في الاتصال بالجهاز: {str(e)}'}
+        return {'success': False, 'message': _tr('gB.ar_conn_err', 'خطأ في الاتصال بالجهاز: %(e)s', e=str(e))}
 
 def adms_template_commands(conn, pin, device=None, stats=None):
     """أوامرُ ADMS لبصمات موظّفٍ ووجهه المحفوظة عندنا: [(نوع الأمر، الحمولة)].
@@ -485,7 +497,7 @@ def reboot_fingerprint_device(device_id):
     pass # conn.close() removed to prevent leak in Flask g
     
     if not device:
-        return False, "الجهاز غير موجود"
+        return False, _tr('gB.device_not_found', 'الجهاز غير موجود')
 
     is_adms = device['is_adms'] if 'is_adms' in device.keys() else False
     
@@ -497,9 +509,9 @@ def reboot_fingerprint_device(device_id):
                 VALUES (?, 'REBOOT', '{}', 'PENDING')
             ''', (device_id,))
             conn.commit()
-            return True, "تمت جدولة إعادة تشغيل الجهاز. سيتم التنفيذ عند الاتصال القادم."
+            return True, _tr('gB.fu_restart_sched', 'تمت جدولة إعادة تشغيل الجهاز. سيتم التنفيذ عند الاتصال القادم.')
         except Exception as e:
-            return False, f"خطأ في الجدولة: {str(e)}"
+            return False, _tr('gB.ar_sched_err', 'خطأ في الجدولة: %(e)s', e=str(e))
         finally:
             pass # conn.close() removed to prevent leak in Flask g
     else:
@@ -510,9 +522,9 @@ def reboot_fingerprint_device(device_id):
             conn_dev = zk.connect()
             conn_dev.restart()
             conn_dev.disconnect()
-            return True, "تم إعادة تشغيل الجهاز بنجاح."
+            return True, _tr('gB.fu_restarted', 'تم إعادة تشغيل الجهاز بنجاح.')
         except Exception as e:
-            return False, f"فشل إعادة التشغيل: {str(e)}"
+            return False, _tr('gB.fu_restart_fail', 'فشل إعادة التشغيل: %(e)s', e=str(e))
 
 def factory_reset_fingerprint_device(device_id):
     """
@@ -523,7 +535,7 @@ def factory_reset_fingerprint_device(device_id):
     pass # conn.close() removed to prevent leak in Flask g
     
     if not device:
-        return False, "الجهاز غير موجود"
+        return False, _tr('gB.device_not_found', 'الجهاز غير موجود')
 
     is_adms = device['is_adms'] if 'is_adms' in device.keys() else False
     
@@ -551,9 +563,9 @@ def factory_reset_fingerprint_device(device_id):
                 ''', (device_id, cmd))
             
             conn.commit()
-            return True, "تمت جدولة مسح الجهاز بالكامل وإعادة التشغيل. سيتم التنفيذ قريباً."
+            return True, _tr('gB.fu_wipe_sched', 'تمت جدولة مسح الجهاز بالكامل وإعادة التشغيل. سيتم التنفيذ قريباً.')
         except Exception as e:
-            return False, f"خطأ في الجدولة: {str(e)}"
+            return False, _tr('gB.ar_sched_err', 'خطأ في الجدولة: %(e)s', e=str(e))
         finally:
             pass # conn.close() removed to prevent leak in Flask g
     else:
@@ -564,9 +576,9 @@ def factory_reset_fingerprint_device(device_id):
             conn_dev = zk.connect()
             conn_dev.clear_data(user=True, template=True, attendance=True)
             conn_dev.disconnect()
-            return True, "تم ضبط مصنع الجهاز بنجاح."
+            return True, _tr('gB.fu_factory_ok', 'تم ضبط مصنع الجهاز بنجاح.')
         except Exception as e:
-            return False, f"فشل ضبط المصنع: {str(e)}"
+            return False, _tr('gB.fu_factory_fail', 'فشل ضبط المصنع: %(e)s', e=str(e))
 
 def clear_fingerprint_device_users(device_id):
     """
@@ -577,7 +589,7 @@ def clear_fingerprint_device_users(device_id):
     pass # conn.close() removed to prevent leak in Flask g
     
     if not device:
-        return False, "الجهاز غير موجود"
+        return False, _tr('gB.device_not_found', 'الجهاز غير موجود')
 
     is_adms = device['is_adms'] if 'is_adms' in device.keys() else False
     
@@ -607,9 +619,9 @@ def clear_fingerprint_device_users(device_id):
                 ''', (device_id, cmd_type, payload))
             
             conn.commit()
-            return True, "تمت جدولة مسح جميع الموظفين من جهاز ADMS. سيتم التنفيذ عند الاتصال القادم."
+            return True, _tr('gB.fu_clear_sched', 'تمت جدولة مسح جميع الموظفين من جهاز ADMS. سيتم التنفيذ عند الاتصال القادم.')
         except Exception as e:
-            return False, f"خطأ في الجدولة: {str(e)}"
+            return False, _tr('gB.ar_sched_err', 'خطأ في الجدولة: %(e)s', e=str(e))
         finally:
             pass # conn.close() removed to prevent leak in Flask g
     else:
@@ -631,9 +643,9 @@ def clear_fingerprint_device_users(device_id):
             conn_dev.enable_device()
             conn_dev.disconnect()
             
-            return True, "تم مسح جميع الموظفين من الجهاز بنجاح."
+            return True, _tr('gB.fu_cleared', 'تم مسح جميع الموظفين من الجهاز بنجاح.')
         except Exception as e:
-            return False, f"فشل في مسح الموظفين: {str(e)}"
+            return False, _tr('gB.fu_clear_fail', 'فشل في مسح الموظفين: %(e)s', e=str(e))
 
 def get_device_user_count(device_id):
     """
@@ -644,7 +656,7 @@ def get_device_user_count(device_id):
     
     if not device:
         pass # conn.close() removed to prevent leak in Flask g
-        return False, "الجهاز غير موجود"
+        return False, _tr('gB.device_not_found', 'الجهاز غير موجود')
 
     is_adms = device['is_adms'] if 'is_adms' in device.keys() else False
     
@@ -656,7 +668,7 @@ def get_device_user_count(device_id):
         return True, {
             'count': count,
             'is_adms': True,
-            'message': f"عدد الموظفين المسجلين (آخر مزامنة): {count}"
+            'message': _tr('gB.fu_count_last', 'عدد الموظفين المسجلين (آخر مزامنة): %(n)s', n=count)
         }
     else:
         # Standalone: Connect and get current count
@@ -676,7 +688,7 @@ def get_device_user_count(device_id):
             return True, {
                 'count': count,
                 'is_adms': False,
-                'message': f"عدد الموظفين الفعلي في الجهاز: {count}"
+                'message': _tr('gB.fu_count_live', 'عدد الموظفين الفعلي في الجهاز: %(n)s', n=count)
             }
         except Exception as e:
-            return False, f"فشل في الاتصال بالجهاز: {str(e)}"
+            return False, _tr('gB.fu_conn_fail2', 'فشل في الاتصال بالجهاز: %(e)s', e=str(e))

@@ -59,7 +59,7 @@
                         <div class="card-header d-flex flex-wrap align-items-center gap-2">
                             <b>${String(p.month).padStart(2,'0')}/${p.year}</b>
                             <span class="badge bg-secondary">${esc(p.period_start)} \u2190 ${esc(p.period_end)}</span>
-                            <span class="badge bg-dark">${p.employees_count} \u0645\u0648\u0638\u0641</span>
+                            <span class="badge bg-dark">${ {{ _('gD.ledger_emp_count')|tojson }}.replace('{n}', p.employees_count) }</span>
                             ${perMonth[p.month + '/' + p.year] > 1
                                 ? `<span class="badge bg-warning text-dark">${perMonth[p.month + '/' + p.year]} ${esc(LGT.postingsN)}</span>` : ''}
                             <span class="ms-auto small text-muted">

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from flask import (Blueprint, render_template, request, jsonify,
                    send_file, redirect, url_for, flash)
 
+from flask_babel import gettext
 from utils.db import get_db_connection
 from utils.auth import login_required
 from utils.rbac import require_permission, require_any_permission
@@ -55,7 +56,7 @@ def api():
     start, end, ids, dept, inc = _args()
     rep = build_first_last(get_db_connection(), start, end, ids, dept, inc)
     if rep is None:
-        return jsonify({'success': False, 'message': 'مدى تواريخ غير صحيح'}), 400
+        return jsonify({'success': False, 'message': gettext('gB.invalid_date_range')}), 400
     return jsonify({'success': True, 'data': rep})
 
 
@@ -66,7 +67,7 @@ def print_view():
     start, end, ids, dept, inc = _args()
     rep = build_first_last(get_db_connection(), start, end, ids, dept, inc)
     if rep is None:
-        flash('مدى تواريخ غير صحيح', 'error')
+        flash(gettext('gB.invalid_date_range'), 'error')
         return redirect(url_for('first_last.index'))
     conn = get_db_connection()
     header = ''
@@ -90,7 +91,7 @@ def export_excel():
     start, end, ids, dept, inc = _args()
     rep = build_first_last(get_db_connection(), start, end, ids, dept, inc)
     if rep is None:
-        flash('مدى تواريخ غير صحيح', 'error')
+        flash(gettext('gB.invalid_date_range'), 'error')
         return redirect(url_for('first_last.index'))
 
     wb = Workbook()
@@ -108,13 +109,14 @@ def export_excel():
     fill_multi = PatternFill('solid', fgColor='FFF3CD')
     fill_absent = PatternFill('solid', fgColor='EFEFEF')
 
-    ws.cell(row=1, column=1, value='تقرير الأول والأخير').font = Font(bold=True, size=13)
+    ws.cell(row=1, column=1, value=gettext('x.fl_title')).font = Font(bold=True, size=13)
     ws.cell(row=2, column=1,
-            value=f"من {rep['start']} إلى {rep['end']}").font = Font(size=10)
+            value=f"{gettext('label.from')} {rep['start']} {gettext('label.to')} {rep['end']}").font = Font(size=10)
     r = 4
 
-    cols = ['رقم الموظف', 'الاسم', 'القسم', 'التاريخ', 'اليوم',
-            'أول تسجيل دخول', 'آخر تسجيل خروج', 'الوقت الإجمالي', 'سريال الجهاز']
+    cols = [gettext('x.employee_number'), gettext('th.name'), gettext('label.department'), gettext('label.date'),
+            gettext('tbl.header.day'), gettext('x.fl_first_in'), gettext('x.fl_last_out'), gettext('x.fl_total_time'),
+            gettext('x.fl_device')]
     for i, c in enumerate(cols, start=1):
         cell = ws.cell(row=r, column=i, value=c)
         cell.font = hfont
@@ -143,17 +145,17 @@ def export_excel():
             r += 1
         s = blk['summary']
         ws.cell(row=r, column=1,
-                value=(f"الإجمالي — أيام الحضور: {s['present_days']} | "
-                       f"أيام ناقصة انصراف: {s['missing_out_days']}")).font = Font(bold=True)
+                value=(f"{gettext('attendance.total')} — {gettext('label.attendance_days')}: {s['present_days']} | "
+                       f"{gettext('x.fl_missing_out')}: {s['missing_out_days']}")).font = Font(bold=True)
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7)
         ws.cell(row=r, column=8, value=s['total']).font = Font(bold=True)
         r += 2
 
     g = rep['grand']
     ws.cell(row=r, column=1,
-            value=(f"الإجمالي العام — {g['employee_count']} موظف | "
-                   f"أيام حضور: {g['present_days']} | "
-                   f"ناقص انصراف: {g['missing_out_days']}")).font = Font(bold=True, size=11)
+            value=(f"{gettext('gB.grand_total')} — {g['employee_count']} {gettext('x.employee_unit')} | "
+                   f"{gettext('x.attendance_days')}: {g['present_days']} | "
+                   f"{gettext('gB.fl_missing_out_s')}: {g['missing_out_days']}")).font = Font(bold=True, size=11)
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=7)
     ws.cell(row=r, column=8, value=g['total']).font = Font(bold=True, size=11)
 

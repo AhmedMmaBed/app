@@ -419,7 +419,7 @@ def api_leave_balance():
         year = int(request.args.get('year'))
         
         if not employee_id:
-            return jsonify({'success': False, 'message': 'معرف الموظف مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.emp_id_req')})
         
         conn = get_db_connection()
         balance = calculate_leave_balance(conn, employee_id, month, year)
@@ -436,7 +436,7 @@ def api_leave_balance():
         else:
             return jsonify({
                 'success': False,
-                'message': 'لم يتم العثور على رصيد الإجازات'
+                'message': gettext('gD.leave_bal_nf')
             })
         
     except Exception as e:

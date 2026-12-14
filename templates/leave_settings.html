@@ -32,10 +32,10 @@
                         <input type="hidden" name="type_id" value="{{ item.type.id }}">
 
                         <div class="form-group row">
-                            <label class="col-sm-4 col-form-label">التصنيف (يحدد سياسات الحساب)</label>
+                            <label class="col-sm-4 col-form-label">{{ _('gD.category_hint') }}</label>
                             <div class="col-sm-8">
                                 <select class="form-select" name="law_kind">
-                                    <option value="">— دون تصنيف (يُحدَّد من الاسم) —</option>
+                                    <option value="">{{ _('gD.no_category') }}</option>
                                     {% for k, l in leave_kinds %}<option value="{{ k }}" {{ 'selected' if item.type.law_kind == k }}>{{ l }}</option>{% endfor %}
                                 </select>
                             </div>
@@ -183,7 +183,7 @@
                             placeholder="{{ _('placeholder.leave_name_example') }}">
                     </div>
                     <div class="form-group">
-                        <label>التصنيف</label>
+                        <label>{{ _('gD.category') }}</label>
                         <select class="form-select" name="law_kind">
                             {% for k, l in leave_kinds %}<option value="{{ k }}" {{ 'selected' if k == 'other' }}>{{ l }}</option>{% endfor %}
                         </select>

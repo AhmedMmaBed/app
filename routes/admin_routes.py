@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, session
-from flask_babel import _
+from flask_babel import _, gettext
 from werkzeug.security import generate_password_hash
 from utils.db import get_db_connection
 from utils.auth import login_required
@@ -37,7 +37,7 @@ def admin_cleanup():
         if not ok:
             return jsonify({'success': False, 'message': _('error.incorrect_password')}), 403
         if not actions:
-            return jsonify({'success': False, 'message': 'اختار حاجة تتمسح'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.pick_cleanup')}), 400
 
         try:
             msgs = []
@@ -111,11 +111,11 @@ def create_role():
         name = (request.form.get('name') or '').strip()
         description = (request.form.get('description') or '').strip()
         if not name:
-            return jsonify({'success': False, 'message': 'اكتب اسم الدور'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.enter_role_name')}), 400
 
         conn = get_db_connection()
         if conn.execute('SELECT 1 FROM roles WHERE name = ?', (name,)).fetchone():
-            return jsonify({'success': False, 'message': 'فيه دور بنفس الاسم'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.role_exists')}), 400
         conn.execute('INSERT INTO roles (name, description) VALUES (?, ?)', (name, description))
         conn.commit()
         pass # conn.close() removed to prevent leak in Flask g
@@ -131,7 +131,7 @@ def delete_role(role_id):
         conn = get_db_connection()
         role = conn.execute('SELECT name FROM roles WHERE id = ?', (role_id,)).fetchone()
         if role and role['name'] == SUPER_ADMIN:
-            return jsonify({'success': False, 'message': 'دور مدير النظام الأساسي ما ينفعش يتمسح'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.admin_role_nodel')}), 400
         conn.execute('DELETE FROM user_roles WHERE role_id = ?', (role_id,))
         conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
         conn.execute('DELETE FROM roles WHERE id = ?', (role_id,))
@@ -169,7 +169,7 @@ def role_permissions(role_id):
     role = conn.execute('SELECT * FROM roles WHERE id = ?', (role_id,)).fetchone()
     if not role:
         if request.method == 'POST':
-            return jsonify({'success': False, 'message': 'الدور مش موجود'}), 404
+            return jsonify({'success': False, 'message': gettext('gD.role_not_found')}), 404
         from flask import redirect, url_for
         return redirect(url_for('admin.roles_list'))
     locked = role['name'] == SUPER_ADMIN
@@ -177,7 +177,7 @@ def role_permissions(role_id):
     if request.method == 'POST':
         if locked:
             return jsonify({'success': False,
-                            'message': 'دور مدير النظام الأساسي بياخد كل الصلاحيات دايمًا'}), 400
+                            'message': gettext('gD.admin_role_all')}), 400
         try:
             raw = (request.get_json(silent=True) or {}).get('permissions', [])
             wanted = {int(x) for x in raw if str(x).strip().isdigit()}
@@ -186,8 +186,7 @@ def role_permissions(role_id):
             # ما يقفلش على نفسه: لو الدور ده بتاعه وهيشيل منه «إدارة الأدوار»
             if 'admin.roles' not in _role_codes_after(conn, session.get('user_id'), role_id, ids):
                 return jsonify({'success': False, 'message':
-                                'كده هتقفل على نفسك صفحة الأدوار: سيب «إدارة الأدوار» في الدور ده '
-                                'أو في دور تاني عندك'}), 400
+                                gettext('gD.roles_lockout')}), 400
             conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
             conn.executemany('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)',
                              [(role_id, i) for i in ids])
@@ -203,7 +202,7 @@ def role_permissions(role_id):
     return render_template('admin_role_permissions.html',
                            role=role, sections=sections, columns=permissions_catalog.COLUMNS,
                            current_ids=current_ids, locked=locked,
-                           role_label=('مدير النظام' if locked else role['name']))
+                           role_label=(gettext('gD.system_admin') if locked else role['name']))
 
 # --- User Management Routes ---
 
@@ -255,7 +254,7 @@ def save_user():
         from utils.rbac import RBACService
         if str(user_id) != str(current_user_id):
             if not RBACService.has_permission(current_user_id, 'admin.users'):
-                return jsonify({'success': False, 'message': 'لا تملك صلاحية تعديل حسابات الآخرين (IDOR Protected)'}), 403
+                return jsonify({'success': False, 'message': gettext('gD.no_edit_others')}), 403
                 
         username = request.form['username']
         password = request.form.get('password')
@@ -267,7 +266,7 @@ def save_user():
         
         # Validate department manager
         if role == 'department_manager' and not managed_department_id:
-            return jsonify({'success': False, 'message': 'يجب اختيار القسم لمدير القسم'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.dept_req_mgr')}), 400
             
         if role == 'admin':
             managed_department_id = None

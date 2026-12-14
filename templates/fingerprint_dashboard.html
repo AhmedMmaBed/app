@@ -38,37 +38,36 @@
 <div class="card mb-3" id="deviceAutosync">
     <div class="card-body d-flex flex-wrap align-items-center gap-3 py-2">
         <div class="flex-grow-1">
-            <strong><i class="fas fa-clock-rotate-left me-1"></i> المزامنة التلقائيّة كلَّ ساعة</strong>
+            <strong><i class="fas fa-clock-rotate-left me-1"></i> {{ _('gB.fd_autosync') }}</strong>
             {% if autosync.enabled %}
-                <span class="badge bg-success ms-1">مفعّلة</span>
+                <span class="badge bg-success ms-1">{{ _('gB.enabled_f') }}</span>
             {% else %}
-                <span class="badge bg-secondary ms-1">متوقّفة</span>
+                <span class="badge bg-secondary ms-1">{{ _('gB.stopped_f') }}</span>
             {% endif %}
-            {% if autosync.busy %}<span class="badge bg-info ms-1">جارية الآن</span>{% endif %}
+            {% if autosync.busy %}<span class="badge bg-info ms-1">{{ _('gB.fd_running') }}</span>{% endif %}
             <div class="small text-muted mt-1">
-                سحب البصمات و«مزامنة المستخدمين» يعملان وحدهما، ثم تُرفع البصمات إلى البوّابة.
-                «مزامنة الآن» تشغّلهما فورًا.
+                {{ _('gB.fd_note') }}
                 {% if autosync.last %}
-                    آخر تشغيل: <bdi>{{ autosync.last }}</bdi>{% if autosync.result %} — {{ autosync.result }}{% endif %}.
-                    {% if autosync.enabled and autosync.next %} التالي نحو <bdi>{{ autosync.next }}</bdi>.{% endif %}
+                    {{ _('gB.fd_last_run') }}: <bdi>{{ autosync.last }}</bdi>{% if autosync.result %} — {{ autosync.result }}{% endif %}.
+                    {% if autosync.enabled and autosync.next %} {{ _('gB.fd_next') }} <bdi>{{ autosync.next }}</bdi>.{% endif %}
                 {% else %}
-                    {% if autosync.enabled %}أوّلُ تشغيلٍ خلال دقائق من فتح البرنامج.{% endif %}
+                    {% if autosync.enabled %}{{ _('gB.fd_first_run') }}{% endif %}
                 {% endif %}
             </div>
         </div>
         {% if can_open('attendance.run_device_autosync_now') %}
         <form method="POST" action="{{ url_for('attendance.run_device_autosync_now') }}" class="m-0">
             <button type="submit" class="btn btn-sm btn-primary" {{ 'disabled' if autosync.busy }}>
-                <i class="fas fa-rotate me-1"></i> مزامنة الآن
+                <i class="fas fa-rotate me-1"></i> {{ _('fingerprint.sync_now') }}
             </button>
         </form>
         {% endif %}
         {% if can_open('attendance.toggle_device_autosync_templates') %}
         <form method="POST" action="{{ url_for('attendance.toggle_device_autosync_templates') }}" class="m-0"
-              title="بصمات الأصابع والوجه من كل جهاز مرة في اليوم — لكي تتمكن من نقل أي موظف ببصماته إلى أي جهاز">
+              title="{{ _('gB.fd_tpl_t') }}">
             <input type="hidden" name="enabled" value="{{ '0' if autosync.templates else '1' }}">
             <button type="submit" class="btn btn-sm {{ 'btn-outline-success' if autosync.templates else 'btn-outline-secondary' }}">
-                <i class="fas fa-fingerprint me-1"></i> سحب البصمات يوميًا: {{ 'مفعّل' if autosync.templates else 'متوقف' }}
+                <i class="fas fa-fingerprint me-1"></i> {{ _('gB.fd_daily_tpl') }}: {{ _('gB.enabled') if autosync.templates else _('gB.stopped') }}
             </button>
         </form>
         {% endif %}
@@ -76,7 +75,7 @@
         <form method="POST" action="{{ url_for('attendance.toggle_device_autosync') }}" class="m-0">
             <input type="hidden" name="enabled" value="{{ '0' if autosync.enabled else '1' }}">
             <button type="submit" class="btn btn-sm {{ 'btn-outline-secondary' if autosync.enabled else 'btn-success' }}">
-                {{ 'إيقاف' if autosync.enabled else 'تشغيل' }}
+                {{ _('gB.stop') if autosync.enabled else _('x.start') }}
             </button>
         </form>
         {% endif %}
@@ -84,18 +83,18 @@
     {% if autosync.history %}
     <details class="border-top" id="deviceSyncHistory">
         <summary class="px-3 py-2 small fw-bold" style="cursor:pointer">
-            سجلّ المزامنة ({{ autosync.history|length }} آخر تشغيل)
+            {{ _('gB.fd_history', n=autosync.history|length) }}
         </summary>
         <div class="table-responsive">
             <table class="table table-sm table-striped mb-0 small align-middle">
                 <thead>
                     <tr>
-                        <th>الوقت</th>
-                        <th>من</th>
-                        <th>بصمات جديدة</th>
-                        <th>الأجهزة</th>
-                        <th>موظّفون أُضيفوا</th>
-                        <th>النتيجة</th>
+                        <th>{{ _('gB.time') }}</th>
+                        <th>{{ _('label.from') }}</th>
+                        <th>{{ _('gB.fd_new_punches') }}</th>
+                        <th>{{ _('gB.devices') }}</th>
+                        <th>{{ _('gB.fd_users_added') }}</th>
+                        <th>{{ _('gB.result') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -107,8 +106,8 @@
                         <td>{% if h.devices_total %}<bdi>{{ h.devices_ok }}/{{ h.devices_total }}</bdi>{% else %}—{% endif %}</td>
                         <td>{{ h.users_added }}</td>
                         <td>
-                            {% if h.ok %}<span class="badge bg-success">تمّت</span>
-                            {% else %}<span class="badge bg-danger">فشل</span>{% endif %}
+                            {% if h.ok %}<span class="badge bg-success">{{ _('gB.fd_ok') }}</span>
+                            {% else %}<span class="badge bg-danger">{{ _('gB.failed') }}</span>{% endif %}
                             <span class="text-muted">{{ h.message or '' }}</span>
                         </td>
                     </tr>
@@ -208,7 +207,7 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0"><i class="fas fa-list me-2"></i>{{ _('fingerprint.devices_list') }}</h5>
-                <small class="text-muted">للمتابعة بس. الإضافة والتعديل والفحص من صفحة «أجهزة البصمة».</small>
+                <small class="text-muted">{{ _('gB.fd_view_only') }}</small>
             </div>
             <div class="card-body">
                 {% if devices %}

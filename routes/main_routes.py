@@ -126,12 +126,12 @@ def save_device_clock():
         try:
             dc.set_mode(conn, did, mode)
         except ValueError:
-            flash('قيمة غير صحيحة', 'error')
+            flash(gettext('gD.invalid_value'), 'error')
             return redirect(url_for('main.settings') + '#device-clock')
         if mode in ('auto', 'command'):
             from utils.fingerprint_utils import queue_adms_set_time
             queue_adms_set_time(did)
-        flash(f'حُفظت طريقة ضبط الوقت: {dc.MODES[mode]} — تظهر النتيجة مع أول بصمة بعد اتصال الجهاز بالخادم.',
+        flash(gettext('gD.clock_mode_saved', mode=dc.MODES[mode]),
               'success')
         return redirect(url_for('main.settings') + '#device-clock')
     if request.form.get('manual_device') or request.form.get('suggest_device'):
@@ -145,30 +145,29 @@ def save_device_clock():
                     raise ValueError
             dc.set_manual(conn, did, int(raw))
         except (TypeError, ValueError):
-            flash('قيمة غير صحيحة', 'error')
+            flash(gettext('gD.invalid_value'), 'error')
             return redirect(url_for('main.settings') + '#device-clock')
         from utils.fingerprint_utils import queue_adms_set_time
         queue_adms_set_time(did)
         m = dc.manual_minutes(conn, did)
-        flash(f'حُفظ تعديل وقت الجهاز: {dc.manual_label(m)} — يصله الوقت المعدّل عند اتصاله القادم بالخادم. '
-              'بعدها سجّل بصمة تجربة وتأكد أن ساعته أصبحت «مضبوط».', 'success')
+        flash(gettext('gD.clock_manual_saved', v=dc.manual_label(m)), 'success')
         return redirect(url_for('main.settings') + '#device-clock')
     if request.form.get('reset_device'):
         conn = get_db_connection()
         dc.reset_correction(conn, int(request.form['reset_device']))
         from utils.fingerprint_utils import queue_adms_set_time
         queue_adms_set_time(int(request.form['reset_device']))
-        flash('أُلغي تعويض الجهاز وأُرسل إليه ضبط الوقت', 'success')
+        flash(gettext('gD.clock_reset'), 'success')
         return redirect(url_for('main.settings') + '#device-clock')
     try:
         v = int(request.form.get('device_tz_offset_minutes'))
         if not -14 * 60 <= v <= 14 * 60:
             raise ValueError
     except (TypeError, ValueError):
-        flash('قيمة غير صحيحة', 'error')
+        flash(gettext('gD.invalid_value'), 'error')
         return redirect(url_for('main.settings') + '#device-clock')
     set_setting(dc.SETTING, str(v))
-    msg = f'حُفظت المنطقة الزمنية للأجهزة: {dc.label(v)}'
+    msg = gettext('gD.tz_saved', tz=dc.label(v))
     if request.form.get('sync_now') == '1':
         conn = get_db_connection()
         ids = [r['id'] for r in conn.execute(
@@ -397,26 +396,24 @@ def run_cloud_sync_now():
     except Exception as e:                      # noqa: BLE001
         # لا يُرمى في وجه المستخدم: زرٌّ يُسقط الصفحة أسوأ من زرٍّ
         # يقول «تعذّر».
-        flash(f'تعذّر الرفع: {str(e)[:160]}', 'danger')
+        flash(gettext('gD.upload_failed', e=str(e)[:160]), 'danger')
         return redirect(url_for('main.settings') + '#cloud-sync')
 
     if res.get('skipped') == 'unconfigured':
-        missing = [label for label, value in (('وجهة الرفع', _cs._settings()['url']),
-                                              ('مُعرِّف العميل', _cs._settings()['client_id']),
-                                              ('مفتاح الرفع', _cs._settings()['api_key'])) if not value]
-        flash('ناقص: ' + '، '.join(missing or ['وجهة الرفع']) + ' — اكتبه في البطاقة ثم اضغط «ارفع الآن».', 'warning')
+        missing = [label for label, value in ((gettext('gD.upload_target'), _cs._settings()['url']),
+                                              (gettext('gD.client_id'), _cs._settings()['client_id']),
+                                              (gettext('gD.upload_key'), _cs._settings()['api_key'])) if not value]
+        flash(gettext('gD.missing_upload', items='، '.join(missing or [gettext('gD.upload_target')])), 'warning')
     elif not res.get('ok'):
-        flash(f"تعذّر الرفع: {res.get('error') or 'سبب غير معروف'}", 'danger')
+        flash(gettext('gD.upload_failed', e=res.get('error') or gettext('gD.unknown_reason')), 'danger')
     elif res.get('idle'):
-        flash('الاتصال سليم — ولا تغييرات تنتظر الرفع.', 'success')
+        flash(gettext('gD.conn_ok_no_changes'), 'success')
     else:
-        flash(f"رُفع {res.get('sent', 0)} سجلًّا، وحُذف {res.get('deleted', 0)}، "
-              f"وبقي {res.get('pending', 0)}.", 'success')
+        flash(gettext('gD.upload_result', sent=res.get('sent', 0), deleted=res.get('deleted', 0), pending=res.get('pending', 0)), 'success')
     # الزرُّ يعمل والرفعُ مُطفأ (عن قصد: جرّب ثم فعّل). لكنّ من رأى الزرَّ ينجح
     # يظنّ الرفعَ يعمل وحده — فيُقال له صراحةً إنه لن يعمل حتى يُفعَّل.
     if res.get('ok') and str(get_setting(_cs.SETTING_ENABLED, '0') or '0') not in ('1', 'true', 'True'):
-        flash('تنبيه: الرفع التلقائي مُطفأ — «ارفع الآن» يرفع مرةً واحدة فقط. '
-              'علّم «تفعيل رفع البيانات» ثم احفظ، ليرفع البرنامج وحده كل دقيقتين.', 'warning')
+        flash(gettext('gD.auto_upload_off'), 'warning')
     elif res.get('ok') and _cs.has_backlog(res):
         _cs.wake()
     # وطلباتُ بوّابة الشركة الآن (تجهيزُ كشف، اعتمادُه، مزامنةُ الأجهزة) — لا بعد دورة.
@@ -425,8 +422,7 @@ def run_cloud_sync_now():
             from utils import remote_commands
             got = remote_commands.poll(conn, force=True)
             if got.get('received'):
-                flash(f"واستُلم {got['received']} طلب من بوّابة الشركة — يُنفَّذ الآن، "
-                      f"ونتيجته تظهر في البوّابة خلال دقيقتين.", 'info')
+                flash(gettext('gD.portal_reqs', n=got['received']), 'info')
         except Exception as e:                  # noqa: BLE001
             print(f'[cloud] تعذّر سؤالُ البوّابة عن الطلبات: {e}')
     return redirect(url_for('main.settings') + '#cloud-sync')
@@ -443,21 +439,21 @@ def run_message_gateway_now():
     try:
         res = _mo.run_once(conn=conn, force=True)
     except Exception as e:                      # noqa: BLE001
-        flash(f'تعذّر الإرسال: {str(e)[:160]}', 'danger')
+        flash(gettext('gD.send_failed', e=str(e)[:160]), 'danger')
         return redirect(url_for('main.settings') + '#msg-gateway')
 
     if res.get('skipped') == 'unconfigured':
-        flash('أكمل إعداد الرفع السحابي أولًا — البوّابة تستعمل مفتاحه.', 'warning')
+        flash(gettext('gD.finish_cloud_first'), 'warning')
     elif not res.get('ok'):
-        flash(f"تعذّر الإرسال: {res.get('error') or 'سبب غير معروف'}", 'danger')
+        flash(gettext('gD.send_failed', e=res.get('error') or gettext('gD.unknown_reason')), 'danger')
     elif res.get('idle'):
-        flash('الاتصال سليم — ولا أحداث تنتظر الإرسال.', 'success')
+        flash(gettext('gD.conn_ok_no_events'), 'success')
     else:
-        msg = f"رُفع {res.get('sent', 0)} حدثًا"
+        msg = gettext('gD.events_sent', n=res.get('sent', 0))
         if res.get('expired'):
-            msg += f"، وأُسقط {res.get('expired')} لانتهاء عمره"
+            msg += gettext('gD.events_expired', n=res.get('expired'))
         if res.get('refusals'):
-            msg += f". ورُفض: {' · '.join(res['refusals'][:3])}"
+            msg += gettext('gD.events_refused', r=' · '.join(res['refusals'][:3]))
         flash(msg + '.', 'success')
     return redirect(url_for('main.settings') + '#msg-gateway')
 
@@ -475,7 +471,7 @@ def setup_wizard():
     # Handle user opting to skip the wizard directly
     if request.args.get('skip') == '1':
         set_setting('setup_wizard_completed', '1')
-        flash('تم تخطي المعالج، يمكنك دائماً تعديل الإعدادات من صفحة الإعدادات العامة.', 'info')
+        flash(gettext('gD.wizard_skipped'), 'info')
         return redirect(url_for('main.index'))
 
     conn = get_db_connection()
@@ -566,7 +562,7 @@ def setup_wizard_save():
     import utils.settings_utils as _su
     _su._SETTINGS_CACHE = None
 
-    flash('تهانينا! تم ضبط إعدادات الشركة ولائحة الجزاءات والسياسات بنجاح. النظام جاهز للعمل الآن.', 'success')
+    flash(gettext('gD.wizard_done'), 'success')
     return redirect(url_for('main.index'))
 
 @main_bp.route('/license', methods=['GET', 'POST'])
@@ -585,7 +581,7 @@ def license_page():
             # التاريخ، الخطّة) كان يستنّى لحد ساعة. ده بيسأل اللوحة دلوقتي.
             from utils.license import refresh_license_now
             ok, msg = refresh_license_now()
-            flash(('حُدّث الترخيص من onz.one' if ok else 'تعذّر تحديث الترخيص الآن') + f' — {msg}',
+            flash((gettext('gD.license_refreshed') if ok else gettext('gD.license_refresh_failed')) + f' — {msg}',
                   'success' if ok else 'error')
             return redirect(url_for('main.license_page'))
 

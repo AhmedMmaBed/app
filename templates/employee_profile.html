@@ -16,7 +16,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title fw-bold text-primary">
-                    <i class="fas fa-key me-2 text-warning"></i>رابط تفعيل ودخول بوابة الموظف
+                    <i class="fas fa-key me-2 text-warning"></i>{{ _('gD.portal_link_head') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -27,30 +27,30 @@
                     </div>
                     <div>
                         <div class="fw-bold fs-6" id="modalEmpName">—</div>
-                        <small class="text-muted">اسم المستخدم للدخول: <code class="fw-bold text-dark" id="modalUsername">—</code></small>
+                        <small class="text-muted">{{ _('gD.login_username_colon') }} <code class="fw-bold text-dark" id="modalUsername">—</code></small>
                     </div>
                 </div>
                 
                 <p class="small text-muted mb-2">
-                    الرابط مخصص وآمن وصالح لمرة واحدة لمدة <b>48 ساعة</b>. يُمكن للموظف فتح الرابط على هاتفه وتعيين كلمة مروره والدخول فوراً لبوابة الموظف.
+                    {{ _('gD.link_hint') }}
                 </p>
                 
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">رابط الدخول والتفعيل:</label>
+                    <label class="form-label small fw-bold">{{ _('gD.login_link_label') }}</label>
                     <div class="input-group">
                         <input type="text" class="form-control font-monospace form-control-sm" id="modalLinkInput" readonly>
                         <button class="btn btn-outline-secondary btn-sm" type="button" onclick="copyModalLink()">
-                            <i class="fas fa-copy me-1"></i> نسخ
+                            <i class="fas fa-copy me-1"></i> {{ _('gD.copy') }}
                         </button>
                     </div>
                     <div class="text-success small mt-1 fw-bold" id="modalCopySuccess" style="display:none;">
-                        <i class="fas fa-check-circle me-1"></i> تم نسخ الرابط بنجاح!
+                        <i class="fas fa-check-circle me-1"></i> {{ _('gD.link_copied_ok') }}
                     </div>
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
                 <a href="#" target="_blank" class="btn btn-success w-100 py-2 fw-bold" id="modalWhatsappBtn">
-                    <i class="fab fa-whatsapp me-2 fs-5 align-middle"></i> إرسال الرابط عبر واتساب للموظف
+                    <i class="fab fa-whatsapp me-2 fs-5 align-middle"></i> {{ _('gD.send_link_wa') }}
                 </a>
             </div>
         </div>
@@ -339,7 +339,7 @@
                             <div class="mt-3 d-flex flex-wrap gap-2">
                                 {% if can_open('employee.edit_employee') %}
                                 <a class="btn btn-sm btn-outline-success" href="/employees/edit/${id}#account">
-                                    <i class="fas fa-user-shield me-1"></i>الصلاحيات ورابط الدخول
+                                    <i class="fas fa-user-shield me-1"></i>{{ _('gD.perms_and_link') }}
                                 </a>
                                 {% endif %}
                                 {% if can_open('payroll.employee_history_page') %}
@@ -380,14 +380,14 @@
                                         </div>
                                         <div>
                                             <div class="d-flex align-items-center gap-2">
-                                                <h6 class="mb-0 fw-bold">حساب بوابة الموظف الذاتية (Portal Access)</h6>
-                                                ${u ? (u.is_active ? '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>حساب نشط</span>'
-                                                                   : '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>معطّل</span>')
-                                                    : '<span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i>غير مفعل بعد</span>'}
+                                                <h6 class="mb-0 fw-bold">{{ _('gD.ess_account_head2') }}</h6>
+                                                ${u ? (u.is_active ? '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>' + {{ _('gD.acc_active_badge2')|tojson }} + '</span>'
+                                                                   : '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>' + {{ _('gD.disabled')|tojson }} + '</span>')
+                                                    : '<span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i>' + {{ _('gD.not_activated')|tojson }} + '</span>'}
                                             </div>
                                             <div class="small text-muted mt-1">
-                                                ${u ? `اسم الدخول: <code class="fw-bold text-dark px-1 bg-white rounded border">${esc(u.username)}</code> • الرتبة: <span class="badge bg-light text-dark border">${esc(u.role === 'admin' ? 'مدير عام' : (u.role === 'department_manager' ? 'مدير قسم' : 'موظف بوابة'))}</span> • الأدوار: <span class="text-secondary">${esc(u.roles_list || 'افتراضي')}</span>`
-                                                    : `لا يمتلك الموظف حساباً حالياً. يمكنك تفعيله فوراً بنقرة واحدة لإنشاء حسابه وتوليد رابط الدخول.`}
+                                                ${u ? `${ {{ _('gD.login_name_colon')|tojson }} } <code class="fw-bold text-dark px-1 bg-white rounded border">${esc(u.username)}</code> • ${ {{ _('gD.role_colon')|tojson }} } <span class="badge bg-light text-dark border">${esc(u.role === 'admin' ? {{ _('x.general_manager')|tojson }} : (u.role === 'department_manager' ? {{ _('x.department_manager')|tojson }} : {{ _('gD.role_portal_emp')|tojson }}))}</span> • ${ {{ _('gD.roles_colon')|tojson }} } <span class="text-secondary">${esc(u.roles_list || {{ _('gD.default')|tojson }})}</span>`
+                                                    : {{ _('gD.no_account_hint')|tojson }}}
                                             </div>
                                         </div>
                                     </div>
@@ -395,28 +395,28 @@
                                         ${u ? `
                                             {% if can_open('employee.api_generate_reset_link') %}
                                             <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="generatePortalLink(${id}, '${esc(e.arabic_name || e.name)}', '${esc(u.username)}')">
-                                                <i class="fas fa-key me-1"></i>توليد رابط كلمة المرور / واتساب
+                                                <i class="fas fa-key me-1"></i>${ {{ _('gD.gen_pw_wa')|tojson }} }
                                             </button>
                                             {% endif %}
                                             {% if can_open('employee.api_toggle_account_status') %}
                                             <button type="button" class="btn btn-sm ${u.is_active ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="toggleAccountStatus(${id})">
-                                                <i class="fas ${u.is_active ? 'fa-ban' : 'fa-check'} me-1"></i>${u.is_active ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+                                                <i class="fas ${u.is_active ? 'fa-ban' : 'fa-check'} me-1"></i>${u.is_active ? {{ _('gD.disable_account')|tojson }} : {{ _('gD.enable_account')|tojson }}}
                                             </button>
                                             {% endif %}
                                             {% if can_open('employee.edit_employee') %}
                                             <a class="btn btn-sm btn-outline-secondary" href="/employees/edit/${id}#account">
-                                                <i class="fas fa-sliders-h me-1"></i>الصلاحيات
+                                                <i class="fas fa-sliders-h me-1"></i>${ {{ _('gD.perms')|tojson }} }
                                             </a>
                                             {% endif %}
                                         ` : `
                                             {% if can_open('employee.api_generate_reset_link') %}
                                             <button type="button" class="btn btn-sm btn-success shadow-sm px-3 fw-bold" onclick="generatePortalLink(${id}, '${esc(e.arabic_name || e.name)}', '${esc(e.employee_number)}')">
-                                                <i class="fas fa-magic me-1"></i>⚡ تفعيل الحساب وتوليد الرابط فوراً
+                                                <i class="fas fa-magic me-1"></i>${ {{ _('gD.activate_now')|tojson }} }
                                             </button>
                                             {% endif %}
                                             {% if can_open('employee.edit_employee') %}
                                             <a class="btn btn-sm btn-outline-primary" href="/employees/edit/${id}#account">
-                                                <i class="fas fa-user-cog me-1"></i>تخصيص الصلاحيات يدوياً
+                                                <i class="fas fa-user-cog me-1"></i>${ {{ _('gD.custom_perms')|tojson }} }
                                             </a>
                                             {% endif %}
                                         `}
@@ -489,7 +489,7 @@
     function generatePortalLink(empId, empName, username) {
         document.getElementById('modalEmpName').textContent = empName || '';
         document.getElementById('modalUsername').textContent = username || '';
-        document.getElementById('modalLinkInput').value = 'جاري التوليد...';
+        document.getElementById('modalLinkInput').value = {{ _('gD.generating')|tojson }};
         document.getElementById('modalCopySuccess').style.display = 'none';
         
         const modalEl = document.getElementById('portalLinkModal');
@@ -507,17 +507,17 @@
                     // Reload profile to reflect new account status if it was just created
                     epLoad();
                 } else {
-                    document.getElementById('modalLinkInput').value = 'خطأ: ' + (res.message || 'فشل توليد الرابط');
+                    document.getElementById('modalLinkInput').value = {{ _('error.prefix')|tojson }} + (res.message || {{ _('gD.gen_link_failed')|tojson }});
                 }
             })
             .catch(err => {
-                document.getElementById('modalLinkInput').value = 'فشل الاتصال بالسيرفر';
+                document.getElementById('modalLinkInput').value = {{ _('gD.server_conn_failed')|tojson }};
             });
     }
 
     function copyModalLink() {
         const inp = document.getElementById('modalLinkInput');
-        if (!inp.value || inp.value.startsWith('جاري') || inp.value.startsWith('خطأ') || inp.value.startsWith('فشل')) return;
+        if (!inp.value || inp.value === {{ _('gD.generating')|tojson }} || inp.value.startsWith({{ _('error.prefix')|tojson }}) || inp.value === {{ _('gD.server_conn_failed')|tojson }}) return;
         navigator.clipboard.writeText(inp.value).then(() => {
             const al = document.getElementById('modalCopySuccess');
             al.style.display = 'block';
@@ -526,14 +526,14 @@
     }
 
     function toggleAccountStatus(empId) {
-        if (!confirm('هل تريد تغيير حالة تفعيل حساب هذا الموظف؟')) return;
+        if (!confirm({{ _('gD.confirm_toggle')|tojson }})) return;
         fetch(`/api/employees/${empId}/toggle-account-status`, { method: 'POST' })
             .then(r => r.json())
             .then(res => {
                 if (res.success) {
                     epLoad();
                 } else {
-                    alert(res.message || 'حدث خطأ');
+                    alert(res.message || {{ _('error.generic')|tojson }});
                 }
             });
     }

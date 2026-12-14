@@ -1,3 +1,4 @@
+from flask_babel import gettext
 from utils.auth import login_required
 from utils.rbac import require_permission, require_any_permission
 from flask import Blueprint, render_template, request, jsonify, current_app
@@ -104,7 +105,7 @@ def compile_translations():
                               text=True)
         
         if result.returncode == 0:
-            return jsonify({'success': True, 'message': 'تم تجميع الترجمات بنجاح. يرجى إعادة تشغيل التطبيق لتطبيق التغييرات.'})
+            return jsonify({'success': True, 'message': gettext('gD.tr_compiled')})
         else:
             return jsonify({'success': False, 'message': f'Error: {result.stderr}'})
     except Exception as e:

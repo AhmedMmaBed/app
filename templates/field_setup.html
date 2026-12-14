@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}المحطات وخطة المناديب{% endblock %}
+{% block title %}{{ _('gA.fs_title') }}{% endblock %}
 
 {% block content %}
 {% include '_partials/leaflet.html' %}
 
 {% if denied %}
-  <div class="alert alert-danger">هذه الصفحة لمسؤول النظام.</div>
+  <div class="alert alert-danger">{{ _('gA.admin_only_page') }}</div>
 {% else %}
 {% include '_partials/assets.html' %}
 <style>
@@ -30,38 +30,35 @@
   .kvrow span{color:#6c757d}
 </style>
 
-<h3 class="mb-3">المحطات وخطة المناديب</h3>
+<h3 class="mb-3">{{ _('gA.fs_title') }}</h3>
 
 <ul class="nav nav-tabs mb-3" id="fsTabs">
   <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab"
-      data-bs-target="#tabWho" type="button">من هو المندوب؟</button></li>
+      data-bs-target="#tabWho" type="button">{{ _('gA.tab_who') }}</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab"
-      data-bs-target="#tabTerr" type="button">المناطق</button></li>
+      data-bs-target="#tabTerr" type="button">{{ _('gA.tab_zones') }}</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab"
-      data-bs-target="#tabStations" type="button">المحطات</button></li>
+      data-bs-target="#tabStations" type="button">{{ _('gA.stations') }}</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab"
-      data-bs-target="#tabSched" type="button">الجدول الأسبوعي</button></li>
+      data-bs-target="#tabSched" type="button">{{ _('gA.tab_weekly') }}</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab"
-      data-bs-target="#tabPlan" type="button">خطة يوم واحد</button></li>
+      data-bs-target="#tabPlan" type="button">{{ _('gA.tab_one_day') }}</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab"
-      data-bs-target="#tabMaps" type="button">خرائط بلا إنترنت</button></li>
+      data-bs-target="#tabMaps" type="button">{{ _('gA.tab_offline_maps') }}</button></li>
 </ul>
 
 <div class="tab-content">
   <!-- --------------------------------------------- من هو المندوب؟ -->
   <div class="tab-pane fade show active" id="tabWho">
     <div class="alert alert-info py-2 px-3 small">
-      <b>نمط العمل حقلٌ في ملف الموظف.</b>
-      وهو ما يقرّر ما يراه: المندوب يرى «رحلة اليوم» ومحطاته، وموظف
-      المكتب يرى بصمته الذاتية، و«الاثنان معًا» لمن يفعل الأمرين.
-      ويمكن ضبطه من هنا أو من ملف الموظف نفسه — والمكانان يكتبان
-      الحقل نفسه.
+      <b>{{ _('gA.who_info_title') }}</b>
+      {{ _('gA.who_info_body') }}
     </div>
 
     <div class="row g-2 mb-2">
       <div class="col-sm-6">
         <input class="form-control form-control-sm" id="whoSearch"
-               placeholder="ابحث باسم الموظف أو رقمه…">
+               placeholder="{{ _('gA.search_emp') }}">
       </div>
       <div class="col-sm-6 text-muted small d-flex align-items-center">
         <span id="whoCount"></span>
@@ -75,45 +72,41 @@
     <div class="fs-grid">
       <div>
         <div class="card"><div class="card-body">
-          <h6 class="mb-3" id="trFormTitle">منطقة جديدة</h6>
+          <h6 class="mb-3" id="trFormTitle">{{ _('gA.new_zone') }}</h6>
           <input type="hidden" id="trId">
           <div class="mb-2">
-            <label class="form-label small mb-1">اسم المنطقة *</label>
+            <label class="form-label small mb-1">{{ _('gA.zone_name_req') }}</label>
             <input class="form-control form-control-sm" id="trName" maxlength="120"
-                   placeholder="السالمية — القطاع الشمالي">
+                   placeholder="{{ _('gA.zone_name_ph') }}">
           </div>
           <div class="row g-2 mb-2">
             <div class="col-4">
-              <label class="form-label small mb-1">اللون</label>
+              <label class="form-label small mb-1">{{ _('gA.color') }}</label>
               <input type="color" class="form-control form-control-sm form-control-color"
                      id="trColor" value="#2a2d34">
             </div>
             <div class="col-8">
-              <label class="form-label small mb-1">المناديب المسنَدون</label>
+              <label class="form-label small mb-1">{{ _('gA.assigned_reps') }}</label>
               <select class="form-select form-select-sm" id="trMembers" multiple size="4">
                 {% for e in reps %}
                 <option value="{{ e.id }}">{{ e.name }}</option>
                 {% endfor %}
               </select>
               {% if not reps %}
-              <div class="hint text-danger">لا مناديب معرَّفون — حدّدهم من
-                تبويب «من هو المندوب؟» أولًا.</div>
+              <div class="hint text-danger">{{ _('gA.no_reps_defined') }}</div>
               {% endif %}
             </div>
           </div>
           <div class="d-flex gap-2 flex-wrap">
-            <button class="btn btn-primary btn-sm" id="trSave">حفظ المنطقة</button>
-            <button class="btn btn-outline-secondary btn-sm" id="trNew">منطقة جديدة</button>
-            <button class="btn btn-outline-warning btn-sm" id="trUndo">تراجع عن نقطة</button>
+            <button class="btn btn-primary btn-sm" id="trSave">{{ _('gA.save_zone') }}</button>
+            <button class="btn btn-outline-secondary btn-sm" id="trNew">{{ _('gA.new_zone') }}</button>
+            <button class="btn btn-outline-warning btn-sm" id="trUndo">{{ _('gA.undo_point') }}</button>
             <span class="align-self-center small text-muted" id="trInfo"></span>
           </div>
         </div></div>
 
         <div class="hint mt-2">
-          اضغط على الخريطة نقطةً نقطة لترسم حدود المنطقة — على حدود
-          الشوارع كما هي. <b>ثلاث نقاط على الأقل.</b> والحيّ ليس دائرة:
-          دائرةٌ تسع السالمية تبتلع شارعًا من غيرها، ودائرةٌ لا تبتلعه
-          تترك ثلث الحيّ خارجها.
+          {{ _('gA.draw_zone_hint') }} <b>{{ _('gA.min_3_points') }}</b> {{ _('gA.draw_zone_hint2') }}
         </div>
         <div id="trMap" class="mt-2" style="height:360px;border-radius:12px;
              border:1px solid #e4e7ec"></div>
@@ -121,7 +114,7 @@
 
       <div>
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="mb-0">المناطق المعرَّفة</h6>
+          <h6 class="mb-0">{{ _('gA.defined_zones') }}</h6>
           <span class="text-muted small" id="trCount"></span>
         </div>
         <div id="trList"><div class="text-muted small">…</div></div>
@@ -134,59 +127,58 @@
     <div class="fs-grid">
       <div>
         <div class="card"><div class="card-body">
-          <h6 class="mb-3" id="stFormTitle">محطة جديدة</h6>
+          <h6 class="mb-3" id="stFormTitle">{{ _('gA.new_station') }}</h6>
           <input type="hidden" id="stId">
           <div class="mb-2">
-            <label class="form-label small mb-1">اسم المحطة *</label>
+            <label class="form-label small mb-1">{{ _('gA.station_name_req') }}</label>
             <input class="form-control form-control-sm" id="stName" maxlength="120">
           </div>
           <div class="row g-2 mb-2">
-            <div class="col"><label class="form-label small mb-1">العميل</label>
+            <div class="col"><label class="form-label small mb-1">{{ _('gA.customer') }}</label>
               <input class="form-control form-control-sm" id="stCustomer" maxlength="120"></div>
-            <div class="col"><label class="form-label small mb-1">العنوان</label>
+            <div class="col"><label class="form-label small mb-1">{{ _('label.address') }}</label>
               <input class="form-control form-control-sm" id="stAddress" maxlength="200"></div>
           </div>
           <div class="row g-2 mb-2">
-            <div class="col"><label class="form-label small mb-1">خط العرض *</label>
+            <div class="col"><label class="form-label small mb-1">{{ _('gA.latitude_req') }}</label>
               <input class="form-control form-control-sm" id="stLat" inputmode="decimal"></div>
-            <div class="col"><label class="form-label small mb-1">خط الطول *</label>
+            <div class="col"><label class="form-label small mb-1">{{ _('gA.longitude_req') }}</label>
               <input class="form-control form-control-sm" id="stLon" inputmode="decimal"></div>
           </div>
           <div class="mb-2">
-            <label class="form-label small mb-1">المنطقة</label>
+            <label class="form-label small mb-1">{{ _('gA.zone') }}</label>
             <select class="form-select form-select-sm" id="stTerr">
-              <option value="">— تُستنتَج من موقع الدبّوس —</option>
+              <option value="">— {{ _('gA.zone_inferred') }} —</option>
             </select>
-            <div class="hint">من يضع دبّوسًا داخل مضلَّع السالمية يقصد
-              السالمية؛ الاختيار هنا لتجاوز ذلك عند الحاجة.</div>
+            <div class="hint">{{ _('gA.zone_override_hint') }}</div>
           </div>
           <div class="row g-2 mb-2">
             <div class="col">
-              <label class="form-label small mb-1">نطاق القبول (متر)</label>
+              <label class="form-label small mb-1">{{ _('gA.accept_radius_m') }}</label>
               <input class="form-control form-control-sm" id="stRadius" value="100" inputmode="numeric">
-              <div class="hint">داخل هذا النطاق يُقبل تسجيل الزيارة.</div>
+              <div class="hint">{{ _('gA.accept_radius_hint') }}</div>
             </div>
             <div class="col">
-              <label class="form-label small mb-1">أقلّ وقوف (دقيقة)</label>
+              <label class="form-label small mb-1">{{ _('gA.min_stop_minutes') }}</label>
               <input class="form-control form-control-sm" id="stMin" value="0" inputmode="numeric">
-              <div class="hint">صفر = بلا حدّ أدنى.</div>
+              <div class="hint">{{ _('gA.zero_no_min') }}</div>
             </div>
           </div>
           <div class="d-flex gap-2">
-            <button class="btn btn-primary btn-sm" id="stSave">حفظ</button>
-            <button class="btn btn-outline-secondary btn-sm" id="stClear">محطة جديدة</button>
+            <button class="btn btn-primary btn-sm" id="stSave">{{ _('btn.save') }}</button>
+            <button class="btn btn-outline-secondary btn-sm" id="stClear">{{ _('gA.new_station') }}</button>
           </div>
         </div></div>
 
         <div class="hint mt-2">
-          اضغط على الخريطة لتضع الإحداثيات، أو اسحب العلامة لضبطها.
+          {{ _('gA.place_pin_hint') }}
         </div>
         <div id="fsMap" class="mt-2"></div>
       </div>
 
       <div>
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="mb-0">المحطات المعرَّفة</h6>
+          <h6 class="mb-0">{{ _('gA.defined_stations') }}</h6>
           <span class="text-muted small" id="stCount"></span>
         </div>
         <div id="stList"><div class="text-muted small">…</div></div>
@@ -198,42 +190,39 @@
   <div class="tab-pane fade" id="tabSched">
     <div class="row g-2 mb-3">
       <div class="col-sm-4">
-        <label class="form-label small mb-1">المندوب</label>
+        <label class="form-label small mb-1">{{ _('gA.rep') }}</label>
         <select class="form-select form-select-sm" id="scEmp">
-          <option value="">— اختر —</option>
+          <option value="">— {{ _('portal.choose') }} —</option>
           {% for e in reps %}
           <option value="{{ e.id }}">{{ e.name }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="col-sm-3">
-        <label class="form-label small mb-1">يسري من تاريخ</label>
+        <label class="form-label small mb-1">{{ _('gA.effective_from') }}</label>
         <input type="date" class="form-control form-control-sm" id="scStart" value="{{ today }}">
       </div>
       <div class="col-sm-5 d-flex align-items-end gap-2 flex-wrap">
-        <button class="btn btn-primary btn-sm" id="scSave">حفظ نسخة الجدول</button>
-        <button class="btn btn-outline-secondary btn-sm" id="scPreview">معاينة أسبوعين</button>
+        <button class="btn btn-primary btn-sm" id="scSave">{{ _('gA.save_schedule_version') }}</button>
+        <button class="btn btn-outline-secondary btn-sm" id="scPreview">{{ _('gA.preview_two_weeks') }}</button>
       </div>
     </div>
 
     <div class="alert alert-info py-2 px-3 small">
-      <b>الجدول يتغيّر كل فترة — والتغيير نسخةٌ جديدة لا تعديل.</b>
-      تُدخل الجدول الجديد بتاريخ بدايته، فتُقفل النسخة السابقة في اليوم
-      الذي قبله وتبقى مقروءةً كما نُفّذت. والأيام الماضية لا تتغيّر أبدًا،
-      والقادمة تُعاد من الجدول الجديد — إلا ما وضعته بيدك في
-      «خطة يوم واحد»، فهو يبقى كما هو.
+      <b>{{ _('gA.sched_info_title') }}</b>
+      {{ _('gA.sched_info_body') }}
     </div>
 
-    <div id="scGrid" class="mb-3"><div class="text-muted small">اختر مندوبًا.</div></div>
+    <div id="scGrid" class="mb-3"><div class="text-muted small">{{ _('gA.pick_a_rep') }}</div></div>
 
     <div class="row g-3">
       <div class="col-md-6">
-        <h6>نسخ الجدول السابقة</h6>
+        <h6>{{ _('gA.prev_versions') }}</h6>
         <div id="scHistory"><div class="text-muted small">—</div></div>
       </div>
       <div class="col-md-6">
-        <h6>معاينة الأيام القادمة</h6>
-        <div id="scPrev"><div class="text-muted small">اضغط «معاينة أسبوعين».</div></div>
+        <h6>{{ _('gA.upcoming_preview') }}</h6>
+        <div id="scPrev"><div class="text-muted small">{{ _('gA.click_preview') }}</div></div>
       </div>
     </div>
   </div>
@@ -241,36 +230,34 @@
   <!-- --------------------------------------------- خرائط بلا إنترنت -->
   <div class="tab-pane fade" id="tabMaps">
     <div class="alert alert-info py-2 px-3 small">
-      <b>الخريطة تعمل بلا إنترنت — إلا خلفيّتها.</b>
-      المكتبة والعلامات والخطوط والمناطق كلّها داخل النظام. أمّا صور
-      الخريطة (المربّعات) فتأتي من الشبكة. وما يُعرض منها يُحفظ تلقائيًّا،
-      ويمكن تنزيل رقعة كاملة مقدَّمًا.
+      <b>{{ _('gA.maps_info_title') }}</b>
+      {{ _('gA.maps_info_body') }}
     </div>
 
     <div class="row g-3">
       <div class="col-md-6">
         <div class="card"><div class="card-body">
-          <h6 class="mb-3">المخزن</h6>
-          <div class="kvrow"><span>المحفوظ الآن</span><b id="mpCache">—</b></div>
-          <div class="kvrow"><span>مصدر الخرائط</span><b id="mpSrc">—</b></div>
-          <div class="kvrow"><span>رقعة مناطقك</span><b id="mpTerr">—</b></div>
-          <div class="kvrow"><span>دولة الكويت (حتى تقريب ١٤)</span><b id="mpKw">—</b></div>
+          <h6 class="mb-3">{{ _('gA.cache_store') }}</h6>
+          <div class="kvrow"><span>{{ _('gA.saved_now') }}</span><b id="mpCache">—</b></div>
+          <div class="kvrow"><span>{{ _('gA.map_source') }}</span><b id="mpSrc">—</b></div>
+          <div class="kvrow"><span>{{ _('gA.your_zones_area') }}</span><b id="mpTerr">—</b></div>
+          <div class="kvrow"><span>{{ _('gA.kuwait_z14') }}</span><b id="mpKw">—</b></div>
 
           <hr>
-          <label class="form-label small mb-1">أقصى تقريب</label>
+          <label class="form-label small mb-1">{{ _('gA.max_zoom') }}</label>
           <select class="form-select form-select-sm mb-2" id="mpZoom">
-            <option value="13">١٣ — أحياء</option>
-            <option value="14" selected>١٤ — شوارع رئيسية</option>
-            <option value="15">١٥ — شوارع فرعية</option>
-            <option value="16">١٦ — مبانٍ</option>
+            <option value="13">{{ _('gA.zoom13') }}</option>
+            <option value="14" selected>{{ _('gA.zoom14') }}</option>
+            <option value="15">{{ _('gA.zoom15') }}</option>
+            <option value="16">{{ _('gA.zoom16') }}</option>
           </select>
-          <div class="hint mb-2">كل درجة تقريب تُربّع العدد تقريبًا.</div>
+          <div class="hint mb-2">{{ _('gA.zoom_hint') }}</div>
 
           <div class="d-flex gap-2 flex-wrap">
-            <button class="btn btn-primary btn-sm" id="mpGetTerr">نزّل رقعة مناطقي</button>
-            <button class="btn btn-outline-primary btn-sm" id="mpGetKw">نزّل الكويت</button>
+            <button class="btn btn-primary btn-sm" id="mpGetTerr">{{ _('gA.download_my_zones') }}</button>
+            <button class="btn btn-outline-primary btn-sm" id="mpGetKw">{{ _('gA.download_kuwait') }}</button>
             <button class="btn btn-outline-danger btn-sm" id="mpStop"
-                    style="display:none">إيقاف</button>
+                    style="display:none">{{ _('gA.stop') }}</button>
           </div>
           <div class="progress mt-2" style="height:6px;display:none" id="mpBarWrap">
             <div class="progress-bar" id="mpBar" style="width:0%"></div>
@@ -281,38 +268,30 @@
 
       <div class="col-md-6">
         <div class="card"><div class="card-body">
-          <h6 class="mb-2">النقل إلى تركيب بلا إنترنت</h6>
+          <h6 class="mb-2">{{ _('gA.transfer_offline') }}</h6>
           <p class="hint">
-            التركيب المنفصل تمامًا لا يصل خادمُه إلى الإنترنت أيضًا، فلا
-            ينفعه التنزيل. نزّل الحزمة من هنا (وأنت متّصل)، واستوردها هناك.
+            {{ _('gA.transfer_offline_body') }}
           </p>
           <a class="btn btn-outline-secondary btn-sm mb-3"
-             href="/api/field/maps/export">تصدير حزمة المربّعات</a>
+             href="/api/field/maps/export">{{ _('gA.export_tiles_pack') }}</a>
 
-          <label class="form-label small mb-1">استيراد حزمة</label>
+          <label class="form-label small mb-1">{{ _('gA.import_pack') }}</label>
           <input type="file" class="form-control form-control-sm mb-2" id="mpFile" accept=".zip">
-          <button class="btn btn-secondary btn-sm" id="mpImport">استيراد</button>
+          <button class="btn btn-secondary btn-sm" id="mpImport">{{ _('gA.import') }}</button>
           <div class="small text-muted mt-1" id="mpImpMsg"></div>
         </div></div>
 
         <div class="alert alert-warning py-2 px-3 small mt-3" id="mpPolicy">
-          <b>عن المصدر الافتراضي.</b>
-          خوادم OpenStreetMap تطوّعية، وشروطها تمنع التنزيل الجملي — فالحدّ
-          هنا <b id="mpCap">٤٠٠٠</b> مربّع لكل عملية. ولرقعة أوسع (دولة
-          كاملة بتقريب عالٍ) اضبط مصدرًا خاصًّا: مزوّدًا تجاريًّا تشترك فيه،
-          أو خادم مربّعات تملكه.
+          <b>{{ _('gA.about_default_source') }}</b>
+          {{ _('gA.osm_policy_body', cap='<b id="mpCap">٤٠٠٠</b>'|safe) }}
         </div>
 
         <div class="alert alert-secondary py-2 px-3 small mt-3" id="mpNoCache"
              style="display:none">
-          <b>الحفظ مُطفأ لهذا المصدر.</b>
-          المربّعات تُمرَّر بلا تخزين، فالخريطة تحتاج إنترنت ولا تنزيل
-          مسبق. وهذا الافتراض الآمن لأي مصدر خارجي: أكثر المزوّدين
-          التجاريين يمنعون التخزين الوسيط في شروطهم.
+          <b>{{ _('gA.cache_off_title') }}</b>
+          {{ _('gA.cache_off_body') }}
           <br>
-          إن كانت رخصتك تسمح — خادم تملكه أو اشتراك on-prem — أشعل
-          «المزوّد يسمح بحفظ المربّعات» من <b>الإعدادات</b>. والاستيراد
-          يعمل في الحالين: المربّعات التي تأتي في حزمة مربّعاتُك.
+          {{ _('gA.cache_off_body2') }}
         </div>
       </div>
     </div>
@@ -322,9 +301,9 @@
   <div class="tab-pane fade" id="tabPlan">
     <div class="row g-2 mb-3">
       <div class="col-sm-4">
-        <label class="form-label small mb-1">المندوب</label>
+        <label class="form-label small mb-1">{{ _('gA.rep') }}</label>
         <select class="form-select form-select-sm" id="plEmp">
-          <option value="">— اختر —</option>
+          <option value="">— {{ _('portal.choose') }} —</option>
           {% for e in reps %}
           <option value="{{ e.id }}">{{ e.name }}{% if e.employee_number %}
             ({{ e.employee_number }}){% endif %}</option>
@@ -332,23 +311,20 @@
         </select>
       </div>
       <div class="col-sm-3">
-        <label class="form-label small mb-1">التاريخ</label>
+        <label class="form-label small mb-1">{{ _('label.date') }}</label>
         <input type="date" class="form-control form-control-sm" id="plDate" value="{{ today }}">
       </div>
       <div class="col-sm-5 d-flex align-items-end gap-2">
-        <button class="btn btn-primary btn-sm" id="plSave">حفظ الخطة</button>
-        <button class="btn btn-outline-secondary btn-sm" id="plCopy">نسخ خطة أمس</button>
+        <button class="btn btn-primary btn-sm" id="plSave">{{ _('gA.save_plan') }}</button>
+        <button class="btn btn-outline-secondary btn-sm" id="plCopy">{{ _('gA.copy_yesterday_plan') }}</button>
         <span class="text-muted small" id="plCount"></span>
       </div>
     </div>
 
     <div class="hint mb-2">
-      لتعديل يوم واحد استثناءً. الأيام العادية تأتي من
-      <b>الجدول الأسبوعي</b> تلقائيًّا — وما تضعه هنا بيدك يبقى ولو
-      تغيّر الجدول. الترتيب هو ترتيب الضغط، والحفظ <b>يستبدل</b> خطة
-      اليوم كاملةً.
+      {{ _('gA.plan_hint') }}
     </div>
-    <div id="plList"><div class="text-muted small">اختر مندوبًا أولًا.</div></div>
+    <div id="plList"><div class="text-muted small">{{ _('gA.pick_rep_first') }}</div></div>
   </div>
 </div>
 
@@ -424,9 +400,9 @@
 
   function paintStations() {
     var host = $('stList');
-    $('stCount').textContent = stations.length + ' محطة';
+    $('stCount').textContent = {{ _('gA.n_stations')|tojson }}.replace('{n}', stations.length);
     if (!stations.length) {
-      host.innerHTML = '<div class="text-muted small">لا محطات بعد.</div>';
+      host.innerHTML = '<div class="text-muted small">' + {{ _('gA.no_stations_yet')|tojson }} + '</div>';
       return;
     }
     host.innerHTML = '';
@@ -436,11 +412,11 @@
       el.innerHTML =
         '<div class="grow"><b>' + esc(s.name) + '</b><small>' +
         (s.customer_name ? esc(s.customer_name) + ' · ' : '') +
-        'نطاق ' + s.radius_meters + 'م' +
-        (s.min_minutes ? ' · وقوف ' + s.min_minutes + ' د' : '') +
-        (s.is_active ? '' : ' · معطَّلة') + '</small></div>' +
-        '<button class="btn btn-sm btn-outline-primary" data-a="edit">تعديل</button>' +
-        (s.is_active ? '<button class="btn btn-sm btn-outline-danger" data-a="off">تعطيل</button>' : '');
+        {{ _('gA.radius_m')|tojson }}.replace('{n}', s.radius_meters) +
+        (s.min_minutes ? ' · ' + {{ _('gA.min_stop')|tojson }}.replace('{n}', s.min_minutes) : '') +
+        (s.is_active ? '' : ' · ' + {{ _('gA.disabled_f')|tojson }}) + '</small></div>' +
+        '<button class="btn btn-sm btn-outline-primary" data-a="edit">' + {{ _('tooltip.edit')|tojson }} + '</button>' +
+        (s.is_active ? '<button class="btn btn-sm btn-outline-danger" data-a="off">' + {{ _('btn.deactivate')|tojson }} + '</button>' : '');
 
       el.querySelectorAll('button').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -452,7 +428,7 @@
   }
 
   function edit(s) {
-    $('stFormTitle').textContent = 'تعديل: ' + s.name;
+    $('stFormTitle').textContent = {{ _('gA.edit_x')|tojson }}.replace('{name}', s.name);
     $('stId').value = s.id;
     $('stName').value = s.name || '';
     $('stCustomer').value = s.customer_name || '';
@@ -465,17 +441,17 @@
   }
 
   function disable(s) {
-    if (!confirm('تعطيل «' + s.name + '»؟ تبقى الزيارات المسجّلة كما هي.')) { return; }
+    if (!confirm({{ _('gA.confirm_disable_station')|tojson }}.replace('{name}', s.name))) { return; }
     fetch('/api/field/station/' + s.id, { method: 'DELETE' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        note(j.success ? 'عُطّلت المحطة' : (j.message || 'تعذّر'), j.success);
+        note(j.success ? {{ _('gA.station_disabled')|tojson }} : (j.message || {{ _('gA.failed')|tojson }}), j.success);
         loadStations();
       });
   }
 
   $('stClear').addEventListener('click', function () {
-    $('stFormTitle').textContent = 'محطة جديدة';
+    $('stFormTitle').textContent = {{ _('gA.new_station')|tojson }};
     ['stId', 'stName', 'stCustomer', 'stAddress', 'stLat', 'stLon'].forEach(
       function (i) { $(i).value = ''; });
     $('stRadius').value = 100;
@@ -497,13 +473,13 @@
       is_active: 1
     };
     if (!body.name || !body.latitude || !body.longitude) {
-      return note('الاسم والإحداثيات مطلوبة — اضغط على الخريطة', false);
+      return note({{ _('gA.name_coords_required')|tojson }}, false);
     }
     fetch('/api/field/stations', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     }).then(function (r) { return r.json(); }).then(function (j) {
-      note(j.success ? 'حُفظت المحطة' : (j.message || 'تعذّر الحفظ'), j.success);
+      note(j.success ? {{ _('gA.station_saved')|tojson }} : (j.message || {{ _('gA.save_failed')|tojson }}), j.success);
       if (j.success) { $('stClear').click(); loadStations(); }
     });
   });
@@ -513,7 +489,7 @@
   function paintPicker() {
     var host = $('plList');
     if (!$('plEmp').value) {
-      host.innerHTML = '<div class="text-muted small">اختر مندوبًا أولًا.</div>';
+      host.innerHTML = '<div class="text-muted small">' + {{ _('gA.pick_rep_first')|tojson }} + '</div>';
       return;
     }
     var active = planStations;
@@ -538,7 +514,7 @@
       });
       host.appendChild(el);
     });
-    $('plCount').textContent = picked.length + ' محطة مختارة';
+    $('plCount').textContent = {{ _('gA.n_stations_picked')|tojson }}.replace('{n}', picked.length);
   }
 
   var planStations = [];
@@ -555,8 +531,8 @@
         planStations = (j.stations || []).filter(function (s) { return s.is_active; });
         if (!planStations.length) {
           $('plList').innerHTML = '<div class="alert alert-warning py-2 px-3 small mb-0">' +
-            (j.message || 'لا محطات في مناطق هذا المندوب') +
-            ' — أسنِد له منطقة من تبويب «المناطق» أولًا.</div>';
+            (j.message || {{ _('gA.no_stations_in_rep_zones')|tojson }}) +
+            ' — ' + {{ _('gA.assign_zone_from_tab')|tojson }} + '</div>';
         }
       });
 
@@ -573,20 +549,20 @@
 
   $('plSave').addEventListener('click', function () {
     var emp = $('plEmp').value;
-    if (!emp) { return note('اختر مندوبًا', false); }
+    if (!emp) { return note({{ _('gA.pick_rep')|tojson }}, false); }
     fetch('/api/field/assignments', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ employee_id: parseInt(emp, 10),
                              visit_date: $('plDate').value, station_ids: picked })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      note(j.success ? 'حُفظت خطة ' + $('plDate').value + ' (' + j.count + ' محطة)'
-                     : (j.message || 'تعذّر'), j.success);
+      note(j.success ? {{ _('gA.plan_saved')|tojson }}.replace('{d}', $('plDate').value).replace('{n}', j.count)
+                     : (j.message || {{ _('gA.failed')|tojson }}), j.success);
     });
   });
 
   $('plCopy').addEventListener('click', function () {
     var emp = $('plEmp').value;
-    if (!emp) { return note('اختر مندوبًا', false); }
+    if (!emp) { return note({{ _('gA.pick_rep')|tojson }}, false); }
     var d = new Date($('plDate').value);
     d.setDate(d.getDate() - 1);
     var y = d.toISOString().slice(0, 10);
@@ -594,10 +570,10 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var got = (j.plan || []).map(function (p) { return p.station_id; });
-        if (!got.length) { return note('لا خطة في ' + y, false); }
+        if (!got.length) { return note({{ _('gA.no_plan_on')|tojson }}.replace('{d}', y), false); }
         picked = got;
         paintPicker();
-        note('نُسخت ' + got.length + ' محطة من ' + y + ' — اضغط «حفظ الخطة»');
+        note({{ _('gA.plan_copied')|tojson }}.replace('{n}', got.length).replace('{d}', y));
       });
   });
 
@@ -625,12 +601,12 @@
     if (draft.length < 3) {
       trDraft = L.polyline(draft, { color: $('trColor').value, dashArray: '5,6' })
                  .addTo(trMap);
-      info.textContent = draft.length + ' نقطة — تحتاج ٣ على الأقل';
+      info.textContent = {{ _('gA.n_points_need3')|tojson }}.replace('{n}', draft.length);
       return;
     }
     trDraft = L.polygon(draft, { color: $('trColor').value, fillOpacity: .15 })
                .addTo(trMap);
-    info.textContent = draft.length + ' نقطة';
+    info.textContent = {{ _('gA.n_points')|tojson }}.replace('{n}', draft.length);
   }
 
   $('trColor').addEventListener('input', paintDraft);
@@ -638,7 +614,7 @@
   $('trNew').addEventListener('click', function () {
     draft = [];
     $('trId').value = ''; $('trName').value = '';
-    $('trFormTitle').textContent = 'منطقة جديدة';
+    $('trFormTitle').textContent = {{ _('gA.new_zone')|tojson }};
     Array.prototype.forEach.call($('trMembers').options,
       function (o) { o.selected = false; });
     paintDraft();
@@ -656,7 +632,7 @@
   function fillTerritorySelect() {
     var sel = $('stTerr');
     var keep = sel.value;
-    sel.innerHTML = '<option value="">— تُستنتَج من موقع الدبّوس —</option>';
+    sel.innerHTML = '<option value="">— ' + {{ _('gA.zone_inferred')|tojson }} + ' —</option>';
     territories.filter(function (t) { return t.is_active; }).forEach(function (t) {
       var o = document.createElement('option');
       o.value = t.id; o.textContent = t.name;
@@ -667,11 +643,11 @@
 
   function paintTerritories() {
     var host = $('trList');
-    $('trCount').textContent = territories.length + ' منطقة';
+    $('trCount').textContent = {{ _('gA.n_zones')|tojson }}.replace('{n}', territories.length);
     trLayer.clearLayers();
 
     if (!territories.length) {
-      host.innerHTML = '<div class="text-muted small">لا مناطق بعد.</div>';
+      host.innerHTML = '<div class="text-muted small">' + {{ _('gA.no_zones_yet')|tojson }} + '</div>';
       return;
     }
     host.innerHTML = '';
@@ -679,20 +655,20 @@
       if (t.points && t.points.length > 2) {
         L.polygon(t.points, { color: t.color || '#2a2d34', fillOpacity: .08,
                               weight: 2 }).addTo(trLayer)
-         .bindTooltip(t.name + ' · ' + t.station_count + ' محطة');
+         .bindTooltip(t.name + ' · ' + {{ _('gA.n_stations')|tojson }}.replace('{n}', t.station_count));
       }
       var el = document.createElement('div');
       el.className = 'st-row' + (t.is_active ? '' : ' off');
-      var who = (t.members || []).map(function (m) { return esc(m.name); }).join('، ');
+      var who = (t.members || []).map(function (m) { return esc(m.name); }).join({{ _('x.comma_space')|tojson }});
       el.innerHTML =
         '<span style="width:12px;height:12px;border-radius:3px;flex:0 0 12px;' +
         'background:' + esc(t.color || '#2a2d34') + '"></span>' +
         '<div class="grow"><b>' + esc(t.name) + '</b><small>' +
-        t.area_km2 + ' كم² · ' + t.station_count + ' محطة · ' +
-        (who || '<span class="text-danger">لا مندوب مُسنَد</span>') +
-        (t.is_active ? '' : ' · معطَّلة') + '</small></div>' +
-        '<button class="btn btn-sm btn-outline-primary" data-a="edit">تعديل</button>' +
-        (t.is_active ? '<button class="btn btn-sm btn-outline-danger" data-a="off">تعطيل</button>' : '');
+        {{ _('gA.area_km2')|tojson }}.replace('{n}', t.area_km2) + ' · ' + {{ _('gA.n_stations')|tojson }}.replace('{n}', t.station_count) + ' · ' +
+        (who || '<span class="text-danger">' + {{ _('gA.no_rep_assigned')|tojson }} + '</span>') +
+        (t.is_active ? '' : ' · ' + {{ _('gA.disabled_f')|tojson }}) + '</small></div>' +
+        '<button class="btn btn-sm btn-outline-primary" data-a="edit">' + {{ _('tooltip.edit')|tojson }} + '</button>' +
+        (t.is_active ? '<button class="btn btn-sm btn-outline-danger" data-a="off">' + {{ _('btn.deactivate')|tojson }} + '</button>' : '');
 
       el.querySelectorAll('button').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -704,7 +680,7 @@
   }
 
   function editTerr(t) {
-    $('trFormTitle').textContent = 'تعديل: ' + t.name;
+    $('trFormTitle').textContent = {{ _('gA.edit_x')|tojson }}.replace('{name}', t.name);
     $('trId').value = t.id;
     $('trName').value = t.name;
     $('trColor').value = t.color || '#2a2d34';
@@ -719,19 +695,19 @@
   }
 
   function offTerr(t) {
-    if (!confirm('تعطيل «' + t.name + '»؟')) { return; }
+    if (!confirm({{ _('gA.confirm_disable')|tojson }}.replace('{name}', t.name))) { return; }
     fetch('/api/field/territory/' + t.id, { method: 'DELETE' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        note(j.success ? 'عُطّلت المنطقة' : (j.message || 'تعذّر'), j.success);
+        note(j.success ? {{ _('gA.zone_disabled')|tojson }} : (j.message || {{ _('gA.failed')|tojson }}), j.success);
         loadTerritories();
       });
   }
 
   $('trSave').addEventListener('click', function () {
     var name = $('trName').value.trim();
-    if (!name) { return note('اسم المنطقة مطلوب', false); }
-    if (draft.length < 3) { return note('ارسم ٣ نقاط على الأقل على الخريطة', false); }
+    if (!name) { return note({{ _('field.territory_name_required')|tojson }}, false); }
+    if (draft.length < 3) { return note({{ _('gA.draw_3_points')|tojson }}, false); }
 
     var members = Array.prototype.filter.call($('trMembers').options,
         function (o) { return o.selected; })
@@ -743,8 +719,8 @@
                              color: $('trColor').value, points: draft,
                              member_ids: members, is_active: 1 })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      note(j.success ? 'حُفظت المنطقة (' + j.area_km2 + ' كم²)'
-                     : (j.message || 'تعذّر الحفظ'), j.success);
+      note(j.success ? {{ _('gA.zone_saved')|tojson }}.replace('{n}', j.area_km2)
+                     : (j.message || {{ _('gA.save_failed')|tojson }}), j.success);
       if (j.success) { $('trNew').click(); loadTerritories(); loadStations(); scLoad(); }
     });
   });
@@ -756,7 +732,7 @@
   function scLoad() {
     var emp = $('scEmp').value;
     if (!emp) {
-      $('scGrid').innerHTML = '<div class="text-muted small">اختر مندوبًا.</div>';
+      $('scGrid').innerHTML = '<div class="text-muted small">' + {{ _('gA.pick_a_rep')|tojson }} + '</div>';
       $('scHistory').innerHTML = '<div class="text-muted small">—</div>';
       return;
     }
@@ -781,7 +757,7 @@
           scGrid[wd] = (scGrid[wd] || []).filter(function (x) { return okIds[x.station_id]; });
           dropped += before - scGrid[wd].length;
         });
-        if (dropped) { note('أُزيلت ' + dropped + ' محطة موقوفة أو خارج مناطقه من الجدول — احفظ لتثبيت ذلك', false); }
+        if (dropped) { note({{ _('gA.stations_dropped')|tojson }}.replace('{n}', dropped), false); }
         paintSched();
         paintHistory(j.history || []);
       });
@@ -791,7 +767,7 @@
     var host = $('scGrid');
     if (!scStations.length) {
       host.innerHTML = '<div class="alert alert-warning py-2 px-3 small mb-0">' +
-        'لا محطات في مناطق هذا المندوب — أسنِد له منطقة أولًا.</div>';
+        {{ _('gA.no_stations_assign_zone')|tojson }} + '</div>';
       return;
     }
     host.innerHTML = '';
@@ -834,7 +810,7 @@
   function paintHistory(hist) {
     var host = $('scHistory');
     if (!hist.length) {
-      host.innerHTML = '<div class="text-muted small">لا نسخ سابقة.</div>';
+      host.innerHTML = '<div class="text-muted small">' + {{ _('gA.no_prev_versions')|tojson }} + '</div>';
       return;
     }
     host.innerHTML = '';
@@ -842,10 +818,10 @@
       var el = document.createElement('div');
       el.className = 'st-row';
       el.innerHTML = '<div class="grow"><b>' +
-        (i === 0 && !h.ends_on ? 'السارية الآن' : esc(h.name || 'نسخة')) + '</b>' +
-        '<small>من ' + esc(h.starts_on) +
-        (h.ends_on ? ' إلى ' + esc(h.ends_on) : ' — بلا نهاية') +
-        ' · ' + h.entries + ' مهمّة</small></div>';
+        (i === 0 && !h.ends_on ? {{ _('gA.current_version')|tojson }} : esc(h.name || {{ _('gA.version')|tojson }})) + '</b>' +
+        '<small>' + {{ _('gA.from_x')|tojson }}.replace('{d}', esc(h.starts_on)) +
+        (h.ends_on ? ' ' + {{ _('gA.to_x')|tojson }}.replace('{d}', esc(h.ends_on)) : ' — ' + {{ _('gA.no_end')|tojson }}) +
+        ' · ' + {{ _('gA.n_tasks')|tojson }}.replace('{n}', h.entries) + '</small></div>';
       host.appendChild(el);
     });
   }
@@ -854,7 +830,7 @@
 
   $('scSave').addEventListener('click', function () {
     var emp = $('scEmp').value;
-    if (!emp) { return note('اختر مندوبًا', false); }
+    if (!emp) { return note({{ _('gA.pick_rep')|tojson }}, false); }
 
     var days = {};
     Object.keys(scGrid).forEach(function (wd) {
@@ -866,15 +842,15 @@
       body: JSON.stringify({ employee_id: parseInt(emp, 10),
                              starts_on: $('scStart').value, days: days })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j.success) { return note(j.message || 'تعذّر الحفظ', false); }
-      note('حُفظت نسخة الجدول — ونُزّلت ' + j.generated_today + ' محطة لليوم');
+      if (!j.success) { return note(j.message || {{ _('gA.save_failed')|tojson }}, false); }
+      note({{ _('gA.schedule_saved')|tojson }}.replace('{n}', j.generated_today));
       paintHistory(j.history || []);
     });
   });
 
   $('scPreview').addEventListener('click', function () {
     var emp = $('scEmp').value;
-    if (!emp) { return note('اختر مندوبًا', false); }
+    if (!emp) { return note({{ _('gA.pick_rep')|tojson }}, false); }
     // المعاينةُ لما في الشاشة الآن (قبل الحفظ)، لا للمحفوظ.
     var draft = {};
     Object.keys(scGrid).forEach(function (wd) {
@@ -892,9 +868,9 @@
           el.className = 'st-row';
           el.innerHTML = '<div class="grow"><b>' + esc(d.weekday) + ' — ' +
             esc(d.date) + '</b><small>' +
-            (d.off ? '<span class="text-muted">إجازة / عطلة — لا خطة</span>'
-             : d.stations.length ? esc(d.stations.join('، '))
-                                 : '<span class="text-muted">لا محطات</span>') +
+            (d.off ? '<span class="text-muted">' + {{ _('gA.off_no_plan')|tojson }} + '</span>'
+             : d.stations.length ? esc(d.stations.join({{ _('x.comma_space')|tojson }}))
+                                 : '<span class="text-muted">' + {{ _('gA.no_stations')|tojson }} + '</span>') +
             '</small></div>';
           host.appendChild(el);
         });
@@ -916,7 +892,7 @@
     var reps = people.filter(function (p) {
       return p.work_mode === 'field' || p.work_mode === 'both';
     }).length;
-    $('whoCount').textContent = reps + ' مندوب من ' + people.length + ' موظف';
+    $('whoCount').textContent = {{ _('gA.reps_of_employees')|tojson }}.replace('{r}', reps).replace('{n}', people.length);
 
     host.innerHTML = '';
     shown.slice(0, 200).forEach(function (p) {
@@ -937,7 +913,7 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ employee_id: p.id, work_mode: mode })
         }).then(function (r) { return r.json(); }).then(function (j) {
-          if (!j.success) { return note(j.message || 'تعذّر', false); }
+          if (!j.success) { return note(j.message || {{ _('gA.failed')|tojson }}, false); }
           p.work_mode = mode;
           note(esc(p.name) + ': ' + MODES[mode]);
           paintWho();
@@ -960,7 +936,7 @@
         ? Array.prototype.filter.call(sel.options, function (o) { return o.selected; })
             .map(function (o) { return o.value; })
         : [sel.value];
-      sel.innerHTML = pair[1] ? '' : '<option value="">— اختر —</option>';
+      sel.innerHTML = pair[1] ? '' : '<option value="">— ' + {{ _('portal.choose')|tojson }} + ' —</option>';
       reps.forEach(function (r) {
         var o = document.createElement('option');
         o.value = r.id; o.textContent = r.name;
@@ -977,8 +953,8 @@
 
   function mb(b) {
     if (!b) { return '0'; }
-    if (b < 1048576) { return (b / 1024).toFixed(0) + ' ك.ب'; }
-    return (b / 1048576).toFixed(1) + ' م.ب';
+    if (b < 1048576) { return (b / 1024).toFixed(0) + ' ' + {{ _('gA.unit_kb')|tojson }}; }
+    return (b / 1048576).toFixed(1) + ' ' + {{ _('gA.unit_mb')|tojson }};
   }
   function num(n) { return (n || 0).toLocaleString('ar-EG'); }
 
@@ -989,14 +965,14 @@
       .then(function (j) {
         if (!j.success) { return; }
         MAP_ATTR = j.source.attribution;
-        $('mpCache').textContent = num(j.cache.tiles) + ' مربّع · ' + mb(j.cache.bytes);
+        $('mpCache').textContent = {{ _('gA.n_tiles')|tojson }}.replace('{n}', num(j.cache.tiles)) + ' · ' + mb(j.cache.bytes);
         $('mpSrc').textContent = j.source.is_default
-          ? 'OpenStreetMap (الافتراضي، مجاني)' : j.source.attribution;
+          ? {{ _('gA.osm_default_free')|tojson }} : j.source.attribution;
         $('mpTerr').textContent = j.territories.count
-          ? num(j.territories.tiles) + ' مربّع (محفوظ منها ' + num(j.territories.have) + ')'
-          : 'لا مناطق مرسومة';
-        $('mpKw').textContent = num(j.kuwait.tiles) + ' مربّع (محفوظ ' +
-          num(j.kuwait.have) + ') ≈ ' + mb(j.kuwait.tiles * 14336);
+          ? {{ _('gA.tiles_saved_of')|tojson }}.replace('{n}', num(j.territories.tiles)).replace('{h}', num(j.territories.have))
+          : {{ _('gA.no_zones_drawn')|tojson }};
+        $('mpKw').textContent = {{ _('gA.tiles_saved')|tojson }}.replace('{n}', num(j.kuwait.tiles)).replace('{h}',
+          num(j.kuwait.have)) + ' ≈ ' + mb(j.kuwait.tiles * 14336);
         $('mpCap').textContent = num(j.source.max_tiles);
         $('mpPolicy').style.display = j.source.is_default ? '' : 'none';
 
@@ -1006,7 +982,7 @@
         $('mpNoCache').style.display = canCache ? 'none' : '';
         ['mpGetTerr', 'mpGetKw'].forEach(function (id) {
           $(id).disabled = !canCache;
-          $(id).title = canCache ? '' : 'الحفظ مُطفأ لهذا المصدر';
+          $(id).title = canCache ? '' : {{ _('gA.cache_off_source')|tojson }};
         });
 
         showProgress(j.progress);
@@ -1054,10 +1030,10 @@
 
   $('mpImport').addEventListener('click', function () {
     var f = $('mpFile').files[0];
-    if (!f) { return note('اختر ملف الحزمة', false); }
+    if (!f) { return note({{ _('field.choose_bundle')|tojson }}, false); }
     var fd = new FormData();
     fd.append('pack', f);
-    $('mpImpMsg').textContent = 'جارٍ الاستيراد…';
+    $('mpImpMsg').textContent = {{ _('gA.importing')|tojson }};
     fetch('/api/field/maps/import', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); }).then(function (j) {
         $('mpImpMsg').textContent = j.message || '';

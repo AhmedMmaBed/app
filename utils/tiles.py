@@ -28,6 +28,8 @@ import threading
 import time
 import zipfile
 
+from utils.geo import _t
+
 from utils.db import DB_PATH
 
 DEFAULT_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -81,7 +83,7 @@ def tile_source(conn=None):
 
     if not url or '{z}' not in url or '{x}' not in url or '{y}' not in url:
         return DEFAULT_TILE_URL, DEFAULT_ATTRIBUTION, True
-    return url, (attr or 'مصدر خرائط خاص'), False
+    return url, (attr or _t('gA.tiles_custom_source', 'مصدر خرائط خاص')), False
 
 
 def cache_allowed(conn=None):
@@ -305,7 +307,7 @@ def download(bboxes, zmin=MIN_ZOOM, zmax=MAX_ZOOM, conn=None):
     """
     with _lock:
         if _state['running']:
-            return False, 'تنزيل جارٍ بالفعل'
+            return False, _t('gA.tiles_download_running', 'تنزيل جارٍ بالفعل')
 
     wanted = set()
     for b in bboxes:
@@ -313,29 +315,20 @@ def download(bboxes, zmin=MIN_ZOOM, zmax=MAX_ZOOM, conn=None):
     todo = sorted(t for t in wanted if not have(*t))
 
     if not todo:
-        return False, 'كل المربّعات محفوظة بالفعل'
+        return False, _t('gA.tiles_all_saved', 'كل المربّعات محفوظة بالفعل')
     url, _attr, is_osm = tile_source(conn)
 
     # التنزيل المسبق حفظٌ جمليّ — أوضح ما تمنعه شروط المزوّدين. فلا
     # يبدأ أصلًا حين لا يُسمح بالحفظ، ويُقال السبب وموضع تغييره.
     if not cache_allowed(conn):
-        return False, (
-            'الحفظ مُطفأ لهذا المصدر، والتنزيل المسبق حفظٌ جمليّ. '
-            'أكثر المزوّدين التجاريين يمنعونه في شروطهم — ومنهم '
-            'MapTiler Cloud صراحةً. فإن كانت رخصتك تسمح (خادم تملكه، '
-            'أو اشتراك on-prem)، أشعل «المزوّد يسمح بحفظ المربّعات» '
-            'من الإعدادات. وإلا فالمصدر الافتراضي يسمح بالحفظ.')
+        return False, _t('gA.tiles_cache_off', 'الحفظ مُطفأ لهذا المصدر، والتنزيل المسبق حفظٌ جمليّ. أكثر المزوّدين التجاريين يمنعونه في شروطهم — ومنهم MapTiler Cloud صراحةً. فإن كانت رخصتك تسمح (خادم تملكه، أو اشتراك on-prem)، أشعل «المزوّد يسمح بحفظ المربّعات» من الإعدادات. وإلا فالمصدر الافتراضي يسمح بالحفظ.')
     cap = MAX_TILES_OSM if is_osm else MAX_TILES_CUSTOM
     if len(todo) > cap:
         if is_osm:
             hours = len(todo) * DELAY_SECONDS / 3600
-            return False, (
-                f'الرقعة تحتاج {len(todo):,} مربّعًا — والحدّ على المصدر '
-                f'الافتراضي {cap:,}. خوادم OpenStreetMap تطوّعية وشروطها '
-                f'تمنع التنزيل الجملي، وهذا القدر يستغرق {hours:.0f} ساعة. '
-                'للرقعة الواسعة اضبط مصدر خرائط خاصًّا من الإعدادات '
-                '(مزوّد تجاري أو خادم تملكه)، أو أنقص أقصى تقريب.')
-        return False, f'الرقعة تحتاج {len(todo):,} مربّعًا، والحدّ {cap:,}.'
+            return False, _t('gA.tiles_osm_cap', 'الرقعة تحتاج %(n)s مربّعًا — والحدّ على المصدر الافتراضي %(cap)s. خوادم OpenStreetMap تطوّعية وشروطها تمنع التنزيل الجملي، وهذا القدر يستغرق %(hours)s ساعة. للرقعة الواسعة اضبط مصدر خرائط خاصًّا من الإعدادات (مزوّد تجاري أو خادم تملكه)، أو أنقص أقصى تقريب.', n=f'{len(todo):,}', cap=f'{cap:,}',
+                                  hours=f'{hours:.0f}')
+        return False, _t('gA.tiles_cap', 'الرقعة تحتاج %(n)s مربّعًا، والحدّ %(cap)s.', n=f'{len(todo):,}', cap=f'{cap:,}')
     delay = DELAY_SECONDS if is_osm else 0.05
 
     with _lock:
@@ -376,7 +369,7 @@ def download(bboxes, zmin=MIN_ZOOM, zmax=MAX_ZOOM, conn=None):
                     _state['message'] = f'تمّ: {ok} مربّعًا'
 
     threading.Thread(target=worker, daemon=True).start()
-    return True, f'بدأ تنزيل {len(todo):,} مربّعًا'
+    return True, _t('gA.tiles_download_started', 'بدأ تنزيل %(n)s مربّعًا', n=f'{len(todo):,}')
 
 
 # --------------------------------------------------------- النقل والحجم
@@ -443,10 +436,10 @@ def import_pack(src_path):
                 if store(zz, xx, yy, data):
                     added += 1
     except zipfile.BadZipFile:
-        return 0, 'الملف ليس حزمة صالحة'
+        return 0, _t('gA.tiles_bad_pack', 'الملف ليس حزمة صالحة')
     except OSError as e:
-        return 0, f'تعذّرت القراءة: {e}'
-    return added, f'استُورد {added:,} مربّعًا'
+        return 0, _t('gA.tiles_read_failed', 'تعذّرت القراءة: %(err)s', err=e)
+    return added, _t('gA.tiles_imported', 'استُورد %(n)s مربّعًا', n=f'{added:,}')
 
 
 def clear():

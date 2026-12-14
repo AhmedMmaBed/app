@@ -9,6 +9,18 @@ import re
 import urllib.request
 from flask import current_app
 
+
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
+
 # --- Database & Constants ---
 ZKTECO_OUIS = {
     "8C:E7:48", "00:17:61", "54:10:EC", "00:0B:3C", 
@@ -146,7 +158,7 @@ class NetworkScanner:
         arp_table = self.get_arp_table()
 
         # 1. ARP Phase
-        yield {'type': 'status', 'message': 'تحليل جدول ARP...', 'percent': 5}
+        yield {'type': 'status', 'message': _tr('gB.fdu_arp', 'تحليل جدول ARP...'), 'percent': 5}
         for ip, mac in arp_table.items():
             for oui in ZKTECO_OUIS:
                 if mac.startswith(oui):
@@ -155,7 +167,7 @@ class NetworkScanner:
                     yield {'type': 'device', 'device': dev.to_dict()}
 
         # 2. UDP Discovery Phase
-        yield {'type': 'status', 'message': 'إرسال حزمة استكشاف UDP...', 'percent': 10}
+        yield {'type': 'status', 'message': _tr('gB.fdu_udp', 'إرسال حزمة استكشاف UDP...'), 'percent': 10}
         
         # We need to capture UDP results differently to yield them
         # Re-implementing udp_discovery inline to yield results
@@ -184,7 +196,7 @@ class NetworkScanner:
             pass
 
         # 3. TCP Port Scan Phase
-        yield {'type': 'status', 'message': 'تحضير قائمة الفحص...', 'percent': 15}
+        yield {'type': 'status', 'message': _tr('gB.fdu_prep', 'تحضير قائمة الفحص...'), 'percent': 15}
         
         scan_list = []
         subnet_count = 0
@@ -294,5 +306,5 @@ class NetworkScanner:
         except Exception as e:
             print(f"Scan error: {e}")
             
-        yield {'type': 'progress', 'percent': 100, 'message': 'اكتمل الفحص'}
+        yield {'type': 'progress', 'percent': 100, 'message': _tr('gB.fdu_done', 'اكتمل الفحص')}
         yield {'type': 'complete', 'count': len(self.found_devices)}

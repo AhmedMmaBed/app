@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
+from flask_babel import gettext
 from utils.db import get_db_connection
 from utils.auth import login_required
 from utils.rbac import require_permission, require_any_permission
@@ -108,12 +109,12 @@ def add_shift_api():
         name = (name or '').strip()
         description = (data.get('description') or '').strip()
         if not name:
-            return jsonify({'success': False, 'message': 'اسم الشفت مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gB.sh_name_req')})
             
         conn = get_db_connection()
         try:
             if conn.execute('SELECT 1 FROM shift_types WHERE name = ?', (name,)).fetchone():
-                return jsonify({'success': False, 'message': 'فيه شفت بنفس الاسم'})
+                return jsonify({'success': False, 'message': gettext('gB.sh_dup')})
             cur = conn.execute('''
                 INSERT INTO shift_types (name, start_time, end_time, hours_per_day, presence_start_time, presence_end_time, flex_mode, description, is_active)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
@@ -126,7 +127,7 @@ def add_shift_api():
             warns = save_shift_break(conn, cur.lastrowid, data.get('break_minutes'))
             conn.commit()
             return jsonify({'success': True, 'warnings': warns,
-                            'message': ' '.join(['تم إضافة الشفت بنجاح'] + warns)})
+                            'message': ' '.join([gettext('gB.sh_added')] + warns)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -159,15 +160,15 @@ def update_shift_api():
         name = (name or '').strip()
         description = (data.get('description') or '').strip()
         if not shift_id or not name:
-            return jsonify({'success': False, 'message': 'بيانات غير مكتملة'})
+            return jsonify({'success': False, 'message': gettext('gB.incomplete_data')})
             
         conn = get_db_connection()
         try:
             old = conn.execute('SELECT name FROM shift_types WHERE id = ?', (shift_id,)).fetchone()
             if not old:
-                return jsonify({'success': False, 'message': 'الشفت مش موجود'})
+                return jsonify({'success': False, 'message': gettext('gB.sh_not_found')})
             if conn.execute('SELECT 1 FROM shift_types WHERE name = ? AND id != ?', (name, shift_id)).fetchone():
-                return jsonify({'success': False, 'message': 'فيه شفت بنفس الاسم'})
+                return jsonify({'success': False, 'message': gettext('gB.sh_dup')})
             conn.execute('''
                 UPDATE shift_types
                 SET name=?, start_time=?, end_time=?, hours_per_day=?, presence_start_time=?, presence_end_time=?, flex_mode=?, description=?
@@ -187,7 +188,7 @@ def update_shift_api():
             warns = save_shift_break(conn, shift_id, data.get('break_minutes'))
             conn.commit()
             return jsonify({'success': True, 'warnings': warns,
-                            'message': ' '.join(['تم تحديث الشفت بنجاح'] + warns)})
+                            'message': ' '.join([gettext('gB.sh_updated')] + warns)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -206,11 +207,11 @@ def delete_shift_api(id):
             # Check usage in employees table
             count = conn.execute('SELECT COUNT(*) FROM employees WHERE shift_type = (SELECT name FROM shift_types WHERE id = ?)', (id,)).fetchone()[0]
             if count > 0:
-                 return jsonify({'success': False, 'message': f'لا يمكن حذف هذا الشفت لأنه مستخدم من قبل {count} موظف'})
+                 return jsonify({'success': False, 'message': gettext('gB.sh_in_use', n=count)})
             
             conn.execute('DELETE FROM shift_types WHERE id = ?', (id,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم حذف الشفت بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gB.sh_deleted')})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:

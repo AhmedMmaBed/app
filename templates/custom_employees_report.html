@@ -63,8 +63,8 @@
                             <!-- أعمدة جديدة -->
                             <th rowspan="2" class="align-middle bg-light" style="min-width:60px; font-size:0.8rem;">{{
                                 _('tbl.header.work_days') }}</th>
-                            <th rowspan="2" class="align-middle bg-light" style="min-width:50px; font-size:0.8rem;">مرضي</th>
-                            <th rowspan="2" class="align-middle bg-light" style="min-width:50px; font-size:0.8rem;">طارئ</th>
+                            <th rowspan="2" class="align-middle bg-light" style="min-width:50px; font-size:0.8rem;">{{ _('x.ha_sick_days') }}</th>
+                            <th rowspan="2" class="align-middle bg-light" style="min-width:50px; font-size:0.8rem;">{{ _('gD.emergency') }}</th>
                             <!-- أيام الشهر -->
                             {% for d in days_names %}
                             <th class="px-1" style="min-width:25px; font-size:0.75rem;">
@@ -93,7 +93,7 @@
                             <th rowspan="2" class="align-middle bg-info text-white" style="min-width:80px">{{
                                 _('tbl.header.basic_salary') }}
                             </th>
-                            <th rowspan="2" class="align-middle bg-success text-white" style="min-width:80px">البدلات</th>
+                            <th rowspan="2" class="align-middle bg-success text-white" style="min-width:80px">{{ _('label.allowances') }}</th>
                             <th rowspan="2" class="align-middle bg-success text-white" style="min-width:80px">{{
                                 _('tbl.header.ot_value') }}
                             </th>
@@ -187,7 +187,7 @@
                 else if (statusText === 'present') { cellContent = c.work_hours > 0 ? fmtHM(c.work_hours) : '<span class="text-success">&#10003;</span>'; }
                 else { cellContent = '<span class="text-muted opacity-25">-</span>'; }
 
-                if (c.in_leave) { tooltip += '\nداخل فترة إجازة — لا يُحتسب منها'; cellContent += '<div class="small text-info">ج</div>'; }
+                if (c.in_leave) { tooltip += '\n' + {{ _('gD.in_leave_tip')|tojson }}; cellContent += '<div class="small text-info">' + {{ _('gD.leave_letter')|tojson }} + '</div>'; }
                 // «كيف اتحسبت؟» لأي يوم — والغياب/البصمة الناقصة فيهم زرار التعديل جوه الشباك.
                 const editKind = CAN_EDIT_ATT && (statusText === 'absent' || statusText === 'partial') ? (statusText === 'absent' ? 'absent' : 'invalid') : '';
                 clickAction = `onclick="explainDay(${r.id}, '${(r.name || '').replace(/'/g, '')}', '${c.date}', '${editKind}')"`;
@@ -198,7 +198,7 @@
             // تفصيل الخصومات من كشف الرواتب نفسه (نفس البنود والمبالغ).
             let deductionTooltip = `{{ _("tooltip.total_deductions") }}: ${r.financials.total_deduction}`;
             (r.financials.deductions_detail || []).forEach(d => { deductionTooltip += `\n${d.name}: ${d.amount}`; });
-            if (r.financials.partial_period) deductionTooltip += '\n(فترة جزئية: الأساسي والبدلات بنسبة الأيام)';
+            if (r.financials.partial_period) deductionTooltip += '\n' + {{ _('gD.partial_tip')|tojson }};
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -243,8 +243,8 @@
         const r = await fetch(`/api/payroll/explain_day?employee_id=${empId}&date=${date}`).then(x => x.json()).catch(() => ({}));
         const body = r.success ? '<table class="table table-sm small mb-0">' + r.lines.map(l =>
             `<tr><th class="text-nowrap">${_esc(l[0])}</th><td>${_esc(l[1])}</td></tr>`).join('') + '</table>'
-            : `<div class="text-danger">${_esc(r.message || 'لا توجد بيانات')}</div>`;
-        const foot = editKind && document.getElementById(editKind === 'absent' ? 'addLeaveModal' : 'addExcuseModal') ? `<button class="btn btn-sm btn-primary" onclick="bootstrap.Modal.getInstance(document.getElementById('explainModal')).hide(); openActionModal('${empId}', '${name}', '${date}', '${editKind}')">تعديل الحضور</button>` : '';
+            : `<div class="text-danger">${_esc(r.message || {{ _('attendance.no_data')|tojson }})}</div>`;
+        const foot = editKind && document.getElementById(editKind === 'absent' ? 'addLeaveModal' : 'addExcuseModal') ? `<button class="btn btn-sm btn-primary" onclick="bootstrap.Modal.getInstance(document.getElementById('explainModal')).hide(); openActionModal('${empId}', '${name}', '${date}', '${editKind}')">${ {{ _('gD.edit_attendance')|tojson }} }</button>` : '';
         showExplain(`${name} — ${date}`, body, foot);
     }
     function explainMoney(i) {
@@ -253,9 +253,9 @@
         const block = (title, items) => items.length ? `<h6 class="mt-2">${title}</h6>` + items.map(it =>
             `<div class="border rounded p-2 mb-2"><div class="d-flex justify-content-between"><b>${_esc(it.name)}</b><span dir="ltr">${(+it.amount).toFixed(3)}</span></div>`
             + (it.explain || []).map(e => `<div class="small text-muted">• ${_esc(e)}</div>`).join('') + '</div>').join('') : '';
-        let html = block('الإضافات', f.allowances_detail || []) + block('الخصومات', f.deductions_detail || []);
-        if (f.partial_period) html += '<div class="alert alert-info small mt-2">فترة جزئية: الأساسي والبدلات الثابتة بنسبة أيام الفترة من الدورة.</div>';
-        showExplain(`${r.name} — كيف احتُسب المبلغ؟`, html || '<div class="text-muted">لا توجد بنود</div>');
+        let html = block({{ _('gD.additions')|tojson }}, f.allowances_detail || []) + block({{ _('label.deductions')|tojson }}, f.deductions_detail || []);
+        if (f.partial_period) html += '<div class="alert alert-info small mt-2">' + {{ _('gD.partial_note')|tojson }} + '</div>';
+        showExplain(`${r.name} — ${ {{ _('gD.how_calc')|tojson }} }`, html || '<div class="text-muted">' + {{ _('x.no_items')|tojson }} + '</div>');
     }
 
     // التصدير من السيرفر (utils/custom_report_excel): ملف منسّق بنفس بيانات الصفحة.

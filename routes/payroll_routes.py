@@ -137,7 +137,7 @@ def add_loan():
         kind = 'overpayment' if request.form.get('kind') == 'overpayment' else 'loan'
         document_ref = request.form.get('document_ref', '').strip()
         if kind == 'overpayment' and not (reason and document_ref):
-            flash('استرداد الصرف الزائد يحتاج إلى سبب ومستند (رقم الكشف أو المرجع)', 'error')
+            flash(gettext('gC.pr_overpay_needs_doc'), 'error')
             return redirect(url_for('payroll.loans'))
         if principal <= 0 or installment <= 0 or installment > principal:
             flash(gettext('x.f_loan_amounts_invalid'), 'error')
@@ -438,7 +438,7 @@ def api_monthly_payroll_save():
         except Exception:
             pass
         return jsonify({'success': False, 'code': 'overtime_cap',
-                        'message': 'إضافي فوق حد الشهر لموظفين (سياسة الشركة: يُمنع الحفظ حتى المراجعة): '
+                        'message': gettext('gC.pr_ot_cap_block') + ' '
                                    + '، '.join(map(str, e.args[0]))}), 409
     except Exception as e:
         try:
@@ -1397,14 +1397,14 @@ def deduction_balances():
             if request.form.get('action') == 'schedule':
                 DB_.schedule(conn, bid, request.form.get('month'), request.form.get('year'), _uid(),
                              amount=request.form.get('amount'), note=request.form.get('note', ''))
-                flash('تمت الجدولة', 'success')
+                flash(gettext('gC.pr_scheduled'), 'success')
             elif request.form.get('action') == 'waive':
                 DB_.waive(conn, bid, _uid(), request.form.get('note', ''))
-                flash('تم الإسقاط', 'success')
+                flash(gettext('gC.pr_waived'), 'success')
             conn.commit()
         except (ValueError, KeyError, TypeError) as e:
             conn.rollback()
-            flash(str(e) or 'بيانات ناقصة', 'error')
+            flash(str(e) or gettext('x.missing_required_title'), 'error')
         return redirect(url_for('payroll.deduction_balances', status=request.args.get('status', 'open')))
     status = request.args.get('status', 'open')
     return render_template('payroll_deduction_balances.html', rows=DB_.listing(conn, status or None),
@@ -1429,17 +1429,17 @@ def policies_page():
                 PO.add_pifss_fund(conn, f.get('name'), f.get('employee_pct'), f.get('employer_pct'), f.get('salary_cap'),
                                   f.get('effective_from'), _uid(), f.get('note', ''), country=f.get('country', 'KW'))
                 conn.commit()
-                flash('تمت إضافة الصندوق', 'success')
+                flash(gettext('gC.pr_fund_added'), 'success')
                 return redirect(url_for('payroll.policies_page') + '#insurance')
             if f.get('action') == 'fund_end':
                 PO.end_pifss_fund(conn, f.get('fund_id'), f.get('effective_to'))
                 conn.commit()
-                flash('أُغلق الصندوق اعتبارًا من هذا التاريخ', 'success')
+                flash(gettext('gC.pr_fund_closed'), 'success')
                 return redirect(url_for('payroll.policies_page') + '#insurance')
             if f.get('action') == 'revoke':
                 PO.revoke(conn, f.get('policy_id'), _uid(), f.get('reason', ''))
                 conn.commit()
-                flash('أُلغيت السياسة (ويبقى السطر في السجل)', 'success')
+                flash(gettext('gC.pr_policy_revoked'), 'success')
                 return redirect(url_for('payroll.policies_page'))
             key, value = f.get('key'), PO.validate(f.get('key'), f.get('value'))
             if f.get('confirm') != '1':
@@ -1452,7 +1452,7 @@ def policies_page():
                 PO.add(conn, key, value, f.get('effective_from'), _uid(), scope=f.get('scope', 'company'),
                        scope_id=f.get('scope_id'), note=f.get('note', ''))
                 conn.commit()
-                flash('سُجّلت السياسة — الأشهر المفتوحة المتأثرة تحتاج إلى إعادة حساب واعتماد', 'success')
+                flash(gettext('gC.pr_policy_saved'), 'success')
                 return redirect(url_for('payroll.policies_page'))
         except ValueError as e:
             conn.rollback()
@@ -1514,7 +1514,7 @@ def overtime_approvals():
                 PO.approve_overtime(conn, int(eid), day, float(v) * 60, _uid(), request.form.get('note', ''))
                 n += 1
         conn.commit()
-        flash(f'سُجّلت {n} موافقة', 'success')
+        flash(gettext('gC.pr_n_approvals', n=n), 'success')
         return redirect(url_for('payroll.overtime_approvals', month=month, year=year))
     ps, pe_ = resolve_period(conn, month, year)
     appr = PO.approved_overtime(conn, ps.isoformat(), pe_.isoformat())

@@ -15,6 +15,8 @@
 """
 import logging
 
+from utils.i18n import t as gettext
+
 log = logging.getLogger(__name__)
 
 SEV_ORDER = {'danger': 0, 'warning': 1, 'info': 2}
@@ -36,9 +38,9 @@ def _stopped(conn):
         out.append({'severity': sev[it['kind']],
                     'title': f"{it['name']} ({it['number']})",
                     'text': it['text'],
-                    'meta': f"{it['count']} بصمة في {it['days']} يوم · من {it['first']} لحد {it['last']}"
+                    'meta': gettext('gD.meta_punches', c=it['count'], d=it['days'], a=it['first'], b=it['last'])
                             + (f" · {'، '.join(it['devices'])}" if it['devices'] else '')
-                            + (f" · آخر يوم خدمة {it['end_of_service_date']}" if it['end_of_service_date'] else ''),
+                            + (' · ' + gettext('gD.meta_last_day', d=it['end_of_service_date']) if it['end_of_service_date'] else ''),
                     'link': f"/employees/edit/{it['id']}",
                     'stopped': it})
     return out
@@ -52,14 +54,14 @@ def _data_issues(conn):
                                    FROM end_of_service_records r JOIN employees e ON e.id = r.employee_id
                                   GROUP BY r.employee_id HAVING COUNT(*) > 1'''):
             out.append({'severity': 'danger', 'title': f"{r['name']} ({r['employee_number']})",
-                        'text': f"له {r['n']} سجلات إنهاء خدمة — واحد بس هو الصح، ألغِ الباقي",
+                        'text': gettext('gD.dup_eos', n=r['n']),
                         'meta': '', 'link': '/eos/list'})
     for r in conn.execute('''SELECT id, employee_number, name, hire_date, end_of_service_date FROM employees
                               WHERE COALESCE(end_of_service_date,'') != '' AND COALESCE(hire_date,'') != ''
                                 AND end_of_service_date < hire_date'''):
         out.append({'severity': 'danger', 'title': f"{r['name']} ({r['employee_number']})",
-                    'text': 'تاريخ إنهاء الخدمة قبل تاريخ التعيين',
-                    'meta': f"تعيين {r['hire_date']} · نهاية خدمة {r['end_of_service_date']}",
+                    'text': gettext('gD.eos_before_hire'),
+                    'meta': gettext('gD.meta_hire_eos', h=r['hire_date'], e=r['end_of_service_date']),
                     'link': f"/employees/edit/{r['id']}"})
     q = '''SELECT id, employee_number, name FROM employees
             WHERE COALESCE(is_active,1) = 0 AND COALESCE(end_of_service_date,'') = '' '''
@@ -67,7 +69,7 @@ def _data_issues(conn):
         q += ' AND id NOT IN (SELECT employee_id FROM end_of_service_records)'
     for r in conn.execute(q):
         out.append({'severity': 'warning', 'title': f"{r['name']} ({r['employee_number']})",
-                    'text': 'موقوف من غير إنهاء خدمة — لو ساب اعمله إنهاء خدمة، ولو لسه شغال فعّله',
+                    'text': gettext('gD.inactive_no_eos'),
                     'meta': '', 'link': f"/employees/edit/{r['id']}"})
     return out
 
@@ -82,15 +84,15 @@ def _clock(conn):
         if abs(r['clock_skew_seconds']) > dc.SKEW_MIN_SECONDS:
             out.append({'severity': 'warning' if abs(r['clock_skew_seconds']) < 3600 else 'danger',
                         'title': f"{r['device_name']} ({r['device_ip'] or ''})",
-                        'text': 'ساعة الجهاز ' + dc.skew_label(r['clock_skew_seconds']) + ' — البصمات بتتسجل بوقت غلط',
-                        'meta': f"آخر قياس {r['clock_checked_at'] or ''}", 'link': '/settings'})
+                        'text': gettext('gD.clock_skew', s=dc.skew_label(r['clock_skew_seconds'])),
+                        'meta': gettext('gD.last_measure', t=r['clock_checked_at'] or ''), 'link': '/settings'})
     return out
 
 
 def _new_dev(conn):
     from utils import device_new_employees as dne
     return [{'severity': 'info', 'title': f"{it['name']} ({it['number']})",
-             'text': 'موظف جديد من جهاز البصمة — أكمل بياناته',
+             'text': gettext('gD.new_dev_emp_item'),
              'meta': ' · '.join(x for x in (it['device'], it['location'], it['created']) if x),
              'link': f"/employees/edit/{it['id']}"} for it in dne.open_items(conn, limit=200)]
 
@@ -112,8 +114,8 @@ def _late(conn):
     if dept:
         alerts = [a for a in alerts if a.get('department') == dept]
     return [{'severity': 'info', 'title': f"{a['name']} ({a['employee_number']})",
-             'text': f"متأخر {a['late_minutes']} دقيقة النهارده",
-             'meta': f"حضر {a['check_in']} · الوردية {a['shift_start']}" + (f" · {a['department']}" if a.get('department') else ''),
+             'text': gettext('gD.late_today', m=a['late_minutes']),
+             'meta': gettext('gD.meta_arrived', i=a['check_in'], s=a['shift_start']) + (f" · {a['department']}" if a.get('department') else ''),
              'link': '/fingerprint/late_two_days'} for a in alerts]
 
 
@@ -123,19 +125,19 @@ def _mine(conn, user_id):
     rows = conn.execute('SELECT id, title, body, is_read, created_at FROM notifications '
                         'WHERE user_id = ? ORDER BY id DESC LIMIT 100', (user_id,)).fetchall()
     return [{'severity': 'info' if r['is_read'] else 'warning', 'title': r['title'], 'text': r['body'] or '',
-             'meta': r['created_at'] + ('' if r['is_read'] else ' · جديد'), 'link': ''} for r in rows]
+             'meta': r['created_at'] + ('' if r['is_read'] else ' · ' + gettext('gD.new')), 'link': ''} for r in rows]
 
 
 # (المفتاح، العنوان، الأيقونة، صلاحيات — واحدة تكفي، الدالة)
 SECTIONS = [
-    ('stopped_punches', 'موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا', 'fa-user-slash',
+    ('stopped_punches', 'gD.stopped_punching', 'fa-user-slash',
      ('attendance.devices', 'employee.edit'), _stopped),
-    ('data_issues', 'أخطاء في بيانات الموظفين وإنهاء الخدمة', 'fa-triangle-exclamation',
+    ('data_issues', 'gD.sec_data_issues', 'fa-triangle-exclamation',
      ('employee.edit', 'page.eos'), _data_issues),
-    ('device_clock', 'ساعة أجهزة البصمة', 'fa-clock', ('attendance.devices', 'admin.settings'), _clock),
-    ('new_device_employees', 'موظفون جدد من أجهزة البصمة', 'fa-user-plus', ('employee.edit',), _new_dev),
-    ('documents', 'الوثائق المنتهية أو القريبة من الانتهاء', 'fa-file-alt', ('employee.view', 'employee.edit'), _docs),
-    ('late', 'تأخير اليوم', 'fa-bell', ('attendance.view',), _late),
+    ('device_clock', 'gD.sec_clock', 'fa-clock', ('attendance.devices', 'admin.settings'), _clock),
+    ('new_device_employees', 'gD.new_dev_emps_title', 'fa-user-plus', ('employee.edit',), _new_dev),
+    ('documents', 'gD.sec_docs', 'fa-file-alt', ('employee.view', 'employee.edit'), _docs),
+    ('late', 'gD.sec_late', 'fa-bell', ('attendance.view',), _late),
 ]
 
 
@@ -147,9 +149,9 @@ def collect(conn, can, user_id):
             continue
         items, err = _safe(fn, conn)
         items.sort(key=lambda i: SEV_ORDER.get(i['severity'], 3))
-        out.append({'key': key, 'title': title, 'icon': icon, 'items': items, 'error': err})
+        out.append({'key': key, 'title': gettext(title), 'icon': icon, 'items': items, 'error': err})
     items, err = _safe(lambda c: _mine(c, user_id), conn)
-    out.append({'key': 'mine', 'title': 'إشعاراتي', 'icon': 'fa-inbox', 'items': items, 'error': err})
+    out.append({'key': 'mine', 'title': gettext('gD.my_notifications'), 'icon': 'fa-inbox', 'items': items, 'error': err})
     worst = lambda s: min([SEV_ORDER.get(i['severity'], 3) for i in s['items']] or [9])
     out.sort(key=worst)
     return out

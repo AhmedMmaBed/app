@@ -1,23 +1,22 @@
 {% extends "base.html" %}
-{% block title %}صندوق حصيلة الجزاءات{% endblock %}
+{% block title %}{{ _('gC.pf_title') }}{% endblock %}
 {% block content %}
 <div class="container-fluid">
     <div class="pt-3 pb-2 mb-3 border-bottom">
-        <h1 class="h2"><i class="fas fa-gavel me-2"></i>صندوق حصيلة الجزاءات</h1>
-        <div class="report-desc">الجزاءات التأديبية التي خُصمت في كشوف معتمدة (المادة 40) — حساب منفصل، وليست إيرادًا للشركة.
-            خصم الغياب وأجر الوقت غير المعمول والصرف الزائد ليست جزاءات ولا تظهر هنا. إعادة فتح الشهر تعكس قيوده.</div>
+        <h1 class="h2"><i class="fas fa-gavel me-2"></i>{{ _('gC.pf_title') }}</h1>
+        <div class="report-desc">{{ _('gC.pf_desc') }}</div>
     </div>
-    <div class="alert alert-light border">رصيد الصندوق: <b class="num">{{ '%.3f'|format(balance) }}</b> د.ك</div>
+    <div class="alert alert-light border">{{ _('gC.pf_balance') }}: <b class="num">{{ '%.3f'|format(balance) }}</b> {{ _('currency.default') }}</div>
     <table class="table table-sm" data-no-grid>
-        <thead><tr><th>الشهر</th><th>الموظف</th><th>البند</th><th>السبب / المرجع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+        <thead><tr><th>{{ _('label.salary_month') }}</th><th>{{ _('label.employee') }}</th><th>{{ _('x.p_item') }}</th><th>{{ _('gC.pf_reason_ref') }}</th><th>{{ _('tbl.header.amount') }}</th><th>{{ _('tbl.header.status') }}</th></tr></thead>
         <tbody>
         {% for r in rows %}
         <tr class="{{ 'text-muted' if r.status == 'reversed' }}">
             <td>{{ r.month }}/{{ r.year }}</td><td>{{ r.employee }}</td><td>{{ r.name }}</td><td>{{ r.reason or '' }}</td>
             <td class="num">{{ '%.3f'|format(r.amount) }}</td>
-            <td>{{ 'مسجّل' if r.status == 'recorded' else 'معكوس: ' ~ (r.reverse_reason or '') }}</td>
+            <td>{{ _('gC.pf_recorded') if r.status == 'recorded' else _('gC.pf_reversed') ~ ': ' ~ (r.reverse_reason or '') }}</td>
         </tr>
-        {% else %}<tr><td colspan="6" class="text-muted">لا توجد جزاءات مسجّلة بعد.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="6" class="text-muted">{{ _('gC.pf_none') }}</td></tr>{% endfor %}
         </tbody>
     </table>
 </div>

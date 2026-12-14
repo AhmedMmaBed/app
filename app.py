@@ -253,7 +253,7 @@ from routes.labor_law_routes import labor_law_bp
 app.register_blueprint(labor_law_bp)
 
 # --- Internationalization (i18n) Setup ---
-from flask_babel import Babel
+from flask_babel import Babel, gettext
 
 def get_locale():
     from flask import session, request
@@ -356,6 +356,8 @@ def enforce_plan_features():
     if feature is None:
         return None
     label = LABELS.get(feature, feature)
+    if feature in LABELS:
+        label = gettext('gD.feat_' + feature)
     wants_json = (request.path.startswith('/api/') or '/api/' in request.path
                   or request.is_json or request.accept_mimetypes.best == 'application/json')
     if wants_json:
@@ -489,7 +491,7 @@ def format_currency_filter(amount):
 # Error Handlers
 @app.errorhandler(404)
 def page_not_found(e):
-    return "الصفحة غير موجودة", 404
+    return gettext('gD.page_nf'), 404
 
 @app.errorhandler(sqlite3.IntegrityError)
 def period_locked_error(e):
@@ -498,7 +500,7 @@ def period_locked_error(e):
     if not is_lock_error(e):
         return internal_server_error(e)
     from flask import request, flash, redirect, jsonify
-    msg = 'هذا الشهر معتمد ومقفل — أعد فتح الشهر مع ذكر السبب من شاشة الرواتب أولًا، ثم عدّل.'
+    msg = gettext('gD.month_locked')
     if request.is_json or request.accept_mimetypes.best == 'application/json' or request.path.startswith('/api'):
         return jsonify({'success': False, 'message': msg, 'code': 'period_locked'}), 409
     flash(msg, 'error')

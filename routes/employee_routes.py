@@ -831,7 +831,7 @@ def import_employees():
                 if missing_keys:
                     friendly_names = {'name': 'Name', 'employee_number': 'Employee Number', 'department': 'Department', 'position': 'Position', 'hire_date': 'Hire Date', 'salary': 'Salary'}
                     found_cols = ", ".join(df.columns.tolist())
-                    error_msg = f'الملف يفتقد الأعمدة الأساسية التالية: {", ".join([friendly_names[k] for k in missing_keys])}. الأعمدة المكتشفة: {found_cols}'
+                    error_msg = gettext('gD.imp_missing_cols', missing=", ".join([friendly_names[k] for k in missing_keys]), found=found_cols)
                     print(f"Import aborted: {error_msg}")
                     flash(error_msg, 'error')
                     return redirect(request.url)
@@ -865,28 +865,27 @@ def import_employees():
                         # then flows straight into payroll — so the row is
                         # rejected with a precise reason instead.
                         _blank = []
-                        for _rk, _label in (('employee_number', 'الرقم الوظيفي'),
-                                            ('name', 'الاسم'),
-                                            ('department', 'القسم'),
-                                            ('position', 'المنصب'),
-                                            ('hire_date', 'تاريخ التعيين'),
-                                            ('salary', 'الراتب')):
+                        for _rk, _label in (('employee_number', gettext('label.employee_number')),
+                                            ('name', gettext('th.name')),
+                                            ('department', gettext('label.department')),
+                                            ('position', gettext('x.position')),
+                                            ('hire_date', gettext('label.hire_date')),
+                                            ('salary', gettext('th.salary'))):
                             _val = row.get(column_mapping[_rk])
                             if pd.isnull(_val) or str(_val).strip() in ('', 'nan', 'NaT'):
                                 _blank.append(_label)
                         if _blank:
                             error_count += 1
-                            row_errors.append(f'سطر {index + 2}: حقول إلزامية فارغة — '
-                                              + '، '.join(_blank))
+                            row_errors.append(gettext('gD.imp_row_blank', row=index + 2, fields='، '.join(_blank)))
                             continue
                         try:
                             if float(row[column_mapping['salary']]) <= 0:
                                 error_count += 1
-                                row_errors.append(f'سطر {index + 2}: الراتب يجب أن يكون أكبر من صفر')
+                                row_errors.append(gettext('gD.imp_row_salary_pos', row=index + 2))
                                 continue
                         except (TypeError, ValueError):
                             error_count += 1
-                            row_errors.append(f'سطر {index + 2}: الراتب غير رقمي')
+                            row_errors.append(gettext('gD.imp_row_salary_num', row=index + 2))
                             continue
 
                         # تحويل التاريخ للتنسيق الصحيح (Fix NaTType error)
@@ -1032,8 +1031,7 @@ def import_employees():
                                 _m = normalize_work_mode(_v)
                                 if _m is None:
                                     row_errors.append(
-                                        f'سطر {index + 2}: نمط عمل غير مفهوم «{_v}» — '
-                                        'المقبول: مكتب / مندوب / الاثنان')
+                                        gettext('gD.imp_row_wm', row=index + 2, v=_v))
                                     continue
                                 _v = _m
                             extra[_dbcol] = _v
@@ -1094,7 +1092,7 @@ def import_employees():
                             if not _ok:
                                 error_count += 1
                                 row_errors.append(
-                                    f'سطر {index + 2}: '
+                                    gettext('gD.imp_row_prefix', row=index + 2)
                                     + gettext('x.f_employee_limit_row') % {'cap': _u['cap']})
                                 continue
                             cols = ['employee_number'] + base_cols + list(extra.keys())
@@ -1315,26 +1313,26 @@ def download_template():
     
     # حفظ الملف في الذاكرة
     guide = pd.DataFrame([
-        {'العمود': 'Employee Number (Fingerprint ID)', 'إلزامي؟': 'نعم',
-         'ملاحظة': 'المفتاح الفريد — تكراره في ملف لاحق يعني تحديث الموظف نفسه لا إنشاء نسخة'},
-        {'العمود': 'Name', 'إلزامي؟': 'نعم', 'ملاحظة': ''},
-        {'العمود': 'Department', 'إلزامي؟': 'نعم', 'ملاحظة': 'يُنشأ تلقائيًا إن لم يكن موجودًا'},
-        {'العمود': 'Position', 'إلزامي؟': 'نعم', 'ملاحظة': 'يُنشأ تلقائيًا إن لم يكن موجودًا'},
-        {'العمود': 'Hire Date', 'إلزامي؟': 'نعم', 'ملاحظة': 'YYYY-MM-DD'},
-        {'العمود': 'Salary', 'إلزامي؟': 'نعم', 'ملاحظة': 'الأساسي فقط، أكبر من صفر'},
-        {'العمود': 'Opening Leave Balance', 'إلزامي؟': 'لا',
-         'ملاحظة': 'رصيد الإجازات المعتمد عند تاريخ القطع — مهم للشركات القائمة'},
-        {'العمود': 'Allowances', 'إلزامي؟': 'لا',
-         'ملاحظة': 'يُسجَّل كبند ثابت باسم «بدل مستورد» ويدخل في احتساب الراتب'},
-        {'العمود': 'Allowance Start Date', 'إلزامي؟': 'لا',
-         'ملاحظة': 'تاريخ سريان البدل — الافتراضي تاريخ التعيين'},
-        {'العمود': 'باقي الأعمدة', 'إلزامي؟': 'لا',
-         'ملاحظة': 'اتركها فارغة بلا مشكلة؛ الفارغ لا يمسّ القيمة المحفوظة عند التحديث'},
+        {gettext('gD.g_col'): 'Employee Number (Fingerprint ID)', gettext('gD.g_req'): gettext('x.yes'),
+         gettext('print.note'): gettext('gD.g_n1')},
+        {gettext('gD.g_col'): 'Name', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): ''},
+        {gettext('gD.g_col'): 'Department', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n2')},
+        {gettext('gD.g_col'): 'Position', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n2')},
+        {gettext('gD.g_col'): 'Hire Date', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): 'YYYY-MM-DD'},
+        {gettext('gD.g_col'): 'Salary', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n3')},
+        {gettext('gD.g_col'): 'Opening Leave Balance', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n4')},
+        {gettext('gD.g_col'): 'Allowances', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n5')},
+        {gettext('gD.g_col'): 'Allowance Start Date', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n6')},
+        {gettext('gD.g_col'): gettext('gD.g_rest'), gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n7')},
     ])
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
         df.to_excel(writer, index=False, sheet_name='Employees')
-        guide.to_excel(writer, index=False, sheet_name='دليل الأعمدة')
+        guide.to_excel(writer, index=False, sheet_name=gettext('gD.g_sheet'))
     output.seek(0)
     
     return send_file(
@@ -1504,18 +1502,18 @@ def add_department_api():
         data = request.get_json()
         name = data.get('name')
         if not name:
-            return jsonify({'success': False, 'message': 'اسم القسم مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.dept_name_req')})
             
         conn = get_db_connection()
         try:
             # Check if exists
             exists = conn.execute('SELECT 1 FROM departments_master WHERE name = ?', (name,)).fetchone()
             if exists:
-                 return jsonify({'success': False, 'message': 'هذا القسم موجود بالفعل'})
+                 return jsonify({'success': False, 'message': gettext('gD.dept_exists')})
 
             conn.execute('INSERT INTO departments_master (name, is_active, created_at) VALUES (?, 1, CURRENT_TIMESTAMP)', (name,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم إضافة القسم بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gD.dept_added')})
         except Exception as e:
              return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -1531,18 +1529,18 @@ def add_position_api():
         data = request.get_json()
         name = data.get('name')
         if not name:
-            return jsonify({'success': False, 'message': 'اسم المنصب مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.pos_name_req')})
             
         conn = get_db_connection()
         try:
             # Check if exists
             exists = conn.execute('SELECT 1 FROM positions_master WHERE name = ?', (name,)).fetchone()
             if exists:
-                 return jsonify({'success': False, 'message': 'هذا المنصب موجود بالفعل'})
+                 return jsonify({'success': False, 'message': gettext('gD.pos_exists')})
 
             conn.execute('INSERT INTO positions_master (name, is_active, created_at) VALUES (?, 1, CURRENT_TIMESTAMP)', (name,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم إضافة المنصب بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gD.pos_added')})
         except Exception as e:
              return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -1705,7 +1703,7 @@ def add_weekly_off_history(id):
     conn = get_db_connection()
     eff, err = _effective('effective_from')
     days = request.form.getlist('days')
-    err = err or (None if days else 'اختر يوم راحة واحدًا على الأقل') or _locked_msg(conn, eff)
+    err = err or (None if days else gettext('gD.pick_rest_day')) or _locked_msg(conn, eff)
     if err:
         flash(err, 'error')
     else:
@@ -2368,7 +2366,7 @@ def api_employee_account_info(emp_id):
     conn = get_db_connection()
     emp = conn.execute("SELECT id, name, employee_number, email FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     user = conn.execute("SELECT id, username, full_name, role, is_active FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     
@@ -2397,7 +2395,7 @@ def api_employee_save_account(emp_id):
     
     emp = conn.execute("SELECT id, name, employee_number, email FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     data = request.get_json(silent=True) or request.form
     username = (data.get('username') or emp['employee_number']).strip()
@@ -2413,7 +2411,7 @@ def api_employee_save_account(emp_id):
     existing = conn.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND (employee_id != ? OR employee_id IS NULL)", 
                             (username, emp_id)).fetchone()
     if existing:
-        return jsonify({'success': False, 'message': 'اسم المستخدم مستخدم بالفعل، يرجى اختيار اسم آخر'}), 400
+        return jsonify({'success': False, 'message': gettext('gD.username_taken')}), 400
         
     if user:
         user_id = user['id']
@@ -2436,7 +2434,7 @@ def api_employee_save_account(emp_id):
         conn.execute("INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)", (user_id, r_id))
         
     conn.commit()
-    return jsonify({'success': True, 'message': 'تم حفظ بيانات الحساب والصلاحيات بنجاح ✅', 'user_id': user_id})
+    return jsonify({'success': True, 'message': gettext('gD.acc_saved'), 'user_id': user_id})
 
 @employee_bp.route('/api/employees/<int:emp_id>/generate-reset-link', methods=['POST'])
 @login_required
@@ -2449,7 +2447,7 @@ def api_generate_reset_link(emp_id):
     
     emp = conn.execute("SELECT id, name, employee_number, phone FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     user = conn.execute("SELECT id, username FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     if not user:
@@ -2484,7 +2482,7 @@ def api_generate_reset_link(emp_id):
     # Construct shareable link
     reset_url = request.host_url.rstrip('/') + url_for('auth.reset_password') + f'?token={token}'
     
-    whatsapp_msg = f"مرحباً {emp['name']}، تم إنشاء حسابك في بوابة الموظف. يرجى الدخول على الرابط التالي لتعيين كلمة المرور الخاصة بك:\n{reset_url}\nاسم المستخدم: {user_username}"
+    whatsapp_msg = gettext('gD.wa_msg', name=emp['name'], url=reset_url, user=user_username)
     
     return jsonify({
         'success': True,
@@ -2505,14 +2503,14 @@ def api_toggle_account_status(emp_id):
     conn = get_db_connection()
     user = conn.execute("SELECT id, is_active FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     if not user:
-        return jsonify({'success': False, 'message': 'لا يوجد حساب مرتبط بهذا الموظف حتى الآن'}), 404
+        return jsonify({'success': False, 'message': gettext('gD.no_linked_acc')}), 404
     new_status = 0 if user['is_active'] else 1
     conn.execute("UPDATE users SET is_active = ? WHERE id = ?", (new_status, user['id']))
     conn.commit()
     return jsonify({
         'success': True,
         'is_active': new_status,
-        'message': 'تم تفعيل حساب الموظف بنجاح ✅' if new_status else 'تم تعطيل حساب الموظف بنجاح ⛔'
+        'message': gettext('gD.acc_enabled') if new_status else gettext('gD.acc_disabled')
     })
 
 

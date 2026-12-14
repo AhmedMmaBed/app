@@ -1,4 +1,5 @@
 from flask import Blueprint, request, Response, render_template, jsonify
+from flask_babel import gettext
 from datetime import datetime
 import logging
 import os
@@ -1302,7 +1303,7 @@ def clear_adms_commands():
     conn.execute('DELETE FROM adms_commands')
     conn.commit()
     pass # conn.close() removed to prevent leak in Flask g
-    return jsonify({'success': True, 'message': 'تم مسح جميع الأوامر بنجاح'})
+    return jsonify({'success': True, 'message': gettext('gB.adm_cleared')})
 
 @adms_bp.route('/api/adms/sync_time_all', methods=['POST'])
 @login_required
@@ -1316,11 +1317,11 @@ def sync_time_all_adms_devices():
         ids = [r['id'] for r in conn.execute(
             'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()]
         if not ids:
-            return jsonify({'success': False, 'message': 'لا يوجد أجهزة ADMS نشطة'})
+            return jsonify({'success': False, 'message': gettext('gB.adm_none')})
         plans, msg = dcl.queue_time_sync(conn, ids)
         return jsonify({'success': True, 'message': msg, 'plans': plans})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gB.error_colon', e=str(e))})
 
 
 @adms_bp.route('/api/adms/sync_all_to_device/<int:device_id>', methods=['POST'])
@@ -1335,13 +1336,13 @@ def sync_all_to_adms_device(device_id):
         # Check if device is ADMS
         device = conn.execute('SELECT id, is_adms FROM fingerprint_devices WHERE id = ?', (device_id,)).fetchone()
         if not device or not device['is_adms']:
-            return jsonify({'success': False, 'message': 'الجهاز غير موجود أو ليس بنظام ADMS'})
+            return jsonify({'success': False, 'message': gettext('gB.adm_not_found')})
         
         # Get all active employees
         employees = conn.execute('SELECT employee_number, name, privilege, password, group_id, card_number FROM employees WHERE is_active = 1').fetchall()
         
         if not employees:
-            return jsonify({'success': False, 'message': 'لا يوجد موظفين نشطين للمزامنة'})
+            return jsonify({'success': False, 'message': gettext('gB.adm_no_active')})
         
         # We manually queue for THIS specific device instead of all devices
         cursor = conn.cursor()
@@ -1377,8 +1378,8 @@ def sync_all_to_adms_device(device_id):
                 ''', (device_id, cmd_type, payload))
 
         conn.commit()
-        return jsonify({'success': True, 'message': f'تمت جدولة {count} موظف للمزامنة لهذا الجهاز'})
+        return jsonify({'success': True, 'message': gettext('gB.adm_scheduled', n=count)})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ أثناء الجدولة: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gB.ar_sched_err', e=str(e))})
     finally:
         pass # conn.close() removed to prevent leak in Flask g

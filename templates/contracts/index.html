@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}إدارة العقود{% endblock %}
+{% block title %}{{ _('x.mp_contracts') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>نظام العقود الآلي</h2>
+        <h2>{{ _('gD.contracts_system') }}</h2>
         <div>
             {% if can_open('contract.upload_excel') %}
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#uploadModal">
-                <i class="fas fa-file-excel"></i> رفع ملف Excel
+                <i class="fas fa-file-excel"></i> {{ _('gD.upload_excel') }}
             </button>
             {% endif %}
             {% if can_open('contract.save_contract') %}
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#contractModal" onclick="openAddModal()">
-                <i class="fas fa-plus"></i> إضافة عقد جديد
+                <i class="fas fa-plus"></i> {{ _('gD.add_contract') }}
             </button>
             {% endif %}
         </div>
@@ -37,13 +37,13 @@
                 <table class="table table-hover" id="contractsTable">
                     <thead>
                         <tr>
-                            <th>الاسم</th>
-                            <th>الرقم المدني</th>
-                            <th>الجنسية</th>
-                            <th>المهنة</th>
-                            <th>الراتب</th>
-                            <th>تاريخ البدء</th>
-                            <th>الإجراءات</th>
+                            <th>{{ _('th.name') }}</th>
+                            <th>{{ _('x.aud_civil') }}</th>
+                            <th>{{ _('x.nationality') }}</th>
+                            <th>{{ _('gD.profession') }}</th>
+                            <th>{{ _('th.salary') }}</th>
+                            <th>{{ _('gD.start_date') }}</th>
+                            <th>{{ _('x.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -57,21 +57,21 @@
                             <td>{{ c.start_date }}</td>
                             <td>
                                 {% if can_open('contract.save_contract') %}
-                                <button class="btn btn-sm btn-info text-white" onclick='openEditModal({{ c.id }}, {{ c|tojson|safe }})' title="تعديل">
+                                <button class="btn btn-sm btn-info text-white" onclick='openEditModal({{ c.id }}, {{ c|tojson|safe }})' title="{{ _('tooltip.edit') }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 {% endif %}
                                 {% if can_open('contract.generate_contract') %}
-                                <a href="{{ url_for('contract.generate_contract', id=c.id) }}" class="btn btn-sm btn-secondary" title="تحميل Word">
+                                <a href="{{ url_for('contract.generate_contract', id=c.id) }}" class="btn btn-sm btn-secondary" title="{{ _('gD.download_word') }}">
                                     <i class="fas fa-file-word"></i> 
                                 </a>
                                 <!-- Using browser print for PDF export by opening a print view -->
-                                <button class="btn btn-sm btn-danger" onclick="printContract('{{ c.id }}')" title="طباعة / PDF">
+                                <button class="btn btn-sm btn-danger" onclick="printContract('{{ c.id }}')" title="{{ _('gD.print_pdf') }}">
                                     <i class="fas fa-print"></i>
                                 </button>
                                 {% endif %}
                                 {% if can_open('contract.delete_contract') %}
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteContract({{ c.id }})" title="حذف">
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteContract({{ c.id }})" title="{{ _('tooltip.delete') }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
                                 {% endif %}
@@ -92,16 +92,16 @@
     <div class="modal-content">
       <form action="{{ url_for('contract.upload_excel') }}" method="POST" enctype="multipart/form-data">
           <div class="modal-header">
-            <h5 class="modal-title">رفع بيانات الموظفين (Excel)</h5>
+            <h5 class="modal-title">{{ _('gD.upload_emps_excel') }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted small">يرجى رفع ملف Excel يحتوي على الأعمدة: الاسم, الرقم المدني, الجنسية, المهنة, الراتب, تاريخ البدء</p>
+            <p class="text-muted small">{{ _('gD.upload_cols_hint') }}</p>
             <input type="file" name="file" class="form-control" accept=".xlsx, .xls" required>
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-success">رفع ومعالجة</button>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+            <button type="submit" class="btn btn-success">{{ _('gD.upload_process') }}</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('btn.cancel') }}</button>
           </div>
       </form>
     </div>
@@ -117,52 +117,52 @@
       <form action="{{ url_for('contract.save_contract') }}" method="POST" id="contractForm">
           <input type="hidden" name="id" id="c_id">
           <div class="modal-header">
-            <h5 class="modal-title" id="modalTitle">إضافة عقد جديد</h5>
+            <h5 class="modal-title" id="modalTitle">{{ _('gD.add_contract') }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
               <div class="row">
                   <div class="col-md-6 mb-3">
-                      <label>اسم الموظف (عربي)</label>
+                      <label>{{ _('gD.emp_name_ar') }}</label>
                       <input type="text" name="employee_name" id="c_name" class="form-control" required>
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>اسم الموظف (انجليزي)</label>
+                      <label>{{ _('gD.emp_name_en') }}</label>
                       <input type="text" name="employee_name_en" id="c_name_en" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>الرقم المدني</label>
+                      <label>{{ _('x.aud_civil') }}</label>
                       <input type="text" name="civil_id" id="c_civil" class="form-control" required>
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>الجنسية (عربي)</label>
+                      <label>{{ _('gD.nat_ar') }}</label>
                       <input type="text" name="nationality" id="c_nationality" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>الجنسية (انجليزي)</label>
+                      <label>{{ _('gD.nat_en') }}</label>
                       <input type="text" name="nationality_en" id="c_nationality_en" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>المهنة (عربي)</label>
+                      <label>{{ _('gD.prof_ar') }}</label>
                       <input type="text" name="profession" id="c_profession" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>المهنة (انجليزي)</label>
+                      <label>{{ _('gD.prof_en') }}</label>
                       <input type="text" name="profession_en" id="c_profession_en" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>الراتب</label>
+                      <label>{{ _('th.salary') }}</label>
                       <input type="number" step="0.01" name="salary" id="c_salary" class="form-control">
                   </div>
                   <div class="col-md-6 mb-3">
-                      <label>تاريخ البدء</label>
+                      <label>{{ _('gD.start_date') }}</label>
                       <input type="date" name="start_date" id="c_start_date" class="form-control">
                   </div>
               </div>
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-primary">حفظ</button>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+            <button type="submit" class="btn btn-primary">{{ _('btn.save') }}</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('btn.cancel') }}</button>
           </div>
       </form>
     </div>
@@ -184,7 +184,7 @@
     function openAddModal() {
         document.getElementById('contractForm').reset();
         document.getElementById('c_id').value = '';
-        document.getElementById('modalTitle').innerText = 'إضافة عقد جديد';
+        document.getElementById('modalTitle').innerText = {{ _('gD.add_contract')|tojson }};
     }
 
     function openEditModal(id, data) {
@@ -199,13 +199,13 @@
         document.getElementById('c_salary').value = data.salary || '';
         document.getElementById('c_start_date').value = data.start_date || '';
         
-        document.getElementById('modalTitle').innerText = 'تعديل عقد الموظف';
+        document.getElementById('modalTitle').innerText = {{ _('gD.edit_contract')|tojson }};
         var myModal = new bootstrap.Modal(document.getElementById('contractModal'));
         myModal.show();
     }
 
     function deleteContract(id) {
-        if(confirm('هل أنت متأكد من حذف هذه البيانات؟')) {
+        if(confirm({{ _('gD.confirm_delete_data')|tojson }})) {
             fetch("{{ url_for('contract.delete_contract', id=0) }}".replace('0', id), {
                 method: 'POST'
             }).then(res => res.json()).then(data => {
@@ -219,7 +219,7 @@
     function printContract(id) {
         // Here we trigger downloading Word file and instruct user to Print to PDF, 
         // since exact Word template formatting in browser is difficult without a complex viewer.
-        alert('للحصول على نسخة PDF وطباعة دقيقة مطابقة للتنسيق الأصلي، سيتم تحميل ملف Word. يرجى فتحه واختيار (Print to PDF).');
+        alert({{ _('gD.pdf_via_word')|tojson }});
         window.location.href = "{{ url_for('contract.generate_contract', id=0) }}".replace('0', id);
     }
 </script>

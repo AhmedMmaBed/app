@@ -28,6 +28,8 @@ import secrets
 import sqlite3
 from datetime import datetime, timedelta
 
+from utils.geo import _lazy, _t
+
 from utils.db import DB_PATH, get_db_connection
 
 # ما بين نقطتين أبعد من هذا يُعدّ انقطاعًا لا سيرًا.
@@ -277,9 +279,9 @@ def set_module_enabled(conn, on):
 
 
 WORK_MODES = {
-    'office': 'يبصم في المكتب',
-    'field': 'مندوب ميداني',
-    'both': 'الاثنان معًا',
+    'office': _lazy('gA.mode_office', 'يبصم في المكتب'),
+    'field': _lazy('gA.mode_field', 'مندوب ميداني'),
+    'both': _lazy('gA.mode_both', 'الاثنان معًا'),
 }
 
 
@@ -349,7 +351,7 @@ def normalize_work_mode(raw):
 
 def set_work_mode(conn, employee_id, mode):
     if mode not in WORK_MODES:
-        raise ValueError('نمط عمل غير معروف')
+        raise ValueError(_t('gA.unknown_work_mode', 'نمط عمل غير معروف'))
     conn.execute('UPDATE employees SET work_mode = ? WHERE id = ?', (mode, employee_id))
     conn.commit()
 
@@ -791,9 +793,9 @@ def save_visit_photo(conn, visit_id, kind, raw_bytes, meta):
     meta: lat, lon, accuracy, distance, station_name, employee_name, at
     """
     if not raw_bytes:
-        raise ValueError('لا صورة')
+        raise ValueError(_t('gA.no_photo', 'لا صورة'))
     if len(raw_bytes) > MAX_PHOTO_BYTES:
-        raise ValueError('الصورة أكبر من الحدّ المسموح')
+        raise ValueError(_t('gA.photo_too_large', 'الصورة أكبر من الحدّ المسموح'))
 
     exif = has_exif(raw_bytes)
 
@@ -848,22 +850,22 @@ def issue_token(conn, employee_id, station_id, kind):
 def consume_token(conn, token, employee_id, station_id, kind):
     """(صالح؟، السبب). يُستهلك مرةً واحدة."""
     if not token:
-        return False, 'لا رمز للزيارة — أعد فتح شاشة المحطة'
+        return False, _t('gA.token_missing', 'لا رمز للزيارة — أعد فتح شاشة المحطة')
 
     row = conn.execute(
         'SELECT * FROM field_visit_tokens WHERE token = ?', (token,)).fetchone()
     if not row:
-        return False, 'رمز الزيارة غير معروف'
+        return False, _t('gA.token_unknown', 'رمز الزيارة غير معروف')
     if row['used_at']:
-        return False, 'رمز الزيارة استُعمل من قبل'
+        return False, _t('gA.token_used', 'رمز الزيارة استُعمل من قبل')
     if row['employee_id'] != employee_id or row['station_id'] != station_id:
-        return False, 'رمز الزيارة لمحطة أو موظف آخر'
+        return False, _t('gA.token_other', 'رمز الزيارة لمحطة أو موظف آخر')
     if row['kind'] != kind:
-        return False, 'رمز الزيارة لخطوة أخرى'
+        return False, _t('gA.token_other_step', 'رمز الزيارة لخطوة أخرى')
 
     issued = _parse(row['issued_at'])
     if issued is None or (datetime.now() - issued).total_seconds() > TOKEN_TTL_SECONDS:
-        return False, 'انتهت مهلة الرمز — التقط الصورة من شاشة المحطة الآن'
+        return False, _t('gA.token_expired', 'انتهت مهلة الرمز — التقط الصورة من شاشة المحطة الآن')
 
     conn.execute('UPDATE field_visit_tokens SET used_at = ? WHERE token = ?',
                  (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), token))
@@ -1104,7 +1106,9 @@ def trip_path(conn, trip_id):
 # (weekday()=0)، وjavascript يبدؤه بالأحد (getDay()=0). ثلاثة ترتيبات
 # في نظام واحد تعني أن جدول يوم الأحد سيُنفَّذ يوم الثلاثاء يومًا ما،
 # ولن يُعرف السبب. فالتحويل يمرّ من هنا وحده.
-WEEKDAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
+WEEKDAYS = [_lazy('day.saturday', 'السبت'), _lazy('day.sunday', 'الأحد'), _lazy('day.monday', 'الاثنين'),
+            _lazy('day.tuesday', 'الثلاثاء'), _lazy('day.wednesday', 'الأربعاء'), _lazy('day.thursday', 'الخميس'),
+            _lazy('day.friday', 'الجمعة')]
 
 
 def weekday_index(d):
@@ -1243,7 +1247,7 @@ def save_schedule(conn, employee_id, starts_on, days, name=None):
 
     start = _parse(str(starts_on) + ' 00:00:00')
     if start is None:
-        raise ValueError('تاريخ البداية غير صالح')
+        raise ValueError(_t('gA.invalid_start_date', 'تاريخ البداية غير صالح'))
     starts_on = start.strftime('%Y-%m-%d')
     prev_end = (start - timedelta(days=1)).strftime('%Y-%m-%d')
 
@@ -1383,6 +1387,6 @@ def day_summary(conn, employee_id, day=None):
         'stations_done': len(done),
         # «بلا خروج» فائتة: دخولٌ بلا خروج لا يُثبت زيارة، وكان يُحسّن الالتزام.
         'missed': [p['name'] for p in required if p['state'] == 'pending']
-                  + [p['name'] + ' (بلا خروج)' for p in required if p['state'] == 'unclosed'],
+                  + [_t('gA.no_checkout_suffix', '%(name)s (بلا خروج)', name=p['name']) for p in required if p['state'] == 'unclosed'],
         'open': [p['name'] for p in plan if p['state'] == 'inside'],
     }

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% if session.username %}{{ settings.app_name if settings and settings.app_name else
+    <title>{% block title %}{% if session.username %}{{ settings.app_name if settings and settings.app_name and (settings.app_name != 'نظام إدارة الموارد البشرية' or get_locale() == 'ar') else
         _('app.name') }}{% else %}{{ _('app.name') }}{% endif %}{% endblock %}</title>
 
     {# Bootstrap أوّلًا ثم هويّةُ النظام: كان العكس، فكان Bootstrap يغلب ألوانَ
@@ -169,7 +169,7 @@
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
                 <i class="fas fa-users-cog me-2"></i>
                 {% if session.username %}
-                {{ settings.app_name if settings and settings.app_name else _('app.name') }}
+                {{ settings.app_name if settings and settings.app_name and (settings.app_name != 'نظام إدارة الموارد البشرية' or get_locale() == 'ar') else _('app.name') }}
                 {% else %}
                 {{ _('app.name') }}
                 {% endif %}
@@ -197,15 +197,15 @@
                 {% if has_permission('employee.edit') %}
                 <div class="nav-item me-3 dropdown" id="newDevEmpContainer" style="display:none;">
                     <a class="nav-link text-white position-relative" href="#" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" title="موظفون جدد من أجهزة البصمة">
+                        data-bs-auto-close="outside" title="{{ _('gD.new_dev_emps_title') }}">
                         <i class="fas fa-user-plus"></i>
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-dark"
                             id="newDevEmpBadge">0</span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width: 360px; max-width: 92vw; background-color: var(--bs-body-bg, #fff) !important; backdrop-filter: none !important;" dir="rtl">
                         <div class="px-3 py-2 border-bottom small fw-bold d-flex justify-content-between align-items-center">
-                            <span>موظفون جدد من أجهزة البصمة — أكمل بياناتهم</span>
-                            <a href="{{ url_for('employee.device_new_employees_page') }}" class="small fw-normal">الكل وما الناقص</a>
+                            <span>{{ _('gD.new_dev_emps_head') }}</span>
+                            <a href="{{ url_for('employee.device_new_employees_page') }}" class="small fw-normal">{{ _('gD.all_and_missing') }}</a>
                         </div>
                         <div id="newDevEmpList" style="max-height: 360px; overflow:auto;"></div>
                     </div>
@@ -214,7 +214,7 @@
 
                 <!-- مركز الإشعارات: كل التنبيهات (utils/alerts_center) -->
                 <div class="nav-item me-3">
-                    <a class="nav-link text-white position-relative" href="{{ url_for('main.alerts_center') }}" title="مركز الإشعارات">
+                    <a class="nav-link text-white position-relative" href="{{ url_for('main.alerts_center') }}" title="{{ _('gD.alerts_center') }}">
                         <i class="fas fa-inbox"></i>
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                             id="alertsCenterBadge" style="display:none;">0</span>
@@ -245,13 +245,13 @@
                 {% if has_permission('attendance.devices') or has_permission('employee.edit') %}
                 <div class="nav-item me-3 dropdown" id="stoppedPunchContainer" style="display:none;">
                     <a class="nav-link text-white position-relative" href="#" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" title="موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا">
+                        data-bs-auto-close="outside" title="{{ _('gD.stopped_punching') }}">
                         <i class="fas fa-user-slash"></i>
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                             id="stoppedPunchBadge">0</span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width: 380px; max-width: 92vw; background-color: var(--bs-body-bg, #fff) !important; backdrop-filter: none !important;" dir="rtl">
-                        <div class="px-3 py-2 border-bottom small fw-bold d-flex justify-content-between"><span>موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا — بصماتهم بتترمي</span><a href="{{ url_for('main.alerts_center') }}" class="small fw-normal">كل الإشعارات</a></div>
+                        <div class="px-3 py-2 border-bottom small fw-bold d-flex justify-content-between"><span>{{ _('gD.stopped_punching_head') }}</span><a href="{{ url_for('main.alerts_center') }}" class="small fw-normal">{{ _('gD.all_notifications') }}</a></div>
                         <div id="stoppedPunchList" style="max-height: 400px; overflow:auto;"></div>
                     </div>
                 </div>
@@ -307,7 +307,7 @@
                                 <i class="fas fa-user-tag me-2"></i>{{ session.role }}
                             </span></li>
                         <li><a class="dropdown-item" href="{{ url_for('portal.dashboard') }}">
-                                <i class="fas fa-id-badge me-2 text-primary"></i>بوابة الخدمة الذاتية للموظف
+                                <i class="fas fa-id-badge me-2 text-primary"></i>{{ _('gD.ess_portal') }}
                             </a></li>
                         <li>
                             <hr class="dropdown-divider">
@@ -406,14 +406,14 @@
                 {% if edition_info and edition_info.edition == 'trial' and session.user_id %}
                 <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 small" id="editionBanner">
                     <i class="fas fa-gift"></i>
-                    <span><b>تجربة كاملة</b> — كل الميزات متاحة. متبقٍّ <b>{{ edition_info.days_left }}</b> يوم، ثم يعود البرنامج إلى النسخة المجانية (الأجهزة والبصمات فقط) وتبقى جميع بياناتك.</span>
-                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">اشترِ النسخة الكاملة</a>
+                    <span>{{ _('gD.trial_banner', days=edition_info.days_left) }}</span>
+                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">{{ _('gD.buy_full') }}</a>
                 </div>
                 {% elif edition_info and edition_info.edition == 'free' and session.user_id %}
                 <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2 small" id="editionBanner">
                     <i class="fas fa-lock-open"></i>
-                    <span><b>النسخة المجانية</b> — الأجهزة والبصمات وسجل الحركات. الميزات التي عليها 🔒 تُتاح عند الشراء.</span>
-                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">افتح كل الميزات</a>
+                    <span>{{ _('gD.free_banner') }}</span>
+                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">{{ _('gD.unlock_all') }}</a>
                 </div>
                 {% endif %}
 
@@ -552,8 +552,8 @@
             const ndBox = document.getElementById('newDevEmpContainer');
             if (ndBox) {
                 const ndEsc = (x) => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-                const ndWhere = (it) => (it.device ? `جهاز «${ndEsc(it.device)}»` : 'جهاز البصمة') +
-                                        (it.location ? ` في «${ndEsc(it.location)}»` : '');
+                const ndWhere = (it) => (it.device ? {{ _('gD.device_named')|tojson }}.replace('{d}', ndEsc(it.device)) : {{ _('x.fingerprint_device')|tojson }}) +
+                                        (it.location ? {{ _('gD.in_location')|tojson }}.replace('{l}', ndEsc(it.location)) : '');
                 async function pollNewDeviceEmployees() {
                     try {
                         const res = await fetch('/api/device_new_employees', { headers: { 'Accept': 'application/json' } });
@@ -568,8 +568,8 @@
                                 <div><b>${ndEsc(it.name)}</b> <span class="badge bg-secondary">${ndEsc(it.number)}</span></div>
                                 <div class="text-muted">${ndWhere(it)} · <bdi>${ndEsc(it.created)}</bdi></div>
                                 <div class="mt-1 d-flex gap-2">
-                                    <a class="btn btn-sm btn-primary py-0" href="/employees/edit/${it.id}">أكمل البيانات</a>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="ndDone(${it.id})">تم</button>
+                                    <a class="btn btn-sm btn-primary py-0" href="/employees/edit/${it.id}">${ {{ _('gD.complete_data')|tojson }} }</a>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="ndDone(${it.id})">${ {{ _('gD.done')|tojson }} }</button>
                                 </div>
                             </div>`).join('');
                         // تنبيهٌ للجديد فقط (ما لم يُرَ على هذا الجهاز).
@@ -580,9 +580,9 @@
                             const it = fresh[0];
                             Swal.fire({
                                 toast: true, position: 'top-end', icon: 'info', timer: 12000, showConfirmButton: true,
-                                confirmButtonText: 'أكمل البيانات', confirmButtonColor: '#2a2d34', showCloseButton: true,
-                                title: fresh.length > 1 ? `${fresh.length} موظفين جدد على أجهزة البصمة` : 'موظف جديد على جهاز البصمة',
-                                html: `<b>${ndEsc(it.name)}</b> (${ndEsc(it.number)}) — ${ndWhere(it)}<br>أكمل باقي بياناته.`
+                                confirmButtonText: {{ _('gD.complete_data')|tojson }}, confirmButtonColor: '#2a2d34', showCloseButton: true,
+                                title: fresh.length > 1 ? {{ _('gD.n_new_dev_emps')|tojson }}.replace('{n}', fresh.length) : {{ _('gD.one_new_dev_emp')|tojson }},
+                                html: `<b>${ndEsc(it.name)}</b> (${ndEsc(it.number)}) — ${ndWhere(it)}<br>${ {{ _('gD.complete_rest')|tojson }} }`
                             }).then(r => { if (r.isConfirmed) location.href = '/employees/edit/' + it.id; });
                         }
                         try { localStorage.setItem('ndSeenMax', String(Math.max(seen, ...items.map(i => i.id), 0))); } catch (e) {}
@@ -614,11 +614,11 @@
                             <div class="px-3 py-2 border-bottom small">
                                 <div><b>${spEsc(it.name)}</b> <span class="badge bg-secondary">${spEsc(it.number)}</span></div>
                                 <div class="text-${spColor[it.kind]} fw-bold">${spEsc(it.text)}</div>
-                                <div class="text-muted">${it.count} بصمة في ${it.days} يوم · من <bdi>${spEsc(it.first)}</bdi> لحد <bdi>${spEsc(it.last)}</bdi>${it.devices.length ? ' · ' + spEsc(it.devices.join('، ')) : ''}${it.end_of_service_date ? ' · آخر يوم خدمة <bdi>' + spEsc(it.end_of_service_date) + '</bdi>' : ''}</div>
+                                <div class="text-muted">${ {{ _('gD.punches_in_days')|tojson }}.replace('{c}', it.count).replace('{d}', it.days) } <bdi>${spEsc(it.first)}</bdi> ${ {{ _('gD.until')|tojson }} } <bdi>${spEsc(it.last)}</bdi>${it.devices.length ? ' · ' + spEsc(it.devices.join('، ')) : ''}${it.end_of_service_date ? ' · ' + {{ _('gD.last_service_day')|tojson }} + ' <bdi>' + spEsc(it.end_of_service_date) + '</bdi>' : ''}</div>
                                 <div class="mt-1 d-flex gap-2 flex-wrap">
-                                    ${it.can_accept ? `<button type="button" class="btn btn-sm btn-success py-0" onclick="spAct(${it.id},'accept')">${it.kind === 'no_eos' ? 'لسه شغال: فعّله وارجع بصماته' : 'ارجع بصماته للحضور'}</button>` : ''}
-                                    <a class="btn btn-sm btn-outline-primary py-0" href="/employees/edit/${it.id}">ملف الموظف</a>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="spAct(${it.id},'dismiss')">تم المراجعة</button>
+                                    ${it.can_accept ? `<button type="button" class="btn btn-sm btn-success py-0" onclick="spAct(${it.id},'accept')">${it.kind === 'no_eos' ? {{ _('gD.still_working')|tojson }} : {{ _('gD.restore_punches')|tojson }}}</button>` : ''}
+                                    <a class="btn btn-sm btn-outline-primary py-0" href="/employees/edit/${it.id}">${ {{ _('nav.employee_profile')|tojson }} }</a>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="spAct(${it.id},'dismiss')">${ {{ _('gD.reviewed')|tojson }} }</button>
                                 </div>
                             </div>`).join('');
                         let seen = 0;
@@ -629,7 +629,7 @@
                             Swal.fire({
                                 toast: true, position: 'top-end', icon: 'warning', timer: 15000, showConfirmButton: false,
                                 showCloseButton: true,
-                                title: fresh.length > 1 ? `${fresh.length} موظفين موقوفين لسه بيبصموا` : 'موظف موقوف لسه بيبصم',
+                                title: fresh.length > 1 ? {{ _('gD.n_stopped')|tojson }}.replace('{n}', fresh.length) : {{ _('gD.one_stopped')|tojson }},
                                 html: `<b>${spEsc(it.name)}</b> (${spEsc(it.number)})<br>${spEsc(it.text)}`
                             });
                         }
@@ -637,14 +637,14 @@
                     } catch (e) { /* ignore */ }
                 }
                 window.spAct = async function (id, action) {
-                    if (action === 'accept' && !confirm('ترجع بصماته المرفوضة للحضور؟ ولو مالوش إنهاء خدمة هيرجع نشط.')) return;
+                    if (action === 'accept' && !confirm({{ _('gD.confirm_restore')|tojson }})) return;
                     try {
                         const r = await fetch(`/api/alerts/stopped_punches/${id}/${action}`, { method: 'POST' });
                         const d = await r.json();
                         if (action === 'accept' && d.success) {
-                            let m = `رجعت ${d.accepted} بصمة للحضور.`;
-                            if (d.locked) m += ` و${d.locked} في شهر مرتبه متقفل ماترجعتش.`;
-                            if (d.reactivated) m += ' والموظف رجع نشط — راجع مرتبات الشهور اللي اتعمدت.';
+                            let m = {{ _('gD.restored_n')|tojson }}.replace('{n}', d.accepted);
+                            if (d.locked) m += {{ _('gD.locked_n')|tojson }}.replace('{n}', d.locked);
+                            if (d.reactivated) m += {{ _('gD.reactivated')|tojson }};
                             alert(m);
                         }
                     } catch (e) {}
@@ -667,7 +667,7 @@
                 if (u.origin !== location.origin) return;
                 var p = u.pathname.replace(/\/$/, '') || '/';
                 if (locked.has(p) && !a.querySelector('.free-lock')) {
-                    a.insertAdjacentHTML('beforeend', ' <span class="free-lock" title="غير متاح في النسخة المجانية">🔒</span>');
+                    a.insertAdjacentHTML('beforeend', ' <span class="free-lock" title="' + {{ _('gD.not_in_free')|tojson }} + '">🔒</span>');
                     a.classList.add('opacity-75');
                 }
             } catch (e) {}

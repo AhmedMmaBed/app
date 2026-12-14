@@ -129,7 +129,7 @@
                         <button class="nav-link" id="assets-tab" data-bs-toggle="tab" data-bs-target="#assets" type="button" role="tab">{{ _('x.custody_assets') }}</button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button" role="tab" onclick="loadAccountInfo()"><i class="fas fa-user-shield me-2"></i>حساب البوابة والصلاحيات</button>
+                        <button class="nav-link" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button" role="tab" onclick="loadAccountInfo()"><i class="fas fa-user-shield me-2"></i>{{ _('gD.portal_account_perms') }}</button>
                     </li>
                 </ul>
 
@@ -369,21 +369,20 @@
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">{{ _('x.branch') }}</label>
-                                    <input type="text" class="form-control" name="branch_location" list="branchNames" value="{{ employee.branch_location or '' }}" placeholder="اختر من الفروع">
+                                    <input type="text" class="form-control" name="branch_location" list="branchNames" value="{{ employee.branch_location or '' }}" placeholder="{{ _('gD.choose_branch') }}">
                                     <datalist id="branchNames">{% for b in branch_names or [] %}<option value="{{ b }}">{% endfor %}</datalist>
                                 </div>
                                 {# نمط العمل: هو ما يقرّر ما يراه الموظف في بوابته. #}
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">نمط العمل</label>
+                                    <label class="form-label">{{ _('gD.work_mode') }}</label>
                                     {% set wm = employee.work_mode or 'office' %}
                                     <select class="form-select" name="work_mode">
-                                        <option value="office" {% if wm == 'office' %}selected{% endif %}>يبصم في المكتب</option>
-                                        <option value="field" {% if wm == 'field' %}selected{% endif %}>مندوب ميداني</option>
-                                        <option value="both" {% if wm == 'both' %}selected{% endif %}>الاثنان معًا</option>
+                                        <option value="office" {% if wm == 'office' %}selected{% endif %}>{{ _('gD.wm_office') }}</option>
+                                        <option value="field" {% if wm == 'field' %}selected{% endif %}>{{ _('gD.wm_field') }}</option>
+                                        <option value="both" {% if wm == 'both' %}selected{% endif %}>{{ _('gD.wm_both') }}</option>
                                     </select>
                                     <div class="form-text" style="font-size:.76rem">
-                                        المندوب يرى «رحلة اليوم» ومحطاته. وتغييره إلى «مندوب»
-                                        يعني تتبّع موقعه أثناء الرحلة.
+                                        {{ _('gD.wm_hint_edit') }}
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -534,7 +533,7 @@
                                             <i class="fas fa-fingerprint fa-2x mb-2 {{ 'text-primary' if fingerprints_count else 'text-muted' }}"></i>
                                             <div class="fw-bold">{{ _('x.registered_fingerprints') }}</div>
                                             <div class="fs-5">{{ fingerprints_count }}</div>
-                                            {% if bio_info and bio_info.finger_versions %}<div class="small text-muted">إصدار {{ bio_info.finger_versions|join('، ') }}</div>{% endif %}
+                                            {% if bio_info and bio_info.finger_versions %}<div class="small text-muted">{{ _('gD.version') }} {{ bio_info.finger_versions|join('، ') }}</div>{% endif %}
                                         </div>
                                         <div class="text-center">
                                             <i class="fas fa-user-circle fa-2x mb-2 {{ 'text-success' if has_face else 'text-muted' }}"></i>
@@ -546,11 +545,11 @@
                                                     <span class="badge bg-secondary">{{ _('x.not_registered') }}</span>
                                                 {% endif %}
                                             </div>
-                                            {% if bio_info and bio_info.face_versions %}<div class="small text-muted">إصدار {{ bio_info.face_versions|join('، ') }}</div>{% endif %}
+                                            {% if bio_info and bio_info.face_versions %}<div class="small text-muted">{{ _('gD.version') }} {{ bio_info.face_versions|join('، ') }}</div>{% endif %}
                                         </div>
                                         <div class="text-center">
                                             <i class="fas fa-hand-paper fa-2x mb-2 {{ 'text-success' if bio_info and bio_info.palm else 'text-muted' }}"></i>
-                                            <div class="fw-bold">بصمة الكف</div>
+                                            <div class="fw-bold">{{ _('gD.palm') }}</div>
                                             <div class="fs-5">
                                                 {% if bio_info and bio_info.palm %}
                                                     <span class="badge bg-success">{{ _('x.registered') }}</span>
@@ -722,7 +721,7 @@
                                     <label class="form-label">{{ _('x.account_status') }}</label>
                                     <div class="form-check form-switch pt-2">
                                         <input class="form-check-input" type="checkbox" name="is_active" value="1" {% if employee.is_active != 0 %}checked{% endif %}
-                                               {% if employee.is_active != 0 %}onchange="if(!this.checked && !confirm('إيقاف الموظف هنا لا يسجّل إنهاء خدمة، وبصماته بعد كده هتتجاهل.\n\nلو الموظف ساب الشغل استخدم شاشة «إنهاء الخدمة» بدل كده.\n\nإيقاف مؤقت بس؟')){this.checked=true;}"{% endif %}>
+                                               {% if employee.is_active != 0 %}onchange="if(!this.checked && !confirm({{ _('gD.confirm_deactivate')|tojson|forceescape }})){this.checked=true;}"{% endif %}>
                                         <label class="form-check-label fw-bold">{{ _('x.active') }}</label>
                                     </div>
                                 </div>
@@ -776,17 +775,17 @@
                                     </div>
                                 </div>
                                 <div class="col-12 mt-3">
-                                    <h6><i class="fas fa-calendar-week me-2"></i>أيام الراحة بتاريخ سريان</h6>
-                                    <div class="small text-muted mb-1">إذا تغيّرت أيام راحة الموظف: الأيام قبل التاريخ تُحسب بالقديم وبعده بالجديد. دون سطر هنا، تُؤخذ أيام الراحة من بيانات الموظف.</div>
+                                    <h6><i class="fas fa-calendar-week me-2"></i>{{ _('gD.weekly_off_history') }}</h6>
+                                    <div class="small text-muted mb-1">{{ _('gD.weekly_off_hint') }}</div>
                                     <table class="table table-sm">
                                         <tbody>
-                                        {% set _dn = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] %}
+                                        {% set _dn = [_('day.sunday'), _('day.monday'), _('day.tuesday'), _('day.wednesday'), _('day.thursday'), _('day.friday'), _('day.saturday')] %}
                                         {% for h in weekly_off_hist or [] %}
                                             <tr><td dir="ltr">{{ h.effective_from }}</td>
                                                 <td>{% for x in h.days.split(',') if x %}{{ _dn[x|int] }}{{ '، ' if not loop.last }}{% endfor %}</td>
                                                 <td class="small text-muted">{{ h.note or '' }}</td></tr>
                                         {% else %}
-                                            <tr><td class="text-muted">لا توجد تغييرات</td></tr>
+                                            <tr><td class="text-muted">{{ _('gD.no_changes') }}</td></tr>
                                         {% endfor %}
                                         </tbody>
                                     </table>
@@ -795,7 +794,7 @@
                                         {% for i in range(7) %}
                                         <label class="small"><input type="checkbox" name="days" value="{{ i }}" form="histWeeklyOffForm"> {{ _dn[i] }}</label>
                                         {% endfor %}
-                                        <input class="form-control form-control-sm" style="width:180px" name="note" form="histWeeklyOffForm" placeholder="السبب">
+                                        <input class="form-control form-control-sm" style="width:180px" name="note" form="histWeeklyOffForm" placeholder="{{ _('print.reason') }}">
                                         <button class="btn btn-sm btn-primary" form="histWeeklyOffForm">{{ _('x.add') }}</button>
                                     </div>
                                 </div>
@@ -852,69 +851,69 @@
 
                         <!-- TAB: ACCOUNT & PORTAL ACCESS -->
                         <div class="tab-pane fade" id="account" role="tabpanel">
-                            <h5 class="mb-3"><i class="fas fa-user-shield me-2"></i>حساب البوابة والصلاحيات</h5>
+                            <h5 class="mb-3"><i class="fas fa-user-shield me-2"></i>{{ _('gD.portal_account_perms') }}</h5>
                             <div class="alert alert-info border-0 rounded-3 shadow-sm py-2 px-3 mb-4">
-                                <small><i class="fas fa-info-circle me-1"></i> يتيح هذا القسم ربط الموظف بحساب دخول لبوابة الموظف (PWA) وتحديد صلاحياته ورتبه، أو إرسال رابط له لتعيين كلمة المرور بنفسه.</small>
+                                <small><i class="fas fa-info-circle me-1"></i> {{ _('gD.acc_intro') }}</small>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">اسم المستخدم للدخول (Username)</label>
-                                    <input type="text" class="form-control" id="acc_username" placeholder="مثال: {{ employee.employee_number }}">
-                                    <small class="text-muted">الافتراضي هو الرقم الوظيفي للموظف.</small>
+                                    <label class="form-label">{{ _('gD.acc_username') }}</label>
+                                    <input type="text" class="form-control" id="acc_username" placeholder="{{ _('gD.example_n', n=employee.employee_number) }}">
+                                    <small class="text-muted">{{ _('gD.acc_username_default') }}</small>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">نوع الحساب / الرتبة (Role)</label>
+                                    <label class="form-label">{{ _('gD.acc_role') }}</label>
                                     <select class="form-select" id="acc_role">
-                                        <option value="employee">موظف (بوابة الموظف فقط)</option>
-                                        <option value="department_manager">مدير قسم</option>
-                                        <option value="admin">مدير نظام (صلاحيات كاملة)</option>
+                                        <option value="employee">{{ _('gD.role_employee') }}</option>
+                                        <option value="department_manager">{{ _('x.department_manager') }}</option>
+                                        <option value="admin">{{ _('gD.role_admin') }}</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">الأدوار والصلاحيات المخصصة (Roles)</label>
+                                <label class="form-label">{{ _('gD.acc_roles') }}</label>
                                 <div id="acc_roles_checklist" class="d-flex flex-wrap gap-2 p-3 bg-light rounded-3 border">
-                                    <span class="text-muted small">جاري تحميل الأدوار...</span>
+                                    <span class="text-muted small">{{ _('gD.loading_roles') }}</span>
                                 </div>
                             </div>
 
                             <div class="d-flex align-items-center gap-3 mb-4">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" id="acc_is_active" checked>
-                                    <label class="form-check-label fw-bold" for="acc_is_active">الحساب نشط ويسمح له بالدخول</label>
+                                    <label class="form-check-label fw-bold" for="acc_is_active">{{ _('gD.acc_active') }}</label>
                                 </div>
                                 <button type="button" class="btn btn-primary btn-sm ms-auto" onclick="saveAccountSettings()">
-                                    <i class="fas fa-save me-1"></i> حفظ إعدادات الحساب والصلاحيات
+                                    <i class="fas fa-save me-1"></i> {{ _('gD.acc_save') }}
                                 </button>
                             </div>
 
                             <!-- PASSWORD RESET LINK SECTION -->
                             <hr class="my-4">
-                            <h5 class="mb-3"><i class="fas fa-key me-2 text-warning"></i>رابط تعيين / إعادة تعيين كلمة المرور</h5>
+                            <h5 class="mb-3"><i class="fas fa-key me-2 text-warning"></i>{{ _('gD.pw_link_head') }}</h5>
                             <div class="card bg-light border-0 rounded-3 p-3 mb-3">
                                 <p class="small text-muted mb-3">
-                                    بدلاً من كتابة كلمة مرور للموظف يدوياً، يمكنك توليد رابط مخصص وآمن وصالح لمدة 48 ساعة وإرساله للموظف عبر واتساب أو البريد ليقوم هو باختيار وتعيين كلمة مروره بنفسه والدخول مباشرة للبوابة.
+                                    {{ _('gD.pw_link_hint') }}
                                 </p>
                                 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                                     <button type="button" class="btn btn-outline-dark" id="btnGenLink" onclick="generateResetLink()">
-                                        <i class="fas fa-link me-1 text-primary"></i> توليد رابط تعيين كلمة المرور
+                                        <i class="fas fa-link me-1 text-primary"></i> {{ _('gD.gen_pw_link') }}
                                     </button>
                                 </div>
                                 <div id="resetLinkBox" style="display: none;">
-                                    <label class="form-label fw-bold">الرابط المُولّد (صالح لمدة 48 ساعة):</label>
+                                    <label class="form-label fw-bold">{{ _('gD.gen_link_label') }}</label>
                                     <div class="input-group mb-2">
                                         <input type="text" class="form-control font-monospace" id="generatedLinkInput" readonly>
                                         <button class="btn btn-secondary" type="button" onclick="copyResetLink()">
-                                            <i class="fas fa-copy me-1"></i> نسخ الرابط
+                                            <i class="fas fa-copy me-1"></i> {{ _('gD.copy_link') }}
                                         </button>
                                         <a href="#" target="_blank" class="btn btn-success" id="btnSendWhatsapp">
-                                            <i class="fab fa-whatsapp me-1"></i> إرسال عبر واتساب
+                                            <i class="fab fa-whatsapp me-1"></i> {{ _('gD.send_whatsapp') }}
                                         </a>
                                     </div>
                                     <small class="text-success fw-bold" id="copySuccessAlert" style="display: none;">
-                                        <i class="fas fa-check-circle me-1"></i> تم نسخ الرابط إلى الحافظة!
+                                        <i class="fas fa-check-circle me-1"></i> {{ _('gD.link_copied') }}
                                     </small>
                                 </div>
                             </div>
@@ -1489,7 +1488,7 @@
                 // Render Roles Checklist
                 const rolesCont = document.getElementById('acc_roles_checklist');
                 if (!data.all_roles || data.all_roles.length === 0) {
-                    rolesCont.innerHTML = '<span class="text-muted small">لا توجد أدوار إضافية معرفة في النظام</span>';
+                    rolesCont.innerHTML = '<span class="text-muted small">' + {{ _('gD.no_extra_roles')|tojson }} + '</span>';
                 } else {
                     let html = '';
                     const assigned = data.user_roles || [];
@@ -1520,7 +1519,7 @@
         document.querySelectorAll('.role-cb:checked').forEach(cb => selectedRoles.push(parseInt(cb.value)));
         
         if (!username) {
-            Swal.fire({ icon: 'warning', text: 'يرجى إدخال اسم المستخدم' });
+            Swal.fire({ icon: 'warning', text: {{ _('gD.enter_username')|tojson }} });
             return;
         }
 
@@ -1540,16 +1539,16 @@
                 Swal.fire({ icon: 'success', title: data.message, timer: 1800, showConfirmButton: false });
                 loadAccountInfo();
             } else {
-                Swal.fire({ icon: 'error', text: data.message || 'حدث خطأ أثناء الحفظ' });
+                Swal.fire({ icon: 'error', text: data.message || {{ _('gD.save_error')|tojson }} });
             }
         })
-        .catch(() => Swal.fire({ icon: 'error', text: 'فشل الاتصال بالخادم' }));
+        .catch(() => Swal.fire({ icon: 'error', text: {{ _('error.server_connection')|tojson }} }));
     }
 
     function generateResetLink() {
         const btn = document.getElementById('btnGenLink');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> جاري التوليد...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> ' + {{ _('gD.generating')|tojson }};
 
         fetch(`/api/employees/${employeeId}/generate-reset-link`, {
             method: 'POST',
@@ -1558,7 +1557,7 @@
         .then(res => res.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-arrows-rotate me-1 text-primary"></i> إعادة توليد رابط جديد';
+            btn.innerHTML = '<i class="fas fa-arrows-rotate me-1 text-primary"></i> ' + {{ _('gD.regen_link')|tojson }};
             
             if (data.success) {
                 document.getElementById('resetLinkBox').style.display = 'block';
@@ -1575,13 +1574,13 @@
                     document.getElementById('acc_username').value = data.username;
                 }
             } else {
-                Swal.fire({ icon: 'error', text: data.message || 'فشل توليد الرابط' });
+                Swal.fire({ icon: 'error', text: data.message || {{ _('gD.gen_link_failed')|tojson }} });
             }
         })
         .catch(() => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-link me-1 text-primary"></i> توليد رابط تعيين كلمة المرور';
-            Swal.fire({ icon: 'error', text: 'فشل الاتصال بالخادم' });
+            btn.innerHTML = '<i class="fas fa-link me-1 text-primary"></i> ' + {{ _('gD.gen_pw_link')|tojson }};
+            Swal.fire({ icon: 'error', text: {{ _('error.server_connection')|tojson }} });
         });
     }
 

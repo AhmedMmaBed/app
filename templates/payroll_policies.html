@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}سياسات الحضور والرواتب{% endblock %}
+{% block title %}{{ _('gC.pol_title') }}{% endblock %}
 
 {% block content %}
-{% set SRC = {'legacy': ('القيمة الأساسية', 'secondary'), 'system': ('افتراضي النظام', 'light text-dark border'),
-              'company': ('سياسة الشركة', 'primary'), 'group': ('مجموعة', 'info'), 'employee': ('استثناء موظف', 'warning text-dark')} %}
+{% set SRC = {'legacy': (_('gC.pol_src_legacy'), 'secondary'), 'system': (_('gC.pol_src_system'), 'light text-dark border'),
+              'company': (_('gC.pol_src_company'), 'primary'), 'group': (_('gC.pol_group'), 'info'), 'employee': (_('gC.pol_src_employee'), 'warning text-dark')} %}
 {% set by_key = {} %}{% for it in items %}{% set _ = by_key.update({it.key: it}) %}{% endfor %}
 <style>
     .pol-page { --pol-accent: #2a2d34; --pol-soft: rgba(31, 107, 82, .08); --pol-line: var(--bs-border-color, #dee2e6); }
@@ -34,7 +34,7 @@
 <div class="container-fluid pol-page" data-no-grid>
     <div class="pt-3 pb-2 mb-3 border-bottom d-flex flex-wrap justify-content-between align-items-end gap-2 pol-head">
         <div>
-            <h1 class="h2 mb-0"><i class="fas fa-sliders-h me-2"></i>سياسات الحضور والرواتب</h1>
+            <h1 class="h2 mb-0"><i class="fas fa-sliders-h me-2"></i>{{ _('gC.pol_title') }}</h1>
             <div class="en">Attendance &amp; Payroll Policies</div>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -44,7 +44,7 @@
                 <button type="button" class="btn btn-outline-secondary" data-lang="en">English</button>
             </div>
             <a class="btn btn-sm btn-outline-success" href="{{ url_for('static', filename='help/policies/index.html') }}" target="_blank" rel="noopener">
-                <i class="fas fa-circle-question me-1"></i>دليل الاستخدام</a>
+                <i class="fas fa-circle-question me-1"></i>{{ _('gC.pol_user_guide') }}</a>
         </div>
     </div>
 
@@ -57,25 +57,25 @@
 
     {% if preview %}
     <div class="card border-warning mb-3">
-        <div class="card-header bg-warning-subtle"><b>تأكيد / Confirm:</b> «{{ preview.label }}» = <b dir="ltr">{{ preview.value }}</b>
-            من <span dir="ltr">{{ preview.effective_from }}</span>
-            {% if preview.scope != 'company' %} — {{ 'الموظف' if preview.scope == 'employee' else 'المجموعة' }} {{ preview.scope_id }}{% endif %}</div>
+        <div class="card-header bg-warning-subtle"><b>{{ _('x.confirm') }}:</b> «{{ preview.label }}» = <b dir="ltr">{{ preview.value }}</b>
+            {{ _('label.from') }} <span dir="ltr">{{ preview.effective_from }}</span>
+            {% if preview.scope != 'company' %} — {{ _('label.employee') if preview.scope == 'employee' else _('gC.pol_the_group') }} {{ preview.scope_id }}{% endif %}</div>
         <div class="card-body">
             {% if preview.impact.open %}
-            <p class="mb-1">أشهر مفتوحة ستتغيّر وتحتاج <b>إعادة حساب واعتماد</b>:
-                {% for m in preview.impact.open %}<span class="badge bg-warning text-dark me-1">{{ m.month }}/{{ m.year }}{{ ' (محفوظ)' if m.saved }}</span>{% endfor %}</p>
+            <p class="mb-1">{{ _('gC.pol_open_months_change') }} <b>{{ _('gC.pol_recalc_approve') }}</b>:
+                {% for m in preview.impact.open %}<span class="badge bg-warning text-dark me-1">{{ m.month }}/{{ m.year }}{{ ' (' ~ _('gC.pol_saved') ~ ')' if m.saved }}</span>{% endfor %}</p>
             {% endif %}
             {% if preview.impact.locked %}
-            <p class="mb-1">أشهر معتمدة <b>لن تتغيّر</b> (نسختها محفوظة) — إن لزم أن يسري التعديل عليها، يُفتح الشهر بسبب:
+            <p class="mb-1">{{ _('gC.pol_approved_months') }} <b>{{ _('gC.pol_wont_change') }}</b> {{ _('gC.pol_approved_months_tail') }}
                 {% for m in preview.impact.locked %}<span class="badge bg-secondary me-1">{{ m.month }}/{{ m.year }}</span>{% endfor %}</p>
             {% endif %}
-            {% if not preview.impact.open and not preview.impact.locked %}<p class="mb-1">لا توجد أشهر محسوبة ستتأثر.</p>{% endif %}
+            {% if not preview.impact.open and not preview.impact.locked %}<p class="mb-1">{{ _('gC.pol_no_months_affected') }}</p>{% endif %}
             <form method="POST" class="d-flex gap-2 mt-2">
                 {% for k in ('key', 'value', 'effective_from', 'scope', 'scope_id', 'note') %}
                 <input type="hidden" name="{{ k }}" value="{{ preview[k] }}">{% endfor %}
                 <input type="hidden" name="confirm" value="1">
-                <button class="btn btn-warning">تأكيد وحفظ</button>
-                <a href="{{ url_for('payroll.policies_page') }}" class="btn btn-outline-secondary">إلغاء</a>
+                <button class="btn btn-warning">{{ _('gC.pol_confirm_save') }}</button>
+                <a href="{{ url_for('payroll.policies_page') }}" class="btn btn-outline-secondary">{{ _('btn.cancel') }}</a>
             </form>
         </div>
     </div>
@@ -103,7 +103,7 @@
             <div class="d-flex flex-wrap justify-content-between gap-2">
                 <h2 class="h5 mb-0"><i class="fas {{ S.icon }} me-1"></i>{{ sec_label }} <span class="en fw-normal fs-6">— {{ S.en }}</span></h2>
                 <a class="small" href="{{ url_for('static', filename='help/policies/' ~ sec ~ '.html') }}" target="_blank" rel="noopener">
-                    <i class="fas fa-circle-question me-1"></i>أسئلة وأجوبة</a>
+                    <i class="fas fa-circle-question me-1"></i>{{ _('gC.pol_faq') }}</a>
             </div>
             <div class="ar">{{ S.intro_ar }}</div>
             <div class="en">{{ S.intro_en }}</div>
@@ -127,7 +127,7 @@
                     <div class="val">{{ it.value_label }}</div>
                     <div class="small"><span class="badge bg-{{ SRC[it.source][1] }}">{{ SRC[it.source][0] }}</span>
                         <span class="en text-muted">{{ help.SRC_EN[it.source] }}</span></div>
-                    {% if it.row %}<div class="small text-muted">من <span dir="ltr">{{ it.row.effective_from }}</span></div>{% endif %}
+                    {% if it.row %}<div class="small text-muted">{{ _('label.from') }} <span dir="ltr">{{ it.row.effective_from }}</span></div>{% endif %}
                     <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="polToggle(this)">
                         <i class="fas fa-pen me-1"></i>تغيير <span class="en">/ Change</span></button>
                 </div>
@@ -139,27 +139,27 @@
                     <form method="POST" class="d-flex flex-wrap gap-1 align-items-center">
                         <input type="hidden" name="key" value="{{ it.key }}">
                         {% if it.choices %}
-                        <select name="value" class="form-select form-select-sm" style="max-width:240px" aria-label="القيمة">
+                        <select name="value" class="form-select form-select-sm" style="max-width:240px" aria-label="{{ _('label.amount_minutes') }}">
                             {% for c, l in it.choices %}<option value="{{ c }}" {{ 'selected' if c == it.value }}>{{ l }}</option>{% endfor %}
                         </select>
                         {% elif it.type == 'date' %}
-                        <input name="value" type="date" value="{{ it.value }}" class="form-control form-control-sm" style="width:150px" aria-label="القيمة">
+                        <input name="value" type="date" value="{{ it.value }}" class="form-control form-control-sm" style="width:150px" aria-label="{{ _('label.amount_minutes') }}">
                         {% elif it.type == 'text' %}
-                        <input name="value" type="text" maxlength="120" value="{{ it.value }}" class="form-control form-control-sm" style="width:240px" aria-label="القيمة">
+                        <input name="value" type="text" maxlength="120" value="{{ it.value }}" class="form-control form-control-sm" style="width:240px" aria-label="{{ _('label.amount_minutes') }}">
                         {% else %}
-                        <input name="value" type="number" step="any" min="0" value="{{ it.value }}" class="form-control form-control-sm" style="width:100px" aria-label="القيمة">
+                        <input name="value" type="number" step="any" min="0" value="{{ it.value }}" class="form-control form-control-sm" style="width:100px" aria-label="{{ _('label.amount_minutes') }}">
                         {% endif %}
-                        <label class="small text-muted">يسري من</label>
-                        <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm pol-eff" style="width:145px" required aria-label="تاريخ السريان">
-                        <label class="small text-nowrap"><input type="checkbox" class="pol-start" onchange="polStart(this)"> من البداية</label>
-                        <input name="note" class="form-control form-control-sm" style="width:170px" placeholder="سبب التغيير" required aria-label="سبب التغيير">
-                        <button class="btn btn-sm btn-primary">تطبيق</button>
-                        <button type="button" class="btn btn-sm btn-link px-1" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden">لموظف أو فرع؟</button>
+                        <label class="small text-muted">{{ _('x.effective_from') }}</label>
+                        <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm pol-eff" style="width:145px" required aria-label="{{ _('gC.pol_effective_date') }}">
+                        <label class="small text-nowrap"><input type="checkbox" class="pol-start" onchange="polStart(this)"> {{ _('gC.pol_from_start') }}</label>
+                        <input name="note" class="form-control form-control-sm" style="width:170px" placeholder="{{ _('label.change_reason') }}" required aria-label="{{ _('label.change_reason') }}">
+                        <button class="btn btn-sm btn-primary">{{ _('gC.pol_apply') }}</button>
+                        <button type="button" class="btn btn-sm btn-link px-1" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden">{{ _('gC.pol_for_emp_or_branch') }}</button>
                         <span class="pol-adv" hidden>
-                            <select name="scope" class="form-select form-select-sm" style="width:120px" aria-label="النطاق">
-                                <option value="company">الشركة كلها</option><option value="group">فرع</option><option value="employee">موظف (رقم داخلي)</option>
+                            <select name="scope" class="form-select form-select-sm" style="width:120px" aria-label="{{ _('gC.pol_scope') }}">
+                                <option value="company">{{ _('gC.pol_whole_company') }}</option><option value="group">{{ _('gC.pol_branch') }}</option><option value="employee">{{ _('gC.pol_emp_internal') }}</option>
                             </select>
-                            <input name="scope_id" class="form-control form-control-sm" style="width:120px" placeholder="الفرع/رقم الموظف" list="polGroups" aria-label="الفرع أو الموظف">
+                            <input name="scope_id" class="form-control form-control-sm" style="width:120px" placeholder="{{ _('gC.pol_branch_or_empno') }}" list="polGroups" aria-label="{{ _('gC.pol_branch_or_emp') }}">
                         </span>
                     </form>
                 </div>
@@ -179,26 +179,26 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered small mb-2">
-                        <thead><tr><th>البند</th><th>الغياب</th><th>التأخير</th><th>الإضافي</th><th>التأمينات</th><th>حد السلف</th></tr></thead>
+                        <thead><tr><th>{{ _('x.p_item') }}</th><th>{{ _('tbl.header.absent_days') }}</th><th>{{ _('tbl.header.late_hrs') }}</th><th>{{ _('x.mp_ot') }}</th><th>{{ _('gC.pol_insurance') }}</th><th>{{ _('gC.pol_loan_limit') }}</th></tr></thead>
                         <tbody>
                         {% for r in item_matrix %}
                         <tr><td>{{ r.name }}</td>{% for c in r.cells %}<td class="{{ 'fw-bold' if c.own else 'text-muted' }}">{{ c.label }}</td>{% endfor %}</tr>
-                        {% else %}<tr><td colspan="6" class="text-muted">لا توجد بدلات ثابتة</td></tr>{% endfor %}
+                        {% else %}<tr><td colspan="6" class="text-muted">{{ _('gC.pol_no_fixed_allowances') }}</td></tr>{% endfor %}
                         </tbody>
                     </table>
                 </div>
                 {% if item_matrix %}
                 <form method="POST" class="d-flex flex-wrap gap-1">
                     <input type="hidden" name="scope" value="item">
-                    <select name="scope_id" class="form-select form-select-sm" style="width:170px" aria-label="البند">
+                    <select name="scope_id" class="form-select form-select-sm" style="width:170px" aria-label="{{ _('x.p_item') }}">
                         {% for r in item_matrix %}<option value="{{ r.code }}">{{ r.name }}</option>{% endfor %}</select>
-                    <select name="key" class="form-select form-select-sm" style="width:200px" aria-label="الحساب">
+                    <select name="key" class="form-select form-select-sm" style="width:200px" aria-label="{{ _('gC.pol_calculation') }}">
                         {% for c in item_calcs %}<option value="item_in_{{ c }}">{{ registry['item_in_' ~ c].label }}</option>{% endfor %}</select>
-                    <select name="value" class="form-select form-select-sm" style="width:160px" aria-label="القيمة">
+                    <select name="value" class="form-select form-select-sm" style="width:160px" aria-label="{{ _('label.amount_minutes') }}">
                         {% for c, l in item_choices %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select>
-                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="تاريخ السريان">
-                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="سبب التغيير" required aria-label="سبب التغيير">
-                    <button class="btn btn-sm btn-outline-primary">تطبيق على البند</button>
+                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="{{ _('gC.pol_effective_date') }}">
+                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="{{ _('label.change_reason') }}" required aria-label="{{ _('label.change_reason') }}">
+                    <button class="btn btn-sm btn-outline-primary">{{ _('gC.pol_apply_item') }}</button>
                 </form>
                 {% endif %}
             </div>
@@ -207,7 +207,7 @@
 
         {% if sec == 'insurance' %}
         <div class="card mb-3 pol-group" id="insurance">
-            <div class="card-header"><span>صناديق التأمينات <span class="badge bg-danger-subtle text-danger border">تُطابَق مع كشف المؤسسة</span></span><span class="en">Insurance funds</span></div>
+            <div class="card-header"><span>صناديق التأمينات <span class="badge bg-danger-subtle text-danger border">{{ _('gC.pol_matches_pifss') }}</span></span><span class="en">Insurance funds</span></div>
             <div class="card-body">
                 <div class="pol-help mb-2">
                     <div class="ar">لكل دولة صندوق: <b>الكويت</b> للكويتيين (وإن لم يوجد صندوق للكويت تُستخدم النسبة الواحدة أعلاه)، و<b>دولة خليجية</b> لمواطنيها بنسب دولتهم، ويعمل ذلك عند اختيار «الكويتيون + مواطنو دول الخليج». الموظف الخليجي الذي لا يوجد صندوق لدولته لا يُخصم منه، ويظهر تنبيه في الكشف.</div>
@@ -215,7 +215,7 @@
                 </div>
                 <div class="table-responsive">
                 <table class="table table-sm small mb-2">
-                    <thead><tr><th>الدولة</th><th>الصندوق</th><th>الموظف %</th><th>الشركة %</th><th>السقف</th><th>ساري من</th><th>حتى</th><th></th></tr></thead>
+                    <thead><tr><th>{{ _('gC.pol_country') }}</th><th>{{ _('gC.pol_fund') }}</th><th>{{ _('gC.pol_employee_pct') }}</th><th>{{ _('gC.pol_company_pct') }}</th><th>{{ _('gC.pol_cap') }}</th><th>{{ _('gC.pol_valid_from') }}</th><th>{{ _('gC.pol_until') }}</th><th></th></tr></thead>
                     <tbody>
                     {% for fd in all_funds %}
                     <tr class="{{ '' if fd in funds else 'text-muted' }}"><td>{{ dict(countries).get(fd.country or 'KW', fd.country) }}</td><td>{{ fd.name }}</td><td>{{ '%g'|format(fd.employee_pct) }}</td>
@@ -223,23 +223,23 @@
                         <td dir="ltr">{{ fd.effective_from }}</td><td dir="ltr">{{ fd.effective_to or '—' }}</td>
                         <td>{% if not fd.effective_to %}<form method="POST" class="d-flex gap-1">
                             <input type="hidden" name="action" value="fund_end"><input type="hidden" name="fund_id" value="{{ fd.id }}">
-                            <input type="date" name="effective_to" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="تاريخ الإيقاف">
-                            <button class="btn btn-sm btn-outline-secondary">إيقاف من التاريخ</button></form>{% endif %}</td></tr>
-                    {% else %}<tr><td colspan="8" class="text-muted">لا توجد صناديق — النسبة الواحدة تعمل للكويتيين</td></tr>{% endfor %}
+                            <input type="date" name="effective_to" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="{{ _('gC.pol_stop_date') }}">
+                            <button class="btn btn-sm btn-outline-secondary">{{ _('gC.pol_stop_from_date') }}</button></form>{% endif %}</td></tr>
+                    {% else %}<tr><td colspan="8" class="text-muted">{{ _('gC.pol_no_funds') }}</td></tr>{% endfor %}
                     </tbody>
                 </table>
                 </div>
                 <form method="POST" class="d-flex flex-wrap gap-1">
                     <input type="hidden" name="action" value="fund_add">
-                    <select name="country" class="form-select form-select-sm" style="width:120px" aria-label="الدولة">
+                    <select name="country" class="form-select form-select-sm" style="width:120px" aria-label="{{ _('gC.pol_country') }}">
                         {% for c, l in countries %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select>
-                    <input name="name" class="form-control form-control-sm" style="width:170px" placeholder="اسم الصندوق" required>
-                    <input name="employee_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="الموظف %" required>
-                    <input name="employer_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="الشركة %" required>
-                    <input name="salary_cap" type="number" step="any" min="0" class="form-control form-control-sm" style="width:100px" placeholder="السقف">
-                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="ساري من">
-                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="المرجع / ملاحظة">
-                    <button class="btn btn-sm btn-outline-primary">إضافة صندوق</button>
+                    <input name="name" class="form-control form-control-sm" style="width:170px" placeholder="{{ _('gC.pol_fund_name') }}" required>
+                    <input name="employee_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="{{ _('gC.pol_employee_pct') }}" required>
+                    <input name="employer_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="{{ _('gC.pol_company_pct') }}" required>
+                    <input name="salary_cap" type="number" step="any" min="0" class="form-control form-control-sm" style="width:100px" placeholder="{{ _('gC.pol_cap') }}">
+                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="{{ _('gC.pol_valid_from') }}">
+                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="{{ _('gC.pol_ref_note') }}">
+                    <button class="btn btn-sm btn-outline-primary">{{ _('gC.pol_add_fund') }}</button>
                 </form>
             </div>
         </div>
@@ -255,7 +255,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered small mb-2">
-                        <thead><tr><th>النوع</th>{% for k in leave_keys %}<th>{{ registry[k].label }}</th>{% endfor %}</tr></thead>
+                        <thead><tr><th>{{ _('label.type') }}</th>{% for k in leave_keys %}<th>{{ registry[k].label }}</th>{% endfor %}</tr></thead>
                         <tbody>
                         {% for r in leave_matrix %}
                         <tr><td>{{ r.label }}</td>{% for c in r.cells %}<td class="{{ 'fw-bold' if c.own else 'text-muted' }}">{{ c.label }}</td>{% endfor %}</tr>
@@ -265,14 +265,14 @@
                 </div>
                 <form method="POST" class="d-flex flex-wrap gap-1">
                     <input type="hidden" name="scope" value="leave_kind">
-                    <select name="scope_id" class="form-select form-select-sm" style="width:120px" aria-label="نوع الإجازة">
+                    <select name="scope_id" class="form-select form-select-sm" style="width:120px" aria-label="{{ _('label.leave_type') }}">
                         {% for k, l in leave_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
-                    <select name="key" class="form-select form-select-sm" style="width:230px" onchange="polLeaveVals(this)" aria-label="الإعداد">
+                    <select name="key" class="form-select form-select-sm" style="width:230px" onchange="polLeaveVals(this)" aria-label="{{ _('gC.pol_setting') }}">
                         {% for k in leave_keys %}<option value="{{ k }}">{{ registry[k].label }}</option>{% endfor %}</select>
-                    <select name="value" class="form-select form-select-sm" style="width:230px" id="polLeaveValue" aria-label="القيمة"></select>
-                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="تاريخ السريان">
-                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="سبب التغيير" required aria-label="سبب التغيير">
-                    <button class="btn btn-sm btn-outline-primary">تطبيق على النوع</button>
+                    <select name="value" class="form-select form-select-sm" style="width:230px" id="polLeaveValue" aria-label="{{ _('label.amount_minutes') }}"></select>
+                    <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required aria-label="{{ _('gC.pol_effective_date') }}">
+                    <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="{{ _('label.change_reason') }}" required aria-label="{{ _('label.change_reason') }}">
+                    <button class="btn btn-sm btn-outline-primary">{{ _('gC.pol_apply_type') }}</button>
                 </form>
                 <script>
                 const POL_LEAVE_CHOICES = { {% for k in leave_keys %}{{ k|tojson }}: {{ registry[k].choices|tojson }},{% endfor %} };
@@ -296,25 +296,25 @@
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
-                    <thead><tr><th>#</th><th>السياسة</th><th>القيمة</th><th>النطاق</th><th>ساري من</th><th>السبب</th><th>بواسطة</th><th>الحالة</th><th></th></tr></thead>
+                    <thead><tr><th>#</th><th>{{ _('gC.pol_policy') }}</th><th>{{ _('label.amount_minutes') }}</th><th>{{ _('gC.pol_scope') }}</th><th>{{ _('gC.pol_valid_from') }}</th><th>{{ _('print.reason') }}</th><th>{{ _('x.hp_by') }}</th><th>{{ _('tbl.header.status') }}</th><th></th></tr></thead>
                     <tbody>
                     {% for h in history %}
                     <tr class="{{ 'text-muted text-decoration-line-through' if h.revoked_at }}">
                         <td>{{ h.id }}</td><td>{{ registry[h.key].label if h.key in registry else h.key }}</td>
                         <td dir="ltr">{{ h.value }}</td>
-                        <td>{{ {'company': 'الشركة', 'group': 'مجموعة', 'employee': 'موظف', 'leave_kind': 'نوع إجازة', 'item': 'بند'}[h.scope] }} {{ h.scope_id or '' }}</td>
+                        <td>{{ {'company': _('gC.pol_company'), 'group': _('gC.pol_group'), 'employee': _('x.employee_unit'), 'leave_kind': _('gC.pol_leave_type_scope'), 'item': _('gC.pol_item_scope')}[h.scope] }} {{ h.scope_id or '' }}</td>
                         <td dir="ltr">{{ h.effective_from }}</td><td class="small">{{ h.note or '' }}</td>
                         <td class="small">{{ h.created_by_name or '' }} <span dir="ltr">{{ (h.created_at or '')[:16] }}</span></td>
-                        <td class="small">{% if h.revoked_at %}أُلغيت: {{ h.revoke_reason }}{% else %}سارية{% endif %}</td>
+                        <td class="small">{% if h.revoked_at %}{{ _('gC.pol_revoked') }}: {{ h.revoke_reason }}{% else %}{{ _('status.valid') }}{% endif %}</td>
                         <td>{% if not h.revoked_at %}
                             <form method="POST" class="d-flex gap-1">
                                 <input type="hidden" name="action" value="revoke"><input type="hidden" name="policy_id" value="{{ h.id }}">
-                                <input name="reason" class="form-control form-control-sm" style="width:120px" placeholder="سبب الإلغاء" required aria-label="سبب الإلغاء">
-                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('هل تريد إلغاء هذا السطر؟')">إلغاء</button>
+                                <input name="reason" class="form-control form-control-sm" style="width:120px" placeholder="{{ _('gC.pol_revoke_reason') }}" required aria-label="{{ _('gC.pol_revoke_reason') }}">
+                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm({{ _('gC.pol_confirm_revoke')|tojson|forceescape }})">{{ _('btn.cancel') }}</button>
                             </form>{% endif %}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="9" class="text-muted">لا توجد تعديلات بعد — كل القيم من صفحة الإعدادات أو افتراضي النظام</td></tr>
+                    <tr><td colspan="9" class="text-muted">{{ _('gC.pol_no_changes') }}</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>

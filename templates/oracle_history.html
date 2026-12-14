@@ -77,7 +77,7 @@
                                     <th>{{ _('x.status') }}</th>
                                     <th>{{ _('x.attempts') }}</th>
                                     <th>{{ _('x.record_time') }}</th>
-                                    <th>العملية / السبب</th>
+                                    <th>{{ _('gC.oh_op_reason') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -98,7 +98,7 @@
                                         {% if row['status'] == 'SYNCED' %}
                                         <span class="badge bg-success-soft text-success"><i class="fas fa-check me-1"></i>{{ _('x.done') }}</span>
                                         {% elif row['status'] in ('SKIPPED', 'CANCELLED') %}
-                                        <span class="badge bg-secondary">{{ 'أُلغيت' if row['status'] == 'CANCELLED' else 'تُركت' }}</span>
+                                        <span class="badge bg-secondary">{{ _('gC.oh_cancelled') if row['status'] == 'CANCELLED' else _('gC.oh_left') }}</span>
                                         {% elif row['status'] == 'PENDING' %}
                                         <span class="badge bg-warning-soft text-warning"><i class="fas fa-clock me-1"></i>{{ _('x.pending') }}</span>
                                         {% else %}
@@ -107,7 +107,7 @@
                                     </td>
                                     <td>{{ row['retry_count'] }}</td>
                                     <td class="text-muted small">{{ row['created_at'] }}</td>
-                                    <td class="small">{% if row['op'] == 'DELETE' %}<span class="badge bg-dark">حذف من أوراكل</span>{% endif %}
+                                    <td class="small">{% if row['op'] == 'DELETE' %}<span class="badge bg-dark">{{ _('gC.oh_delete_oracle') }}</span>{% endif %}
                                         {% if row['last_error'] %}<div class="text-danger" dir="ltr" style="max-width:320px">{{ row['last_error'] }}</div>{% endif %}</td>
                                 </tr>
                                 {% else %}

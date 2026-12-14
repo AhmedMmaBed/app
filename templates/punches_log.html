@@ -1,41 +1,41 @@
 {% extends "base.html" %}
 
-{% block title %}سجل الحركات{% endblock %}
+{% block title %}{{ _('gB.pl_title') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-2 mb-3 border-bottom gap-2">
     <div>
-        <h1 class="h2 mb-0"><i class="fas fa-stream me-2"></i>سجل الحركات</h1>
-        <div class="report-desc">كل بصمة كما وصلت: من، ومتى، وعلى أي جهاز — مع تصديرها إلى Excel.</div>
+        <h1 class="h2 mb-0"><i class="fas fa-stream me-2"></i>{{ _('gB.pl_title') }}</h1>
+        <div class="report-desc">{{ _('gB.pl_desc') }}</div>
     </div>
-    <a class="btn btn-success" href="{{ url_for('attendance.punches_log_export', **f) }}"><i class="fas fa-file-excel me-1"></i>تصدير Excel</a>
+    <a class="btn btn-success" href="{{ url_for('attendance.punches_log_export', **f) }}"><i class="fas fa-file-excel me-1"></i>{{ _('gB.export_excel') }}</a>
 </div>
 
 <form class="card shadow-sm mb-3" method="get">
     <div class="card-body row g-2 align-items-end">
-        <div class="col-auto"><label class="form-label small">من</label><input type="date" name="start" class="form-control" value="{{ f.start }}"></div>
-        <div class="col-auto"><label class="form-label small">إلى</label><input type="date" name="end" class="form-control" value="{{ f.end }}"></div>
-        <div class="col-auto"><label class="form-label small">الموظف (رقم أو اسم)</label><input name="q" class="form-control" value="{{ f.q }}"></div>
-        <div class="col-auto"><label class="form-label small">الجهاز</label>
-            <select name="device" class="form-select"><option value="">كل الأجهزة</option>
+        <div class="col-auto"><label class="form-label small">{{ _('label.from') }}</label><input type="date" name="start" class="form-control" value="{{ f.start }}"></div>
+        <div class="col-auto"><label class="form-label small">{{ _('label.to') }}</label><input type="date" name="end" class="form-control" value="{{ f.end }}"></div>
+        <div class="col-auto"><label class="form-label small">{{ _('gB.pl_emp_q') }}</label><input name="q" class="form-control" value="{{ f.q }}"></div>
+        <div class="col-auto"><label class="form-label small">{{ _('attendance.device') }}</label>
+            <select name="device" class="form-select"><option value="">{{ _('gB.all_devices') }}</option>
                 {% for d in devices %}<option value="{{ d['id'] }}" {{ 'selected' if f.device == d['id']|string }}>{{ d['device_name'] }}</option>{% endfor %}
             </select></div>
-        <div class="col-auto"><button class="btn btn-primary"><i class="fas fa-filter me-1"></i>عرض</button></div>
+        <div class="col-auto"><button class="btn btn-primary"><i class="fas fa-filter me-1"></i>{{ _('btn.view') }}</button></div>
     </div>
 </form>
 
 <div class="card shadow-sm">
-    <div class="card-header bg-white small">{{ total }} حركة{% if total > 1000 %} — يُعرض أحدث 1000، والتصدير يشمل الكل{% endif %}</div>
+    <div class="card-header bg-white small">{{ _('gB.pl_n', n=total) }}{% if total > 1000 %} — {{ _('gB.pl_latest') }}{% endif %}</div>
     <div class="table-responsive" style="max-height: 70vh;">
         <table class="table table-sm table-hover mb-0 align-middle">
-            <thead class="table-light" style="position: sticky; top: 0;"><tr><th>الرقم</th><th>الاسم</th><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>الجهاز</th><th>المصدر</th></tr></thead>
+            <thead class="table-light" style="position: sticky; top: 0;"><tr><th>{{ _('x.the_number') }}</th><th>{{ _('th.name') }}</th><th>{{ _('label.date') }}</th><th>{{ _('gB.time') }}</th><th>{{ _('label.type') }}</th><th>{{ _('attendance.device') }}</th><th>{{ _('gB.source') }}</th></tr></thead>
             <tbody>
             {% for r in rows %}{% set t = (r['check_time']|string).replace('T', ' ') %}
             <tr><td>{{ r['employee_number'] }}</td><td>{{ r['name'] }}</td><td dir="ltr">{{ t[:10] }}</td><td dir="ltr">{{ t[11:19] }}</td>
                 <td>{{ r['check_type'] }}</td><td>{{ r['device_name'] or '—' }}</td>
-                <td class="small">{% if r['source'] == 'adjustment' %}<span class="badge bg-info text-dark" title="{{ r['note'] }}">تسوية</span>{% elif r['source'] == 'manual' %}<span class="badge bg-secondary">يدوي</span>{% else %}جهاز{% endif %}</td></tr>
+                <td class="small">{% if r['source'] == 'adjustment' %}<span class="badge bg-info text-dark" title="{{ r['note'] }}">{{ _('x.lb_adjust') }}</span>{% elif r['source'] == 'manual' %}<span class="badge bg-secondary">{{ _('x.act_manual_badge') }}</span>{% else %}{{ _('x.device_unit') }}{% endif %}</td></tr>
             {% else %}
-            <tr><td colspan="7" class="text-center text-muted py-4">لا توجد حركات في هذه الفترة</td></tr>
+            <tr><td colspan="7" class="text-center text-muted py-4">{{ _('gB.pl_none') }}</td></tr>
             {% endfor %}
             </tbody>
         </table>

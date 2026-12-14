@@ -1,42 +1,35 @@
 {% extends "base.html" %}
-{% block title %}النسخ الاحتياطي والاستعادة{% endblock %}
+{% block title %}{{ _('gC.bk_title') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1000px;">
 
-  <h3 class="mb-1">النسخ الاحتياطي والاستعادة</h3>
+  <h3 class="mb-1">{{ _('gC.bk_title') }}</h3>
   <p class="text-muted">
-    قاعدة النظام: {{ tables|length }} جدولًا، حجمها {{ db_size_h }}.
+    {{ _('gC.bk_db_summary', n=tables|length, size=db_size_h) }}
   </p>
 
   {# ============ ١) نسخة كاملة ============ #}
   <div class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">١) نسخة كاملة — وهذه التي تُحتفظ بها</h5>
+      <h5 class="card-title">{{ _('gC.bk_s1_title') }}</h5>
       <p class="text-muted mb-3">
-        ملف واحد فيه كل شيء، يُؤخذ كلقطة متّسقة والنظام يعمل. لا تنسخ ملف
-        القاعدة يدويًّا وأنت مشغّل النظام: قد يُنسخ نصفُه قبل عملية
-        ونصفُه بعدها، ولا تكتشف ذلك إلا يوم تحتاجه.
+        {{ _('gC.bk_full_desc') }}
       </p>
       <a href="{{ url_for('backup.download_db') }}" class="btn btn-primary">
-        <i class="fas fa-download"></i> نزّل نسخة كاملة (.db)
+        <i class="fas fa-download"></i> {{ _('gC.bk_download_db') }}
       </a>
       {% if att_count %}
       <a href="{{ url_for('backup.download_archive') }}" class="btn btn-success ms-2">
-        <i class="fas fa-file-zipper"></i> نزّل القاعدة ومعها الملفات (.zip)
+        <i class="fas fa-file-zipper"></i> {{ _('gC.bk_download_zip') }}
       </a>
       <div class="alert alert-warning mt-3 mb-0 py-2 px-3 small">
-        <b>ملف .db وحده لا يكفي الآن.</b>
-        عندك {{ att_count }} صورة زيارة ({{ att_size_h }}) تعيش على القرص لا
-        داخل القاعدة. القاعدة تحفظ صفّ الزيارة — زمنها ومكانها وبصمة
-        صورتها — وتترك الصورة نفسها. فمن يستعيد من ملف <code>.db</code>
-        وحده يجد سجلًّا يشير إلى دليلٍ غير موجود. اختر
-        <b>القاعدة ومعها الملفات</b> إن كنت تحتفظ بنسخة الأرشيف.
+        <b>{{ _('gC.bk_db_not_enough') }}</b>
+        {{ _('gC.bk_att_warning', n=att_count, size=att_size_h) }}
       </div>
       {% endif %}
       <p class="text-muted small mt-3 mb-0">
-        احفظها خارج هذا الجهاز — قرص خارجي أو تخزين سحابي. نسخةٌ على القرص
-        نفسه تضيع مع القرص.
+        {{ _('gC.bk_store_offsite') }}
       </p>
     </div>
   </div>
@@ -44,22 +37,21 @@
   {# ============ ٢) نسخة انتقائية ============ #}
   <form method="POST" action="{{ url_for('backup.download_sql') }}" class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">٢) نسخة نصّية — لجداول بعينها</h5>
+      <h5 class="card-title">{{ _('gC.bk_s2_title') }}</h5>
       <p class="text-muted mb-3">
-        ملف <code>.sql</code> يمكن فتحه وقراءته. مفيد لنقل الموظفين وحدهم
-        إلى تركيب آخر، أو للاحتفاظ بجزء دون الباقي.
+        {{ _('gC.bk_sql_desc') }}
       </p>
 
       <div class="mb-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('all')">تحديد الكل</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('none')">إلغاء الكل</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('data')">غير الفارغة فقط</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('all')">{{ _('x.fl_select_all') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('none')">{{ _('gC.deselect_all') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('data')">{{ _('gC.bk_non_empty') }}</button>
       </div>
 
       <div class="table-responsive border rounded mb-3" style="max-height: 340px; overflow-y: auto;">
         <table class="table table-sm mb-0">
           <thead class="thead-light">
-            <tr><th style="width:40px"></th><th>الجدول</th><th style="width:120px">الصفوف</th></tr>
+            <tr><th style="width:40px"></th><th>{{ _('gC.bk_table') }}</th><th style="width:120px">{{ _('gC.bk_rows') }}</th></tr>
           </thead>
           <tbody>
             {% for t in tables %}
@@ -67,8 +59,8 @@
               <td><input type="checkbox" name="tables[]" class="bk-t" value="{{ t.name }}"
                          data-rows="{{ t.rows }}" checked></td>
               <td><code dir="ltr">{{ t.name }}</code>
-                  {% if t.sensitive %}<span class="text-warning" title="بيانات حسّاسة">●</span>{% endif %}
-                  {% if t.bound %}<span class="badge badge-light">مرتبط بهذا الجهاز</span>{% endif %}
+                  {% if t.sensitive %}<span class="text-warning" title="{{ _('gC.bk_sensitive') }}">●</span>{% endif %}
+                  {% if t.bound %}<span class="badge badge-light">{{ _('gC.bk_bound') }}</span>{% endif %}
               </td>
               <td>{{ '{:,}'.format(t.rows) if t.rows >= 0 else '—' }}</td>
             </tr>
@@ -78,12 +70,12 @@
       </div>
 
       <div class="form-inline">
-        <label class="mr-3"><input type="radio" name="mode" value="full" checked> البنية والبيانات</label>
-        <label class="mr-3"><input type="radio" name="mode" value="schema"> البنية فقط</label>
-        <button type="submit" class="btn btn-secondary">نزّل (.sql)</button>
+        <label class="mr-3"><input type="radio" name="mode" value="full" checked> {{ _('gC.bk_schema_data') }}</label>
+        <label class="mr-3"><input type="radio" name="mode" value="schema"> {{ _('gC.bk_schema_only') }}</label>
+        <button type="submit" class="btn btn-secondary">{{ _('gC.bk_download_sql') }}</button>
       </div>
       <p class="text-muted small mt-2 mb-0">
-        <span class="text-warning">●</span> جداول فيها رواتب أو بيانات دخول.
+        <span class="text-warning">●</span> {{ _('gC.bk_sensitive_legend') }}
       </p>
     </div>
   </form>
@@ -91,33 +83,31 @@
   {# ============ النسخ التلقائي ============ #}
   <div class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">النسخ التلقائي</h5>
+      <h5 class="card-title">{{ _('gC.bk_auto') }}</h5>
       <p class="text-muted mb-3">
-        أداةُ نسخٍ لا يضغطها أحد ليست أداة. النظام ينسخ نفسه على فترات
-        ويحذف القديم وحده — والحذف مقصود: نسخٌ تتراكم بلا حدّ تملأ القرص
-        فيتوقّف النظام لسببٍ اسمه «الحماية».
+        {{ _('gC.bk_auto_desc') }}
       </p>
 
       <form method="POST" action="{{ url_for('backup.auto_save') }}" class="form-inline mb-3">
         <label class="mr-3">
           <input type="checkbox" name="enabled" value="1" {% if auto.enabled %}checked{% endif %}>
-          مُفعَّل
+          {{ _('gC.bk_enabled') }}
         </label>
-        <label class="mr-2">كل</label>
+        <label class="mr-2">{{ _('gC.bk_every') }}</label>
         <input type="number" name="hours" min="1" max="720" value="{{ auto.hours }}"
                class="form-control form-control-sm mr-2" style="width:80px">
-        <label class="mr-3">ساعة</label>
-        <label class="mr-2">واحتفظ بآخر</label>
+        <label class="mr-3">{{ _('unit.hour') }}</label>
+        <label class="mr-2">{{ _('gC.bk_keep_last') }}</label>
         <input type="number" name="keep" min="1" max="60" value="{{ auto.keep }}"
                class="form-control form-control-sm mr-2" style="width:80px">
-        <label class="mr-3">نسخة</label>
-        <button type="submit" class="btn btn-sm btn-primary">حفظ</button>
+        <label class="mr-3">{{ _('gC.bk_copies') }}</label>
+        <button type="submit" class="btn btn-sm btn-primary">{{ _('btn.save') }}</button>
       </form>
 
       <form method="POST" action="{{ url_for('backup.auto_run') }}" class="mb-3">
-        <button type="submit" class="btn btn-sm btn-outline-primary">خُذ نسخة الآن</button>
+        <button type="submit" class="btn btn-sm btn-outline-primary">{{ _('gC.bk_run_now') }}</button>
         <span class="text-muted small mr-2">
-          للتأكّد أن الآلية تعمل، بدل انتظار الموعد لتكتشف أنها لا تعمل.
+          {{ _('gC.bk_run_now_hint') }}
         </span>
       </form>
 
@@ -125,8 +115,8 @@
         <div class="table-responsive border rounded" style="max-height:260px; overflow-y:auto;">
           <table class="table table-sm mb-0">
             <thead class="thead-light">
-              <tr><th>النسخة</th><th style="width:150px">التاريخ</th>
-                  <th style="width:100px">الحجم</th><th style="width:170px"></th></tr>
+              <tr><th>{{ _('gC.bk_backup') }}</th><th style="width:150px">{{ _('label.date') }}</th>
+                  <th style="width:100px">{{ _('gC.bk_size') }}</th><th style="width:170px"></th></tr>
             </thead>
             <tbody>
               {% for b in auto_list %}
@@ -136,11 +126,11 @@
                 <td class="small">{{ b.size_h }}</td>
                 <td>
                   <a href="{{ url_for('backup.auto_get', name=b.name) }}"
-                     class="btn btn-sm btn-outline-secondary">تنزيل</a>
+                     class="btn btn-sm btn-outline-secondary">{{ _('tooltip.download') }}</a>
                   <form method="POST" action="{{ url_for('backup.auto_delete') }}"
                         class="d-inline">
                     <input type="hidden" name="name" value="{{ b.name }}">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ _('tooltip.delete') }}</button>
                   </form>
                 </td>
               </tr>
@@ -149,11 +139,10 @@
           </table>
         </div>
         <p class="text-muted small mt-2 mb-0">
-          هذه النسخ على القرص نفسه الذي عليه بياناتك. تكفي لخطأ بشري، ولا
-          تكفي لعطل قرص — نزّل واحدة إلى مكان آخر بين حين وآخر.
+          {{ _('gC.bk_same_disk') }}
         </p>
       {% else %}
-        <p class="text-muted small mb-0">لا نسخ تلقائية بعد.</p>
+        <p class="text-muted small mb-0">{{ _('gC.bk_no_auto') }}</p>
       {% endif %}
     </div>
   </div>
@@ -161,26 +150,24 @@
   {# ============ ٣) الاستعادة ============ #}
   <div class="card mb-4 border-danger">
     <div class="card-body">
-      <h5 class="card-title text-danger">٣) الاستعادة من ملف</h5>
+      <h5 class="card-title text-danger">{{ _('gC.bk_s3_title') }}</h5>
 
       {% if not inspected %}
         <p class="text-muted mb-3">
-          ارفع ملف <code>.db</code> أو <code>.sql</code> ليُقرأ ويُعرض ما فيه.
-          لا يُنفَّذ منه شيء قبل أن تختار. ملفٌ عمره شهر يمحو شهرًا من
-          الحضور — والنظر فيه أولًا هو الفرق بين قرار ومقامرة.
+          {{ _('gC.bk_restore_desc') }}
         </p>
         <form method="POST" action="{{ url_for('backup.inspect') }}" enctype="multipart/form-data"
               class="form-inline">
           <input type="file" name="backupfile" accept=".db,.sql,.sqlite3" required class="form-control mr-2">
-          <button type="submit" class="btn btn-dark">افحص الملف</button>
+          <button type="submit" class="btn btn-dark">{{ _('gC.bk_inspect') }}</button>
         </form>
 
       {% else %}
         <div class="alert alert-secondary">
           <strong>{{ inspected.name }}</strong> —
           {{ human_size(inspected.bytes) }} ·
-          {% if inspected.kind == 'db' %}ملف قاعدة كامل{% else %}ملف SQL، {{ inspected.statements }} جملة{% endif %} ·
-          {{ inspected.tables|length }} جدولًا
+          {% if inspected.kind == 'db' %}{{ _('gC.bk_full_db_file') }}{% else %}{{ _('gC.bk_sql_statements', n=inspected.statements) }}{% endif %} ·
+          {{ _('gC.bk_n_tables', n=inspected.tables|length) }}
         </div>
 
         {% for w in inspected.warnings %}
@@ -189,15 +176,15 @@
 
         <form method="POST" action="{{ url_for('backup.restore') }}">
           <div class="mb-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('all','bk-r')">تحديد الكل</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('none','bk-r')">إلغاء الكل</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('all','bk-r')">{{ _('x.fl_select_all') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bkSel('none','bk-r')">{{ _('gC.deselect_all') }}</button>
           </div>
 
           <div class="table-responsive border rounded mb-3" style="max-height: 340px; overflow-y: auto;">
             <table class="table table-sm mb-0">
               <thead class="thead-light">
-                <tr><th style="width:40px"></th><th>الجدول في الملف</th>
-                    <th style="width:120px">صفوف فيه</th><th>ماذا سيحدث</th></tr>
+                <tr><th style="width:40px"></th><th>{{ _('gC.bk_table_in_file') }}</th>
+                    <th style="width:120px">{{ _('gC.bk_rows_in_file') }}</th><th>{{ _('gC.bk_what_happens') }}</th></tr>
               </thead>
               <tbody>
                 {% for t in inspected.tables %}
@@ -207,7 +194,7 @@
                   <td><code dir="ltr">{{ t.name }}</code>
                       {% if t.sensitive %}<span class="text-warning">●</span>{% endif %}</td>
                   <td>{{ '{:,}'.format(t.rows) if t.rows >= 0 else '—' }}</td>
-                  <td class="small text-danger">يُستبدل الجدول الحالي بالكامل</td>
+                  <td class="small text-danger">{{ _('gC.bk_replaced') }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -215,32 +202,30 @@
           </div>
 
           <div class="alert alert-danger">
-            <p class="mb-2"><strong>الاستعادة تستبدل الجداول المختارة بما في الملف.</strong></p>
+            <p class="mb-2"><strong>{{ _('gC.bk_restore_replaces') }}</strong></p>
             <p class="mb-3 small">
-              تُؤخذ نسخة كاملة تلقائيًّا قبل التنفيذ وتُحفظ في مجلّد البيانات،
-              فالتراجع ممكن. ومع ذلك: نزّل نسخة من القسم الأول قبل أن تضغط.
+              {{ _('gC.bk_pre_restore') }}
             </p>
 
             <div class="form-check mb-2">
               <input class="form-check-input" type="checkbox" name="keep_license" value="1"
                      id="keepLic" checked>
               <label class="form-check-label" for="keepLic">
-                لا تستعد بيانات الترخيص (مستحسن — ترخيص النسخة مربوط بجهازها،
-                واستعادته هنا تُبطل ترخيصك العامل)
+                {{ _('gC.bk_skip_license') }}
               </label>
             </div>
 
             <div class="form-inline">
-              <label class="mr-2">اكتب «استعادة» للتأكيد:</label>
+              <label class="mr-2">{{ _('gC.bk_type_confirm') }}</label>
               <input type="text" name="confirm" required autocomplete="off"
                      class="form-control form-control-sm mr-2" style="width:130px">
-              <button type="submit" class="btn btn-danger">نفّذ الاستعادة</button>
+              <button type="submit" class="btn btn-danger">{{ _('gC.bk_do_restore') }}</button>
             </div>
           </div>
         </form>
 
         <form method="POST" action="{{ url_for('backup.discard') }}">
-          <button type="submit" class="btn btn-link btn-sm p-0">احذف الملف المرفوع وابدأ من جديد</button>
+          <button type="submit" class="btn btn-link btn-sm p-0">{{ _('gC.bk_discard') }}</button>
         </form>
       {% endif %}
     </div>

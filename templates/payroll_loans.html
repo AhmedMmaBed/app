@@ -42,8 +42,8 @@
                         <td>
                             <span class="fw-semibold">{{ r.arabic_name or r.employee_name }}</span>
                             <span class="text-muted small">#{{ r.employee_number }}</span>
-                            {% if r.kind == 'overpayment' %}<span class="badge bg-warning text-dark">صرف زائد</span>{% endif %}
-                            {% if r.reason %}<div class="small text-muted">{{ r.reason }}{% if r.document_ref %} · مستند {{ r.document_ref }}{% endif %}</div>{% endif %}
+                            {% if r.kind == 'overpayment' %}<span class="badge bg-warning text-dark">{{ _('gC.ln_overpayment') }}</span>{% endif %}
+                            {% if r.reason %}<div class="small text-muted">{{ r.reason }}{% if r.document_ref %} · {{ _('gC.ln_document') }} {{ r.document_ref }}{% endif %}</div>{% endif %}
                         </td>
                         <td class="fw-bold">{{ format_currency(r.principal) }}</td>
                         <td>{{ format_currency(r.monthly_installment) }}</td>
@@ -128,10 +128,10 @@
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">النوع</label>
+                        <label class="form-label">{{ _('label.type') }}</label>
                         <select class="form-select" name="kind">
-                            <option value="loan">سلفة</option>
-                            <option value="overpayment">استرداد صرف زائد (دين على الموظف)</option>
+                            <option value="loan">{{ _('gC.ln_loan') }}</option>
+                            <option value="overpayment">{{ _('gC.ln_overpay_recovery') }}</option>
                         </select>
                     </div>
                     <div class="mb-3">
@@ -139,9 +139,9 @@
                         <input type="text" class="form-control" name="reason">
                     </div>
                     <div class="mb-0">
-                        <label class="form-label">المستند (رقم الكشف / المرجع)</label>
+                        <label class="form-label">{{ _('gC.ln_doc_ref') }}</label>
                         <input type="text" class="form-control" name="document_ref">
-                        <div class="form-text">مطلوب للصرف الزائد. يُخصم القسط ضمن حد المادة 59 مع السلف، ويبقى الباقي رصيدًا ظاهرًا.</div>
+                        <div class="form-text">{{ _('gC.ln_doc_hint') }}</div>
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -335,20 +335,19 @@
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">{{ _('x.branch') }}</label>
-                                    <input type="text" class="form-control" name="branch_location" list="branchNames" value="" placeholder="اختار من الفروع">
+                                    <input type="text" class="form-control" name="branch_location" list="branchNames" value="" placeholder="{{ _('gD.choose_branch2') }}">
                                     <datalist id="branchNames">{% for b in branch_names or [] %}<option value="{{ b }}">{% endfor %}</datalist>
                                 </div>
                                 {# نمط العمل: هو ما يقرّر ما يراه الموظف في بوابته. #}
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">نمط العمل</label>
+                                    <label class="form-label">{{ _('gD.work_mode') }}</label>
                                     <select class="form-select" name="work_mode">
-                                        <option value="office" selected>يبصم في المكتب</option>
-                                        <option value="field">مندوب ميداني</option>
-                                        <option value="both">الاثنان معًا</option>
+                                        <option value="office" selected>{{ _('gD.wm_office') }}</option>
+                                        <option value="field">{{ _('gD.wm_field') }}</option>
+                                        <option value="both">{{ _('gD.wm_both') }}</option>
                                     </select>
                                     <div class="form-text" style="font-size:.76rem">
-                                        المندوب يرى «رحلة اليوم» ومحطاته بدل تبويب البصمة،
-                                        ويُتتبَّع موقعه أثناء الرحلة.
+                                        {{ _('gD.wm_hint_add') }}
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -567,16 +566,16 @@
                             </div>
 
                             <hr class="my-4">
-                            <h6 class="mb-3"><i class="fas fa-user-shield me-2 text-primary"></i>حساب بوابة الموظف الذاتية (Self-Service Portal)</h6>
+                            <h6 class="mb-3"><i class="fas fa-user-shield me-2 text-primary"></i>{{ _('gD.ess_account_head') }}</h6>
                             <div class="card bg-light border-0 rounded-3 p-3 mb-3">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" name="create_portal_account" id="create_portal_account" value="1" checked>
                                     <label class="form-check-label fw-bold" for="create_portal_account">
-                                        تفعيل حساب الدخول لبوابة الموظف تلقائياً فور الحفظ
+                                        {{ _('gD.auto_portal_account') }}
                                     </label>
                                 </div>
                                 <div class="form-text small text-muted mt-1">
-                                    سيقوم النظام تلقائياً بإنشاء حساب دخول باسم الرقم الوظيفي وإسناد رتبة موظف بوابة، لتتمكن من مشاركة رابط تفعيل الحساب معه فوراً عبر واتساب.
+                                    {{ _('gD.auto_portal_hint') }}
                                 </div>
                             </div>
                         </div>

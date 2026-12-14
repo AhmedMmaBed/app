@@ -21,6 +21,7 @@
 فيه جدولًا جدولًا بعدد صفوفه، ثم يختار المستخدم. وقبل كل استعادة تُؤخذ
 نسخة تلقائية كاملة — فالتراجع ممكن دائمًا حتى لو اختار المستخدم خطأ.
 """
+from utils.i18n import t as gettext
 import os
 import re
 import shutil
@@ -49,8 +50,8 @@ def _data_dir():
 def human_size(n):
     n = int(n or 0)
     if n <= 0:
-        return '0 ب'
-    units = ['ب', 'ك.ب', 'م.ب', 'ج.ب']
+        return '0 ' + gettext('gC.bku_b')
+    units = [gettext('gC.bku_b'), gettext('gC.bku_kb'), gettext('gC.bku_mb'), gettext('gC.bku_gb')]
     i = 0
     while n >= 1024 and i < len(units) - 1:
         n /= 1024.0
@@ -203,7 +204,7 @@ def dump_sql(tables=None, with_data=True):
 
         chosen = [t for t in available if (tables is None or t in tables)]
         if not chosen:
-            raise ValueError('لم يُختَر أي جدول موجود.')
+            raise ValueError(gettext('gC.bku_no_table'))
 
         yield '-- نسخة نظام الموارد البشرية\n'
         yield f'-- التاريخ: {datetime.now():%Y-%m-%d %H:%M:%S}\n'
@@ -275,7 +276,7 @@ def inspect(path):
     يقبل الصيغتين: ملف SQLite كامل، أو نصّ SQL.
     """
     if not os.path.isfile(path):
-        raise ValueError('الملف غير موجود.')
+        raise ValueError(gettext('gC.bku_file_missing'))
 
     size = os.path.getsize(path)
 
@@ -305,7 +306,7 @@ def _inspect_db(path, size):
 
     warnings = []
     if not tables:
-        warnings.append('ملف قاعدة لكنه بلا جداول.')
+        warnings.append(gettext('gC.bku_db_no_tables'))
 
     return {'kind': 'db', 'bytes': size, 'tables': tables,
             'statements': 0, 'warnings': warnings}
@@ -374,7 +375,7 @@ def _inspect_sql(path, size):
 
     warnings = []
     if not found:
-        warnings.append('لم يُعثر على أي جدول. تأكّد أن الملف .sql أو .db وليس مضغوطًا.')
+        warnings.append(gettext('gC.bku_no_tables_found'))
 
     return {'kind': 'sql', 'bytes': size, 'statements': statements,
             'tables': sorted(found.values(), key=lambda t: t['name']),
@@ -451,18 +452,18 @@ def restore(path, tables, keep_license=True):
     يُرجِع dict فيه ما نُفِّذ وما تُرك ومسار النسخة الاحتياطية.
     """
     if not tables:
-        raise ValueError('لم يُختَر أي جدول للاستعادة.')
+        raise ValueError(gettext('gC.bku_no_restore_table'))
 
     for t in tables:
         if not re.fullmatch(r'[A-Za-z0-9_]{1,64}', t):
-            raise ValueError(f'اسم جدول غير صالح: {t}')
+            raise ValueError(gettext('gC.bku_bad_table', t=t))
 
     wanted = set(tables)
     if keep_license:
         wanted -= BOUND_TO_MACHINE
 
     if not wanted:
-        raise ValueError('لم يبقَ جدول للاستعادة بعد استثناء بيانات الترخيص.')
+        raise ValueError(gettext('gC.bku_none_left'))
 
     # نسخة قبل أي كتابة. هذه هي التي تجعل الخطأ قابلًا للتراجع.
     safety = os.path.join(_data_dir(),
@@ -498,7 +499,7 @@ def restore(path, tables, keep_license=True):
                 except sqlite3.Error as e:
                     errors.append(str(e)[:200])
                     if len(errors) > 50:
-                        errors.append('… وأخطاء أخرى، أُوقف التسجيل.')
+                        errors.append(gettext('gC.bku_more_errors'))
                         break
         conn.commit()
     finally:
@@ -528,7 +529,7 @@ def restore(path, tables, keep_license=True):
         init_db()
     except Exception as e:                      # pragma: no cover - حارس
         migrated = False
-        errors.append(f'تعذّر ترحيل المخطَّط بعد الاستعادة: {str(e)[:180]}')
+        errors.append(gettext('gC.bku_migrate_failed', e=str(e)[:180]))
 
     # الاستعادة استبدلت محتوى الجداول، فما رُفع إلى السحابة يخصّ قاعدةً
     # أخرى. والصفوف المستعادة لم تمرّ بمُشغِّلٍ فلا أثر لها في الدفتر —
@@ -538,7 +539,7 @@ def restore(path, tables, keep_license=True):
         from utils.cloud_outbox import reset_baseline
         reset_baseline(get_db_connection())
     except Exception as e:                          # pragma: no cover - حارس
-        errors.append(f'تعذّر تصفير مؤشّر الرفع السحابي: {str(e)[:120]}')
+        errors.append(gettext('gC.bku_cloud_reset_failed', e=str(e)[:120]))
 
     return {'ok': not errors, 'ran': ran, 'skipped': skipped,
             'tables': sorted(wanted), 'errors': errors,

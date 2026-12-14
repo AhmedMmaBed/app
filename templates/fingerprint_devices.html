@@ -43,7 +43,7 @@
                     <tr>
                         <th>{{ _('fingerprint.device_id') }}</th>
                         <th>{{ _('fingerprint.device_name') }}</th>
-                        <th>{{ _('x.branch') if _('x.branch') else 'الفرع' }}</th>
+                        <th>{{ _('x.branch') }}</th>
                         <th>{{ _('fingerprint.status') }}</th>
                         <th>{{ _('fingerprint.ip_address') }}</th>
                         <th>{{ _('fingerprint.port') }}</th>
@@ -72,7 +72,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-light text-primary border"><i class="fas fa-building me-1"></i>{{ device.branch_name or 'الفرع الرئيسي' }}</span>
+                            <span class="badge bg-light text-primary border"><i class="fas fa-building me-1"></i>{{ device.branch_name or _('gB.main_branch') }}</span>
                         </td>
                         <td>
                             {% if device.last_activity %}
@@ -193,7 +193,7 @@
                         <div class="form-text">{{ _('fingerprint.device_name_help') }}</div>
                     </div>
                     <div class="mb-3">
-                        <label for="device_branch_name" class="form-label"><i class="fas fa-building me-1"></i>الفرع التابع له الجهاز</label>
+                        <label for="device_branch_name" class="form-label"><i class="fas fa-building me-1"></i>{{ _('gB.fdv_branch') }}</label>
                         <div class="input-group">
                             <select class="form-select" id="device_branch_name" name="branch_name">
                                 {% if branches %}
@@ -201,14 +201,14 @@
                                     <option value="{{ b.name }}">{{ b.name }}</option>
                                     {% endfor %}
                                 {% else %}
-                                    <option value="الفرع الرئيسي">الفرع الرئيسي</option>
+                                    <option value="الفرع الرئيسي">{{ _('gB.main_branch') }}</option>
                                 {% endif %}
                             </select>
-                            <button class="btn btn-outline-primary" type="button" onclick="promptNewBranch('device_branch_name')" title="إضافة فرع جديد">
-                                <i class="fas fa-plus me-1"></i>فرع جديد
+                            <button class="btn btn-outline-primary" type="button" onclick="promptNewBranch('device_branch_name')" title="{{ _('gB.add_new_branch') }}">
+                                <i class="fas fa-plus me-1"></i>{{ _('gB.new_branch') }}
                             </button>
                         </div>
-                        <div class="form-text">اختر الفرع الموجود به هذا الجهاز لربط البصمات بفرع العمل بدقة.</div>
+                        <div class="form-text">{{ _('gB.fdv_branch_hint') }}</div>
                     </div>
                     <div class="mb-3">
                         <label for="device_ip" class="form-label">{{ _('fingerprint.ip_address') }}</label>
@@ -281,7 +281,7 @@
                         <input type="text" class="form-control" id="edit_device_name" name="device_name" required>
                     </div>
                     <div class="mb-3">
-                        <label for="edit_branch_name" class="form-label"><i class="fas fa-building me-1"></i>الفرع التابع له الجهاز</label>
+                        <label for="edit_branch_name" class="form-label"><i class="fas fa-building me-1"></i>{{ _('gB.fdv_branch') }}</label>
                         <div class="input-group">
                             <select class="form-select" id="edit_branch_name" name="branch_name">
                                 {% if branches %}
@@ -289,14 +289,14 @@
                                     <option value="{{ b.name }}">{{ b.name }}</option>
                                     {% endfor %}
                                 {% else %}
-                                    <option value="الفرع الرئيسي">الفرع الرئيسي</option>
+                                    <option value="الفرع الرئيسي">{{ _('gB.main_branch') }}</option>
                                 {% endif %}
                             </select>
-                            <button class="btn btn-outline-primary" type="button" onclick="promptNewBranch('edit_branch_name')" title="إضافة فرع جديد">
-                                <i class="fas fa-plus me-1"></i>فرع جديد
+                            <button class="btn btn-outline-primary" type="button" onclick="promptNewBranch('edit_branch_name')" title="{{ _('gB.add_new_branch') }}">
+                                <i class="fas fa-plus me-1"></i>{{ _('gB.new_branch') }}
                             </button>
                         </div>
-                        <div class="form-text">تحديد أو تغيير الفرع التابع له هذا الجهاز.</div>
+                        <div class="form-text">{{ _('gB.fdv_branch_hint_edit') }}</div>
                     </div>
                     <div class="mb-3">
                         <label for="edit_device_ip" class="form-label">{{ _('fingerprint.ip_address') }}</label>
@@ -934,9 +934,9 @@
         resultsDiv.innerHTML = `
         <div class="text-center py-4">
             <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">جاري الاختبار...</span>
+                <span class="visually-hidden">${ {{ _('gB.fdv_testing')|tojson }} }</span>
             </div>
-            <p class="mt-3 mb-0">جاري اختبار الاتصال بالجهاز...</p>
+            <p class="mt-3 mb-0">${ {{ _('gB.fdv_testing_conn')|tojson }} }</p>
         </div>
     `;
         modal.show();
@@ -962,48 +962,48 @@
                     const info = data.device_info;
                     resultsDiv.innerHTML = `
                     <div class="alert alert-success">
-                        <h6><i class="fas fa-check-circle me-2"></i>تم الاتصال بنجاح!</h6>
-                        <p class="mb-0">الجهاز يعمل بشكل طبيعي ويمكن التواصل معه</p>
+                        <h6><i class="fas fa-check-circle me-2"></i>${ {{ _('gB.fdv_conn_ok')|tojson }} }</h6>
+                        <p class="mb-0">${ {{ _('gB.fdv_dev_ok')|tojson }} }</p>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <h6><i class="fas fa-info-circle me-2"></i>معلومات الجهاز</h6>
+                            <h6><i class="fas fa-info-circle me-2"></i>${ {{ _('gB.fdv_dev_info')|tojson }} }</h6>
                             <table class="table table-sm">
                                 <tr>
-                                    <td><strong>الرقم التسلسلي:</strong></td>
+                                    <td><strong>${ {{ _('device.serial')|tojson }} }:</strong></td>
                                     <td>${info.serial_number}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>نوع النظام:</strong></td>
+                                    <td><strong>${ {{ _('gB.fdv_os')|tojson }} }</strong></td>
                                     <td>${info.platform}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>إصدار البرنامج:</strong></td>
+                                    <td><strong>${ {{ _('gB.fdv_fw')|tojson }} }</strong></td>
                                     <td>${info.firmware_version}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>اسم الجهاز:</strong></td>
+                                    <td><strong>${ {{ _('fingerprint.device_name')|tojson }} }:</strong></td>
                                     <td>${info.device_name}</td>
                                 </tr>
                             </table>
                         </div>
                         <div class="col-md-6">
-                            <h6><i class="fas fa-database me-2"></i>البيانات المخزنة</h6>
+                            <h6><i class="fas fa-database me-2"></i>${ {{ _('gB.fdv_stored')|tojson }} }</h6>
                             <table class="table table-sm">
                                 <tr>
-                                    <td><strong>عدد المستخدمين:</strong></td>
+                                    <td><strong>${ {{ _('gB.fdv_users')|tojson }} }</strong></td>
                                     <td><span class="badge bg-info">${info.users_count}</span></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>سجلات الحضور:</strong></td>
+                                    <td><strong>${ {{ _('attendance.logs_title')|tojson }} }:</strong></td>
                                     <td><span class="badge bg-primary">${info.attendance_count}</span></td>
                                 </tr>
                             </table>
                             <div class="alert alert-info mt-3">
                                 <small><i class="fas fa-lightbulb me-1"></i>
-                                يمكنك الآن مزامنة البيانات من هذا الجهاز</small>
+                                ${ {{ _('gB.fdv_can_sync')|tojson }} }</small>
                             </div>
-                            <button class="btn btn-sm btn-outline-success w-100 mt-2" onclick="window.location.reload()"><i class="fas fa-sync me-1"></i>تحديث الصفحة لعرض الحالة</button>
+                            <button class="btn btn-sm btn-outline-success w-100 mt-2" onclick="window.location.reload()"><i class="fas fa-sync me-1"></i>${ {{ _('gB.fdv_reload')|tojson }} }</button>
                         </div>
                     </div>
                 `;
@@ -1018,14 +1018,14 @@
                 } else {
                     resultsDiv.innerHTML = `
                     <div class="alert alert-danger">
-                        <h6><i class="fas fa-exclamation-triangle me-2"></i>فشل الاتصال</h6>
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>${ {{ _('error.connection_failed')|tojson }} }</h6>
                         <p class="mb-2">${data.message}</p>
                         <hr>
-                        <h6>نصائح لحل المشكلة:</h6>
+                        <h6>${ {{ _('gB.fdv_tips')|tojson }} }</h6>
                         <ul class="mb-0">
-                            <li>تأكد من أن الجهاز متصل بالشبكة</li>
-                            <li>تحقق من صحة عنوان IP ورقم المنفذ</li>
-                            <li>تأكد من أن الجدار الناري لا يحجب الاتصال</li>
+                            <li>${ {{ _('gB.fdv_tip1')|tojson }} }</li>
+                            <li>${ {{ _('gB.fdv_tip2')|tojson }} }</li>
+                            <li>${ {{ _('gB.fdv_tip3')|tojson }} }</li>
                         </ul>
                     </div>
                 `;
@@ -1035,8 +1035,8 @@
                 console.error('Connection Error:', error);
                 resultsDiv.innerHTML = `
                 <div class="alert alert-danger">
-                    <h6><i class="fas fa-exclamation-triangle me-2"></i>خطأ في الاتصال</h6>
-                    <p class="mb-0">تفاصيل الخطأ: ${error.toString()}</p>
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>${ {{ _('error.connection')|tojson }} }</h6>
+                    <p class="mb-0">${ {{ _('gB.fdv_err_details')|tojson }} } ${error.toString()}</p>
                 </div>
             `;
             });
@@ -1100,7 +1100,7 @@
     }
 
     function promptNewBranch(targetSelectId) {
-        const branchName = prompt("أدخل اسم الفرع الجديد:");
+        const branchName = prompt({{ _('gB.fdv_enter_branch')|tojson }});
         if (!branchName || !branchName.trim()) return;
         
         fetch('/fingerprint/branches/add', {
@@ -1136,13 +1136,13 @@
                 });
                 const targetEl = document.getElementById(targetSelectId);
                 if (targetEl) targetEl.value = addedName;
-                alert("تم إضافة فرع '" + addedName + "' بنجاح ويمكنك اختياره الآن.");
+                alert({{ _('gB.fdv_branch_added')|tojson }}.replace('{b}', addedName));
             } else {
-                alert("حدث خطأ: " + (data.message || "تعذر إضافة الفرع"));
+                alert({{ _('error.generic')|tojson }} + ': ' + (data.message || {{ _('gB.fdv_add_branch_fail')|tojson }}));
             }
         })
         .catch(err => {
-            alert("فشل الاتصال: " + err);
+            alert({{ _('error.connection_failed')|tojson }} + ': ' + err);
         });
     }
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}متابعة المناديب{% endblock %}
+{% block title %}{{ _('gA.fm_title') }}{% endblock %}
 
 {% block content %}
 {% include '_partials/leaflet.html' %}
@@ -76,15 +76,15 @@
 </style>
 
 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-  <h3 class="mb-0">متابعة المناديب</h3>
+  <h3 class="mb-0">{{ _('gA.fm_title') }}</h3>
   <div class="d-flex gap-2 align-items-center">
     <div class="form-check form-switch mb-0">
       <input class="form-check-input" type="checkbox" id="fmAuto" checked>
-      <label class="form-check-label small" for="fmAuto">تحديث تلقائي</label>
+      <label class="form-check-label small" for="fmAuto">{{ _('gA.auto_refresh') }}</label>
     </div>
     <input type="date" id="fmDate" class="form-control form-control-sm"
            value="{{ today }}" style="width:auto">
-    <button class="btn btn-sm btn-outline-secondary" id="fmReload">تحديث الآن</button>
+    <button class="btn btn-sm btn-outline-secondary" id="fmReload">{{ _('gA.refresh_now') }}</button>
   </div>
 </div>
 
@@ -99,14 +99,12 @@
        display:none;align-items:center;justify-content:center">
     <div style="max-width:440px">
       <i class="fas fa-plug-circle-xmark" style="font-size:2rem;color:#adb5bd"></i>
-      <h5 class="mt-3">تعذّر تحميل الخريطة</h5>
+      <h5 class="mt-3">{{ _('gA.map_load_failed') }}</h5>
       <p class="text-muted small mb-3">
-        الخريطة تحتاج اتصالًا بالإنترنت (مكتبة Leaflet ومربّعات
-        OpenStreetMap). هذا التركيب لا يصل إليها الآن.
+        {{ _('gA.map_needs_internet') }}
       </p>
       <p class="text-muted small mb-3">
-        بيانات المناديب نفسها محفوظة عندك ولم يضِع منها شيء — وهي معروضة
-        في القائمة أدناه.
+        {{ _('gA.reps_data_safe') }}
       </p>
       <div id="offlineList" class="text-start"></div>
     </div>
@@ -119,7 +117,7 @@
     <span class="chip lost" id="cLost">—</span>
     <span class="text-muted" style="font-size:.72rem" id="cWhen"></span>
     <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="fmFit"
-            style="font-size:.74rem">ضمّ الكل</button>
+            style="font-size:.74rem">{{ _('gA.fit_all') }}</button>
   </div>
 
   <aside class="detail" id="fmDetail">
@@ -128,19 +126,19 @@
         <h5 id="dName">—</h5>
         <div class="small text-muted" id="dSub"></div>
       </div>
-      <button class="btn-close" id="dClose" aria-label="إغلاق"></button>
+      <button class="btn-close" id="dClose" aria-label="{{ _('btn.close') }}"></button>
     </header>
     <div class="body" id="dBody"></div>
   </aside>
 </div>
 
 <div class="legend">
-  <i style="background:#2a2d34"></i> سير متّصل ·
-  <i style="background:#adb5bd"></i> فجوة (الشاشة مقفلة أو الشبكة منقطعة) ·
-  <i style="background:#dc3545"></i> قفزة (مسافة لا تُقطع في زمنها) ·
+  <i style="background:#2a2d34"></i> {{ _('gA.legend_moving') }} ·
+  <i style="background:#adb5bd"></i> {{ _('gA.legend_gap') }} ·
+  <i style="background:#dc3545"></i> {{ _('gA.legend_jump') }} ·
   <i style="background:transparent;border:1px dashed #2a2d34;height:10px"></i>
-  حدود المنطقة المُسنَدة ·
-  <i style="background:#c9a227"></i> مبانٍ بأسمائها (تظهر عند التقريب)
+  {{ _('gA.legend_zone') }} ·
+  <i style="background:#c9a227"></i> {{ _('gA.legend_buildings') }}
 </div>
 
 <div class="modal fade" id="shotModal" tabindex="-1">
@@ -169,11 +167,11 @@
   function hhmm(s) { return s ? String(s).slice(11, 16) : '—'; }
 
   function ago(mins) {
-    if (mins == null) { return 'لم يبدأ'; }
-    if (mins < 1) { return 'الآن' }
-    if (mins < 60) { return 'منذ ' + mins + ' دقيقة'; }
+    if (mins == null) { return {{ _('gA.not_started')|tojson }}; }
+    if (mins < 1) { return {{ _('gA.now')|tojson }} }
+    if (mins < 60) { return {{ _('gA.ago_minutes')|tojson }}.replace('{n}', mins); }
     var h = Math.floor(mins / 60);
-    return 'منذ ' + h + ' ساعة' + (mins % 60 ? ' و' + (mins % 60) + ' دقيقة' : '');
+    return (mins % 60 ? {{ _('gA.ago_hours_minutes')|tojson }}.replace('{m}', mins % 60) : {{ _('gA.ago_hours')|tojson }}).replace('{h}', h);
   }
 
   var mapReady = false;
@@ -189,9 +187,9 @@
       ? reps.map(function (r) {
           return '<div class="kv"><span>' + esc(r.name) + '</span><b>' +
             ago(r.stale_minutes) + ' · ' + r.summary.stations_done + '/' +
-            r.summary.stations_total + ' محطة</b></div>';
+            r.summary.stations_total + ' ' + {{ _('gA.stations_word')|tojson }} + '</b></div>';
         }).join('')
-      : '<div class="text-muted small">لا مناديب في هذا اليوم.</div>';
+      : '<div class="text-muted small">' + {{ _('gA.no_reps_today')|tojson }} + '</div>';
   }
 
   function initMap() {
@@ -211,9 +209,8 @@
       b.style.cssText = 'position:absolute;bottom:10px;inset-inline-start:10px;z-index:640;' +
         'background:rgba(255,255,255,.95);border:1px solid #e4e7ec;border-radius:10px;' +
         'padding:7px 11px;font-size:.78rem;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.1)';
-      b.innerHTML = '<b>خلفية الخريطة غير متاحة</b><br>' +
-        '<span class="text-muted">لا اتصال بالإنترنت. المواقع والخطوط والمناطق ' +
-        'تُرسم كما هي — الصورة وحدها هي الناقصة.</span>';
+      b.innerHTML = '<b>' + {{ _('gA.basemap_unavailable')|tojson }} + '</b><br>' +
+        '<span class="text-muted">' + {{ _('gA.basemap_unavailable_body')|tojson }} + '</span>';
       document.querySelector('.fleet').appendChild(b);
     });
     tiles.addTo(map);
@@ -307,11 +304,11 @@
 
   function paintChips() {
     var n = function (st) { return reps.filter(function (r) { return r.state === st; }).length; };
-    $('cAll').textContent = reps.length + ' مندوب';
-    $('cLive').textContent = n('live') + ' متحرّك';
-    $('cIdle').textContent = n('idle') + ' متوقّف';
-    $('cLost').textContent = (n('lost') + n('not_started')) + ' بلا إشارة';
-    $('cWhen').textContent = 'آخر تحديث ' +
+    $('cAll').textContent = {{ _('gA.n_reps')|tojson }}.replace('{n}', reps.length);
+    $('cLive').textContent = {{ _('gA.n_moving')|tojson }}.replace('{n}', n('live'));
+    $('cIdle').textContent = {{ _('gA.n_idle')|tojson }}.replace('{n}', n('idle'));
+    $('cLost').textContent = {{ _('gA.n_no_signal')|tojson }}.replace('{n}', n('lost') + n('not_started'));
+    $('cWhen').textContent = {{ _('label.last_update')|tojson }} + ' ' +
       new Date().toTimeString().slice(0, 5);
   }
 
@@ -365,19 +362,19 @@
 
     var s = rep.summary || {};
     var rows = [
-      ['الحالة', {live: 'متحرّك الآن', idle: 'متوقّف', lost: 'بلا إشارة',
-                  ended: 'أنهى رحلته', not_started: 'لم يبدأ'}[rep.state] || '—'],
-      ['المحطات', s.stations_done + ' من ' + s.stations_total],
-      ['مسافة اليوم', (rep.distance_meters / 1000).toFixed(1) + ' كم'],
-      ['بدأ / أنهى', hhmm(rep.started_at) + (rep.ended_at ? ' → ' + hhmm(rep.ended_at) : ' → جارية')],
-      ['دقّة آخر موقع', rep.accuracy != null ? Math.round(rep.accuracy) + ' م' : '—'],
+      [{{ _('tbl.header.status')|tojson }}, {live: {{ _('gA.state_live')|tojson }}, idle: {{ _('gA.state_idle')|tojson }}, lost: {{ _('gA.state_lost')|tojson }},
+                  ended: {{ _('gA.state_ended')|tojson }}, not_started: {{ _('gA.not_started')|tojson }}}[rep.state] || '—'],
+      [{{ _('gA.stations')|tojson }}, {{ _('gA.x_of_y')|tojson }}.replace('{a}', s.stations_done).replace('{b}', s.stations_total)],
+      [{{ _('gA.distance_today')|tojson }}, (rep.distance_meters / 1000).toFixed(1) + ' ' + {{ _('gA.unit_km')|tojson }}],
+      [{{ _('gA.started_ended')|tojson }}, hhmm(rep.started_at) + (rep.ended_at ? ' → ' + hhmm(rep.ended_at) : ' → ' + {{ _('gA.ongoing')|tojson }})],
+      [{{ _('gA.last_fix_accuracy')|tojson }}, rep.accuracy != null ? Math.round(rep.accuracy) + ' ' + {{ _('gA.unit_m')|tojson }} : '—'],
     ];
     if (rep.at_station) {
-      rows.splice(1, 0, ['داخل محطة الآن', rep.at_station + ' منذ ' + hhmm(rep.at_station_since)]);
+      rows.splice(1, 0, [{{ _('gA.inside_station_now')|tojson }}, {{ _('gA.station_since')|tojson }}.replace('{s}', rep.at_station).replace('{t}', hhmm(rep.at_station_since))]);
     }
-    if (rep.gaps) { rows.push(['انقطاعات في الخط', rep.gaps]); }
-    if (rep.jumps) { rows.push(['قفزات غير ممكنة', rep.jumps]); }
-    if (s.missed && s.missed.length) { rows.push(['لم تُزَر', s.missed.join('، ')]); }
+    if (rep.gaps) { rows.push([{{ _('gA.track_gaps')|tojson }}, rep.gaps]); }
+    if (rep.jumps) { rows.push([{{ _('gA.impossible_jumps')|tojson }}, rep.jumps]); }
+    if (s.missed && s.missed.length) { rows.push([{{ _('gA.not_visited')|tojson }}, s.missed.join({{ _('x.comma_space')|tojson }})]); }
 
     // قائمةُ الزيارات والصور التي فتحها المدير تبقى مع التحديث التلقائيّ (كلَّ
     // ٢٠ ثانية) — كانت تُمحى فيعيد تحميلها كلَّ مرّة.
@@ -386,7 +383,7 @@
       return '<div class="kv"><span>' + esc(kv[0]) + '</span><b>' + esc(kv[1]) + '</b></div>';
     }).join('') +
       '<button class="btn btn-sm btn-primary w-100 mt-3" id="dRoute">' +
-      'عرض خط السير والزيارات</button>' +
+      {{ _('gA.show_route_visits')|tojson }} + '</button>' +
       '<div id="dVisits" class="mt-2"></div>';
 
     $('dRoute').addEventListener('click', function () { loadRoute(id); });
@@ -417,9 +414,9 @@
                  : { color: '#dc3545', weight: 3, dashArray: '2,7' };
           var line = L.polyline(seg.points, st).addTo(routeLayer);
           if (seg.kind === 'gap') {
-            line.bindTooltip('انقطاع ' + Math.round(seg.seconds / 60) + ' دقيقة');
+            line.bindTooltip({{ _('gA.gap_minutes')|tojson }}.replace('{n}', Math.round(seg.seconds / 60)));
           } else if (seg.kind === 'jump') {
-            line.bindTooltip('قفزة بسرعة ' + seg.kmh + ' كم/س');
+            line.bindTooltip({{ _('gA.jump_speed')|tojson }}.replace('{n}', seg.kmh));
           }
           seg.points.forEach(function (p) { bounds.push(p); });
         });
@@ -442,24 +439,24 @@
   function paintVisits(visits) {
     var host = $('dVisits');
     if (!visits.length) {
-      host.innerHTML = '<div class="text-muted small mt-2">لا زيارات مسجّلة.</div>';
+      host.innerHTML = '<div class="text-muted small mt-2">' + {{ _('gA.no_visits')|tojson }} + '</div>';
       return;
     }
-    host.innerHTML = '<div class="small text-muted mt-3 mb-1">الزيارات</div>';
+    host.innerHTML = '<div class="small text-muted mt-3 mb-1">' + {{ _('gA.visits')|tojson }} + '</div>';
     visits.forEach(function (v) {
       var el = document.createElement('div');
       el.style.cssText = 'border:1px solid #e4e7ec;border-radius:10px;padding:8px;margin-bottom:6px';
       var shots = (v.photos || []).map(function (p) {
         return '<img src="/api/field/photo/' + p.id + '" loading="lazy" alt="' +
-               (p.kind === 'in' ? 'دخول' : 'خروج') + '">';
+               (p.kind === 'in' ? {{ _('attendance.check_in')|tojson }} : {{ _('attendance.check_out')|tojson }}) + '">';
       }).join('');
       var flag = (v.photos || []).some(function (p) { return p.had_exif; })
-        ? ' <span class="chip lost">مصدر غير الكاميرا</span>' : '';
+        ? ' <span class="chip lost">' + {{ _('gA.non_camera_source')|tojson }} + '</span>' : '';
       el.innerHTML = '<b style="font-size:.86rem">' + esc(v.station_name) + '</b>' + flag +
         '<div class="small" data-place style="color:#6b4f14"></div>' +
         '<div class="small text-muted">' + hhmm(v.check_in_at) +
-        (v.check_out_at ? ' → ' + hhmm(v.check_out_at) : ' → مفتوحة') +
-        (v.minutes != null ? ' · ' + v.minutes + ' دقيقة' : '') + '</div>' +
+        (v.check_out_at ? ' → ' + hhmm(v.check_out_at) : ' → ' + {{ _('gA.open_visit')|tojson }}) +
+        (v.minutes != null ? ' · ' + {{ _('gA.n_minutes')|tojson }}.replace('{n}', v.minutes) : '') + '</div>' +
         '<div class="shots">' + shots + '</div>';
       el.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('click', function () {

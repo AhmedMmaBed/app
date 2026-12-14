@@ -14,7 +14,7 @@
             <a id="pmApprovalChip" href="#" class="badge rounded-pill bg-secondary text-decoration-none d-none"></a>
             <span id="pmStatusChip" class="badge rounded-pill bg-secondary d-none"></span>
             <button id="pmPublishBtn" class="btn btn-outline-success d-none" onclick="pmPublish()">
-                <i class="fas fa-paper-plane me-2"></i>نشر القسائم للموظفين
+                <i class="fas fa-paper-plane me-2"></i>{{ _('gC.pm_publish_btn') }}
             </button>
             <button id="pmLockBtn" class="btn btn-outline-dark d-none" onclick="pmLock()">
                 <i class="fas fa-lock me-2"></i>{{ _('x.pm_lock_run') }}
@@ -103,8 +103,8 @@
             </div>
         </div>
         <div class="col-auto">
-            <div class="card text-center px-4 py-2" title="الأساسي المستحق + الإضافات + حصة الشركة في التأمينات">
-                <div class="text-muted small">تكلفة الشركة</div>
+            <div class="card text-center px-4 py-2" title="{{ _('gC.pm_cost_hint') }}">
+                <div class="text-muted small">{{ _('gC.pm_company_cost') }}</div>
                 <div class="h5 mb-0" id="pmCostBox">-</div>
             </div>
         </div>
@@ -120,12 +120,12 @@
                         <th class="text-center">{{ _('x.pm_required_hours') }}</th>
                         <th class="text-center">{{ _('x.pm_actual_hours') }}</th>
                         <th class="text-center">{{ _('x.pm_diff') }}</th>
-                        <th class="text-end" title="عن أيام الخدمة في الدورة">الأساسي المستحق</th>
+                        <th class="text-end" title="{{ _('gC.pm_earned_basic_hint') }}">{{ _('gC.earned_basic') }}</th>
                         <th class="text-end">{{ _('x.pm_allowances') }}</th>
                         <th class="text-end">{{ _('x.pm_deductions') }}</th>
                         <th class="text-end">{{ _('x.pm_net') }}</th>
-                        <th class="text-end" title="لا تُخصم من الموظف">حصة الشركة (تأمينات)</th>
-                        <th class="text-end">تكلفة الشركة</th>
+                        <th class="text-end" title="{{ _('gC.pm_not_deducted_emp') }}">{{ _('gC.pm_company_share') }}</th>
+                        <th class="text-end">{{ _('gC.pm_company_cost') }}</th>
                     </tr>
                 </thead>
                 <tbody id="pmBody">
@@ -153,11 +153,11 @@
     </div>
 
     <div class="card mt-3" id="pmJournal" style="display:none">
-        <div class="card-header"><i class="fas fa-book me-2"></i>القيد المحاسبي للشهر
-            <span class="small text-muted">— أسماء الحسابات من «سياسات الحضور والرواتب ← الربط المحاسبي»</span></div>
+        <div class="card-header"><i class="fas fa-book me-2"></i>{{ _('gC.pm_journal') }}
+            <span class="small text-muted">{{ _('gC.pm_journal_hint') }}</span></div>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
-                <thead><tr><th>الحساب</th><th class="text-end">مدين</th><th class="text-end">دائن</th></tr></thead>
+                <thead><tr><th>{{ _('gC.account') }}</th><th class="text-end">{{ _('gC.debit') }}</th><th class="text-end">{{ _('gC.credit') }}</th></tr></thead>
                 <tbody id="pmJournalBody"></tbody>
             </table>
         </div>
@@ -190,8 +190,8 @@
             loan_capped: {{ _('x.lw_loan_capped')|tojson }},
             nothing_earned: {{ _('x.lw_nothing_earned')|tojson }},
             net_floor: {{ _('x.lw_net_floor')|tojson }},
-            pifss_skipped_zero: 'شهر بلا أجر مستحق: لم تُحتسب التأمينات (سياسة الشركة)',
-            pifss_no_rates: 'موظف خليجي بلا نسب لدولته في صناديق التأمينات — لم يُخصم منه (سجّل النسب من صفحة السياسات)'
+            pifss_skipped_zero: {{ _('gC.pm_pifss_skipped_zero')|tojson }},
+            pifss_no_rates: {{ _('gC.pm_pifss_no_rates')|tojson }}
         },
         payslip: {{ _('x.ps_title')|tojson }},
         earning: {{ _('x.tx_kind_earning')|tojson }},
@@ -256,7 +256,7 @@
         box.style.display = '';
         document.getElementById('pmJournalBody').innerHTML = j.lines.map(l => `<tr><td>${esc(l.account)}</td>
             <td class="text-end">${l.debit ? money(l.debit) : ''}</td><td class="text-end">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')
-            + `<tr class="fw-bold table-light"><td>الإجمالي ${j.balanced ? '<span class="badge bg-success ms-1">متوازن</span>' : '<span class="badge bg-danger ms-1">غير متوازن</span>'}</td>
+            + `<tr class="fw-bold table-light"><td>${ {{ _('attendance.total')|tojson }} } ${j.balanced ? '<span class="badge bg-success ms-1">' + {{ _('gC.pm_balanced')|tojson }} + '</span>' : '<span class="badge bg-danger ms-1">' + {{ _('gC.pm_unbalanced')|tojson }} + '</span>'}</td>
                <td class="text-end">${money(j.debit)}</td><td class="text-end">${money(j.credit)}</td></tr>`;
     }
 
@@ -267,8 +267,8 @@
                 <span>${esc(itName(i))}${i.source === 'tx' ? ' <i class="fas fa-bolt text-warning" title="tx"></i>'
                     : (i.source === 'computed' ? ' <i class="fas fa-cogs text-secondary"></i>' : '')}</span>
                 <span class="fw-semibold">${money(i.amount)}${i.deferred > 0
-                    ? `<div class="small text-warning-emphasis fw-normal">الأصل ${money(i.amount + i.deferred)} — رُحّل ${money(i.deferred)}</div>` : ''}</span>
-            </div>${(i.explain || []).length ? '<details class="small text-muted mb-1"><summary>كيف احتُسبت؟</summary>'
+                    ? `<div class="small text-warning-emphasis fw-normal">${ {{ _('gC.pm_orig_deferred')|tojson }}.replace('{orig}', money(i.amount + i.deferred)).replace('{deferred}', money(i.deferred)) }</div>` : ''}</span>
+            </div>${(i.explain || []).length ? '<details class="small text-muted mb-1"><summary>' + {{ _('gC.pm_how_calc')|tojson }} + '</summary>'
                 + i.explain.map(e => '<div>• ' + esc(e) + '</div>').join('') + '</details>' : ''}`).join('');
     }
 
@@ -306,7 +306,7 @@
                 </td>
                 <td class="text-center"><span class="badge ${diffCls}">${diff > 0 ? '+' : ''}${hrs(diff)}</span></td>
                 <td class="text-end">${money(r.basic_earned ?? r.basic)}${r.proration > 0
-                    ? `<div class="small text-muted" title="الأساسي الكامل − أيام قبل التعيين/بعد الخدمة">من ${money(r.basic)}</div>` : ''}</td>
+                    ? `<div class="small text-muted" title="${ {{ _('gC.pm_full_basic_hint')|tojson }} }">${ {{ _('gC.pm_from_amount')|tojson }}.replace('{amount}', money(r.basic)) }</div>` : ''}</td>
                 <td class="text-end" style="color: var(--ledger);">${money(r.total_allowances)}</td>
                 <td class="text-end" style="color: var(--debit);">${money(r.deductions_ex_proration ?? r.total_deductions)}</td>
                 <td class="text-end fw-bold">${money(r.net)}</td>
@@ -371,7 +371,7 @@
         if (saveBtn) {
             const locked = !!(pmSavedRun && pmSavedRun.status === 'approved');
             saveBtn.disabled = locked;
-            saveBtn.title = locked ? 'الشهر معتمد ومقفل — أعد فتحه مع ذكر السبب أولًا لكي تحفظ' : '';
+            saveBtn.title = locked ? {{ _('gC.pm_locked_save')|tojson }} : '';
         }
         const pubBtn = document.getElementById('pmPublishBtn');
         pubBtn.classList.toggle('d-none', !(PM_PUBLISH_MANUAL && CAN.publish && pmSavedRun
@@ -421,7 +421,7 @@
     }
 
     function pmPublish() {
-        Swal.fire({ icon: 'question', title: 'نشر القسائم؟', text: 'سيرى الموظفون قسائم هذا الشهر في البوابة.',
+        Swal.fire({ icon: 'question', title: {{ _('gC.pm_publish_q')|tojson }}, text: {{ _('gC.pm_publish_text')|tojson }},
                     showCancelButton: true, confirmButtonText: T.confirmBtn, cancelButtonText: T.cancelBtn
         }).then(res => {
             if (!res.isConfirmed) return;
@@ -429,7 +429,7 @@
                 method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ month: +document.getElementById('pmMonth').value, year: +document.getElementById('pmYear').value })
             }).then(r => r.json()).then(d => {
-                if (d.success) { Swal.fire({ icon: 'success', title: 'تم النشر', timer: 1400, showConfirmButton: false }); pmLoad(); }
+                if (d.success) { Swal.fire({ icon: 'success', title: {{ _('gC.pm_published')|tojson }}, timer: 1400, showConfirmButton: false }); pmLoad(); }
                 else Swal.fire({ icon: 'error', title: d.code || 'Error' });
             });
         });
@@ -439,7 +439,7 @@
         Swal.fire({
             title: T.unlockBtn, input: 'text', inputLabel: T.unlockReason,
             showCancelButton: true, confirmButtonText: T.confirmBtn, cancelButtonText: T.cancelBtn,
-            inputValidator: v => (!v || v.trim().length < PM_UNLOCK_MIN) ? (T.reasonRequired + ` (${PM_UNLOCK_MIN} حروف على الأقل)`) : undefined
+            inputValidator: v => (!v || v.trim().length < PM_UNLOCK_MIN) ? (T.reasonRequired + ' ' + {{ _('gC.pm_min_chars')|tojson }}.replace('{n}', PM_UNLOCK_MIN)) : undefined
         }).then(res => {
             if (!res.isConfirmed) return;
             fetch(PM_UNLOCK_API, {

@@ -4,6 +4,7 @@
 مسحُ موظّفين (من النظام فقط، أو من النظام والأجهزة المختارة)، ومسحُ أجهزة،
 وسلّةُ المحذوفات للاسترجاع، وسجلُّ مَن عمل ماذا. التفاصيل في utils/sensitive_ops.
 """
+from flask_babel import gettext
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from utils import sensitive_ops
@@ -53,10 +54,10 @@ def delete_employees():
     device_ids = _ints(request.form.getlist('device_ids')) if mode == 'devices' else []
     note = (request.form.get('note') or '').strip()[:300]
     if not ids:
-        flash('اختر موظفًا واحدًا على الأقل', 'warning')
+        flash(gettext('gC.so_choose_emp'), 'warning')
         return redirect(url_for('sensitive.index', tab='employees'))
     if mode == 'devices' and not device_ids:
-        flash('اخترت «من النظام والأجهزة» دون تحديد أي جهاز — حدّد الأجهزة أو اختر «من النظام فقط»', 'warning')
+        flash(gettext('gC.so_no_dev_chosen'), 'warning')
         return redirect(url_for('sensitive.index', tab='employees'))
     conn = get_db_connection()
     queue = []
@@ -66,8 +67,10 @@ def delete_employees():
                                          direct_queue=queue):
             done += 1
     sensitive_ops.flush_direct(queue)
-    where = 'من النظام والأجهزة المختارة' if mode == 'devices' else 'من النظام فقط'
-    flash(f'حُذف {done} موظف {where} — يمكنك استرجاعهم من سلّة المحذوفات', 'success')
+    if mode == 'devices':
+        flash(gettext('gC.so_emps_deleted_devs', n=done), 'success')
+    else:
+        flash(gettext('gC.so_emps_deleted_sys', n=done), 'success')
     return redirect(url_for('sensitive.index', tab='bin'))
 
 
@@ -78,11 +81,11 @@ def delete_devices():
     ids = _ints(request.form.getlist('device_ids'))
     note = (request.form.get('note') or '').strip()[:300]
     if not ids:
-        flash('اختر جهازًا واحدًا على الأقل', 'warning')
+        flash(gettext('gC.so_choose_dev'), 'warning')
         return redirect(url_for('sensitive.index', tab='devices'))
     conn = get_db_connection()
     done = sum(1 for d in ids if sensitive_ops.delete_device(conn, d, note=note))
-    flash(f'حُذف {done} جهاز — يمكنك استرجاعها من سلّة المحذوفات', 'success')
+    flash(gettext('gC.so_devs_deleted', n=done), 'success')
     return redirect(url_for('sensitive.index', tab='bin'))
 
 

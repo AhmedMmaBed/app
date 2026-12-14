@@ -1,18 +1,16 @@
 {% extends "base.html" %}
-{% block title %}العمليات الحساسة{% endblock %}
+{% block title %}{{ _('gC.so_title') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1200px;" dir="rtl">
-  <h3 class="mb-1"><i class="fas fa-shield-halved text-danger me-2"></i>العمليات الحساسة</h3>
+  <h3 class="mb-1"><i class="fas fa-shield-halved text-danger me-2"></i>{{ _('gC.so_title') }}</h3>
   <p class="text-muted mb-3">
-    لمدير النظام الأعلى فقط. كل ما يُحذف من هنا (أو من زر الحذف في إدارة الموظفين / الأجهزة)
-    ينتقل إلى <b>سلّة المحذوفات</b> ويمكن استرجاعه ببياناته نفسها — ولا يوجد حذف نهائي.
-    وتُسجَّل كل عملية في <b>السجلّ</b>: من نفّذها ومتى.
+    {{ _('gC.so_intro') }}
   </p>
 
   <ul class="nav nav-tabs mb-3" id="sensTabs">
-    {% for key, label, icon in [('employees','حذف موظفين','fa-user-xmark'), ('devices','حذف أجهزة','fa-fingerprint'),
-                                ('bin','سلّة المحذوفات','fa-trash-arrow-up'), ('log','السجلّ','fa-clipboard-list')] %}
+    {% for key, label, icon in [('employees',_('gC.so_tab_emps'),'fa-user-xmark'), ('devices',_('gC.so_tab_devs'),'fa-fingerprint'),
+                                ('bin',_('gC.so_bin'),'fa-trash-arrow-up'), ('log',_('gC.so_log'),'fa-clipboard-list')] %}
     <li class="nav-item">
       <button class="nav-link {% if tab == key %}active{% endif %}" data-bs-toggle="tab"
               data-bs-target="#tab-{{ key }}" type="button">
@@ -31,14 +29,14 @@
           <div class="col-lg-7">
             <div class="card h-100">
               <div class="card-header d-flex justify-content-between align-items-center gap-2">
-                <b>الموظفون</b>
-                <input type="text" class="form-control form-control-sm w-50" id="empSearch" placeholder="بحث بالاسم أو الرقم...">
+                <b>{{ _('nav.employees') }}</b>
+                <input type="text" class="form-control form-control-sm w-50" id="empSearch" placeholder="{{ _('x.search_by_name_or_number_dots') }}">
               </div>
               <div class="card-body p-0" style="max-height: 420px; overflow:auto;">
                 <table class="table table-sm table-hover mb-0">
                   <thead class="table-light"><tr>
                     <th style="width:36px"><input type="checkbox" class="form-check-input" id="empAll"></th>
-                    <th>الاسم</th><th>الرقم</th><th>القسم</th><th>الحالة</th>
+                    <th>{{ _('th.name') }}</th><th>{{ _('x.the_number') }}</th><th>{{ _('label.department') }}</th><th>{{ _('tbl.header.status') }}</th>
                   </tr></thead>
                   <tbody>
                   {% for e in employees %}
@@ -47,37 +45,37 @@
                       <td>{{ e.name }}</td>
                       <td><span class="badge bg-secondary">{{ e.employee_number }}</span></td>
                       <td class="small text-muted">{{ e.department }}</td>
-                      <td>{% if e.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-light text-muted">غير نشط</span>{% endif %}</td>
+                      <td>{% if e.is_active %}<span class="badge bg-success">{{ _('status.active') }}</span>{% else %}<span class="badge bg-light text-muted">{{ _('status.inactive') }}</span>{% endif %}</td>
                     </tr>
                   {% else %}
-                    <tr><td colspan="5" class="text-center text-muted py-4">لا يوجد موظفون</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">{{ _('gC.so_no_emps') }}</td></tr>
                   {% endfor %}
                   </tbody>
                 </table>
               </div>
-              <div class="card-footer small text-muted">المختار: <b id="empCount">0</b></div>
+              <div class="card-footer small text-muted">{{ _('gC.so_selected') }} <b id="empCount">0</b></div>
             </div>
           </div>
           <div class="col-lg-5">
             <div class="card h-100">
-              <div class="card-header"><b>الحذف من أين؟</b></div>
+              <div class="card-header"><b>{{ _('gC.so_delete_where') }}</b></div>
               <div class="card-body">
                 <div class="form-check mb-2">
                   <input class="form-check-input" type="radio" name="mode" id="modeSystem" value="system">
                   <label class="form-check-label" for="modeSystem">
-                    <b>من النظام فقط</b>
-                    <div class="small text-muted">يبقى على أجهزة البصمة. لن تُحتسب بصماته، ولن يُضاف تلقائيًا من الجهاز مرة أخرى.</div>
+                    <b>{{ _('gC.so_sys_only') }}</b>
+                    <div class="small text-muted">{{ _('gC.so_sys_only_hint') }}</div>
                   </label>
                 </div>
                 <div class="form-check mb-3">
                   <input class="form-check-input" type="radio" name="mode" id="modeDevices" value="devices" checked>
                   <label class="form-check-label" for="modeDevices">
-                    <b>من النظام والأجهزة</b>
-                    <div class="small text-muted">من الأجهزة التي تحدّدها أدناه فقط. تُحفظ بصماته في النظام قبل حذفها من الجهاز.</div>
+                    <b>{{ _('gC.so_sys_and_devs') }}</b>
+                    <div class="small text-muted">{{ _('gC.so_sys_devs_hint') }}</div>
                   </label>
                 </div>
                 <div id="devPick" class="border rounded p-2 mb-3">
-                  <div class="small fw-bold mb-1">الأجهزة:</div>
+                  <div class="small fw-bold mb-1">{{ _('gC.so_devices_colon') }}</div>
                   {% for d in devices if d.is_active %}
                   <div class="form-check">
                     <input class="form-check-input dev-pick" type="checkbox" name="device_ids" value="{{ d.id }}" id="dp{{ d.id }}" checked>
@@ -88,12 +86,12 @@
                     </label>
                   </div>
                   {% else %}
-                  <div class="small text-muted">لا توجد أجهزة نشطة</div>
+                  <div class="small text-muted">{{ _('gC.so_no_active_devs') }}</div>
                   {% endfor %}
                 </div>
-                <label class="form-label small">السبب (اختياري — يُسجَّل في السجلّ)</label>
+                <label class="form-label small">{{ _('gC.so_reason_logged') }}</label>
                 <input type="text" class="form-control mb-3" name="note" maxlength="300">
-                <button type="submit" class="btn btn-danger w-100"><i class="fas fa-trash me-1"></i>احذف الموظفين المختارين</button>
+                <button type="submit" class="btn btn-danger w-100"><i class="fas fa-trash me-1"></i>{{ _('gC.so_delete_emps') }}</button>
               </div>
             </div>
           </div>
@@ -108,28 +106,28 @@
           <div class="card-body p-0">
             <table class="table table-sm table-hover mb-0">
               <thead class="table-light"><tr>
-                <th style="width:36px"></th><th>الجهاز</th><th>النوع</th><th>العنوان</th><th>الحالة</th>
+                <th style="width:36px"></th><th>{{ _('attendance.device') }}</th><th>{{ _('label.type') }}</th><th>{{ _('label.address') }}</th><th>{{ _('tbl.header.status') }}</th>
               </tr></thead>
               <tbody>
               {% for d in devices %}
                 <tr>
                   <td><input type="checkbox" class="form-check-input" name="device_ids" value="{{ d.id }}"></td>
                   <td>{{ d.device_name }}</td>
-                  <td>{% if d.is_adms %}ADMS{% else %}IP مباشر{% endif %}</td>
+                  <td>{% if d.is_adms %}ADMS{% else %}{{ _('gC.so_direct_ip') }}{% endif %}</td>
                   <td class="small">{{ d.device_ip }}</td>
-                  <td>{% if d.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-light text-muted">متوقف</span>{% endif %}</td>
+                  <td>{% if d.is_active %}<span class="badge bg-success">{{ _('status.active') }}</span>{% else %}<span class="badge bg-light text-muted">{{ _('gC.stopped') }}</span>{% endif %}</td>
                 </tr>
               {% else %}
-                <tr><td colspan="5" class="text-center text-muted py-4">لا توجد أجهزة</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">{{ _('fingerprint.no_devices') }}</td></tr>
               {% endfor %}
               </tbody>
             </table>
           </div>
           <div class="card-footer">
-            <div class="small text-muted mb-2">حذف الجهاز من النظام فقط — لا يؤثر على الجهاز نفسه، وتبقى البصمات والحضور المسحوبة منه.</div>
+            <div class="small text-muted mb-2">{{ _('gC.so_dev_delete_hint') }}</div>
             <div class="d-flex gap-2">
-              <input type="text" class="form-control" name="note" maxlength="300" placeholder="السبب (اختياري)">
-              <button type="submit" class="btn btn-danger text-nowrap"><i class="fas fa-trash me-1"></i>احذف الأجهزة المختارة</button>
+              <input type="text" class="form-control" name="note" maxlength="300" placeholder="{{ _('gC.so_reason_opt') }}">
+              <button type="submit" class="btn btn-danger text-nowrap"><i class="fas fa-trash me-1"></i>{{ _('gC.so_delete_devs') }}</button>
             </div>
           </div>
         </div>
@@ -140,16 +138,16 @@
     <div class="tab-pane fade {% if tab == 'bin' %}show active{% endif %}" id="tab-bin">
       <div class="d-flex justify-content-end mb-2">
         {% if show_restored %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sensitive.index', tab='bin') }}">اعرض ما في السلّة فقط</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sensitive.index', tab='bin') }}">{{ _('gC.so_show_bin_only') }}</a>
         {% else %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sensitive.index', tab='bin', restored='1') }}">اعرض المسترجَع أيضًا</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sensitive.index', tab='bin', restored='1') }}">{{ _('gC.so_show_restored') }}</a>
         {% endif %}
       </div>
       <div class="card">
         <div class="card-body p-0 table-responsive">
           <table class="table table-sm align-middle mb-0">
             <thead class="table-light"><tr>
-              <th>النوع</th><th>الاسم</th><th>حُذف من</th><th>حذفه</th><th>متى</th><th></th>
+              <th>{{ _('label.type') }}</th><th>{{ _('th.name') }}</th><th>{{ _('gC.so_deleted_from') }}</th><th>{{ _('gC.so_deleted_by') }}</th><th>{{ _('gC.so_when') }}</th><th></th>
             </tr></thead>
             <tbody>
             {% for it in bin_items %}
@@ -159,30 +157,30 @@
                 <td class="small">
                   {% if it.kind == 'employee' %}
                     {% if it.scope_obj.mode == 'devices' %}
-                      النظام + {{ it.scope_obj.devices|map(attribute='name')|join('، ') or 'لا أجهزة' }}
-                    {% else %}النظام فقط{% endif %}
-                  {% else %}النظام{% endif %}
+                      {{ _('gC.so_sys_plus') }} {{ it.scope_obj.devices|map(attribute='name')|join('، ') or _('gC.so_no_devices_short') }}
+                    {% else %}{{ _('gC.so_sys_only_short') }}{% endif %}
+                  {% else %}{{ _('sec.sys') }}{% endif %}
                 </td>
                 <td class="small">{{ it.deleted_by }}</td>
                 <td class="small text-nowrap">{{ it.deleted_local }}</td>
                 <td class="text-nowrap">
                   {% if it.restored_at %}
-                    <span class="small">استُرجع {{ it.restored_local }} — {{ it.restored_by }}</span>
+                    <span class="small">{{ _('gC.so_restored') }} {{ it.restored_local }} — {{ it.restored_by }}</span>
                   {% else %}
                   <form method="post" action="{{ url_for('sensitive.restore', bin_id=it.id) }}" class="d-inline restore-form">
                     {% if it.kind == 'employee' and it.scope_obj.mode == 'devices' and it.scope_obj.devices %}
                     <div class="form-check form-check-inline small mb-0">
                       <input class="form-check-input" type="checkbox" name="reupload" value="1" id="ru{{ it.id }}" checked>
-                      <label class="form-check-label" for="ru{{ it.id }}">أعد رفعه إلى الأجهزة</label>
+                      <label class="form-check-label" for="ru{{ it.id }}">{{ _('gC.so_reupload') }}</label>
                     </div>
                     {% endif %}
-                    <button class="btn btn-sm btn-success"><i class="fas fa-rotate-left me-1"></i>استرجاع</button>
+                    <button class="btn btn-sm btn-success"><i class="fas fa-rotate-left me-1"></i>{{ _('gC.restore') }}</button>
                   </form>
                   {% endif %}
                 </td>
               </tr>
             {% else %}
-              <tr><td colspan="6" class="text-center text-muted py-4">السلّة فارغة</td></tr>
+              <tr><td colspan="6" class="text-center text-muted py-4">{{ _('gC.so_bin_empty') }}</td></tr>
             {% endfor %}
             </tbody>
           </table>
@@ -196,7 +194,7 @@
         <div class="card-body p-0 table-responsive">
           <table class="table table-sm mb-0">
             <thead class="table-light"><tr>
-              <th>متى</th><th>المستخدم</th><th>العملية</th><th>على</th><th>التفاصيل</th><th>من جهاز</th>
+              <th>{{ _('gC.so_when') }}</th><th>{{ _('footer.user') }}</th><th>{{ _('gC.so_operation') }}</th><th>{{ _('gC.so_target') }}</th><th>{{ _('label.weekly_leave_details') }}</th><th>{{ _('gC.so_from_device') }}</th>
             </tr></thead>
             <tbody>
             {% for a in audit %}
@@ -209,7 +207,7 @@
                 <td class="small text-muted">{{ a.ip or '' }}</td>
               </tr>
             {% else %}
-              <tr><td colspan="6" class="text-center text-muted py-4">لا توجد عمليات بعد</td></tr>
+              <tr><td colspan="6" class="text-center text-muted py-4">{{ _('gC.so_no_ops') }}</td></tr>
             {% endfor %}
             </tbody>
           </table>
@@ -253,17 +251,17 @@
       if (form.dataset.ok) return;
       ev.preventDefault();
       const n = form.querySelectorAll('input[name=employee_ids]:checked, input[name=device_ids]:checked:not(.dev-pick)').length;
-      if (!n) { Swal.fire('تنبيه', 'لم تحدّد أي عنصر', 'warning'); return; }
-      Swal.fire({ title: 'هل أنت متأكد؟', text: text(n), icon: 'warning', showCancelButton: true,
-                  confirmButtonText: 'نعم، احذف', cancelButtonText: 'لا', confirmButtonColor: '#dc3545' })
+      if (!n) { Swal.fire({{ _('msg.alert')|tojson }}, {{ _('gC.so_nothing_selected')|tojson }}, 'warning'); return; }
+      Swal.fire({ title: {{ _('msg.are_you_sure')|tojson }}, text: text(n), icon: 'warning', showCancelButton: true,
+                  confirmButtonText: {{ _('btn.yes_delete')|tojson }}, cancelButtonText: {{ _('x.no')|tojson }}, confirmButtonColor: '#dc3545' })
         .then(r => { if (r.isConfirmed) { form.dataset.ok = '1'; form.submit(); } });
     });
   }
   confirmSubmit(document.getElementById('empForm'), n => {
     const dev = document.getElementById('modeDevices').checked;
-    return `سيُحذف ${n} موظف ${dev ? 'من النظام والأجهزة المختارة' : 'من النظام فقط'} — ويمكنك استرجاعهم من سلّة المحذوفات.`;
+    return (dev ? {{ _('gC.so_confirm_emp_sys_dev')|tojson }} : {{ _('gC.so_confirm_emp_sys')|tojson }}).replace('{n}', n);
   });
-  confirmSubmit(document.getElementById('devForm'), n => `سيُحذف ${n} جهاز من النظام — ويمكنك استرجاعها من سلّة المحذوفات.`);
+  confirmSubmit(document.getElementById('devForm'), n => {{ _('gC.so_confirm_devs')|tojson }}.replace('{n}', n));
 })();
 </script>
 {% endblock %}

@@ -140,7 +140,8 @@ def test_the_bell_lists_them_and_saving_the_employee_clears_it(web):
     r = c.get('/api/device_new_employees').get_json()
     assert r['count'] == 1 and r['items'][0]['device'] == 'K40'
     html = c.get('/employees').get_data(as_text=True)
-    assert 'newDevEmpContainer' in html and 'أكمل البيانات' in html
+    import json as _j
+    assert 'newDevEmpContainer' in html and _j.dumps('أكمل البيانات')[1:-1] in html
     c.post('/api/device_new_employees/1/done')
     assert c.get('/api/device_new_employees').get_json()['count'] == 0
 

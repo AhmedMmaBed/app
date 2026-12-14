@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>تقرير الأول والأخير</title>
+<title>{{ _('x.fl_title') }}</title>
 <style>
     @page { size: A4 portrait; margin: 10mm; }
     body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 10px;
@@ -41,13 +41,13 @@
 <body>
 
 <div class="noprint" style="margin-bottom:10px">
-    <button class="btn" onclick="window.print()">🖨 طباعة</button>
+    <button class="btn" onclick="window.print()">🖨 {{ _('btn.print') }}</button>
 </div>
 
 {% if header %}<div class="doc-header">{{ header }}</div>{% endif %}
 
-<h1>الأول والأخير</h1>
-<div class="range">تاريخ البداية {{ rep.start }} &nbsp;&nbsp; تاريخ النهاية {{ rep.end }}</div>
+<h1>{{ _('gB.fl_h1') }}</h1>
+<div class="range">{{ _('label.start_date') }} {{ rep.start }} &nbsp;&nbsp; {{ _('label.end_date') }} {{ rep.end }}</div>
 
 {% for blk in rep.employees %}
 <div class="emp-block">
@@ -60,13 +60,13 @@
     <table>
         <thead>
             <tr>
-                <th style="width:12%">التاريخ</th>
-                <th style="width:9%">اليوم</th>
-                <th style="width:13%">أول تسجيل دخول</th>
-                <th style="width:13%">آخر تسجيل خروج</th>
-                <th style="width:11%">الوقت الإجمالي</th>
-                <th style="width:8%">البصمات</th>
-                <th>سريال الجهاز</th>
+                <th style="width:12%">{{ _('label.date') }}</th>
+                <th style="width:9%">{{ _('tbl.header.day') }}</th>
+                <th style="width:13%">{{ _('x.fl_first_in') }}</th>
+                <th style="width:13%">{{ _('x.fl_last_out') }}</th>
+                <th style="width:11%">{{ _('x.fl_total_time') }}</th>
+                <th style="width:8%">{{ _('attendance.available_punches') }}</th>
+                <th>{{ _('x.fl_device') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -84,11 +84,11 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="4">الإجمالي — عدد أيام الحضور: {{ blk.summary.present_days }}
+                <td colspan="4">{{ _('attendance.total') }} — {{ _('gB.fl_present_days') }}: {{ blk.summary.present_days }}
                     {% if blk.summary.missing_out_days %}
-                    | أيام ناقصة انصراف: {{ blk.summary.missing_out_days }}{% endif %}
+                    | {{ _('x.fl_missing_out') }}: {{ blk.summary.missing_out_days }}{% endif %}
                     {% if blk.summary.multi_device_days %}
-                    | أيام بأجهزة متعددة: {{ blk.summary.multi_device_days }}{% endif %}
+                    | {{ _('gB.fl_multi_dev') }}: {{ blk.summary.multi_device_days }}{% endif %}
                 </td>
                 <td colspan="3">{{ blk.summary.total }}</td>
             </tr>
@@ -99,17 +99,17 @@
 
 {% if rep.employees|length > 1 %}
 <div class="grand">
-    <span>الإجمالي العام — {{ rep.grand.employee_count }} موظف
-          | أيام حضور: {{ rep.grand.present_days }}
-          {% if rep.grand.missing_out_days %}| ناقص انصراف: {{ rep.grand.missing_out_days }}{% endif %}</span>
+    <span>{{ _('gB.grand_total') }} — {{ rep.grand.employee_count }} {{ _('x.employee_unit') }}
+          | {{ _('x.attendance_days') }}: {{ rep.grand.present_days }}
+          {% if rep.grand.missing_out_days %}| {{ _('gB.fl_missing_out_s') }}: {{ rep.grand.missing_out_days }}{% endif %}</span>
     <span>{{ rep.grand.total }}</span>
 </div>
 {% endif %}
 
 <div class="legend">
-    <span><i class="sw" style="background:#F5E6E2"></i>أحمر = بصمة واحدة فقط (لا يوجد انصراف مسجَّل)</span>
-    <span><i class="sw" style="background:#FFF3CD"></i>أصفر = بصم على أكثر من جهاز في نفس اليوم</span>
-    <span><i class="sw" style="background:#EFEFEF"></i>رمادي = لا توجد بصمة (غياب أو إجازة — التقرير لا يفرّق بينهما)</span>
+    <span><i class="sw" style="background:#F5E6E2"></i>{{ _('gB.fl_red') }}</span>
+    <span><i class="sw" style="background:#FFF3CD"></i>{{ _('gB.fl_yellow') }}</span>
+    <span><i class="sw" style="background:#EFEFEF"></i>{{ _('gB.fl_grey') }}</span>
 </div>
 
 </body>

@@ -199,6 +199,9 @@
 </style>
 <script src="/static/vendor/libs/xlsx.full.min.js"></script>
 <script>
+const TT_IN={{ _('x.in_colon')|tojson }}, TT_OUT={{ _('x.out_colon')|tojson }}, TT_NET={{ _('gD.tt_net_late')|tojson }}, TT_MIN={{ _('x.minute_abbr')|tojson }};
+function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
   document.addEventListener('DOMContentLoaded', function () {
     loadAttendanceData();
   });
@@ -378,11 +381,11 @@
               const tipHtml = td.getAttribute('data-tooltip-html') || '';
 
               // Regex matching for tooltip content
-              const ciMatch = tipHtml.match(/<strong>دخول:<\/strong>\s*([^<]+)/);
-              const coMatch = tipHtml.match(/<strong>خروج:<\/strong>\s*([^<]+)/);
+              const ciMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_IN)+'</strong>\\s*([^<]+)'));
+              const coMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_OUT)+'</strong>\\s*([^<]+)'));
 
-              const rawLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)د/); // risky
-              const netLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)د/); // risky
+              const rawLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)(?:د|m)/); // risky
+              const netLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)(?:د|m)/); // risky
 
               const singlePunch = !!td.querySelector('.text-danger') && (td.textContent.includes('❓') || td.innerHTML.includes('&#10068;'));
               const hasDeduction = tipHtml.includes({{ _('x.deduction_notice')|tojson }}) || tipHtml.includes('Deduction Notice');
@@ -446,8 +449,8 @@
             tr.querySelectorAll('td.status-cell').forEach(td => {
               const tipHtml = td.getAttribute('data-tooltip-html') || '';
               // دخول/خروج
-              const ciMatch = tipHtml.match(/<strong>دخول:<\/strong>\s*([^<]+)/);
-              const coMatch = tipHtml.match(/<strong>خروج:<\/strong>\s*([^<]+)/);
+              const ciMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_IN)+'</strong>\\s*([^<]+)'));
+              const coMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_OUT)+'</strong>\\s*([^<]+)'));
               const ci = ciMatch ? ciMatch[1].trim() : '';
               const co = coMatch ? coMatch[1].trim() : '';
               let hours = 0;
@@ -464,7 +467,7 @@
               totalHours += hours;
 
               // تأخير بعد السماح بالدقائق
-              const netLateMatch = tipHtml.match(/<strong>صافي التأخير:<\/strong>\s*(\d+)د/);
+              const netLateMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_NET)+'</strong>\\s*(\\d+)'+_reEsc(TT_MIN)));
               const lateAfterMin = netLateMatch ? parseInt(netLateMatch[1], 10) : 0;
               totalLateHours += (lateAfterMin / 60);
 

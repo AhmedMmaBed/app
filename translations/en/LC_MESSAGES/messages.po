@@ -11253,3 +11253,5997 @@ msgstr "Before hire date"
 
 msgid "portal.st_ended"
 msgstr "After end of service"
+
+msgid "gA.mode_office"
+msgstr "Punches at the office"
+
+msgid "gA.mode_field"
+msgstr "Field rep"
+
+msgid "gA.mode_both"
+msgstr "Both"
+
+msgid "gA.unknown_work_mode"
+msgstr "Unknown work mode"
+
+msgid "gA.no_photo"
+msgstr "No photo"
+
+msgid "gA.photo_too_large"
+msgstr "The photo exceeds the allowed size"
+
+msgid "gA.token_missing"
+msgstr "No visit token — reopen the station screen"
+
+msgid "gA.token_unknown"
+msgstr "Unknown visit token"
+
+msgid "gA.token_used"
+msgstr "The visit token was already used"
+
+msgid "gA.token_other"
+msgstr "The visit token belongs to another station or employee"
+
+msgid "gA.token_other_step"
+msgstr "The visit token is for a different step"
+
+msgid "gA.token_expired"
+msgstr "The token expired — take the photo from the station screen now"
+
+msgid "gA.invalid_start_date"
+msgstr "Invalid start date"
+
+msgid "gA.no_checkout_suffix"
+msgstr "%(name)s (no check-out)"
+
+msgid "gA.poly_bad_format"
+msgstr "Invalid polygon format"
+
+msgid "gA.poly_not_list"
+msgstr "The polygon must be a list of points"
+
+msgid "gA.poly_bad_point"
+msgstr "Unrecognized point in the polygon"
+
+msgid "gA.coords_not_numbers"
+msgstr "Coordinates are not numbers"
+
+msgid "gA.coords_out_of_range"
+msgstr "Coordinates out of range"
+
+msgid "gA.poly_min_vertices"
+msgstr "The zone needs at least %(n)s points"
+
+msgid "gA.poly_max_vertices"
+msgstr "The polygon has more than %(n)s points"
+
+msgid "gA.tiles_custom_source"
+msgstr "Custom map source"
+
+msgid "gA.tiles_download_running"
+msgstr "A download is already running"
+
+msgid "gA.tiles_all_saved"
+msgstr "All tiles are already saved"
+
+msgid "gA.tiles_cache_off"
+msgstr "Caching is off for this source, and pre-downloading is bulk caching. Most commercial providers forbid it in their terms — MapTiler Cloud explicitly. If your license allows it (a server you own, or an on-prem subscription), turn on \"Provider allows tile caching\" in Settings. Otherwise, the default source allows caching."
+
+msgid "gA.tiles_osm_cap"
+msgstr "The area needs %(n)s tiles — the limit on the default source is %(cap)s. OpenStreetMap servers are volunteer-run and their terms forbid bulk downloading, and this much would take %(hours)s hours. For a large area, set a custom map source in Settings (a commercial provider or a server you own), or lower the maximum zoom."
+
+msgid "gA.tiles_cap"
+msgstr "The area needs %(n)s tiles, and the limit is %(cap)s."
+
+msgid "gA.tiles_download_started"
+msgstr "Started downloading %(n)s tiles"
+
+msgid "gA.tiles_bad_pack"
+msgstr "The file is not a valid pack"
+
+msgid "gA.tiles_read_failed"
+msgstr "Could not read: %(err)s"
+
+msgid "gA.tiles_imported"
+msgstr "Imported %(n)s tiles"
+
+msgid "gA.fm_title"
+msgstr "Field Rep Monitoring"
+
+msgid "gA.legend_moving"
+msgstr "Continuous movement"
+
+msgid "gA.legend_gap"
+msgstr "Gap (screen locked or network down)"
+
+msgid "gA.legend_jump"
+msgstr "Jump (distance impossible in the elapsed time)"
+
+msgid "gA.legend_zone"
+msgstr "Assigned zone boundary"
+
+msgid "gA.ago_minutes"
+msgstr "{n} min ago"
+
+msgid "gA.ago_hours_minutes"
+msgstr "{h} h {m} min ago"
+
+msgid "gA.ago_hours"
+msgstr "{h} h ago"
+
+msgid "gA.stations_word"
+msgstr "stations"
+
+msgid "gA.no_reps_today"
+msgstr "No field reps on this day."
+
+msgid "gA.basemap_unavailable"
+msgstr "Map background unavailable"
+
+msgid "gA.basemap_unavailable_body"
+msgstr "No internet connection. Locations, lines and zones are drawn as usual — only the background imagery is missing."
+
+msgid "gA.n_reps"
+msgstr "{n} reps"
+
+msgid "gA.n_moving"
+msgstr "{n} moving"
+
+msgid "gA.n_idle"
+msgstr "{n} stopped"
+
+msgid "gA.n_no_signal"
+msgstr "{n} no signal"
+
+msgid "gA.state_live"
+msgstr "Moving now"
+
+msgid "gA.state_idle"
+msgstr "Stopped"
+
+msgid "gA.state_lost"
+msgstr "No signal"
+
+msgid "gA.state_ended"
+msgstr "Trip ended"
+
+msgid "gA.not_started"
+msgstr "Not started"
+
+msgid "gA.stations"
+msgstr "Stations"
+
+msgid "gA.x_of_y"
+msgstr "{a} of {b}"
+
+msgid "gA.distance_today"
+msgstr "Distance today"
+
+msgid "gA.unit_km"
+msgstr "km"
+
+msgid "gA.started_ended"
+msgstr "Started / ended"
+
+msgid "gA.ongoing"
+msgstr "ongoing"
+
+msgid "gA.last_fix_accuracy"
+msgstr "Last location accuracy"
+
+msgid "gA.unit_m"
+msgstr "m"
+
+msgid "gA.inside_station_now"
+msgstr "Inside a station now"
+
+msgid "gA.station_since"
+msgstr "{s} since {t}"
+
+msgid "gA.track_gaps"
+msgstr "Gaps in the track"
+
+msgid "gA.impossible_jumps"
+msgstr "Impossible jumps"
+
+msgid "gA.not_visited"
+msgstr "Not visited"
+
+msgid "gA.show_route_visits"
+msgstr "Show route and visits"
+
+msgid "gA.gap_minutes"
+msgstr "Gap of {n} min"
+
+msgid "gA.jump_speed"
+msgstr "Jump at {n} km/h"
+
+msgid "gA.no_visits"
+msgstr "No visits recorded."
+
+msgid "gA.visits"
+msgstr "Visits"
+
+msgid "gA.non_camera_source"
+msgstr "Non-camera source"
+
+msgid "gA.open_visit"
+msgstr "open"
+
+msgid "gA.n_minutes"
+msgstr "{n} min"
+
+msgid "gA.auto_refresh"
+msgstr "Auto refresh"
+
+msgid "gA.refresh_now"
+msgstr "Refresh now"
+
+msgid "gA.map_load_failed"
+msgstr "The map could not be loaded"
+
+msgid "gA.map_needs_internet"
+msgstr "The map needs an internet connection (the Leaflet library and OpenStreetMap tiles). This installation cannot reach them right now."
+
+msgid "gA.reps_data_safe"
+msgstr "The field reps' data itself is stored locally and nothing has been lost — it is shown in the list below."
+
+msgid "gA.fit_all"
+msgstr "Fit all"
+
+msgid "gA.legend_buildings"
+msgstr "Named buildings (shown when zoomed in)"
+
+msgid "gA.now"
+msgstr "Now"
+
+msgid "gA.n_stations"
+msgstr "{n} stations"
+
+msgid "gA.no_stations_yet"
+msgstr "No stations yet."
+
+msgid "gA.radius_m"
+msgstr "Radius {n} m"
+
+msgid "gA.min_stop"
+msgstr "stop {n} min"
+
+msgid "gA.disabled_f"
+msgstr "disabled"
+
+msgid "gA.edit_x"
+msgstr "Edit: {name}"
+
+msgid "gA.confirm_disable_station"
+msgstr "Disable \"{name}\"? Recorded visits stay as they are."
+
+msgid "gA.confirm_disable"
+msgstr "Disable \"{name}\"?"
+
+msgid "gA.pick_rep_first"
+msgstr "Choose a field rep first."
+
+msgid "gA.n_stations_picked"
+msgstr "{n} stations selected"
+
+msgid "gA.no_stations_in_rep_zones"
+msgstr "No stations in this rep's zones"
+
+msgid "gA.assign_zone_from_tab"
+msgstr "Assign a zone to them from the \"Zones\" tab first."
+
+msgid "gA.plan_saved"
+msgstr "Plan for {d} saved ({n} stations)"
+
+msgid "gA.no_plan_on"
+msgstr "No plan on {d}"
+
+msgid "gA.plan_copied"
+msgstr "Copied {n} stations from {d} — click \"Save plan\""
+
+msgid "gA.n_points_need3"
+msgstr "{n} points — at least 3 needed"
+
+msgid "gA.n_points"
+msgstr "{n} points"
+
+msgid "gA.zone_inferred"
+msgstr "Inferred from the pin location"
+
+msgid "gA.n_zones"
+msgstr "{n} zones"
+
+msgid "gA.no_zones_yet"
+msgstr "No zones yet."
+
+msgid "gA.area_km2"
+msgstr "{n} km²"
+
+msgid "gA.no_rep_assigned"
+msgstr "No rep assigned"
+
+msgid "gA.zone_saved"
+msgstr "Zone saved ({n} km²)"
+
+msgid "gA.pick_a_rep"
+msgstr "Choose a field rep."
+
+msgid "gA.stations_dropped"
+msgstr "Removed {n} disabled or out-of-zone stations from the schedule — save to make it permanent"
+
+msgid "gA.no_stations_assign_zone"
+msgstr "No stations in this rep's zones — assign them a zone first."
+
+msgid "gA.no_prev_versions"
+msgstr "No previous versions."
+
+msgid "gA.current_version"
+msgstr "Currently in effect"
+
+msgid "gA.version"
+msgstr "Version"
+
+msgid "gA.from_x"
+msgstr "From {d}"
+
+msgid "gA.to_x"
+msgstr "to {d}"
+
+msgid "gA.no_end"
+msgstr "no end"
+
+msgid "gA.n_tasks"
+msgstr "{n} tasks"
+
+msgid "gA.schedule_saved"
+msgstr "Schedule version saved — {n} stations generated for today"
+
+msgid "gA.off_no_plan"
+msgstr "Leave / holiday — no plan"
+
+msgid "gA.no_stations"
+msgstr "No stations"
+
+msgid "gA.reps_of_employees"
+msgstr "{r} field reps out of {n} employees"
+
+msgid "gA.unit_kb"
+msgstr "KB"
+
+msgid "gA.unit_mb"
+msgstr "MB"
+
+msgid "gA.n_tiles"
+msgstr "{n} tiles"
+
+msgid "gA.tiles_saved_of"
+msgstr "{n} tiles ({h} saved)"
+
+msgid "gA.tiles_saved"
+msgstr "{n} tiles ({h} saved)"
+
+msgid "gA.fs_title"
+msgstr "Stations and Field Rep Plans"
+
+msgid "gA.tab_who"
+msgstr "Who is a field rep?"
+
+msgid "gA.tab_zones"
+msgstr "Zones"
+
+msgid "gA.tab_weekly"
+msgstr "Weekly schedule"
+
+msgid "gA.tab_one_day"
+msgstr "Single-day plan"
+
+msgid "gA.tab_offline_maps"
+msgstr "Offline maps"
+
+msgid "gA.search_emp"
+msgstr "Search by employee name or number…"
+
+msgid "gA.new_zone"
+msgstr "New zone"
+
+msgid "gA.zone_name_ph"
+msgstr "Salmiya — North sector"
+
+msgid "gA.color"
+msgstr "Color"
+
+msgid "gA.draw_zone_hint"
+msgstr "Click on the map point by point to draw the zone boundary — along the actual street edges."
+
+msgid "gA.min_3_points"
+msgstr "At least three points."
+
+msgid "gA.draw_zone_hint2"
+msgstr "A neighborhood is not a circle: a circle that fits Salmiya swallows a street from its neighbor, and one that doesn't leaves a third of the neighborhood outside."
+
+msgid "gA.new_station"
+msgstr "New station"
+
+msgid "gA.customer"
+msgstr "Customer"
+
+msgid "gA.zone"
+msgstr "Zone"
+
+msgid "gA.rep"
+msgstr "Field rep"
+
+msgid "gA.preview_two_weeks"
+msgstr "Preview two weeks"
+
+msgid "gA.cache_store"
+msgstr "Storage"
+
+msgid "gA.saved_now"
+msgstr "Saved now"
+
+msgid "gA.map_source"
+msgstr "Map source"
+
+msgid "gA.your_zones_area"
+msgstr "Your zones' area"
+
+msgid "gA.kuwait_z14"
+msgstr "State of Kuwait (up to zoom 14)"
+
+msgid "gA.max_zoom"
+msgstr "Maximum zoom"
+
+msgid "gA.stop"
+msgstr "Stop"
+
+msgid "gA.import"
+msgstr "Import"
+
+msgid "gA.osm_policy_body"
+msgstr "OpenStreetMap servers are volunteer-run and their terms forbid bulk downloading — so the limit here is %(cap)s tiles per operation. For a larger area (a whole country at high zoom), set a custom source: a commercial provider you subscribe to, or a tile server you own."
+
+msgid "gA.cache_off_body2"
+msgstr "If your license allows it — a server you own or an on-prem subscription — turn on \"Provider allows tile caching\" in <b>Settings</b>. Importing works either way: tiles that come in a pack are yours."
+
+msgid "gA.save_plan"
+msgstr "Save plan"
+
+msgid "gA.plan_hint"
+msgstr "For changing a single day as an exception. Regular days come from the <b>weekly schedule</b> automatically — and what you set here by hand stays even if the schedule changes. The order is the click order, and saving <b>replaces</b> the whole day's plan."
+
+msgid "gA.station_disabled"
+msgstr "Station disabled"
+
+msgid "gA.zone_disabled"
+msgstr "Zone disabled"
+
+msgid "gA.name_coords_required"
+msgstr "Name and coordinates are required — click on the map"
+
+msgid "gA.station_saved"
+msgstr "Station saved"
+
+msgid "gA.save_failed"
+msgstr "Could not save"
+
+msgid "gA.failed"
+msgstr "Failed"
+
+msgid "gA.pick_rep"
+msgstr "Choose a field rep"
+
+msgid "gA.draw_3_points"
+msgstr "Draw at least 3 points on the map"
+
+msgid "gA.osm_default_free"
+msgstr "OpenStreetMap (default, free)"
+
+msgid "gA.no_zones_drawn"
+msgstr "No zones drawn"
+
+msgid "gA.cache_off_source"
+msgstr "Caching is off for this source"
+
+msgid "gA.importing"
+msgstr "Importing…"
+
+msgid "gA.admin_only_page"
+msgstr "This page is for the system administrator."
+
+msgid "gA.who_info_title"
+msgstr "Work mode is a field in the employee record."
+
+msgid "gA.who_info_body"
+msgstr "It decides what they see: a field rep sees \"Today's trip\" and their stations, an office employee sees their self check-in, and \"Both\" is for those who do both. It can be set here or from the employee record itself — both places write the same field."
+
+msgid "gA.zone_name_req"
+msgstr "Zone name *"
+
+msgid "gA.assigned_reps"
+msgstr "Assigned reps"
+
+msgid "gA.no_reps_defined"
+msgstr "No field reps defined — set them in the \"Who is a field rep?\" tab first."
+
+msgid "gA.save_zone"
+msgstr "Save zone"
+
+msgid "gA.undo_point"
+msgstr "Undo point"
+
+msgid "gA.defined_zones"
+msgstr "Defined zones"
+
+msgid "gA.station_name_req"
+msgstr "Station name *"
+
+msgid "gA.latitude_req"
+msgstr "Latitude *"
+
+msgid "gA.longitude_req"
+msgstr "Longitude *"
+
+msgid "gA.zone_override_hint"
+msgstr "Whoever drops a pin inside the Salmiya polygon means Salmiya; choosing here overrides that when needed."
+
+msgid "gA.accept_radius_m"
+msgstr "Acceptance radius (meters)"
+
+msgid "gA.accept_radius_hint"
+msgstr "A visit can be recorded within this radius."
+
+msgid "gA.min_stop_minutes"
+msgstr "Minimum stop (minutes)"
+
+msgid "gA.zero_no_min"
+msgstr "Zero = no minimum."
+
+msgid "gA.place_pin_hint"
+msgstr "Click on the map to set the coordinates, or drag the marker to adjust them."
+
+msgid "gA.defined_stations"
+msgstr "Defined stations"
+
+msgid "gA.effective_from"
+msgstr "Effective from"
+
+msgid "gA.save_schedule_version"
+msgstr "Save schedule version"
+
+msgid "gA.sched_info_title"
+msgstr "The schedule changes from time to time — and a change is a new version, not an edit."
+
+msgid "gA.sched_info_body"
+msgstr "You enter the new schedule with its start date, so the previous version closes the day before and stays readable as it was carried out. Past days never change, and upcoming ones are regenerated from the new schedule — except what you set by hand in \"Single-day plan\", which stays as it is."
+
+msgid "gA.prev_versions"
+msgstr "Previous schedule versions"
+
+msgid "gA.upcoming_preview"
+msgstr "Upcoming days preview"
+
+msgid "gA.click_preview"
+msgstr "Click \"Preview two weeks\"."
+
+msgid "gA.maps_info_title"
+msgstr "The map works offline — except its background."
+
+msgid "gA.maps_info_body"
+msgstr "The library, markers, lines and zones are all inside the system. The map images (tiles), however, come from the network. Whatever is displayed is saved automatically, and a whole area can be downloaded in advance."
+
+msgid "gA.zoom13"
+msgstr "13 — neighborhoods"
+
+msgid "gA.zoom14"
+msgstr "14 — main streets"
+
+msgid "gA.zoom15"
+msgstr "15 — side streets"
+
+msgid "gA.zoom16"
+msgstr "16 — buildings"
+
+msgid "gA.zoom_hint"
+msgstr "Each zoom level roughly quadruples the count."
+
+msgid "gA.download_my_zones"
+msgstr "Download my zones' area"
+
+msgid "gA.download_kuwait"
+msgstr "Download Kuwait"
+
+msgid "gA.transfer_offline"
+msgstr "Transfer to an offline installation"
+
+msgid "gA.transfer_offline_body"
+msgstr "A fully disconnected installation's server cannot reach the internet either, so downloading doesn't help it. Download the pack here (while online) and import it there."
+
+msgid "gA.export_tiles_pack"
+msgstr "Export tiles pack"
+
+msgid "gA.import_pack"
+msgstr "Import pack"
+
+msgid "gA.about_default_source"
+msgstr "About the default source."
+
+msgid "gA.cache_off_title"
+msgstr "Caching is off for this source."
+
+msgid "gA.cache_off_body"
+msgstr "Tiles are passed through without storing, so the map needs internet and there is no pre-download. This is the safe default for any external source: most commercial providers forbid intermediate caching in their terms."
+
+msgid "gA.copy_yesterday_plan"
+msgstr "Copy yesterday's plan"
+
+msgid "gA.fix_punch_times"
+msgstr "Fix the time of punches recorded with a wrong clock"
+
+msgid "gA.measure_help"
+msgstr "Measured from the first punch or real-time event after setting: an event with a time \"in the future\" = the device clock is ahead, so the program records the compensation and sends a new setting, after which it should show \"Synced\"."
+
+msgid "gA.offset_help"
+msgstr "For a device whose clock is ahead or behind by a fixed amount (e.g. a device with internal zone GMT+8 showing 5 hours ahead), choose −5 hours or click \"Set to the measured difference\", and the time is sent to it adjusted so it shows company time. It does not affect other devices, and does not change previously recorded punches."
+
+msgid "gA.device_time_offset_colon"
+msgstr "Time adjustment for this device:"
+
+msgid "gA.cancel_compensation"
+msgstr "Cancel compensation"
+
+msgid "gA.auto_from_server"
+msgstr "Takes the time from the server automatically"
+
+msgid "gA.set_to_measured"
+msgstr "Set to the measured difference ("
+
+msgid "gA.device_time_offset"
+msgstr "Time adjustment for this device"
+
+msgid "gA.looks_plus8"
+msgstr "Looks like an old device that adds 8 hours — choose this method"
+
+msgid "gA.plus8_desc2"
+msgstr "so it shows company time after adding 8 hours"
+
+msgid "gA.plus8_desc1"
+msgstr "The server time is sent to it delayed by"
+
+msgid "gA.time_set_method"
+msgstr "Time setting method"
+
+msgid "gA.still_skewed"
+msgstr "There is still a difference after compensation — make sure NTP and daylight saving are off on the device, then click \"Cancel compensation\" to measure again"
+
+msgid "gA.last_measure"
+msgstr "Last measurement"
+
+msgid "gA.method_compensation"
+msgstr "Method / compensation"
+
+msgid "gA.device_clock"
+msgstr "Device clock"
+
+msgid "gA.send_time_now"
+msgstr "Send the time setting to devices now"
+
+msgid "gA.clock_desc3"
+msgstr "and sends it a new setting — without you changing anything here."
+
+msgid "gA.this_device_only"
+msgstr "for this device only"
+
+msgid "gA.clock_desc2"
+msgstr "). If the device firmware adds time on its own (daylight saving, for example) and it shows ahead after setting, the program detects this from its punches and compensates"
+
+msgid "gA.kuwait_paren"
+msgstr "(Kuwait"
+
+msgid "gA.company_time"
+msgstr "company time"
+
+msgid "gA.clock_desc1"
+msgstr "The program sets the device clocks every 24 hours to"
+
+msgid "gA.device_clock_title"
+msgstr "Fingerprint device clock (ADMS)"
+
+msgid "gA.all_saved"
+msgstr "All changes saved"
+
+msgid "gA.allowed_ips_hint"
+msgstr "Locks punching to the company Wi-Fi network only, together with GPS (double protection)."
+
+msgid "gA.eg_ips"
+msgstr "e.g. 192.168.1.* or 41.23.45.67"
+
+msgid "gA.allowed_ips"
+msgstr "Approved Wi-Fi network / IP addresses (optional)"
+
+msgid "gA.min_between_punches_hint"
+msgstr "Prevents accidental duplicate punches within a short time."
+
+msgid "gA.min_between_punches"
+msgstr "Minimum time between two punches (minutes)"
+
+msgid "gA.allowed_radius_m"
+msgstr "Allowed radius (meters)"
+
+msgid "gA.eg_lon"
+msgstr "e.g. 47.9774"
+
+msgid "gA.longitude_label"
+msgstr "Longitude"
+
+msgid "gA.eg_lat"
+msgstr "e.g. 29.3759"
+
+msgid "gA.latitude_label"
+msgstr "Latitude"
+
+msgid "gA.capture_my_location"
+msgstr "Use my current location as the company premises"
+
+msgid "gA.workplace_coords"
+msgstr "Workplace coordinates and allowed radius"
+
+msgid "gA.geofence_desc"
+msgstr "Block punching if the employee is outside the company premises geofence."
+
+msgid "gA.geofence_enable"
+msgstr "Enable geofence protection (GPS)"
+
+msgid "gA.portal_punch_off_desc"
+msgstr "When disabled, employees cannot punch from their phones and punching is limited to the approved fingerprint devices."
+
+msgid "gA.portal_punch_enable"
+msgstr "Enable self punch from the portal"
+
+msgid "gA.new_protection"
+msgstr "New protection"
+
+msgid "gA.portal_punch_title"
+msgstr "Employee portal self punch (Mobile / GPS Punch)"
+
+msgid "gA.off_is_hide"
+msgstr "Turning off hides, it does not delete."
+
+msgid "gA.cache_on_desc"
+msgstr "Turn it on if your license allows: a map server you own, or an on-prem subscription. Then what is displayed is cached, and pre-download is enabled with a higher cap. It has no effect on the default source — which always allows caching."
+
+msgid "gA.explicitly"
+msgstr "explicitly."
+
+msgid "gA.cache_off_desc"
+msgstr "Off: tiles are passed through without caching — the map needs internet and there is no pre-download. This is the safe default for any external source, since most commercial providers forbid intermediate caching in their terms — including"
+
+msgid "gA.provider_allows_cache"
+msgstr "Provider allows caching tiles on the server"
+
+msgid "gA.no_google_maps_desc"
+msgstr "its terms forbid showing its tiles outside its own maps."
+
+msgid "gA.no_google_maps"
+msgstr "A Google Maps URL won't work here:"
+
+msgid "gA.map_referer_desc2"
+msgstr "in MapTiler) and restrict it by User-Agent:"
+
+msgid "gA.map_referer_desc"
+msgstr "not the browser, so they carry no domain (Referer). If you restricted your key to domains in the provider's dashboard it will be rejected — allow unknown origins ("
+
+msgid "gA.server"
+msgstr "server"
+
+msgid "gA.map_requests_from"
+msgstr "Map requests go out from the"
+
+msgid "gA.osm_default_desc"
+msgstr "— free with no key, the default, and it allows caching so the map works offline."
+
+msgid "gA.leave_empty_to_use"
+msgstr "Leave empty to use"
+
+msgid "gA.map_attr_ph"
+msgstr "Source attribution — shown at the bottom of the map"
+
+msgid "gA.alt_map_source"
+msgstr "Alternative map source (optional)"
+
+msgid "gA.field_module_desc"
+msgstr "Off by default: most companies have no field reps, and the module tracks employee locations throughout the workday — so it does not run for those who did not ask for it. When enabled, the \"Field Rep Monitoring\" and \"Stations and Schedule\" screens appear, plus a \"Today's trip\" screen in the employee portal."
+
+msgid "gA.field_module_enable"
+msgstr "Enable the field reps module"
+
+msgid "gA.optional_module"
+msgstr "Optional module"
+
+msgid "gA.field_module_title"
+msgstr "Field reps module — route tracking and visit stations"
+
+msgid "gA.send_now_hint"
+msgstr "Flushes the outbox and reports what happened."
+
+msgid "gA.send_now"
+msgstr "Send now"
+
+msgid "gA.events_word"
+msgstr "events."
+
+msgid "gA.pending_send"
+msgstr "Pending send:"
+
+msgid "gA.last_refusal"
+msgstr "Last refusal:"
+
+msgid "gA.no_send_yet"
+msgstr "No successful send yet."
+
+msgid "gA.last_send_ok"
+msgstr "Last successful send:"
+
+msgid "gA.gateway_url_hint"
+msgstr "Leave empty: it is taken from the upload endpoint above. The key and client ID are the same — so they are not repeated."
+
+msgid "gA.gateway_url_ph"
+msgstr "Derived from the upload endpoint"
+
+msgid "gA.gateway_url"
+msgstr "Gateway endpoint"
+
+msgid "gA.wa_only3"
+msgstr "is sent; the dashboard picks the recipient from your uploaded data and composes the text. So if messages are set up without cloud upload, the dashboard cannot find employees' numbers, and \"No recipient\" appears below."
+
+msgid "gA.wa_only2"
+msgstr "the occurrence of the event"
+
+msgid "gA.wa_only1"
+msgstr "Only"
+
+msgid "gA.wa_no_text"
+msgstr "No message text or phone number leaves from here."
+
+msgid "gA.wa_desc"
+msgstr "A new leave request, a decision on it, permissions, and presence-punch reminders — delivered by WhatsApp to those who don't open the portal."
+
+msgid "gA.wa_enable"
+msgstr "Enable sending notifications"
+
+msgid "gA.optional"
+msgstr "Optional"
+
+msgid "gA.wa_title"
+msgstr "WhatsApp notifications — sent from the onz.one number"
+
+msgid "gA.not_uploaded_items"
+msgstr ": system passwords, the license key, and biometric fingerprint templates — they stay on this machine."
+
+msgid "gA.not_uploaded"
+msgstr "Not uploaded"
+
+msgid "gA.uploaded_items"
+msgstr "Uploaded: employees, attendance, devices, branches, shifts, leaves and payroll."
+
+msgid "gA.upload_now_hint"
+msgstr "Saves this card and then uploads — it works even when upload is off, since the natural order is to try before enabling."
+
+msgid "gA.upload_now"
+msgstr "Upload now"
+
+msgid "gA.changes_word"
+msgstr "changes."
+
+msgid "gA.pending_upload"
+msgstr "Pending upload:"
+
+msgid "gA.no_upload_yet"
+msgstr "No successful upload yet."
+
+msgid "gA.last_upload_ok"
+msgstr "Last successful upload:"
+
+msgid "gA.then_every_2min"
+msgstr ", then every two minutes."
+
+msgid "gA.last_auto_attempt"
+msgstr "— last automatic attempt"
+
+msgid "gA.auto_upload_running"
+msgstr "Automatic upload is running"
+
+msgid "gA.restart_program"
+msgstr ". Restart the program."
+
+msgid "gA.auto_upload_stalled"
+msgstr "Automatic upload has stopped"
+
+msgid "gA.auto_upload_on_hint"
+msgstr "— the first attempt is within a minute of saving or starting the program."
+
+msgid "gA.auto_upload_on"
+msgstr "Automatic upload is enabled"
+
+msgid "gA.auto_upload_off_hint"
+msgstr "— \"Upload now\" uploads once. Check \"Enable data upload\" and save so the program uploads on its own."
+
+msgid "gA.auto_upload_off"
+msgstr "Automatic upload is off"
+
+msgid "gA.in_progress"
+msgstr "In progress…"
+
+msgid "gA.portal_payroll_desc2"
+msgstr "\"Prepare this month's payroll\", and the program here pulls the punches, calculates the payroll and saves it as a draft; they then review and approve it from their phone — the approval is carried out as long as the payroll hasn't changed since they saw it. \"Sync devices now\" is also available there."
+
+msgid "gA.portal_payroll_desc1"
+msgstr "The company owner requests from"
+
+msgid "gA.allow_portal_payroll"
+msgstr "Allow preparing and approving payroll from the company portal"
+
+msgid "gA.cloud_find_in"
+msgstr "You can find all three on the \"Upload\" page inside"
+
+msgid "gA.cloud_key"
+msgstr "Upload key"
+
+msgid "gA.client_id"
+msgstr "Client ID"
+
+msgid "gA.cloud_url"
+msgstr "Upload endpoint"
+
+msgid "gA.cloud_desc2"
+msgstr "so you can see it from anywhere — from your phone, or your accountant from home. Sign in with the same username and password you have on onz.one."
+
+msgid "gA.cloud_desc1"
+msgstr "Uploads your data to your space on"
+
+msgid "gA.cloud_enable"
+msgstr "Enable data upload"
+
+msgid "gA.cloud_title"
+msgstr "Cloud upload — your data on client.onz.one"
+
+msgid "gA.open_grace"
+msgstr "Open grace and lateness"
+
+msgid "gA.grace_body2"
+msgstr "(the \"Shifts and attendance\", \"Lateness\" and \"Leaves\" sections). The portal punch and the fingerprint device clock remain here."
+
+msgid "gA.policies"
+msgstr "Attendance and payroll policies"
+
+msgid "gA.grace_body1"
+msgstr "Late and early-leave grace periods and their policy, earned leave days, and permission limits have moved to"
+
+msgid "gA.grace_title"
+msgstr "Grace periods, leaves and permissions"
+
+msgid "gA.open_policies"
+msgstr "Open attendance and payroll policies"
+
+msgid "gA.payroll_moved_body2"
+msgstr ", each change has an effective date, and it can apply to the whole company or to a branch, employee or leave type."
+
+msgid "gA.payroll_moved_body1"
+msgstr "Daily wage, overtime, lateness and early leave, missing punches and presence, advances, social insurance, and accounting integration — are all now in"
+
+msgid "gA.payroll_moved_title"
+msgstr "Payroll and penalty settings have moved to a single page"
+
+msgid "gA.stg_no_match"
+msgstr "No setting with this name. Try another word."
+
+msgid "gA.setup_wizard"
+msgstr "Setup wizard"
+
+msgid "gA.branches_gps"
+msgstr "Branches and GPS"
+
+msgid "gA.stg_services_sub"
+msgstr "Cloud, WhatsApp, field reps, updates"
+
+msgid "gA.stg_services"
+msgstr "Services and integrations"
+
+msgid "gA.stg_payroll_sub"
+msgstr "Moved to attendance and payroll policies"
+
+msgid "gA.stg_payroll"
+msgstr "Payroll and penalties"
+
+msgid "gA.stg_attendance_sub"
+msgstr "Portal punch, device clock"
+
+msgid "gA.stg_attendance"
+msgstr "Attendance and shifts"
+
+msgid "gA.stg_general_sub"
+msgstr "Company, cycle, currency"
+
+msgid "gA.stg_search"
+msgstr "Search settings"
+
+msgid "gA.stg_search_ph"
+msgstr "Search for a setting…"
+
+msgid "gA.stg_sections"
+msgstr "Settings sections"
+
+msgid "gA.key_saved_ph"
+msgstr "Saved — type a new key to change it"
+
+msgid "gA.cmd_approve_payroll"
+msgstr "Approve payroll"
+
+msgid "gA.cmd_prepare_payroll"
+msgstr "Prepare payroll"
+
+msgid "gA.cmd_device_sync"
+msgstr "Device sync"
+
+msgid "gA.footprint"
+msgstr "There are %(t)s zones, %(s)s stations, %(r)s trips, %(v)s visits and %(p)s photos. They stay as they are when turned off, and come back in full if you re-enable it."
+
+msgid "gA.confirm_plus8"
+msgstr "The device is ahead by the same amount the old firmware adds (8 hours). Do you want to choose \"Old device that adds 8 hours\"?"
+
+msgid "gA.confirm_set_measured"
+msgstr "Set this device to %(label)s based on the measured difference?"
+
+msgid "gA.confirm_cancel_comp"
+msgstr "Cancel this device's compensation?"
+
+msgid "gA.location_captured"
+msgstr "Your current location coordinates were captured successfully:"
+
+msgid "gA.geolocation_failed"
+msgstr "Could not determine your location:"
+
+msgid "gA.no_geolocation"
+msgstr "The browser does not support geolocation"
+
+msgid "gA.unsaved_changes"
+msgstr "There are unsaved changes"
+
+msgid "gA.wz_finish"
+msgstr "Save and start using the system"
+
+msgid "gA.wz_admin_pw_hint"
+msgstr "Leave the field empty if you don't want to change the current password."
+
+msgid "gA.wz_admin_pw_ph"
+msgstr "Enter a new password for your admin account if you want to change it now (or leave it empty to keep it)"
+
+msgid "gA.wz_admin_security"
+msgstr "Secure the admin account (optional - recommended)"
+
+msgid "gA.meters"
+msgstr "meters"
+
+msgid "gA.wz_geofence"
+msgstr "Geofence radius"
+
+msgid "gA.wz_capture_location"
+msgstr "Use my current location as the premises"
+
+msgid "gA.wz_premises_hint"
+msgstr "Click the button to capture your current location coordinates as the company's approved premises right away"
+
+msgid "gA.wz_premises_location"
+msgstr "Company premises location"
+
+msgid "gA.wz_mobile_punch_desc"
+msgstr "Allow employees to record check-in, check-out and presence from their phones within the premises"
+
+msgid "gA.wz_mobile_punch"
+msgstr "Enable mobile self punch (GPS)"
+
+msgid "gA.wz_step6_desc"
+msgstr "Enable mobile self punch, set the company premises location by GPS, and set an admin password"
+
+msgid "gA.wz_step6"
+msgstr "Step 6: Mobile punch and admin security"
+
+msgid "gA.wz_leave_accrual_hint"
+msgstr "(2.5 days/month) equals a full 30 days of annual leave."
+
+msgid "gA.days_per_month"
+msgstr "days / month"
+
+msgid "gA.wz_leave_accrual"
+msgstr "Annual leave balance earned per month"
+
+msgid "gA.wz_ot_cap_hint"
+msgstr "The maximum overtime hours paid to an employee per month."
+
+msgid "gA.hours_per_month"
+msgstr "hours / month"
+
+msgid "gA.wz_ot_cap"
+msgstr "Maximum monthly overtime hours"
+
+msgid "gA.x_hourly"
+msgstr "x hourly wage"
+
+msgid "gA.wz_ot_holiday"
+msgstr "Overtime multiplier on public holidays"
+
+msgid "gA.wz_ot_weekend"
+msgstr "Overtime multiplier on weekly days off"
+
+msgid "gA.wz_ot_legal"
+msgstr "The legal standard is 1.25 or 1.50"
+
+msgid "gA.wz_ot_normal"
+msgstr "Overtime multiplier on regular days"
+
+msgid "gA.wz_step5_desc"
+msgstr "Parameters for calculating overtime hours and automatically earned leave balance"
+
+msgid "gA.wz_step5"
+msgstr "Step 5: Overtime and annual leave"
+
+msgid "gA.times_per_month"
+msgstr "times / month"
+
+msgid "gA.wz_perm_times"
+msgstr "Maximum permissions per month"
+
+msgid "gA.hours_per_day"
+msgstr "hours / day"
+
+msgid "gA.wz_perm_hours"
+msgstr "Maximum daily permission hours"
+
+msgid "gA.wz_presence_tiers"
+msgstr "Escalating tiers for repetition"
+
+msgid "gA.wz_presence_verbal"
+msgstr "Verbal notice only, no deduction"
+
+msgid "gA.wz_presence_quarter"
+msgstr "Deduct part of the daily wage (quarter day)"
+
+msgid "gA.wz_presence_policy"
+msgstr "Policy for failing to confirm a presence punch"
+
+msgid "gA.wz_missing_zero"
+msgstr "Zero working hours (absent for the day)"
+
+msgid "gA.wz_missing_void"
+msgstr "Treat the record as void (not counted)"
+
+msgid "gA.wz_missing_tiers"
+msgstr "Escalating tiers (warning, then graduated deduction)"
+
+msgid "gA.wz_missing_policy"
+msgstr "Missing punch policy (check-in without check-out or vice versa)"
+
+msgid "gA.wz_half_day"
+msgstr "Deduct half a day (0.50 day)"
+
+msgid "gA.wz_quarter_day"
+msgstr "Deduct a quarter day (0.25 day)"
+
+msgid "gA.wz_notice_only"
+msgstr "Notice only, no deduction"
+
+msgid "gA.wz_early_actual"
+msgstr "Deduct the actual early time (minute by minute)"
+
+msgid "gA.wz_early_policy"
+msgstr "Policy for leaving before the end of the shift"
+
+msgid "gA.wz_warn_only"
+msgstr "Warning and notice only, no financial deduction"
+
+msgid "gA.wz_late_actual"
+msgstr "Deduct the actual late time (minute by minute)"
+
+msgid "gA.wz_late_policy"
+msgstr "Morning lateness policy after the grace period"
+
+msgid "gA.wz_strict_badge"
+msgstr "Strict discipline"
+
+msgid "gA.wz_tpl_strict_desc"
+msgstr "An immediate quarter-day deduction for morning lateness or early leave, with firm attendance discipline."
+
+msgid "gA.wz_tpl_strict"
+msgstr "Strict, precise rules"
+
+msgid "gA.wz_flexible_badge"
+msgstr "Flexible and smooth"
+
+msgid "gA.wz_tpl_flexible_desc"
+msgstr "Notice and warning before deduction, more tolerance for missing and presence punches — for startups."
+
+msgid "gA.wz_tpl_flexible"
+msgstr "Flexible, lenient rules"
+
+msgid "gA.wz_most_used"
+msgstr "Most used"
+
+msgid "gA.wz_tpl_balanced_desc"
+msgstr "Lateness deducted minute by minute, missing punches by tiers, and a quarter-day deduction for absence from presence checks."
+
+msgid "gA.wz_tpl_balanced"
+msgstr "Balanced rules (recommended)"
+
+msgid "gA.wz_templates"
+msgstr "Ready-made rule templates:"
+
+msgid "gA.wz_step4_desc"
+msgstr "Choose a ready-made policy template or customize lateness, missing punches and permissions"
+
+msgid "gA.wz_step4"
+msgstr "Step 4: Penalty rules and approved policies"
+
+msgid "gA.wz_early_grace_hint"
+msgstr "Leaving early by up to this amount incurs no deduction."
+
+msgid "gA.wz_late_grace_hint"
+msgstr "Lateness within these minutes incurs no deduction."
+
+msgid "gA.wz_late_grace"
+msgstr "Morning lateness grace period"
+
+msgid "gA.wz_end_time"
+msgstr "Default shift end time"
+
+msgid "gA.wz_start_time"
+msgstr "Default morning shift start time"
+
+msgid "gA.wz_weekend_fri"
+msgstr "Friday only (one day off)"
+
+msgid "gA.wz_weekend_fri_sat"
+msgstr "Friday and Saturday (two days off)"
+
+msgid "gA.wz_weekend"
+msgstr "Approved weekly days off"
+
+msgid "gA.wz_daily_hours_hint"
+msgstr "Used to calculate lateness and overtime hours."
+
+msgid "gA.wz_daily_hours"
+msgstr "Official daily working hours"
+
+msgid "gA.wz_step3_desc"
+msgstr "Set the default official working hours for employees and the weekly rest days"
+
+msgid "gA.wz_step3"
+msgstr "Step 3: Working hours and weekly days off"
+
+msgid "gA.wz_basis_actual"
+msgstr "Actual working days in the month"
+
+msgid "gA.wz_basis_26"
+msgstr "26 days (excluding Fridays)"
+
+msgid "gA.wz_basis_30"
+msgstr "Fixed 30 days per month (common)"
+
+msgid "gA.wz_day_basis"
+msgstr "Basis for calculating the daily wage"
+
+msgid "gA.wz_cycle_hint"
+msgstr "e.g. (1) means the calculation starts on the 1st of the month; (26) means from the 26th to the 25th of the next month."
+
+msgid "gA.wz_cycle_start"
+msgstr "Monthly payroll cycle start day"
+
+msgid "gA.wz_symbol_left"
+msgstr "Left of the amount (e.g. $ 150)"
+
+msgid "gA.wz_symbol_right"
+msgstr "Right of the amount (e.g. 150 KD)"
+
+msgid "gA.wz_iso"
+msgstr "International ISO code"
+
+msgid "gA.cur_usd"
+msgstr "US dollar"
+
+msgid "gA.cur_qar"
+msgstr "Qatari riyal (QAR)"
+
+msgid "gA.country_qa"
+msgstr "Qatar"
+
+msgid "gA.cur_egp"
+msgstr "Egyptian pound (EGP)"
+
+msgid "gA.country_eg"
+msgstr "Egypt"
+
+msgid "gA.cur_aed"
+msgstr "UAE dirham (AED)"
+
+msgid "gA.country_ae"
+msgstr "UAE"
+
+msgid "gA.cur_sar"
+msgstr "Saudi riyal (SAR)"
+
+msgid "gA.country_sa"
+msgstr "Saudi Arabia"
+
+msgid "gA.cur_kwd"
+msgstr "Kuwaiti dinar (KD)"
+
+msgid "gA.country_kw"
+msgstr "Kuwait"
+
+msgid "gA.wz_pick_country"
+msgstr "Pick a country or currency with one click:"
+
+msgid "gA.wz_step2_desc"
+msgstr "Choose your country's official currency to use in payroll, advances and accounts"
+
+msgid "gA.wz_step2"
+msgstr "Step 2: Currency and financial setup"
+
+msgid "gA.wz_address_ph"
+msgstr "City, area, street, building"
+
+msgid "gA.wz_address"
+msgstr "Main premises address"
+
+msgid "gA.wz_email"
+msgstr "Management email"
+
+msgid "gA.wz_phone"
+msgstr "Official phone number"
+
+msgid "gA.wz_company_name_hint"
+msgstr "The company name appears in the header of all official statements and printouts."
+
+msgid "gA.wz_company_name_ph"
+msgstr "e.g. Advanced Solutions Trading Co."
+
+msgid "gA.wz_company_name"
+msgstr "Establishment / company name"
+
+msgid "gA.wz_step1_desc"
+msgstr "Enter the official company name and contact details that will appear in reports and payslips"
+
+msgid "gA.wz_step1"
+msgstr "Step 1: Company identity and details"
+
+msgid "gA.wz_s_location"
+msgstr "Location and security"
+
+msgid "gA.wz_s_overtime"
+msgstr "Overtime and leaves"
+
+msgid "gA.wz_s_penalties"
+msgstr "Penalty rules"
+
+msgid "gA.wz_s_hours"
+msgstr "Working hours"
+
+msgid "gA.wz_s_currency"
+msgstr "Currency and finance"
+
+msgid "gA.wz_s_company"
+msgstr "Company details"
+
+msgid "gA.wz_skip"
+msgstr "Skip to home"
+
+msgid "gA.wz_subtitle"
+msgstr "Quick steps to set up company identity, working hours, penalty rules, and currency"
+
+msgid "gA.wz_title"
+msgstr "System and Company Setup Wizard"
+
+msgid "gA.wz_page_title"
+msgstr "Quick System Setup Wizard | HR System"
+
+msgid "gA.wz_located"
+msgstr "Coordinates captured successfully! ({lat}, {lon}) with ±{acc} m accuracy."
+
+msgid "gA.wz_need_name"
+msgstr "Please enter the establishment or company name to continue."
+
+msgid "gA.wz_no_gps"
+msgstr "Your browser does not support geolocation (GPS)."
+
+msgid "gA.wz_locating"
+msgstr "Contacting satellites to determine your coordinates precisely..."
+
+msgid "gA.wz_locate_failed"
+msgstr "Could not capture the location. Please enable location services in the browser."
+
+msgid "gA.wz_locate_denied"
+msgstr "Location access permission was denied in the browser."
+
+msgid "gA.wz_locate_unavailable"
+msgstr "Location signal is currently unavailable."
+
+msgid "gA.wz_skip_confirm"
+msgstr "Skip the wizard and rely on the default settings for now? You can always change them later."
+
+msgid "gA.wz_early_grace"
+msgstr "Early leave grace period"
+
+msgid "gA.stg_general"
+msgstr "General"
+
+msgid "gB.da_title"
+msgstr "Who punches where"
+
+msgid "gB.da_desc"
+msgstr "All employees are loaded onto every device with their fingerprints as usual; an employee assigned to specific devices becomes <b>blocked</b> on the other devices: the device itself rejects their punch. On older (IP) devices the user is disabled on the device. ADMS devices (such as SpeedFace) do not accept the disable command, so the employee stays enrolled but their biometrics (fingers, face and palm) are deleted and card and password removed, after their biometrics are saved in the system. If you allow them again, their biometrics are restored to the device. Punches from a device the employee is not allowed on are not counted in attendance."
+
+msgid "gB.da_same_filters"
+msgstr "Using the selected filters"
+
+msgid "gB.da_print_pdf"
+msgstr "Print report / PDF"
+
+msgid "gB.da_no_devices"
+msgstr "No devices are running."
+
+msgid "gB.da_before_select"
+msgstr "Before assigning: the employee’s fingerprint must be valid on the device"
+
+msgid "gB.da_version_note"
+msgstr "Each device reads fingerprints in a specific version, and a fingerprint enrolled on a device with another version does not work on it. So each cell has a marker:"
+
+msgid "gB.da_fp_valid"
+msgstr "Fingerprint valid on the device"
+
+msgid "gB.da_fp_none_hint"
+msgstr "No valid fingerprint on it: must enroll on it once first"
+
+msgid "gB.da_ver_unknown_hint"
+msgstr "Device version not known yet (known after first sync)"
+
+msgid "gB.da_no_saved_fp"
+msgstr "Has no saved fingerprints"
+
+msgid "gB.da_warn_before_save"
+msgstr "If you assign an employee devices where their fingerprint is valid on none, the system will warn you before saving, so they are not left unable to punch anywhere."
+
+msgid "gB.da_stopped_note"
+msgstr "stopped employees (inactive or terminated). Those stopped before the update may still be on ADMS devices and punching, because the device ignored the disable command. This button deletes their biometrics (and card and password) from all ADMS devices while keeping them enrolled, after saving their biometrics in the system; if you set one back to active, their biometrics return to the device."
+
+msgid "gB.da_remove_stopped"
+msgstr "Remove stopped employees from ADMS devices"
+
+msgid "gB.da_no_branch_note"
+msgstr "employees have no branch in their data. The branches from the Branches page appear here, but each employee’s branch must be set for the “each employee on their branch’s devices” option to work: choose “No branch” in the filter, select the employees, then choose their branch from “Move them to branch”."
+
+msgid "gB.da_devices_no_branch"
+msgstr "Devices without a branch:"
+
+msgid "gB.da_set_device_branch"
+msgstr "Set each device’s branch from the Devices page (Edit device)."
+
+msgid "gB.name_or_number"
+msgstr "Name or number"
+
+msgid "gB.da_branch_place"
+msgstr "Branch / location"
+
+msgid "gB.all"
+msgstr "All"
+
+msgid "gB.no_branch"
+msgstr "No branch"
+
+msgid "gB.da_on_all_devices"
+msgstr "Punches on all devices"
+
+msgid "gB.da_limited"
+msgstr "Assigned specific devices"
+
+msgid "gB.da_for_selected"
+msgstr "For selected employees"
+
+msgid "gB.da_select_hint"
+msgstr "Select employees from the table below (or “Select all” after filtering), then:"
+
+msgid "gB.da_move_to_branch"
+msgstr "Move them to branch:"
+
+msgid "gB.da_choose_branch_opt"
+msgstr "— Choose branch —"
+
+msgid "gB.n_devices"
+msgstr "%(n)s devices"
+
+msgid "gB.da_no_devices_paren"
+msgstr "(no devices)"
+
+msgid "gB.da_only_branch_devices"
+msgstr "and they punch only on this branch’s devices"
+
+msgid "gB.da_move_btn"
+msgstr "Move them"
+
+msgid "gB.da_or_choose"
+msgstr "Or choose where they punch without changing their branch:"
+
+msgid "gB.da_device_no_branch"
+msgstr "(device without branch)"
+
+msgid "gB.da_all_branches"
+msgstr "Punch in all branches"
+
+msgid "gB.da_branch_in_data"
+msgstr "The branch recorded in the employee’s data"
+
+msgid "gB.da_each_own_branch"
+msgstr "Each employee in the branch recorded in their data"
+
+msgid "gB.version_unknown"
+msgstr "Version unknown"
+
+msgid "gB.da_t_ok"
+msgstr "Fingerprint valid on this device"
+
+msgid "gB.da_t_none"
+msgstr "No fingerprint in this device’s version — must enroll on it once"
+
+msgid "gB.da_t_empty"
+msgstr "Has no saved fingerprints"
+
+msgid "gB.da_t_unknown"
+msgstr "Device version not known yet"
+
+msgid "gB.da_ignored_title"
+msgstr "Punches from a device the employee is not allowed on (not counted)"
+
+msgid "gB.da_allow_future"
+msgstr "and allow them to punch on this device from now on"
+
+msgid "gB.da_accept_selected"
+msgstr "Count selected (allow)"
+
+msgid "gB.da_accept_note"
+msgstr "“Count” adds the punch to attendance like any normal punch. Months whose payroll is locked are not affected."
+
+msgid "gB.da_count_it"
+msgstr "Count it"
+
+msgid "gB.all_devices"
+msgstr "All devices"
+
+msgid "gB.da_no_device"
+msgstr "No device!"
+
+msgid "gB.da_cant_punch_t"
+msgstr "No allowed device where their fingerprint is valid"
+
+msgid "gB.da_cant_punch"
+msgstr "Will not be able to punch!"
+
+msgid "gB.da_assigned"
+msgstr "Assigned"
+
+msgid "gB.da_saved_n"
+msgstr "Saved: {n} employees"
+
+msgid "gB.da_cmds_sent"
+msgstr " — {n} commands sent to ADMS devices"
+
+msgid "gB.da_unchanged"
+msgstr "\n\nUnchanged ({n}):\n"
+
+msgid "gB.da_saved_warn"
+msgstr "\n\n⚠ These were saved but have no valid fingerprint on their allowed devices — they must enroll on them once ({n}):\n"
+
+msgid "gB.da_stuck"
+msgstr "⚠ These employees have no valid fingerprint on any device you chose, so they cannot punch at all until they enroll on the device once:\n\n"
+
+msgid "gB.and_n_others"
+msgstr "\n… and {n} others"
+
+msgid "gB.continue_anyway"
+msgstr "\n\nDo you want to continue anyway?"
+
+msgid "gB.da_empty_devices"
+msgstr "Some employees have no device selected — choose at least one device:\n"
+
+msgid "gB.select_employees_first"
+msgstr "Select employees first"
+
+msgid "gB.da_choose_one_branch"
+msgstr "Choose at least one branch"
+
+msgid "gB.da_choose_branch"
+msgstr "Choose the branch"
+
+msgid "gB.da_branch_no_dev"
+msgstr "Branch “{b}” has no devices. Set the device’s branch from the Devices page (Edit device) first, or uncheck “and they punch only on this branch’s devices”."
+
+msgid "gB.da_confirm_move"
+msgstr "Branch “{b}” will be recorded for {n} employees"
+
+msgid "gB.da_confirm_restrict"
+msgstr " and they will punch only on its devices and be blocked on other branches"
+
+msgid "gB.dot_continue"
+msgstr ". Do you want to continue?"
+
+msgid "gB.da_moved"
+msgstr "{n} employees moved to branch “{b}”."
+
+msgid "gB.da_moved_restrict"
+msgstr " {n} of them were restricted to its devices only."
+
+msgid "gB.da_cmds_paren"
+msgstr " ({n} commands for ADMS devices)"
+
+msgid "gB.da_confirm_remove"
+msgstr "The biometrics of all stopped employees will be deleted from all ADMS devices while they stay enrolled (their biometrics are saved in the system first). Do you want to continue?"
+
+msgid "gB.da_removed"
+msgstr "{n} stopped employees:\n- {d} were sent a biometrics delete command (saved in the system)"
+
+msgid "gB.da_backup"
+msgstr "\n- {n} still being fetched from the device first; they will be deleted as soon as they arrive"
+
+msgid "gB.da_select_punches"
+msgstr "Select punches first"
+
+msgid "gB.da_accept_confirm"
+msgstr "{n} punches will be added to attendance{allow}. Do you want to continue?"
+
+msgid "gB.da_accept_allow"
+msgstr ", and these employees will be allowed to punch on these devices"
+
+msgid "gB.da_accepted"
+msgstr "{n} punches counted"
+
+msgid "gB.da_locked"
+msgstr "\n{n} in a locked payroll month — not changed"
+
+msgid "gB.da_allowed"
+msgstr "\n{n} employees allowed on these devices"
+
+msgid "gB.da_confirm_own"
+msgstr "Each of the {n} employees will punch only on the devices of the branch recorded in their data. Do you want to continue?"
+
+msgid "gB.pr_title"
+msgstr "Punch reconciliation"
+
+msgid "gB.pr_desc"
+msgstr "In · Presence · Out — complete an employee’s missing punches <b>with an approved letter</b>. Every adjustment is recorded with the letter number, who made it and when, is marked in attendance, and reaches Oracle like any punch."
+
+msgid "gB.pr_holed_day"
+msgstr "Workday with a missing punch"
+
+msgid "gB.pr_lock_page"
+msgstr "Lock the page"
+
+msgid "gB.pr_has_password"
+msgstr "This page has its own password"
+
+msgid "gB.pr_password_ph"
+msgstr "Punch reconciliation password"
+
+msgid "gB.open"
+msgstr "Open"
+
+msgid "gB.pr_open_half_hour"
+msgstr "Stays open for half an hour, then locks automatically."
+
+msgid "gB.pr_cfg_error"
+msgstr "Settings are invalid and nothing was loaded:"
+
+msgid "gB.pr_show_month"
+msgstr "Show month"
+
+msgid "gB.pr_windows_summary"
+msgstr "Windows, codes and suggested times"
+
+msgid "gB.pr_windows_hint"
+msgstr "Column windows (hours 0–24): each punch is classified by the window it falls in. They must be ordered and non-overlapping."
+
+msgid "gB.pr_codes_hint"
+msgstr "CHECKTYPE code per window (empty = the most used in this employee’s device punches):"
+
+msgid "gB.pr_suggest_hint"
+msgstr "Suggested times for missing days (must fall within their window; you can edit each day separately):"
+
+msgid "gB.pr_orphans"
+msgstr "Punches outside the windows — not shown in the table and not changed by saving:"
+
+msgid "gB.pr_type"
+msgstr "type %(t)s"
+
+msgid "gB.pr_enter_emp"
+msgstr "Enter the employee number above to show the month’s punches."
+
+msgid "gB.pr_all_missing"
+msgstr "All missing cells on workdays"
+
+msgid "gB.pr_day_missing"
+msgstr "Missing cells on this day"
+
+msgid "gB.pr_fix_cell"
+msgstr "Reconcile %(f)s for this day"
+
+msgid "gB.pr_prev_adj"
+msgstr "Previous adjustment"
+
+msgid "gB.pr_book_no_approved"
+msgstr "Approved letter number"
+
+msgid "gB.required"
+msgstr "Required"
+
+msgid "gB.pr_save_selected"
+msgstr "Save selected cells"
+
+msgid "gB.pr_save_note"
+msgstr "Only the checked cell is saved (In, Presence or Out) — the rest of the day is unchanged. The day checkbox checks its missing cells, and you can uncheck some. Saving replaces what is in the same window (the old value is logged)."
+
+msgid "gB.pr_empty_note"
+msgstr "Checked and empty cell = its punch is removed from the system and deleted from Oracle."
+
+msgid "gB.pr_oracle_title"
+msgstr "Employee punches in Oracle —"
+
+msgid "gB.pr_book_no"
+msgstr "Letter number"
+
+msgid "gB.pr_required_delete"
+msgstr "Required for deletion"
+
+msgid "gB.pr_oracle_read_fail"
+msgstr "Could not read from Oracle:"
+
+msgid "gB.pr_oracle_none"
+msgstr "No punches for this employee in Oracle this month."
+
+msgid "gB.pr_time_oracle"
+msgstr "Time in Oracle"
+
+msgid "gB.pr_in_system"
+msgstr "In system"
+
+msgid "gB.pr_exists"
+msgstr "Present"
+
+msgid "gB.pr_oracle_only"
+msgstr "Oracle only"
+
+msgid "gB.pr_delete_oracle"
+msgstr "Delete from Oracle"
+
+msgid "gB.pr_delete_day"
+msgstr "Delete a whole day:"
+
+msgid "gB.pr_delete_day_btn"
+msgstr "Delete all this day’s punches from Oracle"
+
+msgid "gB.pr_delete_note"
+msgstr "Deletion is from the Oracle table only — attendance in the system stays as is, and every deleted punch is recorded in the adjustments log with the letter number. A punch deleted with a letter does not come back from “Check Oracle” or “Upload missing”."
+
+msgid "gB.when"
+msgstr "When"
+
+msgid "gB.by_whom"
+msgstr "By"
+
+msgid "gB.pr_window"
+msgstr "Window"
+
+msgid "gB.old"
+msgstr "Old"
+
+msgid "gB.new"
+msgstr "New"
+
+msgid "gB.pr_letter"
+msgstr "Letter"
+
+msgid "gB.pr_oracle_del"
+msgstr "Deleted from Oracle"
+
+msgid "gB.pr_no_adj"
+msgstr "No adjustments yet"
+
+msgid "gB.pr_change_pw"
+msgstr "Change page password"
+
+msgid "gB.current"
+msgstr "Current"
+
+msgid "gB.pr_new_pw"
+msgstr "New (at least 6)"
+
+msgid "gB.change"
+msgstr "Change"
+
+msgid "gB.pr_enter_book"
+msgstr "Enter the approved letter number first."
+
+msgid "gB.pr_choose_day"
+msgstr "Choose the day first."
+
+msgid "gB.pr_confirm_del_day"
+msgstr "Delete all punches of {d} from Oracle? (attendance in the system will not change)"
+
+msgid "gB.pr_confirm_del_one"
+msgstr "Delete punch {t} from Oracle? (attendance in the system will not change)"
+
+msgid "gB.pr_check_one"
+msgstr "Check at least one cell (In, Presence or Out) before saving."
+
+msgid "gB.pr_confirm_n"
+msgstr "{n} cells will be reconciled with letter number {b}."
+
+msgid "gB.pr_confirm_empty"
+msgstr "\n{n} empty cells: their punches will be removed from the system and deleted from Oracle."
+
+msgid "gB.sp_continue"
+msgstr " Do you want to continue?"
+
+msgid "gB.dl_title"
+msgstr "Look up an employee on the device"
+
+msgid "gB.dl_desc"
+msgstr "Enter the employee number and choose the device: you see what is <b>inside the device itself</b>, the employee data and their fingerprints separately, alongside what is saved in the system."
+
+msgid "gB.dl_eg"
+msgstr "e.g. 365"
+
+msgid "gB.dl_query"
+msgstr "Look up"
+
+msgid "gB.dl_refresh_t"
+msgstr "ADMS devices: the device is asked to send its data again"
+
+msgid "gB.dl_refresh"
+msgstr "Request from device again"
+
+msgid "gB.dl_hint_adms"
+msgstr "ADMS device: the server cannot connect to it directly. You see the last data the device sent, and “Request from device again” makes it resend on its next connection to the server (seconds)."
+
+msgid "gB.dl_hint_ip"
+msgstr "IP device: the system connects to the device now and reads from it directly (the device pauses for a few seconds)."
+
+msgid "gB.dl_enter_pin"
+msgstr "Enter the employee number"
+
+msgid "gB.dl_querying"
+msgstr "Looking up…"
+
+msgid "gB.dl_in_dev_data"
+msgstr "Inside the device: employee data"
+
+msgid "gB.dl_queued"
+msgstr "The device was asked to send its data — press “Look up” again shortly."
+
+msgid "gB.dl_not_reported"
+msgstr "The device has not reported this employee yet."
+
+msgid "gB.card"
+msgstr "Card"
+
+msgid "gB.dl_last_report"
+msgstr "Last report from device"
+
+msgid "gB.dl_not_on_dev"
+msgstr "Employee {pin} is not on the device (it has {n} employees)."
+
+msgid "gB.dl_uid"
+msgstr "Position inside device (uid)"
+
+msgid "gB.dl_disabled_q"
+msgstr "Disabled on device?"
+
+msgid "gB.dl_disabled"
+msgstr "Disabled — the device rejects their punch"
+
+msgid "gB.works"
+msgstr "Works"
+
+msgid "gB.dl_group"
+msgstr "Group"
+
+msgid "gB.device_colon"
+msgstr "Device:"
+
+msgid "gB.dl_fp_version"
+msgstr "Fingerprint version"
+
+msgid "gB.dl_in_dev_fp"
+msgstr "Inside the device: the fingerprints themselves"
+
+msgid "gB.dl_no_fp_adms"
+msgstr "No fingerprints received from this device for this employee."
+
+msgid "gB.dl_no_fp_ip"
+msgstr "No fingerprints on the device for this employee."
+
+msgid "gB.version"
+msgstr "Version"
+
+msgid "gB.size"
+msgstr "Size"
+
+msgid "gB.received"
+msgstr "Received"
+
+msgid "gB.finger"
+msgstr "Finger"
+
+msgid "gB.valid"
+msgstr "Valid"
+
+msgid "gB.bytes"
+msgstr "bytes"
+
+msgid "gB.dl_saved_sys"
+msgstr "Saved in the system"
+
+msgid "gB.dl_not_emp"
+msgstr "Number {pin} is not an employee in the system."
+
+msgid "gB.dl_open_emp"
+msgstr "Open employee"
+
+msgid "gB.dl_name_diff"
+msgstr "The name on the device differs from the system."
+
+msgid "gB.dl_stored_fingers"
+msgstr "Biometrics saved in the system: fingers"
+
+msgid "gB.face"
+msgstr "Face"
+
+msgid "gB.palm"
+msgstr "Palm"
+
+msgid "gB.dl_on_this_dev"
+msgstr "On this device:"
+
+msgid "gB.dl_denied"
+msgstr "Denied (“Who punches where”)"
+
+msgid "gB.dl_allowed"
+msgstr "Allowed"
+
+msgid "gB.dl_off_marker"
+msgstr "The system locked them on this device"
+
+msgid "gB.ps_title"
+msgstr "Correct punch times"
+
+msgid "gB.ps_desc"
+msgstr "If the device clock was wrong (an hour ahead, or a day off after a power cut), all punches it recorded in this period are shifted by the amount you choose. Only device punches are corrected, not manually entered ones. Months whose payroll is locked are not affected. Any correction can be undone."
+
+msgid "gB.ps_devices"
+msgstr "Devices whose clock was wrong"
+
+msgid "gB.ps_from"
+msgstr "From (punch time as recorded)"
+
+msgid "gB.ps_shift"
+msgstr "Shift"
+
+msgid "gB.ps_back"
+msgstr "Move back"
+
+msgid "gB.ps_fwd"
+msgstr "Move forward"
+
+msgid "gB.minutes"
+msgstr "Minutes"
+
+msgid "gB.ps_example"
+msgstr "Example: the device recorded Thursday’s punches as Friday → “Move back” one day."
+
+msgid "gB.ps_apply"
+msgstr "Correct"
+
+msgid "gB.ps_done"
+msgstr "Applied corrections"
+
+msgid "gB.devices"
+msgstr "Devices"
+
+msgid "gB.period"
+msgstr "Period"
+
+msgid "gB.ps_exec_date"
+msgstr "Executed at"
+
+msgid "gB.ps_undone"
+msgstr "Undone %(t)s"
+
+msgid "gB.undo"
+msgstr "Undo"
+
+msgid "gB.none_yet"
+msgstr "None yet"
+
+msgid "gB.ps_preview_first"
+msgstr "Show the preview first"
+
+msgid "gB.ps_confirm"
+msgstr "These punches will be corrected. Continue? (you can undo later)"
+
+msgid "gB.ps_moved"
+msgstr "{n} punches corrected"
+
+msgid "gB.ps_will"
+msgstr "{n} punches will be corrected for {e} employees."
+
+msgid "gB.ps_locked"
+msgstr "{n} punches in a locked payroll month — will not change."
+
+msgid "gB.ps_dups"
+msgstr "{n} punches whose new time already exists for the same employee — will be skipped."
+
+msgid "gB.ps_recorded"
+msgstr "Recorded"
+
+msgid "gB.ps_becomes"
+msgstr "Will become"
+
+msgid "gB.ps_undo_q"
+msgstr "Undo this correction?"
+
+msgid "gB.ps_restored"
+msgstr "{n} punches restored"
+
+msgid "gB.dap_title"
+msgstr "Who punches where report"
+
+msgid "gB.print_save_pdf"
+msgstr "🖨 Print / Save PDF"
+
+msgid "gB.save_pdf_hint"
+msgstr "To save as PDF: choose “Save as PDF” or “Microsoft Print to PDF” in the print dialog."
+
+msgid "gB.dap_in_report"
+msgstr "Employees in report"
+
+msgid "gB.dap_all_dev"
+msgstr "Punch on all devices"
+
+msgid "gB.dap_limited"
+msgstr "Assigned specific devices"
+
+msgid "gB.dap_stuck"
+msgstr "Will not be able to punch"
+
+msgid "gB.dap_allowed_n"
+msgstr "Number of allowed employees"
+
+msgid "gB.dap_punches_on"
+msgstr "Punches on"
+
+msgid "gB.dap_blocked_on"
+msgstr "Blocked on"
+
+msgid "gB.dap_stuck_row"
+msgstr "⚠ No valid fingerprint on any of these devices"
+
+msgid "gB.dap_no_bio"
+msgstr "No valid fingerprint on:"
+
+msgid "gB.no_emp_filter"
+msgstr "No employees match this filter."
+
+msgid "gB.dap_legend"
+msgstr "“Blocked on”: the device rejects their punch (IP devices disable them, ADMS devices remove them while saving their biometrics), and any punch from it is not counted in attendance. Yellow row: an employee assigned devices where their fingerprint is valid on none — they must enroll on one of them once."
+
+msgid "gB.prepared_by"
+msgstr "Prepared by"
+
+msgid "gB.hr_manager"
+msgstr "HR Manager"
+
+msgid "gB.fs_title"
+msgstr "Fingerprint settings"
+
+msgid "gB.fs_desc"
+msgstr "When an employee is <b>stopped</b> (inactive or terminated) or <b>denied on a device</b> (“Who punches where”), the system locks them on the device. Here you choose the lock method for each device."
+
+msgid "gB.fs_disable"
+msgstr "Disable employee"
+
+msgid "gB.fs_d1"
+msgstr "The employee stays on the device <b>with their fingerprints</b>, and the device rejects their punch."
+
+msgid "gB.fs_d2"
+msgstr "When allowed or activated they can punch again immediately, without resending their fingerprints."
+
+msgid "gB.fs_d3"
+msgstr "⚠ SpeedFace (ADMS) devices <b>ignore</b> the disable command, so the employee can still punch."
+
+msgid "gB.fs_wipe"
+msgstr "Delete their biometrics only"
+
+msgid "gB.fs_w1"
+msgstr "The employee stays <b>enrolled</b> on the device with their name and number."
+
+msgid "gB.fs_w2"
+msgstr "Their biometrics (fingers, face and palm) are deleted, and card and password removed, after their biometrics are saved in the system."
+
+msgid "gB.fs_w3"
+msgstr "When allowed or activated, their biometrics, card and password are restored from the system."
+
+msgid "gB.fs_mode_per_dev"
+msgstr "Lock method per device"
+
+msgid "gB.fs_denied_emp"
+msgstr "Denied or stopped employee"
+
+msgid "gB.default"
+msgstr "Default"
+
+msgid "gB.fs_wipe_opt"
+msgstr "Delete their biometrics only (stays enrolled)"
+
+msgid "gB.fs_warn"
+msgstr "⚠ SpeedFace ignores disabling — make sure your device honors it."
+
+msgid "gB.no_active_devices"
+msgstr "No active devices."
+
+msgid "gB.fs_footer"
+msgstr "When a device’s method changes, employees locked on it are locked with the new method immediately (ADMS on its next connection to the server, IP in the background)."
+
+msgid "gB.no_change"
+msgstr "No changes"
+
+msgid "gB.fs_saved"
+msgstr "Saved for {n} devices"
+
+msgid "gB.fs_cmds"
+msgstr " — {n} commands for ADMS devices"
+
+msgid "gB.fl_h1"
+msgstr "First and last"
+
+msgid "gB.fl_present_days"
+msgstr "Attendance days"
+
+msgid "gB.fl_multi_dev"
+msgstr "Multi-device days"
+
+msgid "gB.grand_total"
+msgstr "Grand total"
+
+msgid "gB.fl_missing_out_s"
+msgstr "Missing check-out"
+
+msgid "gB.fl_red"
+msgstr "Red = only one punch (no check-out recorded)"
+
+msgid "gB.fl_yellow"
+msgstr "Yellow = punched on more than one device on the same day"
+
+msgid "gB.fl_grey"
+msgstr "Grey = no punch (absence or leave — the report does not distinguish them)"
+
+msgid "gB.dne_title"
+msgstr "New employees from fingerprint devices"
+
+msgid "gB.dne_desc"
+msgstr "An employee enrolled on a fingerprint device is added to the system automatically with department “Unspecified” and zero salary. Here you see who they are, which device and where they were added, and <b>what is missing in their data</b>. Press “Complete” to open the employee page."
+
+msgid "gB.dne_lookup"
+msgstr "Look up an employee on the device"
+
+msgid "gB.dne_incomplete"
+msgstr "Not completed yet"
+
+msgid "gB.dne_all_new"
+msgstr "All added from devices"
+
+msgid "gB.dne_all_missing"
+msgstr "All employees with missing essential data"
+
+msgid "gB.dne_essential"
+msgstr "Essential"
+
+msgid "gB.dne_essential_hint"
+msgstr "Required for payroll and reports"
+
+msgid "gB.dne_extra"
+msgstr "Optional"
+
+msgid "gB.dne_extra_hint"
+msgstr "Recommended to complete"
+
+msgid "gB.dne_added_from"
+msgstr "Added from"
+
+msgid "gB.dne_miss_ess"
+msgstr "Missing (essential)"
+
+msgid "gB.dne_miss_extra"
+msgstr "Missing (optional)"
+
+msgid "gB.dne_done"
+msgstr "Completed"
+
+msgid "gB.dne_complete"
+msgstr "Complete"
+
+msgid "gB.dne_complete_btn"
+msgstr "Complete"
+
+msgid "gB.done"
+msgstr "Done"
+
+msgid "gB.dne_none"
+msgstr "No employees here 👍"
+
+msgid "gB.pl_title"
+msgstr "Punch log"
+
+msgid "gB.pl_desc"
+msgstr "Every punch as received: who, when, and on which device — with Excel export."
+
+msgid "gB.export_excel"
+msgstr "Export Excel"
+
+msgid "gB.pl_emp_q"
+msgstr "Employee (number or name)"
+
+msgid "gB.pl_n"
+msgstr "%(n)s punches"
+
+msgid "gB.pl_latest"
+msgstr "showing the latest 1000; export includes all"
+
+msgid "gB.time"
+msgstr "Time"
+
+msgid "gB.source"
+msgstr "Source"
+
+msgid "gB.pl_none"
+msgstr "No punches in this period"
+
+msgid "gB.optional"
+msgstr "optional"
+
+msgid "gB.ms_desc_ph"
+msgstr "e.g. Office hours from 8 AM to 4 PM"
+
+msgid "gB.ms_auto_break"
+msgstr "Automatic break deduction (no out/in punch for the break)"
+
+msgid "gB.ms_auto_break_hint"
+msgstr "If the employee punches in during the first period and out during the last, the full day is counted and the break is deducted automatically. If they punch during the break, their actual punches are counted."
+
+msgid "gB.fdu_move_title"
+msgstr "Move an employee with their fingerprints between devices:"
+
+msgid "gB.fdu_move_text"
+msgstr "Pull their fingerprints from their device (Pull tab) then upload them to the other device (Upload tab) — works with ADMS and direct IP devices (such as K40). Fingerprints transfer only between devices with the same fingerprint version (e.g. 10 with 10); otherwise the employee is uploaded and enrolls on the device again."
+
+msgid "gB.fp_version_v"
+msgstr "Fingerprint version %(v)s"
+
+msgid "gB.face_version_v"
+msgstr "Face version %(v)s"
+
+msgid "gB.fdu_dev_fpv"
+msgstr "Fingerprint version on the device"
+
+msgid "gB.fdu_fp_v"
+msgstr "Fingerprint v%(v)s"
+
+msgid "gB.m_early"
+msgstr "m early"
+
+msgid "gB.m_late"
+msgstr "m late"
+
+msgid "gB.m_late_dep"
+msgstr "m late out"
+
+msgid "gB.normal"
+msgstr "Normal"
+
+msgid "gB.early_arrival"
+msgstr "Early arrival"
+
+msgid "gB.fd_autosync"
+msgstr "Hourly automatic sync"
+
+msgid "gB.enabled_f"
+msgstr "Enabled"
+
+msgid "gB.stopped_f"
+msgstr "Stopped"
+
+msgid "gB.fd_running"
+msgstr "Running now"
+
+msgid "gB.fd_note"
+msgstr "Punch download and “Sync users” run by themselves, then punches are uploaded to the portal. “Sync now” runs them immediately."
+
+msgid "gB.fd_last_run"
+msgstr "Last run"
+
+msgid "gB.fd_next"
+msgstr "Next around"
+
+msgid "gB.fd_first_run"
+msgstr "First run within minutes of opening the system."
+
+msgid "gB.fd_tpl_t"
+msgstr "Finger and face templates from every device once a day — so you can move any employee with their biometrics to any device"
+
+msgid "gB.fd_daily_tpl"
+msgstr "Daily biometrics download"
+
+msgid "gB.enabled"
+msgstr "Enabled"
+
+msgid "gB.stopped"
+msgstr "Stopped"
+
+msgid "gB.stop"
+msgstr "Stop"
+
+msgid "gB.fd_history"
+msgstr "Sync log (last %(n)s runs)"
+
+msgid "gB.fd_new_punches"
+msgstr "New punches"
+
+msgid "gB.fd_users_added"
+msgstr "Employees added"
+
+msgid "gB.result"
+msgstr "Result"
+
+msgid "gB.fd_ok"
+msgstr "Done"
+
+msgid "gB.failed"
+msgstr "Failed"
+
+msgid "gB.fd_view_only"
+msgstr "For monitoring only. Adding, editing and testing are on the “Fingerprint devices” page."
+
+msgid "gB.main_branch"
+msgstr "Main branch"
+
+msgid "gB.fdv_branch"
+msgstr "Device branch"
+
+msgid "gB.add_new_branch"
+msgstr "Add new branch"
+
+msgid "gB.new_branch"
+msgstr "New branch"
+
+msgid "gB.fdv_branch_hint"
+msgstr "Choose the branch where this device is located to link punches to the work branch accurately."
+
+msgid "gB.fdv_branch_hint_edit"
+msgstr "Set or change the branch this device belongs to."
+
+msgid "gB.fdv_testing"
+msgstr "Testing..."
+
+msgid "gB.fdv_testing_conn"
+msgstr "Testing connection to the device..."
+
+msgid "gB.fdv_conn_ok"
+msgstr "Connected successfully!"
+
+msgid "gB.fdv_dev_ok"
+msgstr "The device is working normally and reachable"
+
+msgid "gB.fdv_dev_info"
+msgstr "Device information"
+
+msgid "gB.fdv_os"
+msgstr "System type:"
+
+msgid "gB.fdv_fw"
+msgstr "Firmware version:"
+
+msgid "gB.fdv_stored"
+msgstr "Stored data"
+
+msgid "gB.fdv_users"
+msgstr "Number of users:"
+
+msgid "gB.fdv_can_sync"
+msgstr "You can now sync data from this device"
+
+msgid "gB.fdv_reload"
+msgstr "Reload the page to show status"
+
+msgid "gB.fdv_tips"
+msgstr "Troubleshooting tips:"
+
+msgid "gB.fdv_tip1"
+msgstr "Make sure the device is connected to the network"
+
+msgid "gB.fdv_tip2"
+msgstr "Check the IP address and port number"
+
+msgid "gB.fdv_tip3"
+msgstr "Make sure the firewall is not blocking the connection"
+
+msgid "gB.fdv_err_details"
+msgstr "Error details:"
+
+msgid "gB.fdv_enter_branch"
+msgstr "Enter the new branch name:"
+
+msgid "gB.fdv_branch_added"
+msgstr "Branch '{b}' added successfully; you can select it now."
+
+msgid "gB.fdv_add_branch_fail"
+msgstr "Could not add the branch"
+
+msgid "gB.ar_choose_dev_pin"
+msgstr "Choose the device and enter the employee number"
+
+msgid "gB.ar_conn_fail"
+msgstr "Could not connect to the device: %(e)s"
+
+msgid "gB.verify_mode"
+msgstr "Verification method"
+
+msgid "gB.note"
+msgstr "Note"
+
+msgid "gB.ar_choose_shift"
+msgstr "Choose the devices, the period and the number of minutes"
+
+msgid "gB.ar_max_year"
+msgstr "The maximum correction is one year"
+
+msgid "gB.invalid_date"
+msgstr "Invalid date"
+
+msgid "gB.ar_branch_required"
+msgstr "Branch name is required"
+
+msgid "gB.ar_dup_serial"
+msgstr "A device with serial number %(s)s is already registered"
+
+msgid "gB.ar_dup_ip"
+msgstr "A device with address %(a)s is already registered"
+
+msgid "gB.device_not_found"
+msgstr "Device not found"
+
+msgid "gB.ar_conn_ok"
+msgstr "Connected to the device successfully"
+
+msgid "gB.ar_sync_busy"
+msgstr "A sync is running now (automatic or by another user) — try again in a minute."
+
+msgid "gB.error_colon"
+msgstr "Error: %(e)s"
+
+msgid "gB.ar_user_sync_started"
+msgstr "User sync started in the background"
+
+msgid "gB.ar_daily_tpl"
+msgstr "Download biometrics from devices once a day"
+
+msgid "gB.ar_sync_started"
+msgstr "Sync started now (punches then users) — refresh the page in a minute to see the result in the log."
+
+msgid "gB.ar_sync_busy2"
+msgstr "A sync is running now (automatic or by another user) — refresh the page in a minute."
+
+msgid "gB.ar_need_user_dev"
+msgstr "Select at least one user and one device"
+
+msgid "gB.ar_queued_n"
+msgstr "Queued with %(n)s fingerprint/face templates"
+
+msgid "gB.ar_queued_none"
+msgstr "Queued without fingerprints"
+
+msgid "gB.ar_queued_nosaved"
+msgstr "Queued without fingerprints — none saved for them"
+
+msgid "gB.ar_skipped_ver"
+msgstr " — %(n)s saved fingerprints are in a version other than the device’s (%(v)s): they must enroll on it once"
+
+msgid "gB.ar_conn_err"
+msgstr "Device connection error: %(e)s"
+
+msgid "gB.no_devices_selected"
+msgstr "No devices selected"
+
+msgid "gB.ar_pulled"
+msgstr "Pulled %(t)s templates for %(e)s employees"
+
+msgid "gB.ar_fpv_paren"
+msgstr " (fingerprint version %(v)s)"
+
+msgid "gB.ar_unknown_users"
+msgstr " — %(n)s users on the device are not registered in the system"
+
+msgid "gB.ar_missing_on_dev"
+msgstr " — not on the device: %(l)s"
+
+msgid "gB.ar_sched_n"
+msgstr "Pull scheduled for %(n)s employees"
+
+msgid "gB.ar_sched_all"
+msgstr "Pull of all employees and fingerprints scheduled"
+
+msgid "gB.ar_sched_err"
+msgstr "Scheduling error: %(e)s"
+
+msgid "gB.no_device_selected"
+msgstr "No device selected"
+
+msgid "gB.ar_max_dev"
+msgstr "Sorry, you have reached the maximum allowed devices (%(n)s)"
+
+msgid "gB.ar_max_reached"
+msgstr "Maximum reached (%(n)s). The remaining selected devices were not added."
+
+msgid "gB.already_exists"
+msgstr "already exists"
+
+msgid "gB.ar_added_n"
+msgstr "%(n)s devices added successfully"
+
+msgid "gB.incomplete_data"
+msgstr "Incomplete data"
+
+msgid "gB.ar_min_1"
+msgstr "The minimum is 1"
+
+msgid "gB.ar_limit_updated"
+msgstr "Device limit updated to %(n)s"
+
+msgid "gB.invalid_value"
+msgstr "Invalid value"
+
+msgid "gB.ar_day_deleted"
+msgstr "Day %(d)s deleted from Oracle (%(n)s punches) — letter no. %(b)s. Attendance in the system did not change."
+
+msgid "gB.ar_not_deleted"
+msgstr "Not deleted: %(e)s"
+
+msgid "gB.ar_deleted_before"
+msgstr " (%(n)s punches deleted before the error)"
+
+msgid "gB.ar_punch_deleted"
+msgstr "Punch %(t)s deleted from Oracle — letter no. %(b)s. Attendance in the system did not change."
+
+msgid "gB.ar_saved_rec"
+msgstr "%(n)s punches saved (%(r)s old removed) — letter no. %(b)s. They will be sent to Oracle within seconds."
+
+msgid "gB.ar_cleared"
+msgstr "Emptied cells: %(n)s punches removed from the system and %(o)s deleted from Oracle — letter no. %(b)s."
+
+msgid "gB.no_changes_save"
+msgstr "No changes to save"
+
+msgid "gB.ar_locked_days"
+msgstr "Days in a locked payroll month that were not changed:"
+
+msgid "gB.ar_instant"
+msgstr "Instant (every %(n)s seconds)"
+
+msgid "gB.ar_bad_date"
+msgstr "Invalid date: %(v)s"
+
+msgid "gB.ar_rng_from"
+msgstr " from %(d)s"
+
+msgid "gB.ar_rng_until"
+msgstr " until %(d)s"
+
+msgid "gB.ar_resent"
+msgstr "%(n)s punches%(r)s re-queued — punches already in Oracle are skipped and not duplicated"
+
+msgid "gB.ar_backfilled"
+msgstr "%(n)s new punches%(r)s added to the sync queue"
+
+msgid "gB.ar_queued_missing"
+msgstr "%(n)s missing punches added to the queue (of %(m)s) — they will be sent within seconds. Re-check shortly to confirm."
+
+msgid "gB.ar_upload_missing_fail"
+msgstr "Could not upload missing punches: %(e)s"
+
+msgid "gB.ar_retry_now"
+msgstr "Sending now (%(n)s punches re-queued)"
+
+msgid "gB.ar_no_active_sync"
+msgstr "No active employees to sync"
+
+msgid "gB.ar_cmds_queued"
+msgstr "%(n)s sync commands queued for all employees. They will run in sequence."
+
+msgid "gB.sh_name_req"
+msgstr "Shift name is required"
+
+msgid "gB.sh_dup"
+msgstr "A shift with the same name exists"
+
+msgid "gB.sh_added"
+msgstr "Shift added successfully"
+
+msgid "gB.sh_not_found"
+msgstr "Shift not found"
+
+msgid "gB.sh_updated"
+msgstr "Shift updated successfully"
+
+msgid "gB.sh_in_use"
+msgstr "This shift cannot be deleted because it is used by %(n)s employees"
+
+msgid "gB.sh_deleted"
+msgstr "Shift deleted successfully"
+
+msgid "gB.invalid_date_range"
+msgstr "Invalid date range"
+
+msgid "gB.adm_cleared"
+msgstr "All commands cleared successfully"
+
+msgid "gB.adm_none"
+msgstr "No active ADMS devices"
+
+msgid "gB.adm_not_found"
+msgstr "Device not found or not an ADMS device"
+
+msgid "gB.adm_no_active"
+msgstr "No active employees to sync"
+
+msgid "gB.adm_scheduled"
+msgstr "%(n)s employees scheduled for sync on this device"
+
+msgid "gB.dc_no_adj"
+msgstr "No adjustment"
+
+msgid "gB.dc_span_hm"
+msgstr "%(h)s h %(m)s min"
+
+msgid "gB.dc_span_h"
+msgstr "%(h)s h"
+
+msgid "gB.dc_span_m"
+msgstr "%(m)s min"
+
+msgid "gB.dc_ok"
+msgstr "Accurate"
+
+msgid "gB.dc_ahead"
+msgstr "Ahead %(s)s"
+
+msgid "gB.dc_behind"
+msgstr "Behind %(s)s"
+
+msgid "gB.dc_sent"
+msgstr "Time-set command sent to %(n)s devices (delivered on their next connection)"
+
+msgid "gB.dc_self"
+msgstr "%(n)s devices take the time from the server themselves"
+
+msgid "gB.dc_header"
+msgstr "%(n)s old devices that add 8 hours: they take the time with every connection without a command"
+
+msgid "gB.dc_none"
+msgstr "%(n)s devices set to “Do not send time”"
+
+msgid "gB.dc_no_devices"
+msgstr "No devices"
+
+msgid "gB.pr_cur_pw_wrong"
+msgstr "Current password is incorrect"
+
+msgid "gB.pr_pw_short"
+msgstr "The new password must be at least 6 letters or digits"
+
+msgid "gB.pr_pw_changed"
+msgstr "Password changed"
+
+msgid "gB.pr_win_bad"
+msgstr "Window %(k)s: start must be before end and between 0 and 24"
+
+msgid "gB.pr_win_num"
+msgstr "Windows must be hour numbers"
+
+msgid "gB.pr_win_order"
+msgstr "Windows must be ordered and non-overlapping: In ends before Presence, and Presence before Out"
+
+msgid "gB.pr_no_emp"
+msgstr "No employee with number %(n)s"
+
+msgid "gB.pr_book_req"
+msgstr "Approved letter number is required"
+
+msgid "gB.pr_not_in_win"
+msgstr "Time “%(t)s” is not within the %(w)s window"
+
+msgid "gB.pr_oracle_read_err"
+msgstr "Could not read Oracle — %(e)s"
+
+msgid "gB.pr_deleted_but"
+msgstr "Deleted from the system, but Oracle: %(e)s"
+
+msgid "gB.pr_not_in_oracle"
+msgstr "This punch is not in Oracle (perhaps already deleted)"
+
+msgid "gB.pr_no_oracle_day"
+msgstr "No punches for this employee in Oracle on %(d)s"
+
+msgid "gB.fdu_arp"
+msgstr "Analyzing ARP table..."
+
+msgid "gB.fdu_udp"
+msgstr "Sending UDP discovery packet..."
+
+msgid "gB.fdu_prep"
+msgstr "Preparing scan list..."
+
+msgid "gB.fdu_done"
+msgstr "Scan complete"
+
+msgid "gB.fu_no_hb"
+msgstr "The device has not connected yet (No Heartbeat)"
+
+msgid "gB.fu_conn_failed"
+msgstr "Connection failed: %(e)s"
+
+msgid "gB.fu_no_emp_test"
+msgstr "No employees to test with"
+
+msgid "gB.fu_test_done"
+msgstr "Test done: first insert=%(a)s, second insert=%(b)s (should be 0)"
+
+msgid "gB.fu_test_err"
+msgstr "Test error: %(e)s"
+
+msgid "gB.fu_user_up"
+msgstr "User %(n)s (%(i)s) uploaded successfully"
+
+msgid "gB.fu_user_up_fail"
+msgstr "Failed to upload user %(n)s: %(e)s"
+
+msgid "gB.fu_restart_sched"
+msgstr "Device restart scheduled. It will run on the next connection."
+
+msgid "gB.fu_restarted"
+msgstr "Device restarted successfully."
+
+msgid "gB.fu_restart_fail"
+msgstr "Restart failed: %(e)s"
+
+msgid "gB.fu_wipe_sched"
+msgstr "Full device wipe and restart scheduled. It will run soon."
+
+msgid "gB.fu_factory_ok"
+msgstr "Device factory reset successfully."
+
+msgid "gB.fu_factory_fail"
+msgstr "Factory reset failed: %(e)s"
+
+msgid "gB.fu_clear_sched"
+msgstr "Deletion of all employees from the ADMS device scheduled. It will run on the next connection."
+
+msgid "gB.fu_cleared"
+msgstr "All employees deleted from the device successfully."
+
+msgid "gB.fu_clear_fail"
+msgstr "Failed to delete employees: %(e)s"
+
+msgid "gB.fu_count_last"
+msgstr "Registered employees (last sync): %(n)s"
+
+msgid "gB.fu_count_live"
+msgstr "Actual employees on the device: %(n)s"
+
+msgid "gB.fu_conn_fail2"
+msgstr "Failed to connect to the device: %(e)s"
+
+msgid "gB.fu_logs_err"
+msgstr "Error reading logs: %(e)s"
+
+msgid "gB.dac_updated"
+msgstr "Their data was updated"
+
+msgid "gB.dac_uploaded"
+msgstr "Uploaded"
+
+msgid "gB.dac_with_n"
+msgstr " with %(n)s fingerprints"
+
+msgid "gB.dac_rejected"
+msgstr " without fingerprints — the device rejected them (%(e)s)"
+
+msgid "gB.dac_none_saved"
+msgstr " without fingerprints — none saved for them (pull them from their device first)"
+
+msgid "gB.dac_skipped"
+msgstr " — %(n)s fingers saved in a version different from the device’s (%(v)s); have them enroll on it once, then pull from it"
+
+msgid "gB.dac_up_fail"
+msgstr "Upload failed: %(e)s"
+
+msgid "gB.das_auto"
+msgstr "Automatic"
+
+msgid "gB.das_manual"
+msgstr "From the system"
+
+msgid "gB.das_portal"
+msgstr "From the company portal"
+
+msgid "gC.pol_title"
+msgstr "Attendance & Payroll Policies"
+
+msgid "gC.pol_src_legacy"
+msgstr "Base value"
+
+msgid "gC.pol_src_system"
+msgstr "System default"
+
+msgid "gC.pol_src_company"
+msgstr "Company policy"
+
+msgid "gC.pol_group"
+msgstr "Group"
+
+msgid "gC.pol_src_employee"
+msgstr "Employee exception"
+
+msgid "gC.pol_user_guide"
+msgstr "User guide"
+
+msgid "gC.pol_the_group"
+msgstr "Group"
+
+msgid "gC.pol_open_months_change"
+msgstr "Open months that will change and need"
+
+msgid "gC.pol_recalc_approve"
+msgstr "recalculation and approval"
+
+msgid "gC.pol_saved"
+msgstr "saved"
+
+msgid "gC.pol_approved_months"
+msgstr "Approved months"
+
+msgid "gC.pol_wont_change"
+msgstr "will not change"
+
+msgid "gC.pol_approved_months_tail"
+msgstr "(their snapshot is saved) — if the change must apply to them, reopen the month with a reason:"
+
+msgid "gC.pol_no_months_affected"
+msgstr "No calculated months will be affected."
+
+msgid "gC.pol_confirm_save"
+msgstr "Confirm and save"
+
+msgid "gC.pol_effective_date"
+msgstr "Effective date"
+
+msgid "gC.pol_from_start"
+msgstr "From the start"
+
+msgid "gC.pol_apply"
+msgstr "Apply"
+
+msgid "gC.pol_for_emp_or_branch"
+msgstr "For an employee or branch?"
+
+msgid "gC.pol_scope"
+msgstr "Scope"
+
+msgid "gC.pol_whole_company"
+msgstr "Whole company"
+
+msgid "gC.pol_branch"
+msgstr "Branch"
+
+msgid "gC.pol_emp_internal"
+msgstr "Employee (internal no.)"
+
+msgid "gC.pol_branch_or_empno"
+msgstr "Branch/employee no."
+
+msgid "gC.pol_branch_or_emp"
+msgstr "Branch or employee"
+
+msgid "gC.pol_insurance"
+msgstr "Insurance"
+
+msgid "gC.pol_loan_limit"
+msgstr "Loan limit"
+
+msgid "gC.pol_no_fixed_allowances"
+msgstr "No fixed allowances"
+
+msgid "gC.pol_calculation"
+msgstr "Calculation"
+
+msgid "gC.pol_apply_item"
+msgstr "Apply to item"
+
+msgid "gC.pol_stop_date"
+msgstr "Stop date"
+
+msgid "gC.pol_stop_from_date"
+msgstr "Stop from date"
+
+msgid "gC.pol_no_funds"
+msgstr "No funds — the single rate applies to Kuwaitis"
+
+msgid "gC.pol_country"
+msgstr "Country"
+
+msgid "gC.pol_fund"
+msgstr "Fund"
+
+msgid "gC.pol_employee_pct"
+msgstr "Employee %%"
+
+msgid "gC.pol_company_pct"
+msgstr "Company %%"
+
+msgid "gC.pol_cap"
+msgstr "Cap"
+
+msgid "gC.pol_valid_from"
+msgstr "Valid from"
+
+msgid "gC.pol_until"
+msgstr "Until"
+
+msgid "gC.pol_fund_name"
+msgstr "Fund name"
+
+msgid "gC.pol_ref_note"
+msgstr "Reference / note"
+
+msgid "gC.pol_add_fund"
+msgstr "Add fund"
+
+msgid "gC.pol_setting"
+msgstr "Setting"
+
+msgid "gC.pol_apply_type"
+msgstr "Apply to type"
+
+msgid "gC.pol_policy"
+msgstr "Policy"
+
+msgid "gC.pol_company"
+msgstr "Company"
+
+msgid "gC.pol_leave_type_scope"
+msgstr "Leave type"
+
+msgid "gC.pol_item_scope"
+msgstr "Item"
+
+msgid "gC.pol_revoked"
+msgstr "Revoked"
+
+msgid "gC.pol_revoke_reason"
+msgstr "Revocation reason"
+
+msgid "gC.pol_confirm_revoke"
+msgstr "Revoke this row?"
+
+msgid "gC.pol_no_changes"
+msgstr "No changes yet — all values come from the settings page or system defaults"
+
+msgid "gC.pol_faq"
+msgstr "Q&A"
+
+msgid "gC.pol_matches_pifss"
+msgstr "Matched against the PIFSS statement"
+
+msgid "gC.br_enabled_radius"
+msgstr "Enabled (%(m)s m)"
+
+msgid "gC.br_n_employees"
+msgstr "%(n)s employees"
+
+msgid "gC.br_n_devices"
+msgstr "%(n)s devices"
+
+msgid "gC.br_n_branches"
+msgstr "%(n)s branches"
+
+msgid "gC.br_add_new"
+msgstr "Add new branch"
+
+msgid "gC.br_gps_help"
+msgstr "Press the button above to capture the branch's current location precisely, or enter latitude and longitude manually."
+
+msgid "gC.br_edit_branch_colon"
+msgstr "Edit branch:"
+
+msgid "gC.br_no_geolocation"
+msgstr "Your browser does not support geolocation (GPS)."
+
+msgid "gC.br_locating"
+msgstr "Contacting satellites to determine the exact location..."
+
+msgid "gC.br_gps_captured"
+msgstr "✓ Coordinates captured successfully! ({lat}, {lon}) with ±{acc} m accuracy."
+
+msgid "gC.br_gps_failed"
+msgstr "Could not capture the location. Please allow location access in the browser."
+
+msgid "gC.br_gps_denied"
+msgstr "Location access permission was denied."
+
+msgid "gC.br_disabled"
+msgstr "Disabled"
+
+msgid "gC.br_status_update_failed"
+msgstr "Failed to update branch status"
+
+msgid "gC.br_server_error"
+msgstr "Error connecting to the server"
+
+msgid "gC.br_cannot_delete"
+msgstr "Cannot delete branch ({name}) because {empCount} employees and {devCount} fingerprint devices are assigned to it.\nYou can disable the branch using the status toggle."
+
+msgid "gC.br_confirm_delete"
+msgstr "Are you sure you want to permanently delete branch ({name})?"
+
+msgid "gC.br_page_title"
+msgstr "Branches & Locations Management | HR System"
+
+msgid "gC.br_heading"
+msgstr "Branches & Locations Management"
+
+msgid "gC.br_subtitle"
+msgstr "Manage all company branches and sites, and set GPS coordinates, allowed radius, IP addresses and approved Wi-Fi networks for each branch."
+
+msgid "gC.br_total"
+msgstr "Total branches"
+
+msgid "gC.br_active_branches"
+msgstr "Active branches"
+
+msgid "gC.br_with_gps"
+msgstr "Branches with GPS coordinates"
+
+msgid "gC.br_linked_devices"
+msgstr "Linked fingerprint devices"
+
+msgid "gC.br_list"
+msgstr "Registered branches and sites"
+
+msgid "gC.br_col_name"
+msgstr "Branch / facility name"
+
+msgid "gC.br_col_area"
+msgstr "Area / location"
+
+msgid "gC.br_col_gps"
+msgstr "GPS geofence"
+
+msgid "gC.br_col_network"
+msgstr "Branch network (IP / Wi-Fi)"
+
+msgid "gC.br_col_employees"
+msgstr "Employees"
+
+msgid "gC.br_id_label"
+msgstr "Branch ID: #"
+
+msgid "gC.br_open_maps"
+msgstr "Open location in Google Maps"
+
+msgid "gC.br_gps_unset"
+msgstr "Not set (follows global)"
+
+msgid "gC.br_no_net_restrict"
+msgstr "No network restrictions"
+
+msgid "gC.br_edit_branch"
+msgstr "Edit branch"
+
+msgid "gC.br_delete_branch"
+msgstr "Delete branch"
+
+msgid "gC.br_none_yet"
+msgstr "No branches registered yet"
+
+msgid "gC.br_none_hint"
+msgstr "You can add your company branches and set GPS coordinates and attendance radius now."
+
+msgid "gC.br_add_first"
+msgstr "Add the first branch now"
+
+msgid "gC.br_name"
+msgstr "Branch name"
+
+msgid "gC.br_name_ph"
+msgstr "e.g. Hawalli branch / Ahmadi branch"
+
+msgid "gC.br_city"
+msgstr "City / area"
+
+msgid "gC.br_city_ph"
+msgstr "e.g. Capital Governorate - Sharq"
+
+msgid "gC.br_address"
+msgstr "Detailed address"
+
+msgid "gC.br_address_ph"
+msgstr "Block, street, building, floor"
+
+msgid "gC.br_gps_coords"
+msgstr "Branch GPS coordinates"
+
+msgid "gC.br_capture_location"
+msgstr "Use my current location as the site"
+
+msgid "gC.br_lat"
+msgstr "Latitude"
+
+msgid "gC.br_lon"
+msgstr "Longitude"
+
+msgid "gC.br_radius"
+msgstr "Allowed geofence radius"
+
+msgid "gC.br_meters"
+msgstr "meters"
+
+msgid "gC.br_wifi"
+msgstr "Branch Wi-Fi network name (optional)"
+
+msgid "gC.br_wifi_ph"
+msgstr "e.g. Company_Branch_5G"
+
+msgid "gC.br_wifi_hint"
+msgstr "Used for documentation and verification when the employee punches."
+
+msgid "gC.br_ips"
+msgstr "Approved branch IP addresses"
+
+msgid "gC.br_ips_ph"
+msgstr "e.g. 192.168.2.* or 45.32.11.22"
+
+msgid "gC.br_ips_hint"
+msgstr "Comma-separated if the branch has more than one router."
+
+msgid "gC.br_save"
+msgstr "Save branch"
+
+msgid "gC.bk_db_summary"
+msgstr "System database: %(n)s tables, size %(size)s."
+
+msgid "gC.bk_full_desc"
+msgstr "A single file containing everything, taken as a consistent snapshot while the system runs. Don't copy the database file manually while the system is running: half of it may be copied before an operation and half after, and you won't find out until the day you need it."
+
+msgid "gC.bk_att_warning"
+msgstr "You have %(n)s visit photos (%(size)s) stored on disk, not inside the database. The database keeps the visit row — its time, place and photo fingerprint — but not the photo itself. So whoever restores from a <code>.db</code> file alone gets records pointing to evidence that does not exist. Choose <b>database with files</b> if you keep the archive copy."
+
+msgid "gC.bk_sql_desc"
+msgstr "A <code>.sql</code> file that can be opened and read. Useful for moving only the employees to another installation, or keeping a part without the rest."
+
+msgid "gC.bk_restore_desc"
+msgstr "Upload a <code>.db</code> or <code>.sql</code> file to read it and show its contents. Nothing is executed before you choose. A month-old file wipes a month of attendance — looking first is the difference between a decision and a gamble."
+
+msgid "gC.bk_sql_statements"
+msgstr "SQL file, %(n)s statements"
+
+msgid "gC.bk_n_tables"
+msgstr "%(n)s tables"
+
+msgid "gC.so_intro"
+msgstr "Super admin only. Everything deleted here (or via the delete button in Employees / Devices management) goes to the <b>Recycle bin</b> and can be restored with its original data — there is no permanent delete. Every operation is recorded in the <b>Log</b>: who did it and when."
+
+msgid "gC.so_confirm_emp_sys_dev"
+msgstr "{n} employees will be deleted from the system and the selected devices — you can restore them from the recycle bin."
+
+msgid "gC.so_confirm_emp_sys"
+msgstr "{n} employees will be deleted from the system only — you can restore them from the recycle bin."
+
+msgid "gC.bk_title"
+msgstr "Backup & Restore"
+
+msgid "gC.bk_s1_title"
+msgstr "1) Full backup — the one to keep"
+
+msgid "gC.bk_download_db"
+msgstr "Download full backup (.db)"
+
+msgid "gC.bk_download_zip"
+msgstr "Download database with files (.zip)"
+
+msgid "gC.bk_db_not_enough"
+msgstr "A .db file alone is no longer enough."
+
+msgid "gC.bk_store_offsite"
+msgstr "Store it off this machine — an external drive or cloud storage. A copy on the same disk is lost with the disk."
+
+msgid "gC.bk_s2_title"
+msgstr "2) Text backup — for specific tables"
+
+msgid "gC.deselect_all"
+msgstr "Deselect all"
+
+msgid "gC.bk_non_empty"
+msgstr "Non-empty only"
+
+msgid "gC.bk_table"
+msgstr "Table"
+
+msgid "gC.bk_rows"
+msgstr "Rows"
+
+msgid "gC.bk_sensitive"
+msgstr "Sensitive data"
+
+msgid "gC.bk_bound"
+msgstr "Bound to this machine"
+
+msgid "gC.bk_schema_data"
+msgstr "Schema and data"
+
+msgid "gC.bk_schema_only"
+msgstr "Schema only"
+
+msgid "gC.bk_download_sql"
+msgstr "Download (.sql)"
+
+msgid "gC.bk_sensitive_legend"
+msgstr "Tables containing salaries or login data."
+
+msgid "gC.bk_auto"
+msgstr "Automatic backup"
+
+msgid "gC.bk_auto_desc"
+msgstr "A backup tool nobody presses is not a tool. The system backs itself up periodically and deletes old copies on its own — deliberately: copies piling up without limit fill the disk and the system stops for a reason called \"protection\"."
+
+msgid "gC.bk_enabled"
+msgstr "Enabled"
+
+msgid "gC.bk_every"
+msgstr "Every"
+
+msgid "gC.bk_keep_last"
+msgstr "and keep the last"
+
+msgid "gC.bk_copies"
+msgstr "copies"
+
+msgid "gC.bk_run_now"
+msgstr "Take a backup now"
+
+msgid "gC.bk_run_now_hint"
+msgstr "To confirm the mechanism works, rather than waiting for the schedule to find out it doesn't."
+
+msgid "gC.bk_backup"
+msgstr "Backup"
+
+msgid "gC.bk_size"
+msgstr "Size"
+
+msgid "gC.bk_same_disk"
+msgstr "These backups are on the same disk as your data. They cover human error, not disk failure — download one to another place from time to time."
+
+msgid "gC.bk_no_auto"
+msgstr "No automatic backups yet."
+
+msgid "gC.bk_s3_title"
+msgstr "3) Restore from file"
+
+msgid "gC.bk_inspect"
+msgstr "Inspect file"
+
+msgid "gC.bk_full_db_file"
+msgstr "Full database file"
+
+msgid "gC.bk_table_in_file"
+msgstr "Table in file"
+
+msgid "gC.bk_rows_in_file"
+msgstr "Rows in it"
+
+msgid "gC.bk_what_happens"
+msgstr "What will happen"
+
+msgid "gC.bk_replaced"
+msgstr "The current table is fully replaced"
+
+msgid "gC.bk_restore_replaces"
+msgstr "Restore replaces the selected tables with the file contents."
+
+msgid "gC.bk_pre_restore"
+msgstr "A full backup is taken automatically before execution and saved in the data folder, so rollback is possible. Still: download a backup from the first section before you press."
+
+msgid "gC.bk_skip_license"
+msgstr "Do not restore license data (recommended — a license is bound to its machine, and restoring it here invalidates your working license)"
+
+msgid "gC.bk_type_confirm"
+msgstr "Type «استعادة» to confirm:"
+
+msgid "gC.bk_do_restore"
+msgstr "Run restore"
+
+msgid "gC.bk_discard"
+msgstr "Delete the uploaded file and start over"
+
+msgid "gC.so_tab_emps"
+msgstr "Delete employees"
+
+msgid "gC.so_tab_devs"
+msgstr "Delete devices"
+
+msgid "gC.so_bin"
+msgstr "Recycle bin"
+
+msgid "gC.so_log"
+msgstr "Log"
+
+msgid "gC.so_no_devices_short"
+msgstr "no devices"
+
+msgid "gC.so_nothing_selected"
+msgstr "You haven't selected any item"
+
+msgid "gC.so_confirm_devs"
+msgstr "{n} devices will be deleted from the system — you can restore them from the recycle bin."
+
+msgid "gC.so_title"
+msgstr "Sensitive Operations"
+
+msgid "gC.so_no_emps"
+msgstr "No employees"
+
+msgid "gC.so_selected"
+msgstr "Selected:"
+
+msgid "gC.so_delete_where"
+msgstr "Delete from where?"
+
+msgid "gC.so_sys_only"
+msgstr "From the system only"
+
+msgid "gC.so_sys_only_hint"
+msgstr "Stays on fingerprint devices. Their punches won't be counted, and they won't be auto-added from the device again."
+
+msgid "gC.so_sys_and_devs"
+msgstr "From the system and devices"
+
+msgid "gC.so_sys_devs_hint"
+msgstr "Only from the devices you select below. Their fingerprints are saved in the system before being deleted from the device."
+
+msgid "gC.so_devices_colon"
+msgstr "Devices:"
+
+msgid "gC.so_no_active_devs"
+msgstr "No active devices"
+
+msgid "gC.so_reason_logged"
+msgstr "Reason (optional — recorded in the log)"
+
+msgid "gC.so_delete_emps"
+msgstr "Delete selected employees"
+
+msgid "gC.so_direct_ip"
+msgstr "Direct IP"
+
+msgid "gC.stopped"
+msgstr "Stopped"
+
+msgid "gC.so_dev_delete_hint"
+msgstr "Deletes the device from the system only — it doesn't affect the device itself, and fingerprints and attendance pulled from it are kept."
+
+msgid "gC.so_reason_opt"
+msgstr "Reason (optional)"
+
+msgid "gC.so_delete_devs"
+msgstr "Delete selected devices"
+
+msgid "gC.so_show_bin_only"
+msgstr "Show bin contents only"
+
+msgid "gC.so_show_restored"
+msgstr "Show restored too"
+
+msgid "gC.so_deleted_from"
+msgstr "Deleted from"
+
+msgid "gC.so_deleted_by"
+msgstr "Deleted by"
+
+msgid "gC.so_when"
+msgstr "When"
+
+msgid "gC.so_sys_plus"
+msgstr "System +"
+
+msgid "gC.so_sys_only_short"
+msgstr "System only"
+
+msgid "gC.so_restored"
+msgstr "Restored"
+
+msgid "gC.so_reupload"
+msgstr "Re-upload to devices"
+
+msgid "gC.restore"
+msgstr "Restore"
+
+msgid "gC.so_bin_empty"
+msgstr "The bin is empty"
+
+msgid "gC.so_operation"
+msgstr "Operation"
+
+msgid "gC.so_target"
+msgstr "Target"
+
+msgid "gC.so_from_device"
+msgstr "From device"
+
+msgid "gC.so_no_ops"
+msgstr "No operations yet"
+
+msgid "gC.pm_balanced"
+msgstr "Balanced"
+
+msgid "gC.pm_unbalanced"
+msgstr "Unbalanced"
+
+msgid "gC.pm_orig_deferred"
+msgstr "Original {orig} — deferred {deferred}"
+
+msgid "gC.pm_how_calc"
+msgstr "How was it calculated?"
+
+msgid "gC.pm_full_basic_hint"
+msgstr "Full basic − days before hiring/after service"
+
+msgid "gC.pm_from_amount"
+msgstr "of {amount}"
+
+msgid "gC.pm_min_chars"
+msgstr "(at least {n} characters)"
+
+msgid "gC.oc_failed"
+msgstr "Failed"
+
+msgid "gC.oc_confirm_upload"
+msgstr "%(n)s missing punches will be uploaded to Oracle. Continue?"
+
+msgid "gC.oc_upload_missing"
+msgstr "Upload missing (%(n)s)"
+
+msgid "gC.oc_first_of"
+msgstr "first %(a)s of %(b)s"
+
+msgid "gC.oc_max_days"
+msgstr "Up to %(n)s days at a time."
+
+msgid "gC.oc_all_present"
+msgstr "All punches from %(since)s to %(until)s are present in Oracle."
+
+msgid "gC.earned_basic"
+msgstr "Earned basic"
+
+msgid "gC.pr_ot_summary"
+msgstr "Overtime — summary"
+
+msgid "gC.pr_ot_detail"
+msgstr "Overtime — detailed"
+
+msgid "gC.pr_ded_summary"
+msgstr "Deductions — summary"
+
+msgid "gC.pr_ded_detail"
+msgstr "Deductions — detailed"
+
+msgid "gC.pr_desc"
+msgstr "Salaries, overtime and deductions — summary and detailed, from the same payroll sheet."
+
+msgid "gC.pr_locked"
+msgstr "Month locked — figures are from the approved sheet"
+
+msgid "gC.period"
+msgstr "Period"
+
+msgid "gC.pr_excel_all"
+msgstr "Excel (all reports)"
+
+msgid "gC.pr_by_dept"
+msgstr "By department"
+
+msgid "gC.pr_per_employee"
+msgstr "Per employee"
+
+msgid "gC.pr_no_emps"
+msgstr "No employees in this month"
+
+msgid "gC.pr_net_formula"
+msgstr "Net = earned basic + allowances + overtime − deductions. \"Earned basic\" = basic for days of service (if the employee was hired or left mid-month)."
+
+msgid "gC.pr_normal_day"
+msgstr "Normal day"
+
+msgid "gC.amount_short"
+msgstr "Amount"
+
+msgid "gC.pr_no_ot"
+msgstr "No overtime this month"
+
+msgid "gC.pr_ot_formula"
+msgstr "Overtime = hours after shift end × hourly wage × day factor (from the policies page). Overtime still pending review does not appear here — review it in \"Overtime approvals\"."
+
+msgid "gC.minutes"
+msgstr "Minutes"
+
+msgid "gC.pr_no_ot_days"
+msgstr "No overtime days this month"
+
+msgid "gC.pr_day_amount_hint"
+msgstr "Each day's amount = its share of the employee's overtime by minutes, so the days total exactly the sheet overtime."
+
+msgid "gC.pr_no_deds"
+msgstr "No deductions this month"
+
+msgid "gC.deducted"
+msgstr "Deducted"
+
+msgid "gC.deferred"
+msgstr "Deferred"
+
+msgid "gC.pr_deferred_hint"
+msgstr "\"Deferred\" = a portion calculated but not deducted this month (insufficient net, penalty cap, or loan limit) — recorded as a balance in \"Unexecuted deductions\"."
+
+msgid "gC.oc_last_punch"
+msgstr "Last punch in table"
+
+msgid "gC.oc_table_reached"
+msgstr "The table has reached here"
+
+msgid "gC.oc_first_punch"
+msgstr "First punch in table"
+
+msgid "gC.oc_punch_count"
+msgstr "Punches in table"
+
+msgid "gC.oc_pending_queue"
+msgstr "Pending in send queue"
+
+msgid "gC.oc_sent_every"
+msgstr "Sent every few seconds"
+
+msgid "gC.oc_src_portal"
+msgstr "Portal (GPS)"
+
+msgid "gC.oc_src_errand"
+msgstr "Errand"
+
+msgid "gC.oc_src_station"
+msgstr "Station"
+
+msgid "gC.oc_title"
+msgstr "Oracle check"
+
+msgid "gC.oc_desc"
+msgstr "Compares punches in the system (devices, adjustments, portal, field) with what is actually in the Oracle table."
+
+msgid "gC.oc_unreachable"
+msgstr "Could not reach the Oracle table:"
+
+msgid "gC.to"
+msgstr "To"
+
+msgid "gC.oc_check"
+msgstr "Check"
+
+msgid "gC.oc_in_system"
+msgstr "In system"
+
+msgid "gC.oc_in_oracle"
+msgstr "In Oracle"
+
+msgid "gC.oc_missing_in_oracle"
+msgstr "Missing in Oracle"
+
+msgid "gC.oc_oracle_not_system"
+msgstr "In Oracle but not in the system"
+
+msgid "gC.oc_other_source"
+msgstr "From another source or deleted from the system — for information only"
+
+msgid "gC.oc_only_missing"
+msgstr "Only missing punches are sent, without duplicates."
+
+msgid "gC.oc_day_by_day"
+msgstr "Day by day"
+
+msgid "gC.oc_the_missing"
+msgstr "Missing punches"
+
+msgid "gC.time"
+msgstr "Time"
+
+msgid "gC.source"
+msgstr "Source"
+
+msgid "gC.pm_pifss_skipped_zero"
+msgstr "Month with no earned wage: insurance not calculated (company policy)"
+
+msgid "gC.pm_pifss_no_rates"
+msgstr "GCC employee with no rates for their country in the insurance funds — not deducted (set the rates in the policies page)"
+
+msgid "gC.pm_locked_save"
+msgstr "The month is approved and locked — reopen it with a reason first to save"
+
+msgid "gC.pm_publish_q"
+msgstr "Publish payslips?"
+
+msgid "gC.pm_publish_text"
+msgstr "Employees will see this month's payslips in the portal."
+
+msgid "gC.pm_published"
+msgstr "Published"
+
+msgid "gC.pm_publish_btn"
+msgstr "Publish payslips to employees"
+
+msgid "gC.pm_cost_hint"
+msgstr "Earned basic + additions + company insurance share"
+
+msgid "gC.pm_company_cost"
+msgstr "Company cost"
+
+msgid "gC.pm_earned_basic_hint"
+msgstr "For days of service in the cycle"
+
+msgid "gC.pm_not_deducted_emp"
+msgstr "Not deducted from the employee"
+
+msgid "gC.pm_company_share"
+msgstr "Company share (insurance)"
+
+msgid "gC.pm_journal"
+msgstr "Month's journal entry"
+
+msgid "gC.pm_journal_hint"
+msgstr "— account names from \"Attendance & Payroll Policies → Accounting mapping\""
+
+msgid "gC.account"
+msgstr "Account"
+
+msgid "gC.debit"
+msgstr "Debit"
+
+msgid "gC.credit"
+msgstr "Credit"
+
+msgid "gC.db_open"
+msgstr "Open"
+
+msgid "gC.db_not_executed"
+msgstr "Not executed"
+
+msgid "gC.db_in_loan"
+msgstr "In loan balance"
+
+msgid "gC.db_scheduled"
+msgstr "Scheduled"
+
+msgid "gC.db_waived"
+msgstr "Waived"
+
+msgid "gC.db_reversed"
+msgstr "Reversed"
+
+msgid "gC.all"
+msgstr "All"
+
+msgid "gC.db_reason_req"
+msgstr "Reason (required)"
+
+msgid "gC.db_title"
+msgstr "Unexecuted deductions"
+
+msgid "gC.db_desc"
+msgstr "The portion of an item calculated in an approved sheet but not deducted (insufficient net, penalty cap, or loan limit). Recorded only when the sheet is approved, and reversed if the month is reopened. Nothing is deducted automatically: scheduling is your decision, and only once."
+
+msgid "gC.db_sheet"
+msgstr "Sheet"
+
+msgid "gC.original"
+msgstr "Original"
+
+msgid "gC.remaining"
+msgstr "Remaining"
+
+msgid "gC.db_amount_hint"
+msgstr "Amount (empty = full balance)"
+
+msgid "gC.db_schedule"
+msgstr "Schedule"
+
+msgid "gC.db_waive_reason"
+msgstr "Waiver reason"
+
+msgid "gC.db_waive_confirm"
+msgstr "Waive this balance?"
+
+msgid "gC.db_waive"
+msgstr "Waive"
+
+msgid "gC.db_none"
+msgstr "No balances"
+
+msgid "gC.ota_title"
+msgstr "Overtime approvals"
+
+msgid "gC.ota_policy_auto"
+msgstr "Current company policy: overtime comes from punches without approval, except overtime under %(n)s minutes: it is neither paid nor dropped until classified here (enter the minutes if the assignment is fixed, or zero if it is not overtime)."
+
+msgid "gC.ota_pending_days"
+msgstr "%(n)s days need review"
+
+msgid "gC.cr_balance_title"
+msgstr "Compensatory rest balance"
+
+msgid "gC.holiday_short"
+msgstr "holiday"
+
+msgid "gC.pf_balance"
+msgstr "Fund balance"
+
+msgid "gC.pf_reversed"
+msgstr "Reversed"
+
+msgid "gC.ln_document"
+msgstr "Document"
+
+msgid "gC.sdr_pct_paid"
+msgstr "%(p)s%% paid"
+
+msgid "gC.ocl_resend_all"
+msgstr "All punches will be resent"
+
+msgid "gC.ocl_until"
+msgstr "until"
+
+msgid "gC.ocl_resend_tail"
+msgstr "Punches already in Oracle will be skipped and not duplicated. Continue?"
+
+msgid "gC.ocl_no_dup_desc"
+msgstr "Without this option: only unsent punches are sent. With or without it, <strong>no duplicates occur</strong>: before each punch the system checks that it (same employee and same time) is not already in the Oracle table."
+
+msgid "gC.ocl_realtime"
+msgstr "Sync is <b>real-time</b>: any device punch entering attendance is sent to Oracle within seconds (every %(n)s seconds at most)."
+
+msgid "gC.ocl_retrying"
+msgstr "%(n)s transactions are being retried."
+
+msgid "gC.ocl_pick_start"
+msgstr "Choose a start date first"
+
+msgid "gC.ocl_enabled_not_set"
+msgstr "Enabled — but not configured yet"
+
+msgid "gC.ocl_sync_from"
+msgstr "Sync from date"
+
+msgid "gC.ocl_until_opt"
+msgstr "Until (optional)"
+
+msgid "gC.send"
+msgstr "Send"
+
+msgid "gC.ocl_resend_opt"
+msgstr "Resend even what was sent before (for a new table, or if something was deleted from Oracle)"
+
+msgid "gC.ocl_last_ok"
+msgstr "Last successful sync:"
+
+msgid "gC.ocl_last_error_open"
+msgstr "Last error ("
+
+msgid "gC.ocl_queue_kept"
+msgstr "— punches stay in the queue and are sent when Oracle is back."
+
+msgid "gC.ota_desc"
+msgstr "Overtime recorded in punches per day, and the approved hours."
+
+msgid "gC.ota_policy_req"
+msgstr "Company policy: overtime requires approval"
+
+msgid "gC.ota_policy_req_tail"
+msgstr "— a day without approval has no overtime, and an approved day counts up to the approved limit."
+
+msgid "gC.ota_on_punch"
+msgstr "On punch"
+
+msgid "gC.ota_approved_h"
+msgstr "Approved (hours)"
+
+msgid "gC.ota_needs_review"
+msgstr "Needs review"
+
+msgid "gC.ota_none"
+msgstr "No overtime this month"
+
+msgid "gC.note_opt"
+msgstr "Note (optional)"
+
+msgid "gC.ota_save"
+msgstr "Save approvals"
+
+msgid "gC.ota_legend"
+msgstr "Empty field = no decision. Zero = rejected."
+
+msgid "gC.cr_title"
+msgstr "Compensatory rest"
+
+msgid "gC.cr_desc"
+msgstr "One day for each rest day or public holiday the employee worked (up to the limit set in the policies), from approved months only, minus approved \"compensatory rest\" leaves."
+
+msgid "gC.cr_tracking_off"
+msgstr "Tracking is disabled in the policies"
+
+msgid "gC.cr_info_only"
+msgstr "— figures are for information."
+
+msgid "gC.cr_rule_review"
+msgstr "The rule itself needs review with a specialist"
+
+msgid "gC.cr_earned"
+msgstr "Earned"
+
+msgid "gC.cr_used"
+msgstr "Used"
+
+msgid "gC.cr_none"
+msgstr "No rest days/holidays worked in approved months"
+
+msgid "gC.pf_recorded"
+msgstr "Recorded"
+
+msgid "gC.pf_title"
+msgstr "Penalty proceeds fund"
+
+msgid "gC.pf_desc"
+msgstr "Disciplinary penalties deducted in approved sheets (Article 40) — a separate account, not company revenue. Absence deductions, unworked-time pay and overpayments are not penalties and don't appear here. Reopening the month reverses its entries."
+
+msgid "gC.pf_reason_ref"
+msgstr "Reason / reference"
+
+msgid "gC.pf_none"
+msgstr "No penalties recorded yet."
+
+msgid "gC.ln_overpayment"
+msgstr "Overpayment"
+
+msgid "gC.ln_loan"
+msgstr "Loan"
+
+msgid "gC.ln_overpay_recovery"
+msgstr "Overpayment recovery (employee debt)"
+
+msgid "gC.ln_doc_ref"
+msgstr "Document (sheet no. / reference)"
+
+msgid "gC.ln_doc_hint"
+msgstr "Required for overpayments. The installment is deducted within the Article 59 limit together with loans, and the rest remains a visible balance."
+
+msgid "gC.oh_cancelled"
+msgstr "Cancelled"
+
+msgid "gC.oh_left"
+msgstr "Left"
+
+msgid "gC.oh_op_reason"
+msgstr "Operation / reason"
+
+msgid "gC.oh_delete_oracle"
+msgstr "Delete from Oracle"
+
+msgid "gC.lic_refresh"
+msgstr "Refresh license from onz.one now"
+
+msgid "gC.lic_auto_hint"
+msgstr "Any change in the dashboard arrives automatically within an hour."
+
+msgid "gC.bk_admin_only"
+msgstr "This page is for the system administrator only."
+
+msgid "gC.bk_no_space"
+msgstr "Not enough space for the archive (available %(free)s). Download the database alone, or free up space."
+
+msgid "gC.bk_archive_failed"
+msgstr "Could not build the archive: %(e)s"
+
+msgid "gC.bk_choose_file"
+msgstr "Choose a file first."
+
+msgid "gC.bk_file_read"
+msgstr "File read. Choose what to restore."
+
+msgid "gC.bk_read_failed"
+msgstr "Could not read the file: %(e)s"
+
+msgid "gC.bk_no_inspected"
+msgstr "No inspected file. Upload and inspect the file first."
+
+msgid "gC.bk_type_word"
+msgstr "Type the word «استعادة» in the confirmation field to proceed."
+
+msgid "gC.bk_choose_table"
+msgstr "Choose at least one table."
+
+msgid "gC.bk_restored"
+msgstr "Restore completed: %(n)s operations. The pre-restore copy is saved as %(name)s."
+
+msgid "gC.bk_restored_errors"
+msgstr "Restore completed with %(n)s errors. First: %(first)s"
+
+msgid "gC.bk_restore_failed"
+msgstr "Restore failed: %(e)s"
+
+msgid "gC.bk_upload_deleted"
+msgstr "The uploaded file was deleted."
+
+msgid "gC.bk_auto_saved"
+msgstr "Automatic backup settings saved."
+
+msgid "gC.bk_invalid"
+msgstr "Invalid values."
+
+msgid "gC.bk_taken"
+msgstr "Backup taken: %(msg)s"
+
+msgid "gC.bk_take_failed"
+msgstr "Backup failed: %(msg)s"
+
+msgid "gC.bk_not_found"
+msgstr "Backup not found."
+
+msgid "gC.bk_deleted"
+msgstr "Backup deleted."
+
+msgid "gC.so_choose_emp"
+msgstr "Choose at least one employee"
+
+msgid "gC.so_no_dev_chosen"
+msgstr "You chose \"From the system and devices\" without selecting any device — select devices or choose \"From the system only\""
+
+msgid "gC.so_emps_deleted_devs"
+msgstr "%(n)s employees deleted from the system and selected devices — you can restore them from the recycle bin"
+
+msgid "gC.so_emps_deleted_sys"
+msgstr "%(n)s employees deleted from the system only — you can restore them from the recycle bin"
+
+msgid "gC.so_choose_dev"
+msgstr "Choose at least one device"
+
+msgid "gC.so_devs_deleted"
+msgstr "%(n)s devices deleted — you can restore them from the recycle bin"
+
+msgid "gC.pr_overpay_needs_doc"
+msgstr "Overpayment recovery requires a reason and a document (sheet no. or reference)"
+
+msgid "gC.pr_ot_cap_block"
+msgstr "Overtime above the monthly limit for employees (company policy: saving is blocked until review):"
+
+msgid "gC.pr_scheduled"
+msgstr "Scheduled"
+
+msgid "gC.pr_waived"
+msgstr "Waived"
+
+msgid "gC.pr_fund_added"
+msgstr "Fund added"
+
+msgid "gC.pr_fund_closed"
+msgstr "Fund closed as of this date"
+
+msgid "gC.pr_policy_revoked"
+msgstr "Policy revoked (the row stays in the log)"
+
+msgid "gC.pr_policy_saved"
+msgstr "Policy saved — affected open months need recalculation and approval"
+
+msgid "gC.pr_n_approvals"
+msgstr "%(n)s approvals saved"
+
+msgid "gC.so_kind_device"
+msgstr "Fingerprint device"
+
+msgid "gC.so_act_emp_delete"
+msgstr "Delete employee"
+
+msgid "gC.so_act_emp_delete_all"
+msgstr "Delete all employees"
+
+msgid "gC.so_act_emp_restore"
+msgstr "Restore employee"
+
+msgid "gC.so_act_dev_delete"
+msgstr "Delete device"
+
+msgid "gC.so_act_dev_restore"
+msgstr "Restore device"
+
+msgid "gC.so_not_in_bin"
+msgstr "The item is not in the recycle bin"
+
+msgid "gC.so_already_restored"
+msgstr "It was already restored"
+
+msgid "gC.so_emp_id_used"
+msgstr "The employee ID in the table is currently in use — cannot restore with the same ID"
+
+msgid "gC.so_empno_used"
+msgstr "Employee number %(num)s is currently used by «%(name)s» — change their number first, then restore"
+
+msgid "gC.so_restored_x"
+msgstr "Restored %(label)s"
+
+msgid "gC.so_dev_id_used"
+msgstr "The device ID in the table is currently in use"
+
+msgid "gC.so_dev_ip_used"
+msgstr "Another device has the same address %(ip)s — delete it or change its address first"
+
+msgid "gC.so_unknown_kind"
+msgstr "Unknown type"
+
+msgid "gC.db_pending_review"
+msgstr "Pending review"
+
+msgid "gC.db_court_review"
+msgstr "Court garnishment — review"
+
+msgid "gC.db_review_only"
+msgstr "For review only"
+
+msgid "gC.db_reversed_reopen"
+msgstr "Reversed (month reopened)"
+
+msgid "gC.db_settled_eos"
+msgstr "Deducted from final settlement"
+
+msgid "gC.db_r_net_floor"
+msgstr "Insufficient net"
+
+msgid "gC.db_r_penalty_cap"
+msgstr "Penalty cap"
+
+msgid "gC.db_r_loan_cap"
+msgstr "Loan deduction limit"
+
+msgid "gC.db_r_debt_cap"
+msgstr "Debt deduction limit (Art. 59)"
+
+msgid "gC.db_cannot_schedule"
+msgstr "This balance cannot be scheduled"
+
+msgid "gC.db_admin_penalty_reason"
+msgstr "An administrative penalty is scheduled only by a written decision — enter the reason"
+
+msgid "gC.db_month_locked"
+msgstr "This month is locked"
+
+msgid "gC.db_amount_range"
+msgstr "The amount must be between 0 and %(max)s"
+
+msgid "gC.db_enter_waive_reason"
+msgstr "Enter the waiver reason"
+
+msgid "gC.db_not_open"
+msgstr "This balance is not open"
+
+msgid "gC.pol_lk_unpaid"
+msgstr "Unpaid"
+
+msgid "gC.pol_lk_hajj"
+msgstr "Hajj"
+
+msgid "gC.pol_lk_maternity"
+msgstr "Maternity"
+
+msgid "gC.pol_lk_iddah"
+msgstr "Iddah"
+
+msgid "gC.pol_lk_comp_rest"
+msgstr "Compensatory rest"
+
+msgid "gC.pol_sec_wage"
+msgstr "Wage & salary"
+
+msgid "gC.pol_sec_attendance"
+msgstr "Shifts & attendance"
+
+msgid "gC.pol_sec_late"
+msgstr "Lateness & early leave"
+
+msgid "gC.pol_sec_deductions"
+msgstr "Deductions & loans"
+
+msgid "gC.pol_sec_insurance"
+msgstr "Insurance"
+
+msgid "gC.pol_sec_accounting"
+msgstr "Accounting mapping (journal)"
+
+msgid "gC.pol_unexec_pending_review"
+msgstr "Pending review (scheduled by decision)"
+
+msgid "gC.pol_unexec_court_review"
+msgstr "Court garnishment — review"
+
+msgid "gC.pol_unexec_review_only"
+msgstr "For review only (written decision to collect)"
+
+msgid "gC.pol_unexec_not_executed"
+msgstr "Not executed (not a debt)"
+
+msgid "gC.pol_itemin_follow"
+msgstr "Follow calculation policy"
+
+msgid "gC.pol_itemin_1"
+msgstr "Included"
+
+msgid "gC.pol_itemin_0"
+msgstr "Not included"
+
+msgid "gC.pol_r_daily_rate_basis"
+msgstr "Daily wage divisor"
+
+msgid "gC.pol_c_daily_rate_basis_26"
+msgstr "26 days"
+
+msgid "gC.pol_c_daily_rate_basis_30"
+msgstr "30 days"
+
+msgid "gC.pol_c_daily_rate_basis_working"
+msgstr "Schedule days"
+
+msgid "gC.pol_c_daily_rate_basis_custom"
+msgstr "Company-defined number"
+
+msgid "gC.pol_r_proration_basis"
+msgstr "Proration for mid-cycle hiring/leaving"
+
+msgid "gC.pol_c_proration_basis_daily_rate"
+msgstr "By daily wage divisor (current)"
+
+msgid "gC.pol_c_proration_basis_calendar"
+msgstr "Calendar days ÷ cycle days"
+
+msgid "gC.pol_c_proration_basis_schedule"
+msgstr "Schedule days ÷ cycle working days"
+
+msgid "gC.pol_r_daily_rate_custom_divisor"
+msgstr "Custom divisor (if you chose \"Company-defined number\")"
+
+msgid "gC.pol_r_hourly_rate_basis"
+msgstr "Hourly wage basis"
+
+msgid "gC.pol_c_hourly_rate_basis_shift"
+msgstr "Daily shift hours"
+
+msgid "gC.pol_c_hourly_rate_basis_fixed"
+msgstr "Fixed number of hours"
+
+msgid "gC.pol_r_hourly_rate_fixed_hours"
+msgstr "Daily hours for hourly wage (if you chose \"fixed\")"
+
+msgid "gC.pol_r_salary_day_basis"
+msgstr "Salary used for the day's deduction/overtime"
+
+msgid "gC.pol_c_salary_day_basis_period_average"
+msgstr "Cycle average salary"
+
+msgid "gC.pol_c_salary_day_basis_day"
+msgstr "Salary in effect on that day"
+
+msgid "gC.pol_r_late_wage_base"
+msgstr "Lateness and early-leave deduction base"
+
+msgid "gC.pol_c_late_wage_base_wage"
+msgstr "Basic + fixed allowances"
+
+msgid "gC.pol_c_late_wage_base_basic"
+msgstr "Basic only"
+
+msgid "gC.pol_r_overtime_wage_base"
+msgstr "Overtime wage base"
+
+msgid "gC.pol_r_penalty_wage_base"
+msgstr "Base for missing-punch, presence penalties and sick tiers"
+
+msgid "gC.pol_r_loan_cap_wage_base"
+msgstr "Wage for loan installment limit"
+
+msgid "gC.pol_r_pifss_wage_base"
+msgstr "Insurable wage"
+
+msgid "gC.pol_r_absence_deduction_base"
+msgstr "Absence deduction base"
+
+msgid "gC.pol_r_rounding_display_decimals"
+msgstr "Decimal places for amounts"
+
+msgid "gC.pol_r_default_hours_per_day"
+msgstr "Daily hours if the employee has no shift"
+
+msgid "gC.pol_r_default_weekly_off"
+msgstr "Rest days if not set for the employee"
+
+msgid "gC.pol_c_default_weekly_off_0"
+msgstr "Sunday only"
+
+msgid "gC.pol_c_default_weekly_off_4_5"
+msgstr "Thursday and Friday"
+
+msgid "gC.pol_c_missing_punch_policy_invalid"
+msgstr "Day invalid (full day)"
+
+msgid "gC.pol_c_missing_punch_policy_penalty_tiered"
+msgstr "Tiered penalty"
+
+msgid "gC.pol_r_missing_punch_penalty_1"
+msgstr "Missing punch — first time (days)"
+
+msgid "gC.pol_r_missing_punch_penalty_2"
+msgstr "Missing punch — second time (days)"
+
+msgid "gC.pol_r_missing_punch_penalty_3"
+msgstr "Missing punch — third time onwards (days each)"
+
+msgid "gC.pol_r_presence_missing_policy"
+msgstr "Presence punch policy"
+
+msgid "gC.pol_c_presence_missing_policy_warning"
+msgstr "Warning"
+
+msgid "gC.pol_c_presence_missing_policy_deduct_fraction"
+msgstr "Fraction of a day"
+
+msgid "gC.pol_c_presence_missing_policy_penalty_tiered"
+msgstr "Tiered"
+
+msgid "gC.pol_r_presence_penalty_day_fraction"
+msgstr "Presence penalty — day fraction each time (if \"Fraction of a day\")"
+
+msgid "gC.pol_r_presence_penalty_1"
+msgstr "Presence penalty — first time (days, if tiered)"
+
+msgid "gC.pol_r_presence_penalty_2"
+msgstr "Presence penalty — second time (days)"
+
+msgid "gC.pol_r_presence_penalty_3"
+msgstr "Presence penalty — third time onwards (days each)"
+
+msgid "gC.pol_r_presence_penalty_monthly_cap_days"
+msgstr "Monthly presence penalty limit (days)"
+
+msgid "gC.pol_r_grace_late_minutes"
+msgstr "Late grace (minutes)"
+
+msgid "gC.pol_c_late_arrival_policy_actual_time"
+msgstr "By the minute"
+
+msgid "gC.pol_r_grace_early_minutes"
+msgstr "Early arrival grace (legacy — used if early-leave grace is empty)"
+
+msgid "gC.pol_r_early_departure_grace_minutes"
+msgstr "Early leave grace (minutes)"
+
+msgid "gC.pol_r_late_count_from"
+msgstr "Lateness after grace counts from"
+
+msgid "gC.pol_c_late_count_from_shift_start"
+msgstr "Shift start (in full)"
+
+msgid "gC.pol_c_late_count_from_grace_end"
+msgstr "Grace end (excess only)"
+
+msgid "gC.pol_r_early_count_from"
+msgstr "Early leave after grace counts from"
+
+msgid "gC.pol_c_early_count_from_shift_end"
+msgstr "Shift end (in full)"
+
+msgid "gC.pol_r_hourly_perm_effect"
+msgstr "Hourly permission at shift start/end"
+
+msgid "gC.pol_c_hourly_perm_effect_cancel"
+msgstr "Cancels the lateness/early leave fully"
+
+msgid "gC.pol_c_hourly_perm_effect_reduce"
+msgstr "Reduces it by the permission duration only"
+
+msgid "gC.pol_r_penalty_monthly_cap_days"
+msgstr "Monthly penalty cap (days of wage)"
+
+msgid "gC.pol_r_overtime_net_of_late"
+msgstr "Deduct lateness from overtime?"
+
+msgid "gC.pol_r_overtime_round_to_minutes"
+msgstr "Overtime rounding (minutes)"
+
+msgid "gC.pol_r_overtime_review_minutes"
+msgstr "Overtime below this needs review before payment (minutes)"
+
+msgid "gC.pol_r_overtime_min_minutes"
+msgstr "Minimum overtime counted per day (minutes)"
+
+msgid "gC.pol_r_overtime_requires_approval"
+msgstr "Does overtime require approval?"
+
+msgid "gC.pol_c_overtime_requires_approval_0"
+msgstr "No — from punches"
+
+msgid "gC.pol_c_overtime_requires_approval_1"
+msgstr "Yes — up to the approved amount per day"
+
+msgid "gC.pol_r_overtime_cap_action"
+msgstr "If overtime exceeds the monthly limit"
+
+msgid "gC.pol_c_overtime_cap_action_warn"
+msgstr "Warn (hours are paid)"
+
+msgid "gC.pol_c_overtime_cap_action_block"
+msgstr "Block saving the sheet until review"
+
+msgid "gC.pol_r_comp_rest_policy"
+msgstr "Compensatory rest"
+
+msgid "gC.pol_c_comp_rest_policy_none"
+msgstr "Not tracked"
+
+msgid "gC.pol_c_comp_rest_policy_track"
+msgstr "Track balance (one day per rest day/holiday worked)"
+
+msgid "gC.pol_r_comp_rest_min_hours"
+msgstr "Minimum hours on a rest day/holiday to earn compensatory rest"
+
+msgid "gC.pol_r_weekday_ot_multiplier"
+msgstr "Overtime factor — normal day"
+
+msgid "gC.pol_r_weekend_ot_multiplier"
+msgstr "Overtime factor — rest day"
+
+msgid "gC.pol_r_holiday_ot_multiplier"
+msgstr "Overtime factor — public holiday"
+
+msgid "gC.pol_r_overtime_cap_monthly_hours"
+msgstr "Monthly overtime limit (hours — warning)"
+
+msgid "gC.pol_r_leave_day_basis"
+msgstr "Leave days are counted as"
+
+msgid "gC.pol_c_leave_day_basis_working"
+msgstr "Working days"
+
+msgid "gC.pol_c_leave_day_basis_calendar"
+msgstr "Calendar days"
+
+msgid "gC.pol_r_leave_excludes_rest"
+msgstr "Rest days within leave (if working days)"
+
+msgid "gC.pol_c_leave_excludes_rest_1"
+msgstr "Not counted as leave — stays rest"
+
+msgid "gC.pol_c_leave_excludes_rest_0"
+msgstr "Counted as leave"
+
+msgid "gC.pol_r_leave_excludes_holidays"
+msgstr "Public holidays within leave (if working days)"
+
+msgid "gC.pol_c_leave_excludes_holidays_1"
+msgstr "Not counted as leave — stays holiday"
+
+msgid "gC.pol_r_leave_punch_policy"
+msgstr "If a punch exists on a leave day"
+
+msgid "gC.pol_c_leave_punch_policy_keep_leave"
+msgstr "Day stays leave (hours are recorded)"
+
+msgid "gC.pol_c_leave_punch_policy_count_as_work"
+msgstr "Day counts as work, not leave"
+
+msgid "gC.pol_r_sick_chronic_case"
+msgstr "Chronic illness case (per employee — by written decision)"
+
+msgid "gC.pol_c_sick_chronic_case_none"
+msgstr "None — normal tiers"
+
+msgid "gC.pol_c_sick_chronic_case_no_deduction"
+msgstr "Days counted in tiers without deduction (company decision/legal opinion)"
+
+msgid "gC.pol_r_sick_tier_count_basis"
+msgstr "Counting sick tier days (Art. 69 — needs legal opinion)"
+
+msgid "gC.pol_c_sick_tier_count_basis_working"
+msgstr "Working days only (current)"
+
+msgid "gC.pol_c_sick_tier_count_basis_calendar"
+msgstr "Calendar days (rest days and holidays counted)"
+
+msgid "gC.pol_r_sick_tier_year_basis"
+msgstr "Sick tier year"
+
+msgid "gC.pol_c_sick_tier_year_basis_calendar"
+msgstr "Calendar year"
+
+msgid "gC.pol_c_sick_tier_year_basis_hire"
+msgstr "Service year (from hire date)"
+
+msgid "gC.pol_r_leave_earned_per_month"
+msgstr "Annual leave days earned per month"
+
+msgid "gC.pol_r_leave_migration_cutoff_date"
+msgstr "Leave balance migration date (optional)"
+
+msgid "gC.pol_r_hourly_perm_max_hours_per_day"
+msgstr "Max permission hours per day"
+
+msgid "gC.pol_r_hourly_perm_max_days_per_month"
+msgstr "Max permission days per month"
+
+msgid "gC.pol_r_net_floor_order"
+msgstr "Carry-over priority when net is insufficient"
+
+msgid "gC.pol_c_net_floor_order_loans_tx_penalties"
+msgstr "Loans → manual items → penalties"
+
+msgid "gC.pol_c_net_floor_order_penalties_tx_loans"
+msgstr "Penalties → manual items → loans"
+
+msgid "gC.pol_c_net_floor_order_tx_loans_penalties"
+msgstr "Manual items → loans → penalties"
+
+msgid "gC.pol_r_unexecuted_overpayment_recovery"
+msgstr "Remainder of \"overpayment recovery\""
+
+msgid "gC.pol_r_unexecuted_court_garnishment"
+msgstr "Remainder of \"court garnishment\""
+
+msgid "gC.pol_r_unexecuted_admin_penalty"
+msgstr "Remainder of \"administrative penalty\""
+
+msgid "gC.pol_r_unexecuted_attendance"
+msgstr "Remainder of attendance penalties (late/early/punch/presence)"
+
+msgid "gC.pol_r_unexecuted_other"
+msgstr "Remainder of any other item"
+
+msgid "gC.pol_r_item_in_absence"
+msgstr "Item in absence day wage"
+
+msgid "gC.pol_r_item_in_late"
+msgstr "Item in lateness wage"
+
+msgid "gC.pol_r_item_in_overtime"
+msgstr "Item in overtime wage"
+
+msgid "gC.pol_r_item_in_pifss"
+msgstr "Item in insurable wage"
+
+msgid "gC.pol_r_item_in_loan_cap"
+msgstr "Item in loan-limit wage"
+
+msgid "gC.pol_r_admin_penalty_in_cap"
+msgstr "Administrative penalty within the penalty cap (Art. 38)"
+
+msgid "gC.pol_c_admin_penalty_in_cap_1"
+msgstr "Yes — with attendance penalties within 5 days' wage"
+
+msgid "gC.pol_c_admin_penalty_in_cap_0"
+msgstr "No — outside the cap"
+
+msgid "gC.pol_r_payslip_publish"
+msgstr "Publish payslip to employee"
+
+msgid "gC.pol_c_payslip_publish_on_lock"
+msgstr "With final approval"
+
+msgid "gC.pol_c_payslip_publish_manual"
+msgstr "Via a separate \"Publish\" button after approval"
+
+msgid "gC.pol_r_unlock_reason_min_chars"
+msgstr "Minimum characters for the reason to reopen an approved month"
+
+msgid "gC.pol_r_debt_cap_includes_overpayment"
+msgstr "Overpayment recovery within the debt limit (Art. 59)"
+
+msgid "gC.pol_c_debt_cap_includes_overpayment_1"
+msgstr "Yes — with loans in the same limit"
+
+msgid "gC.pol_c_debt_cap_includes_overpayment_0"
+msgstr "No — no limit"
+
+msgid "gC.pol_r_loan_deduction_cap_pct"
+msgstr "Debt and loan deduction limit (% of wage — Art. 59)"
+
+msgid "gC.pol_r_gl_salaries_expense"
+msgstr "Salaries expense account (debit)"
+
+msgid "gC.pol_r_gl_pifss_expense"
+msgstr "Insurance expense account — company share (debit)"
+
+msgid "gC.pol_r_gl_salaries_payable"
+msgstr "Salaries payable account — net (credit)"
+
+msgid "gC.pol_r_gl_pifss_payable"
+msgstr "Insurance payable account (credit)"
+
+msgid "gC.pol_r_gl_employee_loans"
+msgstr "Employee loans account (credit)"
+
+msgid "gC.pol_r_gl_penalties_income"
+msgstr "Penalty proceeds account (credit — Art. 40, not revenue)"
+
+msgid "gC.pol_r_gl_employee_receivables"
+msgstr "Employee receivables account (debit: undeducted insurance — credit: overpayment recovery and arrears)"
+
+msgid "gC.pol_r_gl_other_deductions"
+msgstr "Other deductions account (garnishment/custody/any other item — credit)"
+
+msgid "gC.pol_r_pifss_enabled"
+msgstr "Enable insurance"
+
+msgid "gC.pol_c_pifss_enabled_0"
+msgstr "Disabled"
+
+msgid "gC.pol_c_pifss_enabled_1"
+msgstr "Enabled"
+
+msgid "gC.pol_r_pifss_subject"
+msgstr "Who is subject to insurance"
+
+msgid "gC.pol_c_pifss_subject_kuwaiti"
+msgstr "Kuwaitis only (by nationality)"
+
+msgid "gC.pol_c_pifss_subject_kuwaiti_gcc"
+msgstr "Kuwaitis + GCC nationals (extended protection)"
+
+msgid "gC.pol_c_pifss_subject_all"
+msgstr "All employees"
+
+msgid "gC.pol_r_pifss_zero_earned"
+msgstr "Insurance in a month with no earned wage"
+
+msgid "gC.pol_c_pifss_zero_earned_charge"
+msgstr "Charged (company share, and employee share as a balance on them)"
+
+msgid "gC.pol_c_pifss_zero_earned_skip"
+msgstr "Not charged for this month"
+
+msgid "gC.pol_r_pifss_employee_pct"
+msgstr "Employee rate %"
+
+msgid "gC.pol_r_pifss_employer_pct"
+msgstr "Company rate %"
+
+msgid "gC.pol_r_pifss_salary_cap"
+msgstr "Insurable wage cap"
+
+msgid "gC.pol_err_unknown"
+msgstr "Unknown policy"
+
+msgid "gC.pol_err_date"
+msgstr "«%(label)s» must be a date (year-month-day)"
+
+msgid "gC.pol_err_text"
+msgstr "«%(label)s» must be text (up to 120 characters)"
+
+msgid "gC.pol_err_choice"
+msgstr "Value not allowed for «%(label)s»"
+
+msgid "gC.pol_err_number"
+msgstr "«%(label)s» must be a number"
+
+msgid "gC.pol_err_negative"
+msgstr "«%(label)s» cannot be negative"
+
+msgid "gC.pol_err_scope"
+msgstr "Unknown scope"
+
+msgid "gC.pol_err_scope_id"
+msgstr "Specify the employee or group"
+
+msgid "gC.pol_err_eff"
+msgstr "Invalid effective date"
+
+msgid "gC.pol_err_note"
+msgstr "Enter the reason for the change"
+
+msgid "gC.pol_err_revoke_reason"
+msgstr "Enter the revocation reason"
+
+msgid "gC.pol_err_not_found"
+msgstr "This policy does not exist or was revoked"
+
+msgid "gC.pol_err_country"
+msgstr "Unknown country"
+
+msgid "gC.pol_err_fund_name"
+msgstr "Enter the fund name"
+
+msgid "gC.pol_err_fund_nums"
+msgstr "Rates and cap must be numbers, and the date valid"
+
+msgid "gC.pol_err_pct"
+msgstr "Rate must be between 0 and 100"
+
+msgid "gC.lic_activated"
+msgstr "Activated successfully"
+
+msgid "gC.lic_key_invalid"
+msgstr "The key was fetched but is invalid: %(msg)s"
+
+msgid "gC.lic_no_key"
+msgstr "No key linked to the account was found"
+
+msgid "gC.lic_login_failed"
+msgstr "Login failed"
+
+msgid "gC.lic_endpoint_404"
+msgstr "The link file was not found on the server (%(url)s). Make sure the file is uploaded to the correct path."
+
+msgid "gC.lic_server_500"
+msgstr "Internal server error (500). Check the server logs or the database settings."
+
+msgid "gC.lic_none_active"
+msgstr "No active license"
+
+msgid "gC.lic_device_limit"
+msgstr "Device limit %(n)s"
+
+msgid "gC.bku_b"
+msgstr "B"
+
+msgid "gC.bku_kb"
+msgstr "KB"
+
+msgid "gC.bku_mb"
+msgstr "MB"
+
+msgid "gC.bku_gb"
+msgstr "GB"
+
+msgid "gC.bku_no_table"
+msgstr "No existing table was selected."
+
+msgid "gC.bku_file_missing"
+msgstr "The file does not exist."
+
+msgid "gC.bku_db_no_tables"
+msgstr "A database file but with no tables."
+
+msgid "gC.bku_no_tables_found"
+msgstr "No tables found. Make sure the file is .sql or .db and not compressed."
+
+msgid "gC.bku_no_restore_table"
+msgstr "No table was selected for restore."
+
+msgid "gC.bku_bad_table"
+msgstr "Invalid table name: %(t)s"
+
+msgid "gC.bku_none_left"
+msgstr "No table left to restore after excluding license data."
+
+msgid "gC.bku_more_errors"
+msgstr "… and more errors; logging stopped."
+
+msgid "gC.bku_migrate_failed"
+msgstr "Could not migrate the schema after restore: %(e)s"
+
+msgid "gC.bku_cloud_reset_failed"
+msgstr "Could not reset the cloud upload cursor: %(e)s"
+
+msgid "gC.ora_need_start"
+msgstr "Choose a start date — \"Resend\" without a date means all punches from day one"
+
+msgid "gC.ora_dedupe_off"
+msgstr "Oracle duplicate prevention is disabled (oracle_dedupe = 0) — \"Resend\" like this may duplicate punches"
+
+msgid "gC.ora_period_too_long"
+msgstr "The period is longer than %(n)s days — split it into shorter periods"
+
+msgid "gC.ora_connect_failed"
+msgstr "Could not connect to Oracle"
+
+msgid "gC.ora_emp_not_numeric"
+msgstr "The employee number is not numeric — the Oracle table accepts numbers only"
+
+msgid "gC.ora_bad_emp_time"
+msgstr "Invalid employee number or time"
+
+msgid "gD.new_dev_emps_title"
+msgstr "x"
+
+msgid "gD.new_dev_emps_head"
+msgstr "New employees from fingerprint devices — complete their details"
+
+msgid "gD.all_and_missing"
+msgstr "All & what is missing"
+
+msgid "gD.alerts_center"
+msgstr "Notification center"
+
+msgid "gD.stopped_punching"
+msgstr "x"
+
+msgid "gD.stopped_punching_head"
+msgstr "Suspended or terminated employees still punching — their punches are being discarded"
+
+msgid "gD.all_notifications"
+msgstr "All notifications"
+
+msgid "gD.ess_portal"
+msgstr "Employee self-service portal"
+
+msgid "gD.trial_banner"
+msgstr "<b>Full trial</b> — all features available. <b>%(days)s</b> days left, then the program returns to the free edition (devices and punches only) and all your data is kept."
+
+msgid "gD.buy_full"
+msgstr "Buy the full edition"
+
+msgid "gD.free_banner"
+msgstr "<b>Free edition</b> — devices, punches and the transactions log. Features marked 🔒 unlock on purchase."
+
+msgid "gD.unlock_all"
+msgstr "Unlock all features"
+
+msgid "gD.device_named"
+msgstr "device “{d}”"
+
+msgid "gD.in_location"
+msgstr " at “{l}”"
+
+msgid "gD.complete_data"
+msgstr "Complete details"
+
+msgid "gD.done"
+msgstr "Done"
+
+msgid "gD.n_new_dev_emps"
+msgstr "{n} new employees on fingerprint devices"
+
+msgid "gD.one_new_dev_emp"
+msgstr "New employee on a fingerprint device"
+
+msgid "gD.complete_rest"
+msgstr "Complete the rest of their details."
+
+msgid "gD.punches_in_days"
+msgstr "{c} punches in {d} days · from"
+
+msgid "gD.until"
+msgstr "to"
+
+msgid "gD.last_service_day"
+msgstr "Last day of service"
+
+msgid "gD.still_working"
+msgstr "Still working: activate and restore punches"
+
+msgid "gD.restore_punches"
+msgstr "Restore punches to attendance"
+
+msgid "gD.reviewed"
+msgstr "Mark reviewed"
+
+msgid "gD.n_stopped"
+msgstr "{n} suspended employees still punching"
+
+msgid "gD.one_stopped"
+msgstr "Suspended employee still punching"
+
+msgid "gD.restored_n"
+msgstr "{n} punches restored to attendance."
+
+msgid "gD.locked_n"
+msgstr " {n} in a locked payroll month were not restored."
+
+msgid "gD.not_in_free"
+msgstr "Not available in the free edition"
+
+msgid "gD.choose_branch2"
+msgstr "Choose from branches"
+
+msgid "gD.work_mode"
+msgstr "Work mode"
+
+msgid "gD.wm_office"
+msgstr "Punches at the office"
+
+msgid "gD.wm_field"
+msgstr "Field representative"
+
+msgid "gD.wm_both"
+msgstr "Both"
+
+msgid "gD.wm_hint_add"
+msgstr "A representative sees “Today’s trip” and its stops instead of the punch tab, and their location is tracked during the trip."
+
+msgid "gD.ess_account_head"
+msgstr "Employee self-service portal account"
+
+msgid "gD.auto_portal_account"
+msgstr "Automatically enable a portal login account on save"
+
+msgid "gD.auto_portal_hint"
+msgstr "The system will automatically create a login account named after the employee number with the portal employee role, so you can share the activation link with them right away via WhatsApp."
+
+msgid "gD.portal_account_perms"
+msgstr "Portal account & permissions"
+
+msgid "gD.version"
+msgstr "Version"
+
+msgid "gD.palm"
+msgstr "Palm print"
+
+msgid "gD.confirm_deactivate"
+msgstr "Deactivating the employee here does not record an end of service, and their punches will be ignored from now on.\n\nIf the employee left the job, use the “End of service” screen instead.\n\nJust a temporary suspension?"
+
+msgid "gD.weekly_off_history"
+msgstr "Rest days with effective date"
+
+msgid "gD.weekly_off_hint"
+msgstr "If the employee's rest days change: days before the date use the old ones and after it the new ones. With no row here, rest days come from the employee's data."
+
+msgid "gD.no_changes"
+msgstr "No changes"
+
+msgid "gD.acc_intro"
+msgstr "This section links the employee to an employee-portal (PWA) login account and sets their permissions and roles, or sends them a link to set their own password."
+
+msgid "gD.acc_username"
+msgstr "Login username"
+
+msgid "gD.example_n"
+msgstr "e.g. %(n)s"
+
+msgid "gD.acc_username_default"
+msgstr "The default is the employee's number."
+
+msgid "gD.acc_role"
+msgstr "Account type / role"
+
+msgid "gD.role_employee"
+msgstr "Employee (employee portal only)"
+
+msgid "gD.role_admin"
+msgstr "System administrator (full permissions)"
+
+msgid "gD.acc_roles"
+msgstr "Custom roles & permissions"
+
+msgid "gD.loading_roles"
+msgstr "Loading roles..."
+
+msgid "gD.acc_active"
+msgstr "Account is active and allowed to log in"
+
+msgid "gD.acc_save"
+msgstr "Save account & permission settings"
+
+msgid "gD.pw_link_head"
+msgstr "Set / reset password link"
+
+msgid "gD.pw_link_hint"
+msgstr "Instead of typing a password for the employee, you can generate a secure personal link valid for 48 hours and send it via WhatsApp or email so they choose their own password and log straight into the portal."
+
+msgid "gD.gen_pw_link"
+msgstr "Generate password setup link"
+
+msgid "gD.gen_link_label"
+msgstr "Generated link (valid for 48 hours):"
+
+msgid "gD.send_whatsapp"
+msgstr "Send via WhatsApp"
+
+msgid "gD.link_copied"
+msgstr "Link copied to clipboard!"
+
+msgid "gD.copy_link"
+msgstr "Copy link"
+
+msgid "gD.no_extra_roles"
+msgstr "No additional roles are defined in the system"
+
+msgid "gD.enter_username"
+msgstr "Please enter the username"
+
+msgid "gD.save_error"
+msgstr "An error occurred while saving"
+
+msgid "gD.generating"
+msgstr "Generating..."
+
+msgid "gD.regen_link"
+msgstr "Generate a new link"
+
+msgid "gD.gen_link_failed"
+msgstr "Failed to generate the link"
+
+msgid "gD.choose_branch"
+msgstr "Choose from branches"
+
+msgid "gD.wm_hint_edit"
+msgstr "A representative sees “Today’s trip” and its stops. Changing to “representative” means tracking their location during the trip."
+
+msgid "gD.contracts_system"
+msgstr "Automated contracts system"
+
+msgid "gD.upload_cols_hint"
+msgstr "Please upload an Excel file with the columns: Name, Civil ID, Nationality, Profession, Salary, Start date"
+
+msgid "gD.upload_excel"
+msgstr "Upload Excel file"
+
+msgid "gD.add_contract"
+msgstr "Add new contract"
+
+msgid "gD.profession"
+msgstr "Profession"
+
+msgid "gD.start_date"
+msgstr "Start date"
+
+msgid "gD.download_word"
+msgstr "Download Word"
+
+msgid "gD.print_pdf"
+msgstr "Print / PDF"
+
+msgid "gD.upload_emps_excel"
+msgstr "Upload employee data (Excel)"
+
+msgid "gD.upload_process"
+msgstr "Upload & process"
+
+msgid "gD.emp_name_ar"
+msgstr "Employee name (Arabic)"
+
+msgid "gD.emp_name_en"
+msgstr "Employee name (English)"
+
+msgid "gD.nat_ar"
+msgstr "Nationality (Arabic)"
+
+msgid "gD.nat_en"
+msgstr "Nationality (English)"
+
+msgid "gD.prof_ar"
+msgstr "Profession (Arabic)"
+
+msgid "gD.prof_en"
+msgstr "Profession (English)"
+
+msgid "gD.edit_contract"
+msgstr "Edit employee contract"
+
+msgid "gD.confirm_delete_data"
+msgstr "Are you sure you want to delete this data?"
+
+msgid "gD.pdf_via_word"
+msgstr "For an accurate PDF matching the original formatting, a Word file will be downloaded. Please open it and choose (Print to PDF)."
+
+msgid "gD.link_copied_ok"
+msgstr "Link copied successfully!"
+
+msgid "gD.copy"
+msgstr "Copy"
+
+msgid "gD.send_link_wa"
+msgstr "Send the link to the employee via WhatsApp"
+
+msgid "gD.server_conn_failed"
+msgstr "Failed to connect to the server"
+
+msgid "gD.emp_portal_account"
+msgstr "Employee portal account"
+
+msgid "gD.username_colon"
+msgstr "Username:"
+
+msgid "gD.portal_link_label"
+msgstr "Portal activation & login link (valid for 48 hours):"
+
+msgid "gD.toggle_account"
+msgstr "Toggle account status"
+
+msgid "gD.edit_adv_perms"
+msgstr "Edit advanced permissions"
+
+msgid "gD.portal_active_tip"
+msgstr "Portal account active - click to share and generate the link"
+
+msgid "gD.portal_disabled_tip"
+msgstr "Portal account disabled - click to activate and share"
+
+msgid "gD.portal_activate_tip"
+msgstr "Activate the portal account and generate the link now"
+
+msgid "gD.disabled"
+msgstr "Disabled"
+
+msgid "gD.delete_from_sensitive"
+msgstr "Delete from the sensitive operations page"
+
+msgid "gD.acc_active_badge"
+msgstr "Account active"
+
+msgid "gD.disable_account"
+msgstr "Disable account"
+
+msgid "gD.acc_disabled_badge"
+msgstr "Account disabled"
+
+msgid "gD.enable_account"
+msgstr "Enable account"
+
+msgid "gD.acc_will_create"
+msgstr "The account will be created now"
+
+msgid "gD.acc_created"
+msgstr "Account created and activated successfully ✅"
+
+msgid "gD.gen_failed"
+msgstr "Generation failed"
+
+msgid "gD.portal_link_head"
+msgstr "Employee portal activation & login link"
+
+msgid "gD.login_username_colon"
+msgstr "Login username:"
+
+msgid "gD.link_hint"
+msgstr "The link is personal, secure and single-use for <b>48 hours</b>. The employee can open it on their phone, set their password and log into the employee portal right away."
+
+msgid "gD.login_link_label"
+msgstr "Login & activation link:"
+
+msgid "gD.perms_and_link"
+msgstr "Permissions & login link"
+
+msgid "gD.ess_account_head2"
+msgstr "Employee self-service portal account"
+
+msgid "gD.acc_active_badge2"
+msgstr "Active account"
+
+msgid "gD.not_activated"
+msgstr "Not activated yet"
+
+msgid "gD.login_name_colon"
+msgstr "Login:"
+
+msgid "gD.role_colon"
+msgstr "Role:"
+
+msgid "gD.role_portal_emp"
+msgstr "Portal employee"
+
+msgid "gD.roles_colon"
+msgstr "Roles:"
+
+msgid "gD.default"
+msgstr "Default"
+
+msgid "gD.no_account_hint"
+msgstr "The employee has no account yet. You can activate it with one click to create the account and generate the login link."
+
+msgid "gD.gen_pw_wa"
+msgstr "Generate password link / WhatsApp"
+
+msgid "gD.activate_now"
+msgstr "⚡ Activate the account and generate the link now"
+
+msgid "gD.custom_perms"
+msgstr "Customize permissions manually"
+
+msgid "gD.confirm_toggle"
+msgstr "Change the activation status of this employee account?"
+
+msgid "gD.n_alerts"
+msgstr "%(n)s alerts"
+
+msgid "gD.no_alerts"
+msgstr "No alerts"
+
+msgid "gD.alerts_intro"
+msgstr "Everything that needs your attention in one place — most serious first. The sections you see depend on your permissions."
+
+msgid "gD.section_load_failed"
+msgstr "Could not load this section: %(e)s"
+
+msgid "gD.sev_urgent"
+msgstr "Urgent"
+
+msgid "gD.sev_important"
+msgstr "Important"
+
+msgid "gD.sev_info"
+msgstr "FYI"
+
+msgid "gD.open"
+msgstr "Open"
+
+msgid "gD.nothing_here"
+msgstr "Nothing here ✔"
+
+msgid "gD.perms"
+msgstr "Permissions"
+
+msgid "gD.emergency"
+msgstr "Emergency"
+
+msgid "gD.in_leave_tip"
+msgstr "Within a leave period — not counted"
+
+msgid "gD.leave_letter"
+msgstr "L"
+
+msgid "gD.partial_tip"
+msgstr "(Partial period: basic and allowances prorated by days)"
+
+msgid "gD.edit_attendance"
+msgstr "Edit attendance"
+
+msgid "gD.additions"
+msgstr "Additions"
+
+msgid "gD.partial_note"
+msgstr "Partial period: basic and fixed allowances are prorated by the period days within the cycle."
+
+msgid "gD.how_calc"
+msgstr "How was the amount calculated?"
+
+msgid "gD.role_perms"
+msgstr "Role permissions:"
+
+msgid "gD.search_perm"
+msgstr "Search for a page or permission"
+
+msgid "gD.admin_role_note"
+msgstr "This is the main system administrator role: it always has every permission and can't be edited. Create a new role if you need fewer permissions."
+
+msgid "gD.perm_grid_help"
+msgstr "Each row is a page from the menu. “View” opens the page and its data; the other boxes enable the buttons inside it, and any button without permission is hidden from the user. A box marked <span aria-hidden=\"true\">&#8644;</span> is a permission shared by several pages, so ticking it in one place ticks it in the rest."
+
+msgid "gD.select_section"
+msgstr "Select whole section"
+
+msgid "gD.page"
+msgstr "Page"
+
+msgid "gD.a_of_b"
+msgstr "{a} of {b}"
+
+msgid "gD.n_perms"
+msgstr "{n} permissions"
+
+msgid "gD.set_password"
+msgstr "Set password"
+
+msgid "gD.reset_sub"
+msgstr "Please enter a new password for your account to log in and access the employee portal."
+
+msgid "gD.back_to_login"
+msgstr "Back to login page"
+
+msgid "gD.new_password"
+msgstr "New password"
+
+msgid "gD.confirm_password"
+msgstr "Confirm password"
+
+msgid "gD.save_pw_login"
+msgstr "Save password & log in"
+
+msgid "gD.until_date"
+msgstr "until"
+
+msgid "gD.earned_minus_used"
+msgstr "earned minus used"
+
+msgid "gD.loan_debt"
+msgstr "Loan / debt"
+
+msgid "gD.scheduled_inst"
+msgstr "Scheduled installment"
+
+msgid "gD.deducted"
+msgstr "Deducted"
+
+msgid "gD.carried"
+msgstr "Carried over"
+
+msgid "gD.bal_after"
+msgstr "Balance after month"
+
+msgid "gD.principal"
+msgstr "principal"
+
+msgid "gD.bal_note"
+msgstr "Balance after month = principal − everything deducted up to this month. The carried-over amount is part of it, not added to it."
+
+msgid "gD.calc_not_deducted"
+msgstr "Calculated but not deducted this month"
+
+msgid "gD.carried_note"
+msgstr "Carried-over amounts are not deducted automatically: they are reviewed and scheduled by decision, and appear on the payslip of the month they are deducted."
+
+msgid "gD.field_unit"
+msgstr "Field representatives module"
+
+msgid "gD.field_unit_off"
+msgstr "The field representatives module is not enabled"
+
+msgid "gD.field_unit_hint"
+msgstr "Tracking representatives and visit stops is an optional module, off by default because most companies don't need it — and since it tracks employees' locations, it shouldn't run for anyone who didn't ask for it."
+
+msgid "gD.enable_in_settings"
+msgstr "Enable it in settings"
+
+msgid "gD.ask_admin"
+msgstr "Contact the system administrator if you need it."
+
+msgid "gD.not_rep"
+msgstr "Your account is not a field representative"
+
+msgid "gD.not_rep_hint"
+msgstr "The trip and stops screen is for representatives. Your registered work mode is “Punches at the office” — if that is wrong, change it in your file on the employees screen, under “Work mode”."
+
+msgid "gD.locked_title"
+msgstr "This screen is not available in the free edition"
+
+msgid "gD.locked_free"
+msgstr "The free edition includes devices, punches and the transactions log with export, up to 25 employees."
+
+msgid "gD.locked_full"
+msgstr "The full edition adds reports, payroll, leave, “who punches where”, Oracle, the portal and everything else — on your same data with no re-entry."
+
+msgid "gD.confirm_cancel_eos"
+msgstr "Cancel this end-of-service record? If the employee has no other record, they will become active again."
+
+msgid "gD.cancel_record"
+msgstr "Cancel record"
+
+msgid "gD.emp_balances_due"
+msgstr "Balances owed by the employee"
+
+msgid "gD.needs_decision"
+msgstr "Needs a decision, not deducted:"
+
+msgid "gD.loans_to_deduct"
+msgstr "Remaining loans to be deducted:"
+
+msgid "gD.balances_to_deduct"
+msgstr "Balances due to be deducted: "
+
+msgid "gD.needs_decision_long"
+msgstr "Needs a decision and will not be deducted automatically: "
+
+msgid "gD.net_after"
+msgstr "Net after deductions:"
+
+msgid "gD.category_hint"
+msgstr "Category (determines calculation policies)"
+
+msgid "gD.no_category"
+msgstr "— No category (determined from the name) —"
+
+msgid "gD.category"
+msgstr "Category"
+
+msgid "gD.raw_punch_note"
+msgstr "Figures are from raw punches before hours are approved."
+
+msgid "gD.system_admin"
+msgstr "System administrator"
+
+msgid "gD.your_pw_confirm"
+msgstr "Your account password (for confirmation)"
+
+msgid "gD.emp_self_portal"
+msgstr "Employee (self-service portal)"
+
+msgid "gD.emp_ess_only"
+msgstr "Employee (self-service portal only)"
+
+msgid "gD.weekend_work"
+msgstr "Work on a rest day (overtime)"
+
+msgid "gD.imp_missing_cols"
+msgstr "The file is missing these required columns: %(missing)s. Columns found: %(found)s"
+
+msgid "gD.imp_row_blank"
+msgstr "Row %(row)s: required fields are empty — %(fields)s"
+
+msgid "gD.imp_row_salary_pos"
+msgstr "Row %(row)s: salary must be greater than zero"
+
+msgid "gD.imp_row_salary_num"
+msgstr "Row %(row)s: salary is not a number"
+
+msgid "gD.imp_row_wm"
+msgstr "Row %(row)s: unrecognized work mode “%(v)s” — accepted: مكتب / مندوب / الاثنان"
+
+msgid "gD.imp_row_prefix"
+msgstr "Row %(row)s: "
+
+msgid "gD.g_col"
+msgstr "Column"
+
+msgid "gD.g_req"
+msgstr "Required?"
+
+msgid "gD.g_n1"
+msgstr "Unique key — repeating it in a later file updates the same employee rather than creating a copy"
+
+msgid "gD.g_n2"
+msgstr "Created automatically if it does not exist"
+
+msgid "gD.g_n3"
+msgstr "Basic only, greater than zero"
+
+msgid "gD.g_n4"
+msgstr "Approved leave balance at the cut-off date — important for existing companies"
+
+msgid "gD.g_n5"
+msgstr "Recorded as a fixed item named “بدل مستورد” (imported allowance) and included in salary calculation"
+
+msgid "gD.g_n6"
+msgstr "Allowance effective date — defaults to the hire date"
+
+msgid "gD.g_rest"
+msgstr "Remaining columns"
+
+msgid "gD.g_n7"
+msgstr "Leave them empty freely; an empty value does not touch the saved value on update"
+
+msgid "gD.g_sheet"
+msgstr "Column guide"
+
+msgid "gD.pick_rest_day"
+msgstr "Choose at least one rest day"
+
+msgid "gD.dept_name_req"
+msgstr "Department name is required"
+
+msgid "gD.dept_exists"
+msgstr "This department already exists"
+
+msgid "gD.dept_added"
+msgstr "Department added successfully"
+
+msgid "gD.pos_name_req"
+msgstr "Position name is required"
+
+msgid "gD.pos_exists"
+msgstr "This position already exists"
+
+msgid "gD.pos_added"
+msgstr "Position added successfully"
+
+msgid "gD.username_taken"
+msgstr "Username is already taken, please choose another"
+
+msgid "gD.acc_saved"
+msgstr "Account and permission settings saved ✅"
+
+msgid "gD.no_linked_acc"
+msgstr "No account is linked to this employee yet"
+
+msgid "gD.acc_enabled"
+msgstr "Employee account enabled ✅"
+
+msgid "gD.acc_disabled"
+msgstr "Employee account disabled ⛔"
+
+msgid "gD.wa_msg"
+msgstr "Hello %(name)s, your employee portal account has been created. Please open the following link to set your password:\n%(url)s\nUsername: %(user)s"
+
+msgid "gD.invalid_value"
+msgstr "Invalid value"
+
+msgid "gD.clock_mode_saved"
+msgstr "Time-sync method saved: %(mode)s — the result shows with the first punch after the device connects to the server."
+
+msgid "gD.clock_manual_saved"
+msgstr "Device time adjustment saved: %(v)s — the device receives the adjusted time on its next connection to the server. Then record a test punch and make sure its clock shows “synced”."
+
+msgid "gD.clock_reset"
+msgstr "Device correction cancelled and a time sync was sent to it"
+
+msgid "gD.tz_saved"
+msgstr "Device time zone saved: %(tz)s"
+
+msgid "gD.upload_failed"
+msgstr "Upload failed: %(e)s"
+
+msgid "gD.upload_target"
+msgstr "Upload destination"
+
+msgid "gD.client_id"
+msgstr "Client ID"
+
+msgid "gD.upload_key"
+msgstr "Upload key"
+
+msgid "gD.missing_upload"
+msgstr "Missing: %(items)s — enter it in the card then click “Upload now”."
+
+msgid "gD.unknown_reason"
+msgstr "unknown reason"
+
+msgid "gD.conn_ok_no_changes"
+msgstr "Connection OK — no changes waiting to upload."
+
+msgid "gD.upload_result"
+msgstr "Uploaded %(sent)s records, deleted %(deleted)s, %(pending)s remaining."
+
+msgid "gD.auto_upload_off"
+msgstr "Note: automatic upload is off — “Upload now” uploads once only. Tick “Enable data upload” and save so the program uploads on its own every two minutes."
+
+msgid "gD.portal_reqs"
+msgstr "Received %(n)s requests from the company portal — running now; results appear in the portal within two minutes."
+
+msgid "gD.send_failed"
+msgstr "Sending failed: %(e)s"
+
+msgid "gD.finish_cloud_first"
+msgstr "Finish the cloud upload setup first — the gateway uses its key."
+
+msgid "gD.conn_ok_no_events"
+msgstr "Connection OK — no events waiting to be sent."
+
+msgid "gD.events_sent"
+msgstr "Sent %(n)s events"
+
+msgid "gD.events_expired"
+msgstr ", %(n)s dropped as expired"
+
+msgid "gD.events_refused"
+msgstr ". Refused: %(r)s"
+
+msgid "gD.wizard_skipped"
+msgstr "Wizard skipped; you can always change settings from the general settings page."
+
+msgid "gD.wizard_done"
+msgstr "Congratulations! Company settings, the penalties regulation and policies are set up. The system is ready to use."
+
+msgid "gD.license_refreshed"
+msgstr "License refreshed from onz.one"
+
+msgid "gD.license_refresh_failed"
+msgstr "Could not refresh the license now"
+
+msgid "gD.invalid_params"
+msgstr "Invalid parameters"
+
+msgid "gD.contract_not_found"
+msgstr "Contract not found"
+
+msgid "gD.company_name_req"
+msgstr "Company name is required"
+
+msgid "gD.no_file_uploaded"
+msgstr "No file was uploaded"
+
+msgid "gD.format_not_allowed"
+msgstr "Format not allowed: "
+
+msgid "gD.no_file_selected"
+msgstr "No file selected"
+
+msgid "gD.data_uploaded"
+msgstr "Data uploaded successfully"
+
+msgid "gD.file_process_error"
+msgstr "An error occurred while processing the file: %(e)s"
+
+msgid "gD.upload_valid_excel"
+msgstr "Please upload a valid Excel file"
+
+msgid "gD.data_saved"
+msgstr "Data saved successfully"
+
+msgid "gD.contract_not_found2"
+msgstr "Contract not found"
+
+msgid "gD.contract_tpl_missing"
+msgstr "Contract template not found. Please make sure the template is uploaded."
+
+msgid "gD.contract_gen_error"
+msgstr "An error occurred while generating the contract: %(e)s"
+
+msgid "gD.pick_cleanup"
+msgstr "Choose something to delete"
+
+msgid "gD.enter_role_name"
+msgstr "Enter the role name"
+
+msgid "gD.role_exists"
+msgstr "A role with the same name exists"
+
+msgid "gD.admin_role_nodel"
+msgstr "The main system administrator role can't be deleted"
+
+msgid "gD.role_not_found"
+msgstr "Role not found"
+
+msgid "gD.admin_role_all"
+msgstr "The main system administrator role always has all permissions"
+
+msgid "gD.roles_lockout"
+msgstr "This would lock you out of the roles page: keep “Manage roles” in this role or in another role you have"
+
+msgid "gD.no_edit_others"
+msgstr "You don't have permission to edit other users' accounts"
+
+msgid "gD.dept_req_mgr"
+msgstr "A department must be selected for a department manager"
+
+msgid "gD.branches_load_err"
+msgstr "An error occurred while loading branches: %(e)s"
+
+msgid "gD.branch_name_req"
+msgstr "Branch name is required and cannot be empty"
+
+msgid "gD.branch_edit_nf"
+msgstr "The branch to edit was not found"
+
+msgid "gD.branch_dup_other"
+msgstr "Another branch is already registered with the same name (%(name)s)"
+
+msgid "gD.branch_updated"
+msgstr "Branch (%(name)s) updated successfully"
+
+msgid "gD.branch_dup"
+msgstr "A branch with this name already exists (%(name)s)"
+
+msgid "gD.branch_added"
+msgstr "New branch (%(name)s) added successfully"
+
+msgid "gD.branch_save_err"
+msgstr "An error occurred while saving the branch: %(e)s"
+
+msgid "gD.branch_nf"
+msgstr "Branch not found"
+
+msgid "gD.branch_enabled"
+msgstr "Branch (%(name)s) enabled successfully"
+
+msgid "gD.branch_disabled"
+msgstr "Branch (%(name)s) disabled successfully"
+
+msgid "gD.branch_in_use"
+msgstr "Cannot delete branch (%(name)s) because %(emps)s employees and %(devs)s fingerprint devices are linked to it. You can disable the branch instead."
+
+msgid "gD.branch_deleted"
+msgstr "Branch (%(name)s) deleted successfully"
+
+msgid "gD.branch_del_err"
+msgstr "An error occurred while deleting the branch: %(e)s"
+
+msgid "gD.link_invalid"
+msgstr "The link is invalid or incomplete."
+
+msgid "gD.link_expired"
+msgstr "The password setup link has expired or was already used. Please ask the administrator for a new link."
+
+msgid "gD.pw_min4"
+msgstr "Password must be at least 4 characters."
+
+msgid "gD.pw_mismatch"
+msgstr "Passwords do not match."
+
+msgid "gD.pw_set_ok"
+msgstr "Password set successfully. Welcome!"
+
+msgid "gD.tt_shift"
+msgstr "Shift:"
+
+msgid "gD.tt_hours"
+msgstr "Hours:"
+
+msgid "gD.tt_raw_late"
+msgstr "Punch lateness:"
+
+msgid "gD.tt_grace"
+msgstr "Grace period:"
+
+msgid "gD.tt_net_late"
+msgstr "Net lateness:"
+
+msgid "gD.tt_status"
+msgstr "Status:"
+
+msgid "gD.flex_shift"
+msgstr "Free/flexible shift"
+
+msgid "gD.within_grace"
+msgstr "within grace"
+
+msgid "gD.holiday_colon"
+msgstr "Public holiday:"
+
+msgid "gD.d_mon"
+msgstr "Mon"
+
+msgid "gD.d_tue"
+msgstr "Tue"
+
+msgid "gD.d_wed"
+msgstr "Wed"
+
+msgid "gD.d_thu"
+msgstr "Thu"
+
+msgid "gD.d_fri"
+msgstr "Fri"
+
+msgid "gD.d_sat"
+msgstr "Sat"
+
+msgid "gD.d_sun"
+msgstr "Sun"
+
+msgid "gD.no_data_day"
+msgstr "No data for this day"
+
+msgid "gD.incomplete_data"
+msgstr "Incomplete data"
+
+msgid "gD.no_view_emp"
+msgstr "You don't have permission to view this employee's data"
+
+msgid "gD.salary_calc_failed"
+msgstr "Failed to calculate the salary"
+
+msgid "gD.fetch_error"
+msgstr "Error fetching data: %(e)s"
+
+msgid "gD.tt_rest_work"
+msgstr "Work on a rest day — overtime"
+
+msgid "gD.tt_hol_work"
+msgstr "Work on a public holiday — overtime"
+
+msgid "gD.leave_colon"
+msgstr "Leave: %(t)s"
+
+msgid "gD.missing_punch_rev"
+msgstr "Missing punch (for review)"
+
+msgid "gD.presence_punch"
+msgstr "Presence punch: %(t)s"
+
+msgid "gD.emp_id_req"
+msgstr "Employee ID is required"
+
+msgid "gD.leave_bal_nf"
+msgstr "Leave balance not found"
+
+msgid "gD.eos_exists"
+msgstr "The employee already has a recorded end of service (dated %(d)s). To correct it, cancel the old record from the end-of-service list and terminate again."
+
+msgid "gD.record_nf"
+msgstr "Record not found."
+
+msgid "gD.eos_cancelled"
+msgstr "End-of-service record cancelled."
+
+msgid "gD.eos_reactivated"
+msgstr "The employee is active again — review their status and re-add them to the fingerprint device if needed."
+
+msgid "gD.eos_loans_note"
+msgstr "Note: loans settled with this termination were not restored automatically; review them."
+
+msgid "gD.file_nf"
+msgstr "File not found"
+
+msgid "gD.tr_compiled"
+msgstr "Translations compiled successfully. Please restart the application to apply the changes."
+
+msgid "gD.meta_punches"
+msgstr "%(c)s punches in %(d)s days · from %(a)s to %(b)s"
+
+msgid "gD.meta_last_day"
+msgstr "Last day of service %(d)s"
+
+msgid "gD.dup_eos"
+msgstr "Has %(n)s end-of-service records — only one is correct, cancel the rest"
+
+msgid "gD.eos_before_hire"
+msgstr "End-of-service date is before the hire date"
+
+msgid "gD.meta_hire_eos"
+msgstr "Hired %(h)s · end of service %(e)s"
+
+msgid "gD.inactive_no_eos"
+msgstr "Inactive without an end of service — if they left, record an end of service; if still working, activate them"
+
+msgid "gD.clock_skew"
+msgstr "Device clock %(s)s — punches are being recorded with the wrong time"
+
+msgid "gD.last_measure"
+msgstr "Last measured %(t)s"
+
+msgid "gD.new_dev_emp_item"
+msgstr "New employee from a fingerprint device — complete their details"
+
+msgid "gD.late_today"
+msgstr "%(m)s minutes late today"
+
+msgid "gD.meta_arrived"
+msgstr "Arrived %(i)s · shift %(s)s"
+
+msgid "gD.new"
+msgstr "new"
+
+msgid "gD.sec_data_issues"
+msgstr "Employee data and end-of-service errors"
+
+msgid "gD.sec_clock"
+msgstr "Fingerprint device clocks"
+
+msgid "gD.sec_docs"
+msgstr "Expired or soon-to-expire documents"
+
+msgid "gD.sec_late"
+msgstr "Today's late arrivals"
+
+msgid "gD.my_notifications"
+msgstr "My notifications"
+
+msgid "gD.doc_expired"
+msgstr "%(t)s document of employee %(e)s has expired"
+
+msgid "gD.doc_expiring"
+msgstr "%(t)s document of employee %(e)s expires in %(n)s days"
+
+msgid "gD.page_nf"
+msgstr "Page not found"
+
+msgid "gD.month_locked"
+msgstr "This month is approved and locked — reopen the month with a reason from the payroll screen first, then edit."
+
+msgid "gD.hire_future"
+msgstr "Hire date is in the future"
+
+msgid "gD.invalid_number"
+msgstr "Invalid number"
+
+msgid "gD.salary_gt0"
+msgstr "Salary must be greater than zero"
+
+msgid "gD.unknown_payment"
+msgstr "Unknown payment method"
+
+msgid "gD.unknown_contract"
+msgstr "Unknown contract type"
+
+msgid "gD.not_gaps_file"
+msgstr "This is not a data-completion file: there is no “رقم الملف” (file number) column."
+
+msgid "gD.emp_nf2"
+msgstr "Employee not found"
+
+msgid "gD.salary_exists"
+msgstr "Salary already recorded — change it from the employee screen with an effective date"
+
+msgid "gD.gi_title"
+msgstr "Employee data completion — onz.one"
+
+msgid "gD.gi_1"
+msgstr "Red: a field not recorded in the system. Yellow: a value needing review (a hire date shared by several employees)."
+
+msgid "gD.gi_2"
+msgstr "Type the value in its cell then upload the file from the “Complete data” screen. An empty cell changes nothing."
+
+msgid "gD.gi_3"
+msgstr "Do not change the “رقم الملف” (file number) column: it identifies the employee."
+
+msgid "gD.gi_4"
+msgstr "Hire date in the format 2024-01-31."
+
+msgid "gD.gi_5"
+msgstr "Payment method: Bank Transfer, Cash or Check. Bank transfer needs the account number or IBAN."
+
+msgid "gD.gi_6"
+msgstr "Basic salary is filled here only for employees whose salary is zero. Changing an existing salary is done from the employee screen with an effective date."
+
+msgid "gD.gi_7"
+msgstr "Every change is recorded in the employee's change log."
+
+msgid "gD.gi_sheet"
+msgstr "How to use"
+
+msgid "gD.contract_type_colon"
+msgstr "Contract type: "
+
+msgid "gD.shared_hire_comment"
+msgstr "Hire date shared by several employees — usually the import date. Correct it if wrong."
+
+msgid "gD.cut_approved_only"
+msgstr "Only approved leaves can be cut short"
+
+msgid "gD.cut_ended"
+msgstr "A finished leave can't be cut short"
+
+msgid "gD.cut_already"
+msgstr "This leave was already cut short"
+
+msgid "gD.leave_nf_unapproved"
+msgstr "Leave not found or not approved"
+
+msgid "gD.cut_before_end"
+msgstr "The cut date must be before the leave end date"
+
+msgid "gD.cut_bad_date"
+msgstr "Can't cut the leave - invalid date"
+
+msgid "gD.verify_error"
+msgstr "Verification error: %(e)s"
+
+msgid "gD.cut_ok"
+msgstr "Leave cut short successfully. %(n)s days were cancelled and returned to the employee balance"
+
+msgid "gD.cut_error"
+msgstr "Error cutting the leave: %(e)s"
+
+msgid "gD.feat_full_edition"
+msgstr "Full edition"
+
+msgid "gD.feat_loans"
+msgstr "Loans & advances"
+
+msgid "gD.feat_excuses"
+msgstr "Excuses & permissions"
+
+msgid "gD.feat_field_app"
+msgstr "Field app"
+
+msgid "gD.feat_portal"
+msgstr "Employee portal"
+
+msgid "gD.feat_whatsapp"
+msgstr "WhatsApp notifications"
+
+msgid "gD.session_expired"
+msgstr "Your session has expired. Please log in again."
+
+msgid "gD.feat_payroll"
+msgstr "Payroll"
+
+msgid "gD.feat_leaves"
+msgstr "Leave"
+
+msgid "gD.feat_eos"
+msgstr "End of service"
+
+msgid "gD.confirm_restore"
+msgstr "Restore their rejected punches to attendance? If they have no end of service, they will become active again."
+
+msgid "gD.reactivated"
+msgstr " and the employee is active again — review the salaries of the approved months."
+
+msgid "menu.contracts"
+msgstr "Contracts"
+
+msgid "menu.punches_log"
+msgstr "Punch log"
+
+msgid "menu.devices"
+msgstr "Fingerprint devices"
+
+msgid "menu.field_monitor"
+msgstr "Field reps tracking"
+
+msgid "menu.field_setup"
+msgstr "Stations & reps plan"
+
+msgid "menu.overtime_approvals"
+msgstr "Overtime approvals"
+
+msgid "menu.comp_rest"
+msgstr "Compensatory rest"
+
+msgid "menu.deduction_balances"
+msgstr "Pending deductions"
+
+msgid "menu.penalty_fund"
+msgstr "Penalty fund"
+
+msgid "menu.policies"
+msgstr "Attendance & payroll policies"
+
+msgid "menu.payroll_reports"
+msgstr "Payroll reports"
+
+msgid "menu.alerts"
+msgstr "Notification center"
+
+msgid "menu.branches"
+msgstr "Branches"
+
+msgid "menu.cleanup"
+msgstr "Log cleanup"
+
+msgid "menu.backup"
+msgstr "Backup"
+
+msgid "menu.sensitive"
+msgstr "Sensitive operations"
+
+msgid "menu.tab_devices"
+msgstr "Devices"
+
+msgid "menu.device_access"
+msgstr "Who punches where"
+
+msgid "menu.fp_settings"
+msgstr "Fingerprint settings"
+
+msgid "menu.device_users"
+msgstr "Device users"
+
+msgid "menu.device_lookup"
+msgstr "Device lookup"
+
+msgid "menu.punch_shift"
+msgstr "Punch time correction"
+
+msgid "menu.adms"
+msgstr "ADMS commands"
+
+msgid "menu.oracle_center"
+msgstr "Oracle center"
+
+msgid "menu.punch_reconcile"
+msgstr "Punch reconciliation"
+
+msgid "menu.oracle_check"
+msgstr "Oracle check"
+
+msgid "menu.sync_log"
+msgstr "Sync log"
+
+msgid "menu.sync_queue"
+msgstr "Sync queue"
+
+msgid "menu.smart_reports"
+msgstr "Fingerprint reports center"
+
+msgid "gD.ledger_emp_count"
+msgstr "{n} employees"
+
+msgid "gD.ps_no_bank"
+msgstr "No bank account on file"

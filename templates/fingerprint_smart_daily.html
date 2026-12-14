@@ -139,7 +139,7 @@
                                 <!-- وقت الشفت -->
                                 <td>
                                     <small class="text-muted">
-                                        <strong>{{ record.shift_type_name or 'عادي' }}</strong><br>
+                                        <strong>{{ record.shift_type_name or _('gB.normal') }}</strong><br>
                                         {{ record.scheduled_start or '09:00' }} - {{ record.scheduled_end or '17:00' }}
                                         {% if record.shift_source == 'employee_data' %}
                                         <i class="fas fa-user text-success" title="{{ _('x.from_employee_data') }}"></i>
@@ -153,13 +153,13 @@
                                 <td>
                                     {% set parts = [] %}
                                     {% if record.early_arrival_minutes and record.early_arrival_minutes > 0 %}
-                                    {% set _ = parts.append('وصول مبكر ' ~ record.early_arrival_minutes ~ 'د') %}
+                                    {% set _x = parts.append(_('gB.early_arrival') ~ ' ' ~ record.early_arrival_minutes ~ _('x.minute_abbr')) %}
                                     {% endif %}
                                     {% if record.late_minutes and record.late_minutes > 0 %}
-                                    {% set _ = parts.append('تأخير ' ~ record.late_minutes ~ 'د') %}
+                                    {% set _x = parts.append(_('attendance.late_after_grace') ~ ' ' ~ record.late_minutes ~ _('x.minute_abbr')) %}
                                     {% endif %}
                                     {% if record.early_leave_minutes and record.early_leave_minutes > 0 %}
-                                    {% set _ = parts.append('انصراف مبكر ' ~ record.early_leave_minutes ~ 'د') %}
+                                    {% set _x = parts.append(_('tooltip.early_leave') ~ ' ' ~ record.early_leave_minutes ~ _('x.minute_abbr')) %}
                                     {% endif %}
                                     {% if parts|length > 0 %}
                                     <span class="badge bg-secondary">{{ parts|join(' - ') }}</span>

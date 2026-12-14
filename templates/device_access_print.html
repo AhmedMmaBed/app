@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>تقرير من يبصم وأين — {{ now[:10] }}</title>
+<title>{{ _('gB.dap_title') }} — {{ now[:10] }}</title>
 <style>
     @page { size: A4 portrait; margin: 10mm; }
     body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 10px; color: #000; margin: 0; }
@@ -37,24 +37,24 @@
 <body>
 
 <div class="noprint" style="margin-bottom:10px">
-    <button class="btn" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
-    <span style="font-size:11px;color:#555;margin-inline-start:8px">لحفظه PDF: اختر «Save as PDF» أو «Microsoft Print to PDF» في نافذة الطباعة.</span>
+    <button class="btn" onclick="window.print()">{{ _('gB.print_save_pdf') }}</button>
+    <span style="font-size:11px;color:#555;margin-inline-start:8px">{{ _('gB.save_pdf_hint') }}</span>
 </div>
 
 {% if header %}<div class="doc-header">{{ header }}</div>{% endif %}
 
-<h1>تقرير من يبصم وأين</h1>
-<div class="sub">بتاريخ {{ now }}{% if filt %} · {{ filt }}{% endif %}</div>
+<h1>{{ _('gB.dap_title') }}</h1>
+<div class="sub">{{ _('msg.on_date') }} {{ now }}{% if filt %} · {{ filt }}{% endif %}</div>
 
 <div class="stats">
-    <div>الموظفون في التقرير<b>{{ count }}</b></div>
-    <div>يبصمون على كل الأجهزة<b>{{ count - limited }}</b></div>
-    <div>محدّد لهم أجهزة<b>{{ limited }}</b></div>
-    <div>لن يتمكنوا من البصم<b>{{ stuck_n }}</b></div>
+    <div>{{ _('gB.dap_in_report') }}<b>{{ count }}</b></div>
+    <div>{{ _('gB.dap_all_dev') }}<b>{{ count - limited }}</b></div>
+    <div>{{ _('gB.dap_limited') }}<b>{{ limited }}</b></div>
+    <div>{{ _('gB.dap_stuck') }}<b>{{ stuck_n }}</b></div>
 </div>
 
 <table>
-    <thead><tr><th>الجهاز</th><th>النوع</th><th>الفرع</th><th>عدد الموظفين المسموح لهم</th></tr></thead>
+    <thead><tr><th>{{ _('attendance.device') }}</th><th>{{ _('label.type') }}</th><th>{{ _('x.branch') }}</th><th>{{ _('gB.dap_allowed_n') }}</th></tr></thead>
     <tbody>
     {% for d in devices %}
     <tr><td>{{ d['device_name'] }}</td><td class="c">{{ 'ADMS' if d['is_adms'] else 'IP' }}</td>
@@ -65,10 +65,10 @@
 
 {% for branch, rows in groups %}
 <div class="branch-block">
-    <div class="branch-head"><span>الفرع: {{ branch or 'بدون فرع' }}</span><span>{{ rows|length }} موظف</span></div>
+    <div class="branch-head"><span>{{ _('x.branch') }}: {{ branch or _('gB.no_branch') }}</span><span>{{ rows|length }} {{ _('x.employee_unit') }}</span></div>
     <table>
-        <thead><tr><th style="width:6%">#</th><th style="width:9%">الرقم</th><th style="width:22%">الاسم</th>
-            <th style="width:15%">القسم</th><th>يبصم على</th><th style="width:20%">متوقف على</th></tr></thead>
+        <thead><tr><th style="width:6%">#</th><th style="width:9%">{{ _('x.the_number') }}</th><th style="width:22%">{{ _('th.name') }}</th>
+            <th style="width:15%">{{ _('label.department') }}</th><th>{{ _('gB.dap_punches_on') }}</th><th style="width:20%">{{ _('gB.dap_blocked_on') }}</th></tr></thead>
         <tbody>
         {% for r in rows %}
         <tr class="{{ 'stuck' if r.stuck else '' }}">
@@ -76,29 +76,26 @@
             <td class="c">{{ r.num }}</td>
             <td>{{ r.name }}</td>
             <td>{{ r.department }}</td>
-            <td>{% if r.all %}<span class="all">كل الأجهزة</span>{% else %}{{ r.allowed|join('، ') }}
-                {% if r.since %}<div class="warn" style="color:#666">من {{ r.since }}</div>{% endif %}{% endif %}
-                {% if r.stuck %}<div class="warn">⚠ ليس له بصمة صالحة على أي من هذه الأجهزة</div>
-                {% elif r.no_bio %}<div class="warn">ليس له بصمة صالحة على: {{ r.no_bio|join('، ') }}</div>{% endif %}</td>
-            <td class="deny">{{ r.denied|join('، ') if r.denied else '—' }}</td>
+            <td>{% if r.all %}<span class="all">{{ _('gB.all_devices') }}</span>{% else %}{{ r.allowed|join(_('x.comma') ~ ' ') }}
+                {% if r.since %}<div class="warn" style="color:#666">{{ _('label.from') }} {{ r.since }}</div>{% endif %}{% endif %}
+                {% if r.stuck %}<div class="warn">{{ _('gB.dap_stuck_row') }}</div>
+                {% elif r.no_bio %}<div class="warn">{{ _('gB.dap_no_bio') }} {{ r.no_bio|join(_('x.comma') ~ ' ') }}</div>{% endif %}</td>
+            <td class="deny">{{ r.denied|join(_('x.comma') ~ ' ') if r.denied else '—' }}</td>
         </tr>
         {% endfor %}
         </tbody>
     </table>
 </div>
 {% else %}
-<p style="text-align:center;color:#777">لا يوجد موظفون بهذا الفلتر.</p>
+<p style="text-align:center;color:#777">{{ _('gB.no_emp_filter') }}</p>
 {% endfor %}
 
-<div class="legend">
-    «متوقف على»: الجهاز يرفض بصمته (أجهزة IP تعطّله، وأجهزة ADMS تحذفه مع حفظ بصماته)، وإذا وصلت منه بصمة فلا تُحتسب في الحضور.
-    الصف الأصفر: موظف حُدّدت له أجهزة لا تصلح بصمته على أيٍّ منها — يجب أن يبصم على أحدها مرة.
-</div>
+<div class="legend">{{ _('gB.dap_legend') }}</div>
 
 <div class="sign">
-    <div><div class="line">أعدّه</div></div>
-    <div><div class="line">مدير الموارد البشرية</div></div>
-    <div><div class="line">اعتماد</div></div>
+    <div><div class="line">{{ _('gB.prepared_by') }}</div></div>
+    <div><div class="line">{{ _('gB.hr_manager') }}</div></div>
+    <div><div class="line">{{ _('btn.approve') }}</div></div>
 </div>
 
 {% if auto %}<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });</script>{% endif %}

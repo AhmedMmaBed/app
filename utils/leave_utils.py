@@ -1,3 +1,4 @@
+from utils.i18n import t as gettext
 from datetime import datetime, date, timedelta
 import calendar
 from utils.db import get_db_connection
@@ -126,17 +127,17 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         ''', (leave_request_id,)).fetchone()
         
         if not leave_request:
-            return {'eligible': False, 'message': 'الإجازة غير موجودة'}
+            return {'eligible': False, 'message': gettext('x.f_leave_not_found')}
         
         if leave_request['status'] != 'approved':
-            return {'eligible': False, 'message': 'يمكن قطع الإجازات المعتمدة فقط'}
+            return {'eligible': False, 'message': gettext('gD.cut_approved_only')}
         
         # التحقق من أن الإجازة لم تنته بعد
         today = datetime.now().date()
         end_date = datetime.strptime(leave_request['end_date'], '%Y-%m-%d').date()
         
         if today >= end_date:
-            return {'eligible': False, 'message': 'لا يمكن قطع إجازة منتهية'}
+            return {'eligible': False, 'message': gettext('gD.cut_ended')}
         
         # التحقق من عدم وجود قطع سابق
         existing_cancellation = conn.execute('''
@@ -144,7 +145,7 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         ''', (leave_request_id,)).fetchone()
         
         if existing_cancellation:
-            return {'eligible': False, 'message': 'تم قطع هذه الإجازة مسبقاً'}
+            return {'eligible': False, 'message': gettext('gD.cut_already')}
         
         return {
             'eligible': True,
@@ -153,7 +154,7 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         }
         
     except Exception as e:
-        return {'eligible': False, 'message': f'خطأ في التحقق: {str(e)}'}
+        return {'eligible': False, 'message': gettext('gD.verify_error', e=str(e))}
 
 def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, cancelled_by):
     """قطع الإجازة (إلغاء مبكر)"""
@@ -167,11 +168,11 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         ''', (leave_request_id,)).fetchone()
         
         if not leave_request:
-            return {'success': False, 'message': 'الإجازة غير موجودة أو غير معتمدة'}
+            return {'success': False, 'message': gettext('gD.leave_nf_unapproved')}
         
         # التحقق من أن تاريخ القطع قبل تاريخ انتهاء الإجازة
         if cancellation_date >= leave_request['end_date']:
-            return {'success': False, 'message': 'تاريخ القطع يجب أن يكون قبل تاريخ انتهاء الإجازة'}
+            return {'success': False, 'message': gettext('gD.cut_before_end')}
         
         # حساب الأيام الملغاة
         end_date = datetime.strptime(leave_request['end_date'], '%Y-%m-%d').date()
@@ -179,7 +180,7 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         cancelled_days = (end_date - cancel_date).days
         
         if cancelled_days <= 0:
-            return {'success': False, 'message': 'لا يمكن قطع الإجازة - التاريخ غير صحيح'}
+            return {'success': False, 'message': gettext('gD.cut_bad_date')}
         
         # تحديث الإجازة
         conn.execute('''
@@ -204,14 +205,14 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         
         return {
             'success': True, 
-            'message': f'تم قطع الإجازة بنجاح. تم إلغاء {cancelled_days} أيام وإرجاعها لرصيد الموظف',
+            'message': gettext('gD.cut_ok', n=cancelled_days),
             'cancelled_days': cancelled_days,
             'employee_name': leave_request['employee_name']
         }
         
     except Exception as e:
         conn.rollback()
-        return {'success': False, 'message': f'خطأ في قطع الإجازة: {str(e)}'}
+        return {'success': False, 'message': gettext('gD.cut_error', e=str(e))}
 
 def get_leave_cancellations(conn, employee_id=None):
     """جلب عمليات قطع الإجازات"""

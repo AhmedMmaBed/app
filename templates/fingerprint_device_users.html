@@ -30,9 +30,8 @@
 
 <div class="alert alert-info py-2 small" dir="rtl">
     <i class="fas fa-exchange-alt me-1"></i>
-    <strong>نقل موظف ببصماته من جهاز لجهاز:</strong>
-    اسحب بصماته من جهازه (تبويب السحب) ثم ارفعه إلى الجهاز الآخر (تبويب الرفع) — يعمل مع أجهزة ADMS وأجهزة الـIP المباشرة (مثل K40).
-    تنتقل البصمة فقط بين أجهزة بنفس إصدار البصمة (مثلًا 10 مع 10)؛ وفي غير ذلك يُرفع الموظف ويبصم على الجهاز من جديد.
+    <strong>{{ _('gB.fdu_move_title') }}</strong>
+    {{ _('gB.fdu_move_text') }}
 </div>
 
 <div class="row">
@@ -79,7 +78,7 @@
                                 <td class="text-center">
                                     {% set fps = bio_rows|selectattr(0, 'equalto', 1)|list %}
                                     {% for t, v, n in fps %}
-                                    <span class="badge bg-success" title="إصدار البصمة {{ v or 'غير معروف' }}">
+                                    <span class="badge bg-success" title="{{ _('gB.fp_version_v', v=v or _('fingerprint.unknown')) }}">
                                         <i class="fas fa-fingerprint me-1"></i>{% if v %}v{{ v }}: {% endif %}{{ n }}
                                     </span>
                                     {% else %}
@@ -89,7 +88,7 @@
                                 <td class="text-center">
                                     {% set faces = bio_rows|rejectattr(0, 'equalto', 1)|list %}
                                     {% for t, v, n in faces %}
-                                    <span class="badge bg-info text-dark" title="إصدار الوجه {{ v or 'غير معروف' }}">
+                                    <span class="badge bg-info text-dark" title="{{ _('gB.face_version_v', v=v or _('fingerprint.unknown')) }}">
                                         <i class="fas fa-user-circle me-1"></i>{% if v %}v{{ v }}: {% endif %}{{ n }}
                                     </span>
                                     {% else %}
@@ -132,7 +131,7 @@
                             <strong>{{ device.device_name }}</strong>
                             {% if device.is_adms %}<span class="badge bg-success ms-1">ADMS</span>{% endif %}
                             {% set dv = (device_versions or {}).get(device.id) %}
-                            {% if dv %}<span class="badge bg-light text-dark border ms-1" title="إصدار البصمة على الجهاز">بصمة v{{ dv }}</span>{% endif %}
+                            {% if dv %}<span class="badge bg-light text-dark border ms-1" title="{{ _('gB.fdu_dev_fpv') }}">{{ _('gB.fdu_fp_v', v=dv) }}</span>{% endif %}
                             <small class="d-block text-muted">
                                 <i class="fas fa-network-wired me-1"></i>{{ device.device_ip }}
                             </small>

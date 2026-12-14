@@ -21,6 +21,23 @@ SETTING_PASSWORD = 'punch_reconcile_password_hash'
 DEFAULT_PASSWORD = '11225588'
 
 
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
+
+
+def _lbl(key):
+    ar = {'in': 'دخول', 'pres': 'تواجد', 'out': 'خروج'}[key]
+    return _tr({'in': 'attendance.check_in', 'pres': 'x.presence', 'out': 'attendance.check_out'}[key], ar)
+
+
 # ------------------------------------------------------------ الباسورد
 
 def _hash(pw):
@@ -45,11 +62,11 @@ def check_password(pw):
 def change_password(old, new):
     from utils.db import set_setting
     if not check_password(old):
-        return False, 'كلمة المرور الحالية غير صحيحة'
+        return False, _tr('gB.pr_cur_pw_wrong', 'كلمة المرور الحالية غير صحيحة')
     if len(str(new or '')) < 6:
-        return False, 'يجب أن تتكون كلمة المرور الجديدة من ٦ حروف أو أرقام على الأقل'
+        return False, _tr('gB.pr_pw_short', 'يجب أن تتكون كلمة المرور الجديدة من ٦ حروف أو أرقام على الأقل')
     set_setting(SETTING_PASSWORD, _hash(new))
-    return True, 'تم تغيير كلمة المرور'
+    return True, _tr('gB.pr_pw_changed', 'تم تغيير كلمة المرور')
 
 
 # ------------------------------------------------------------ الإعدادات
@@ -62,12 +79,12 @@ def parse_windows(args):
             f = int(args.get(f'{key}_from', DEFAULT_WINDOWS[key][0]))
             t = int(args.get(f'{key}_to', DEFAULT_WINDOWS[key][1]))
             if not (0 <= f < t <= 24):
-                return DEFAULT_WINDOWS, f'نافذة {key}: يجب أن تكون البداية قبل النهاية وبين 0 و24'
+                return DEFAULT_WINDOWS, _tr('gB.pr_win_bad', 'نافذة %(k)s: يجب أن تكون البداية قبل النهاية وبين 0 و24', k=_lbl(key))
             w[key] = (f, t)
     except (TypeError, ValueError):
-        return DEFAULT_WINDOWS, 'يجب أن تكون النوافذ أرقام ساعات'
+        return DEFAULT_WINDOWS, _tr('gB.pr_win_num', 'يجب أن تكون النوافذ أرقام ساعات')
     if not (w['in'][1] <= w['pres'][0] and w['pres'][1] <= w['out'][0]):
-        return w, 'يجب أن تكون النوافذ مرتّبة وغير متداخلة: ينتهي الدخول قبل التواجد، والتواجد قبل الخروج'
+        return w, _tr('gB.pr_win_order', 'يجب أن تكون النوافذ مرتّبة وغير متداخلة: ينتهي الدخول قبل التواجد، والتواجد قبل الخروج')
     return w, None
 
 
@@ -104,7 +121,7 @@ def build(conn, user_id, month, year, windows, codes=None, suggest=None):
     """{'employee', 'calendar', 'code_dist', 'codes', 'orphans', 'holes'} — أو {'error'}."""
     emp = _employee(conn, user_id)
     if not emp:
-        return {'error': f'لا يوجد موظف برقم {user_id}'}
+        return {'error': _tr('gB.pr_no_emp', 'لا يوجد موظف برقم %(n)s', n=user_id)}
     from utils.payroll_engine import _weekly_off_set
     off = _weekly_off_set(emp)
     days_in = _cal.monthrange(year, month)[1]
@@ -175,10 +192,10 @@ def save(conn, user_id, days, values, windows, codes, book_no, by_user=None, cle
     ensure_schema(conn)
     book_no = str(book_no or '').strip()
     if not book_no:
-        return {'errors': ['رقم الكتاب المعتمد مطلوب']}
+        return {'errors': [_tr('gB.pr_book_req', 'رقم الكتاب المعتمد مطلوب')]}
     emp = _employee(conn, user_id)
     if not emp:
-        return {'errors': [f'لا يوجد موظف برقم {user_id}']}
+        return {'errors': [_tr('gB.pr_no_emp', 'لا يوجد موظف برقم %(n)s', n=user_id)]}
     try:
         from utils.payroll_engine import date_period_locked
     except Exception:
@@ -206,7 +223,7 @@ def save(conn, user_id, days, values, windows, codes, book_no, by_user=None, cle
             if t is None:
                 continue                    # فاضية: مابتتحفظش ومابتلغيش اللي موجود
             if t is False or window_of(t, windows) != key:
-                out['errors'].append(f'{d} {label}: الوقت «{raw}» ليس داخل نافذة {label}')
+                out['errors'].append(f'{d} {_lbl(key)}: ' + _tr('gB.pr_not_in_win', 'الوقت «%(t)s» ليس داخل نافذة %(w)s', t=raw, w=_lbl(key)))
                 continue
             existing = conn.execute('''SELECT id, check_time FROM attendance_records
                                        WHERE employee_id = ? AND check_time >= ? AND check_time <= ?''',
@@ -258,10 +275,10 @@ def _clear_slot(conn, emp, d, key, label, windows, book_no, by_user, batch, out,
         from datetime import timedelta as _T
         got = oracle_db.oracle_punches(emp['employee_number'], d0, d0 + _T(days=1), oracle_conn=oracle_conn)
     except Exception as e:
-        out['errors'].append(f'{d} {label}: تعذّرت قراءة أوراكل — {e}')
+        out['errors'].append(f'{d} {_lbl(key)}: ' + _tr('gB.pr_oracle_read_err', 'تعذّرت قراءة أوراكل — %(e)s', e=e))
         return
     if not got.get('ok'):
-        out['errors'].append(f"{d} {label}: حُذفت من النظام، لكن أوراكل: {got.get('error')}")
+        out['errors'].append(f"{d} {_lbl(key)}: " + _tr('gB.pr_deleted_but', 'حُذفت من النظام، لكن أوراكل: %(e)s', e=got.get('error')))
         return
     for row in got['rows']:
         if window_of(row['time'][11:19], windows) != key:
@@ -270,7 +287,7 @@ def _clear_slot(conn, emp, d, key, label, windows, book_no, by_user, batch, out,
         if r.get('ok'):
             out['oracle_deleted'] += 1
         else:
-            out['errors'].append(f"{d} {label}: أوراكل — {r.get('error')}")
+            out['errors'].append(f"{d} {_lbl(key)}: " + _tr('nav.oracle', 'أوراكل') + f" — {r.get('error')}")
 
 
 def delete_from_oracle(conn, user_id, check_time, book_no, by_user=None, oracle_conn=None):
@@ -279,16 +296,16 @@ def delete_from_oracle(conn, user_id, check_time, book_no, by_user=None, oracle_
     ensure_schema(conn)
     book_no = str(book_no or '').strip()
     if not book_no:
-        return {'ok': False, 'error': 'رقم الكتاب المعتمد مطلوب'}
+        return {'ok': False, 'error': _tr('gB.pr_book_req', 'رقم الكتاب المعتمد مطلوب')}
     emp = _employee(conn, user_id)
     if not emp:
-        return {'ok': False, 'error': f'لا يوجد موظف برقم {user_id}'}
+        return {'ok': False, 'error': _tr('gB.pr_no_emp', 'لا يوجد موظف برقم %(n)s', n=user_id)}
     from utils import oracle_db
     r = oracle_db.delete_from_oracle(emp['employee_number'], check_time, oracle_conn=oracle_conn, conn=conn)
     if not r.get('ok'):
         return r
     if not r.get('deleted'):
-        return {'ok': False, 'error': 'هذه البصمة غير موجودة في أوراكل (ربما حُذفت سابقًا)'}
+        return {'ok': False, 'error': _tr('gB.pr_not_in_oracle', 'هذه البصمة غير موجودة في أوراكل (ربما حُذفت سابقًا)')}
     ts = str(check_time).replace('T', ' ')[:19]
     conn.execute('''INSERT INTO punch_adjustments (batch, employee_id, day, field, old_times, new_time, check_type,
                                                   book_no, user_id) VALUES (?, ?, ?, 'oracle_del', ?, ?, '', ?, ?)''',
@@ -304,20 +321,20 @@ def delete_day_from_oracle(conn, user_id, day, book_no, by_user=None, oracle_con
     from datetime import datetime as _D, timedelta as _T
     book_no = str(book_no or '').strip()
     if not book_no:
-        return {'ok': False, 'error': 'رقم الكتاب المعتمد مطلوب'}
+        return {'ok': False, 'error': _tr('gB.pr_book_req', 'رقم الكتاب المعتمد مطلوب')}
     emp = _employee(conn, user_id)
     if not emp:
-        return {'ok': False, 'error': f'لا يوجد موظف برقم {user_id}'}
+        return {'ok': False, 'error': _tr('gB.pr_no_emp', 'لا يوجد موظف برقم %(n)s', n=user_id)}
     try:
         d0 = _D.strptime(str(day)[:10], '%Y-%m-%d')
     except ValueError:
-        return {'ok': False, 'error': 'التاريخ غير صحيح'}
+        return {'ok': False, 'error': _tr('gB.invalid_date', 'التاريخ غير صحيح')}
     from utils import oracle_db
     got = oracle_db.oracle_punches(emp['employee_number'], d0, d0 + _T(days=1), oracle_conn=oracle_conn)
     if not got.get('ok'):
         return got
     if not got['rows']:
-        return {'ok': False, 'error': f'لا توجد بصمات لهذا الموظف في أوراكل يوم {d0:%Y-%m-%d}'}
+        return {'ok': False, 'error': _tr('gB.pr_no_oracle_day', 'لا توجد بصمات لهذا الموظف في أوراكل يوم %(d)s', d=f'{d0:%Y-%m-%d}')}
     done = []
     for row in got['rows']:
         r = delete_from_oracle(conn, user_id, row['time'], book_no, by_user, oracle_conn=oracle_conn)

@@ -60,4 +60,5 @@ def test_list_shows_cancel_and_edit_form_warns(web):
     assert '/eos/cancel/' in c.get('/eos/list').get_data(as_text=True)
     html = c.get('/employees/edit/2').get_data(as_text=True)
     assert 'name="is_active"' in html
-    assert 'لا يسجّل إنهاء خدمة' in html
+    import json as _j
+    assert _j.dumps('لا يسجّل إنهاء خدمة')[1:-1] in html

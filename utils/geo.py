@@ -19,6 +19,20 @@
 import json
 import math
 
+from flask import has_request_context
+from flask_babel import LazyString, gettext
+
+
+def _t(key, ar, **kw):
+    """ترجمة داخل الطلب؛ وخارجه (خيوط، اختبارات، سطر أوامر) النصّ العربي كما كان."""
+    if has_request_context():
+        return gettext(key, **kw)
+    return ar % kw if kw else ar
+
+
+def _lazy(key, ar):
+    return LazyString(_t, key, ar)
+
 # أقلّ ما يصنع مساحة. نقطتان خطٌّ لا منطقة له داخل.
 MIN_VERTICES = 3
 
@@ -38,10 +52,10 @@ def parse_polygon(raw):
         try:
             raw = json.loads(raw)
         except (ValueError, TypeError):
-            return None, 'صيغة المضلَّع غير صالحة'
+            return None, _t('gA.poly_bad_format', 'صيغة المضلَّع غير صالحة')
 
     if not isinstance(raw, (list, tuple)):
-        return None, 'المضلَّع يجب أن يكون قائمة نقاط'
+        return None, _t('gA.poly_not_list', 'المضلَّع يجب أن يكون قائمة نقاط')
 
     pts = []
     for item in raw:
@@ -50,14 +64,14 @@ def parse_polygon(raw):
         elif isinstance(item, (list, tuple)) and len(item) >= 2:
             lat, lon = item[0], item[1]
         else:
-            return None, 'نقطة غير مفهومة في المضلَّع'
+            return None, _t('gA.poly_bad_point', 'نقطة غير مفهومة في المضلَّع')
 
         try:
             lat, lon = float(lat), float(lon)
         except (TypeError, ValueError):
-            return None, 'إحداثيات ليست أرقامًا'
+            return None, _t('gA.coords_not_numbers', 'إحداثيات ليست أرقامًا')
         if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
-            return None, 'إحداثيات خارج المدى'
+            return None, _t('gA.coords_out_of_range', 'إحداثيات خارج المدى')
         pts.append((lat, lon))
 
     # النقطة الأخيرة المكرّرة للإغلاق تُحذف: الحساب يغلق المضلَّع ضمنًا،
@@ -66,9 +80,9 @@ def parse_polygon(raw):
         pts.pop()
 
     if len(pts) < MIN_VERTICES:
-        return None, f'المنطقة تحتاج {MIN_VERTICES} نقاط على الأقل'
+        return None, _t('gA.poly_min_vertices', 'المنطقة تحتاج %(n)s نقاط على الأقل', n=MIN_VERTICES)
     if len(pts) > MAX_VERTICES:
-        return None, f'المضلَّع أكثر من {MAX_VERTICES} نقطة'
+        return None, _t('gA.poly_max_vertices', 'المضلَّع أكثر من %(n)s نقطة', n=MAX_VERTICES)
 
     return pts, 'صالح'
 

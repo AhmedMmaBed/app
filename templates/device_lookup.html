@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}استعلام عن موظف من الجهاز{% endblock %}
+{% block title %}{{ _('gB.dl_title') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div>
-        <h1 class="h2"><i class="fas fa-search me-2"></i>استعلام عن موظف من الجهاز</h1>
-        <div class="report-desc">اكتب رقم الموظف واختر الجهاز: يظهر لك ما <b>داخل الجهاز نفسه</b>، بيانات الموظف وحدها وبصماته وحدها،
-            ومقابلها ما هو محفوظ في البرنامج.</div>
+        <h1 class="h2"><i class="fas fa-search me-2"></i>{{ _('gB.dl_title') }}</h1>
+        <div class="report-desc">{{ _('gB.dl_desc') }}</div>
     </div>
 </div>
 
@@ -15,7 +14,7 @@
     <div class="card-body">
         <div class="row g-2 align-items-end">
             <div class="col-md-5">
-                <label class="form-label small">الجهاز</label>
+                <label class="form-label small">{{ _('attendance.device') }}</label>
                 <select id="lk-dev" class="form-select">
                     {% for d in devices %}
                     <option value="{{ d['id'] }}">{{ d['device_name'] }} — {{ 'ADMS' if d['is_adms'] else 'IP ' ~ (d['device_ip'] or '') }}{% if d['branch_name'] %} ({{ d['branch_name'] }}){% endif %}</option>
@@ -23,13 +22,13 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small">رقم الموظف</label>
-                <input id="lk-pin" class="form-control" dir="ltr" placeholder="مثلًا 365">
+                <label class="form-label small">{{ _('x.employee_number') }}</label>
+                <input id="lk-pin" class="form-control" dir="ltr" placeholder="{{ _('gB.dl_eg') }}">
             </div>
             <div class="col-md-4 d-flex gap-2">
-                <button class="btn btn-primary" onclick="lookup(false)"><i class="fas fa-search me-1"></i>استعلم</button>
+                <button class="btn btn-primary" onclick="lookup(false)"><i class="fas fa-search me-1"></i>{{ _('gB.dl_query') }}</button>
                 <button class="btn btn-outline-secondary" id="lk-refresh" onclick="lookup(true)" style="display:none"
-                        title="أجهزة ADMS: يُطلب من الجهاز إرسال بياناته من جديد">اطلب من الجهاز مجددًا</button>
+                        title="{{ _('gB.dl_refresh_t') }}">{{ _('gB.dl_refresh') }}</button>
             </div>
         </div>
         <div class="small text-muted mt-2" id="lk-hint"></div>
@@ -47,19 +46,19 @@ function hint() {
     const a = ADMS[sel.value];
     document.getElementById('lk-refresh').style.display = a ? '' : 'none';
     document.getElementById('lk-hint').textContent = a
-        ? 'جهاز ADMS: لا يستطيع الخادم الاتصال به مباشرة. يظهر لك آخر ما أرسله الجهاز، وزر «اطلب من الجهاز مجددًا» يجعله يرسلها من جديد عند أول اتصال بالخادم (ثوانٍ).'
-        : 'جهاز IP: يتصل البرنامج بالجهاز الآن ويقرأ منه مباشرة (يتوقف الجهاز ثوانيَ).';
+        ? {{ _('gB.dl_hint_adms')|tojson }}
+        : {{ _('gB.dl_hint_ip')|tojson }};
 }
 sel.addEventListener('change', hint); hint();
 document.getElementById('lk-pin').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(false); });
 function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
-function yes(v) { return v ? '<span class="text-success">نعم</span>' : '<span class="text-muted">لا</span>'; }
+function yes(v) { return v ? '<span class="text-success">' + {{ _('x.yes')|tojson }} + '</span>' : '<span class="text-muted">' + {{ _('x.no')|tojson }} + '</span>'; }
 
 async function lookup(refresh) {
     const pin = document.getElementById('lk-pin').value.trim();
-    if (!pin) return alert('اكتب رقم الموظف');
+    if (!pin) return alert({{ _('gB.dl_enter_pin')|tojson }});
     const out = document.getElementById('lk-out');
-    out.innerHTML = '<div class="text-muted"><i class="fas fa-spinner fa-spin me-1"></i>جارٍ الاستعلام…</div>';
+    out.innerHTML = '<div class="text-muted"><i class="fas fa-spinner fa-spin me-1"></i>' + {{ _('gB.dl_querying')|tojson }} + '</div>';
     const r = await fetch("{{ url_for('attendance.device_lookup_page') }}", {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({device_id: sel.value, pin: pin, refresh: refresh})
@@ -69,53 +68,53 @@ async function lookup(refresh) {
     const d = j.device_data || {}, o = j.ours || {}, e = o.employee;
     let h = '<div class="row g-3">';
     // ---- جوه الجهاز: بيانات الموظف
-    h += '<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="fas fa-microchip me-1"></i>داخل الجهاز: بيانات الموظف</div><div class="card-body">';
+    h += '<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="fas fa-microchip me-1"></i>' + {{ _('gB.dl_in_dev_data')|tojson }} + '</div><div class="card-body">';
     if (j.adms) {
-        if (j.queued) h += '<div class="alert alert-info py-1 small">طُلب من الجهاز إرسال بياناته — اضغط «استعلم» مرة أخرى بعد قليل.</div>';
+        if (j.queued) h += '<div class="alert alert-info py-1 small">' + {{ _('gB.dl_queued')|tojson }} + '</div>';
         const u = d.user;
-        if (!u) h += '<div class="text-muted">لم يُبلغ الجهاز عن هذا الموظف بعد.</div>';
-        else h += `<table class="table table-sm mb-0"><tr><th>الاسم</th><td>${esc(u.name)}</td></tr>
-            <tr><th>الصلاحية</th><td>${esc(u.privilege)}</td></tr><tr><th>البطاقة</th><td>${esc(u.card) || '—'}</td></tr>
-            <tr><th>كلمة المرور</th><td>${yes(u.has_password)}</td></tr><tr><th>آخر بلاغ من الجهاز</th><td dir="ltr">${esc(u.reported_at)}</td></tr></table>`;
+        if (!u) h += '<div class="text-muted">' + {{ _('gB.dl_not_reported')|tojson }} + '</div>';
+        else h += `<table class="table table-sm mb-0"><tr><th>${ {{ _('th.name')|tojson }} }</th><td>${esc(u.name)}</td></tr>
+            <tr><th>${ {{ _('label.privilege')|tojson }} }</th><td>${esc(u.privilege)}</td></tr><tr><th>${ {{ _('gB.card')|tojson }} }</th><td>${esc(u.card) || '—'}</td></tr>
+            <tr><th>${ {{ _('label.password')|tojson }} }</th><td>${yes(u.has_password)}</td></tr><tr><th>${ {{ _('gB.dl_last_report')|tojson }} }</th><td dir="ltr">${esc(u.reported_at)}</td></tr></table>`;
     } else if (!d.found) {
-        h += `<div class="alert alert-warning mb-0">الموظف <b>${esc(pin)}</b> غير موجود على الجهاز (عليه ${esc(d.device_users)} موظف).</div>`;
+        h += '<div class="alert alert-warning mb-0">' + {{ _('gB.dl_not_on_dev')|tojson }}.replace('{pin}', '<b>' + esc(pin) + '</b>').replace('{n}', esc(d.device_users)) + '</div>';
     } else {
         const u = d.user;
-        h += `<table class="table table-sm mb-0"><tr><th>الاسم</th><td>${esc(u.name)}</td></tr>
-            <tr><th>موضعه داخل الجهاز (uid)</th><td>${esc(u.uid)}</td></tr>
-            <tr><th>الصلاحية</th><td>${u.admin ? 'مسؤول' : 'مستخدم عادي'} <span class="text-muted small">(${esc(u.privilege)})</span></td></tr>
-            <tr><th>متوقف على الجهاز؟</th><td>${u.disabled ? '<span class="badge bg-danger">متوقف — الجهاز يرفض بصمته</span>' : '<span class="badge bg-success">يعمل</span>'}</td></tr>
-            <tr><th>البطاقة</th><td>${esc(u.card) || '—'}</td></tr><tr><th>كلمة المرور</th><td>${yes(u.has_password)}</td></tr>
-            <tr><th>المجموعة</th><td>${esc(u.group) || '—'}</td></tr></table>
-            <div class="small text-muted mt-1">الجهاز: ${esc(d.serial || '')} · إصدار البصمة ${esc(d.fp_version || '؟')}</div>`;
+        h += `<table class="table table-sm mb-0"><tr><th>${ {{ _('th.name')|tojson }} }</th><td>${esc(u.name)}</td></tr>
+            <tr><th>${ {{ _('gB.dl_uid')|tojson }} }</th><td>${esc(u.uid)}</td></tr>
+            <tr><th>${ {{ _('label.privilege')|tojson }} }</th><td>${u.admin ? {{ _('option.user_admin')|tojson }} : {{ _('option.user_normal')|tojson }}} <span class="text-muted small">(${esc(u.privilege)})</span></td></tr>
+            <tr><th>${ {{ _('gB.dl_disabled_q')|tojson }} }</th><td>${u.disabled ? '<span class="badge bg-danger">' + {{ _('gB.dl_disabled')|tojson }} + '</span>' : '<span class="badge bg-success">' + {{ _('gB.works')|tojson }} + '</span>'}</td></tr>
+            <tr><th>${ {{ _('gB.card')|tojson }} }</th><td>${esc(u.card) || '—'}</td></tr><tr><th>${ {{ _('label.password')|tojson }} }</th><td>${yes(u.has_password)}</td></tr>
+            <tr><th>${ {{ _('gB.dl_group')|tojson }} }</th><td>${esc(u.group) || '—'}</td></tr></table>
+            <div class="small text-muted mt-1">${ {{ _('gB.device_colon')|tojson }} } ${esc(d.serial || '')} · ${ {{ _('gB.dl_fp_version')|tojson }} } ${esc(d.fp_version || {{ _('x.question_mark')|tojson }})}</div>`;
     }
     h += '</div></div></div>';
     // ---- جوه الجهاز: البصمات
-    h += '<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="fas fa-fingerprint me-1"></i>داخل الجهاز: البصمات نفسها</div><div class="card-body">';
+    h += '<div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="fas fa-fingerprint me-1"></i>' + {{ _('gB.dl_in_dev_fp')|tojson }} + '</div><div class="card-body">';
     const fingers = j.adms ? (d.templates || []) : (d.fingers || []);
-    if (!fingers.length) h += '<div class="text-muted">لا توجد بصمات' + (j.adms ? ' وصلت من هذا الجهاز لهذا الموظف.' : ' على الجهاز لهذا الموظف.') + '</div>';
+    if (!fingers.length) h += '<div class="text-muted">' + (j.adms ? {{ _('gB.dl_no_fp_adms')|tojson }} : {{ _('gB.dl_no_fp_ip')|tojson }}) + '</div>';
     else {
-        h += '<table class="table table-sm mb-0"><thead><tr>' + (j.adms ? '<th>النوع</th><th>رقم</th><th>الإصدار</th><th>الحجم</th><th>وصلت</th>' : '<th>الإصبع</th><th>الحجم</th><th>صالحة</th>') + '</tr></thead><tbody>';
+        h += '<table class="table table-sm mb-0"><thead><tr>' + (j.adms ? '<th>' + {{ _('label.type')|tojson }} + '</th><th>' + {{ _('x.number')|tojson }} + '</th><th>' + {{ _('gB.version')|tojson }} + '</th><th>' + {{ _('gB.size')|tojson }} + '</th><th>' + {{ _('gB.received')|tojson }} + '</th>' : '<th>' + {{ _('gB.finger')|tojson }} + '</th><th>' + {{ _('gB.size')|tojson }} + '</th><th>' + {{ _('gB.valid')|tojson }} + '</th>') + '</tr></thead><tbody>';
         fingers.forEach(f => {
             h += j.adms ? `<tr><td>${esc(f.type)}</td><td>${esc(f.no)}</td><td>${esc(f.version)}</td><td>${esc(f.size)}</td><td dir="ltr" class="small">${esc(f.at)}</td></tr>`
-                        : `<tr><td>${esc(f.fid)}</td><td>${esc(f.size)} بايت</td><td>${yes(f.valid)}</td></tr>`;
+                        : `<tr><td>${esc(f.fid)}</td><td>${esc(f.size)} ${ {{ _('gB.bytes')|tojson }} }</td><td>${yes(f.valid)}</td></tr>`;
         });
         h += '</tbody></table>';
     }
     h += '</div></div></div>';
     // ---- عندنا في البرنامج
     const st = o.stored || {};
-    h += '<div class="col-12"><div class="card"><div class="card-header bg-white fw-bold"><i class="fas fa-database me-1"></i>المحفوظ في البرنامج</div><div class="card-body small">';
-    if (!e) h += `<div class="alert alert-warning mb-2">الرقم ${esc(pin)} ليس موظفًا في البرنامج.</div>`;
+    h += '<div class="col-12"><div class="card"><div class="card-header bg-white fw-bold"><i class="fas fa-database me-1"></i>' + {{ _('gB.dl_saved_sys')|tojson }} + '</div><div class="card-body small">';
+    if (!e) h += '<div class="alert alert-warning mb-2">' + {{ _('gB.dl_not_emp')|tojson }}.replace('{pin}', esc(pin)) + '</div>';
     else {
-        h += `<div class="mb-1"><b>${esc(e.name)}</b> — ${e.is_active ? 'نشط' : '<span class="text-danger">غير نشط</span>'} · الفرع: ${esc(e.branch_location) || '—'} · البطاقة: ${esc(e.card_number) || '—'}
-              · <a href="/employees/edit/${e.id}">فتح الموظف</a></div>`;
-        if (!j.adms && d.found && d.user.name !== e.name) h += '<div class="text-warning">الاسم على الجهاز مختلف عن البرنامج.</div>';
+        h += `<div class="mb-1"><b>${esc(e.name)}</b> — ${e.is_active ? {{ _('status.active')|tojson }} : '<span class="text-danger">' + {{ _('status.inactive')|tojson }} + '</span>'} · ${ {{ _('x.branch')|tojson }} }: ${esc(e.branch_location) || '—'} · ${ {{ _('gB.card')|tojson }} }: ${esc(e.card_number) || '—'}
+              · <a href="/employees/edit/${e.id}">${ {{ _('gB.dl_open_emp')|tojson }} }</a></div>`;
+        if (!j.adms && d.found && d.user.name !== e.name) h += '<div class="text-warning">' + {{ _('gB.dl_name_diff')|tojson }} + '</div>';
     }
-    h += `<div>البصمات المحفوظة في البرنامج: أصابع ${esc(st.fingers || 0)}${st.finger_versions && st.finger_versions.length ? ' (إصدار ' + esc(st.finger_versions.join('، ')) + ')' : ''}
-          · وجه ${yes(st.face)} · كف ${yes(st.palm)}</div>`;
-    h += `<div>على هذا الجهاز: ${o.denied_here ? '<span class="badge bg-warning text-dark">ممنوع («من يبصم وأين»)</span>' : (o.blocked ? '<span class="badge bg-danger">موقوف</span>' : '<span class="badge bg-success">مسموح</span>')}
-          ${o.off_marker ? ' · <span class="text-muted">قفله البرنامج على هذا الجهاز</span>' : ''}</div>`;
+    h += `<div>${ {{ _('gB.dl_stored_fingers')|tojson }} } ${esc(st.fingers || 0)}${st.finger_versions && st.finger_versions.length ? ' (' + {{ _('gB.version')|tojson }} + ' ' + esc(st.finger_versions.join({{ _('x.comma')|tojson }} + ' ')) + ')' : ''}
+          · ${ {{ _('gB.face')|tojson }} } ${yes(st.face)} · ${ {{ _('gB.palm')|tojson }} } ${yes(st.palm)}</div>`;
+    h += `<div>${ {{ _('gB.dl_on_this_dev')|tojson }} } ${o.denied_here ? '<span class="badge bg-warning text-dark">' + {{ _('gB.dl_denied')|tojson }} + '</span>' : (o.blocked ? '<span class="badge bg-danger">' + {{ _('x.suspended')|tojson }} + '</span>' : '<span class="badge bg-success">' + {{ _('gB.dl_allowed')|tojson }} + '</span>')}
+          ${o.off_marker ? ' · <span class="text-muted">' + {{ _('gB.dl_off_marker')|tojson }} + '</span>' : ''}</div>`;
     h += '</div></div></div></div>';
     out.innerHTML = h;
 }

@@ -1,3 +1,4 @@
+from utils.i18n import t as gettext
 import sqlite3
 from datetime import date, timedelta
 from utils.db import get_db_connection
@@ -64,14 +65,14 @@ def get_document_expiry_alerts():
         if doc['status'] == 'منتهية':
             alerts.append({
                 'type': 'expired',
-                'message': f"وثيقة {doc['document_type']} للموظف {doc['employee_name']} منتهية الصلاحية",
+                'message': gettext('gD.doc_expired', t=doc['document_type'], e=doc['employee_name']),
                 'document': doc,
                 'severity': 'danger'
             })
         elif doc['status'] == 'تنتهي قريباً':
             alerts.append({
                 'type': 'expiring_soon',
-                'message': f"وثيقة {doc['document_type']} للموظف {doc['employee_name']} تنتهي خلال {doc['days_remaining']} أيام",
+                'message': gettext('gD.doc_expiring', t=doc['document_type'], e=doc['employee_name'], n=doc['days_remaining']),
                 'document': doc,
                 'severity': 'warning'
             })

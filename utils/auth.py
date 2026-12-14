@@ -1,3 +1,4 @@
+from utils.i18n import t as gettext
 from functools import wraps
 from flask import session, flash, redirect, url_for
 from utils.license import get_current_license_info
@@ -6,7 +7,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash('يجب تسجيل الدخول أولاً', 'error')
+            flash(gettext('x.f_login_first'), 'error')
             return redirect(url_for('auth.login'))
 
         # الحساب ما زال قائمًا ونشطًا؟
@@ -19,7 +20,7 @@ def login_required(f):
         # من يُوقَف حسابه وآخر من يُنتبه إليه.
         if not _session_user_is_active():
             session.clear()
-            flash('انتهت صلاحية الجلسة. يرجى تسجيل الدخول من جديد.', 'error')
+            flash(gettext('gD.session_expired'), 'error')
             return redirect(url_for('auth.login'))
 
         # Optional: Check license here too as fallback

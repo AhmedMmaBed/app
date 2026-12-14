@@ -29,6 +29,18 @@ from datetime import datetime, timedelta
 
 SETTING = 'device_tz_offset_minutes'
 SKEW_MIN_SECONDS = 120          # أقل من دقيقتين = تأخير شبكة/تقريب، مش ساعة غلط
+
+
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
 _DT = re.compile(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})')
 
 
@@ -129,10 +141,10 @@ def manual_label(minutes):
     """«بدون» أو «−5 ساعات» أو «+1:30»."""
     m = int(minutes or 0)
     if m == 0:
-        return 'بدون تعديل'
+        return _tr('gB.dc_no_adj', 'بدون تعديل')
     sign = '+' if m > 0 else '−'
     h, mm = divmod(abs(m), 60)
-    return f'{sign}{h}:{mm:02d} ساعة' if mm else f'{sign}{h} ساعة'
+    return (f'{sign}{h}:{mm:02d} ' if mm else f'{sign}{h} ') + _tr('unit.hour', 'ساعة')
 
 
 def label(minutes):
@@ -230,12 +242,20 @@ def reset_correction(conn, device_id=None):
     conn.commit()
 
 
+def _span(h, mm, m):
+    if h and mm:
+        return _tr('gB.dc_span_hm', '%(h)s ساعة و%(m)s دقيقة', h=h, m=mm)
+    if h:
+        return _tr('gB.dc_span_h', '%(h)s ساعة', h=h)
+    return _tr('gB.dc_span_m', '%(m)s دقيقة', m=m)
+
+
 def correction_label(seconds):
     if not seconds:
         return '—'
     m = round(abs(seconds) / 60)
     h, mm = divmod(m, 60)
-    span = (f'{h} ساعة' + (f' و{mm} دقيقة' if mm else '')) if h else f'{m} دقيقة'
+    span = _span(h, mm, m)
     return ('−' if seconds > 0 else '+') + span
 
 
@@ -243,11 +263,11 @@ def skew_label(seconds):
     if seconds is None:
         return '—'
     if abs(seconds) <= SKEW_MIN_SECONDS:
-        return 'مضبوط'
+        return _tr('gB.dc_ok', 'مضبوط')
     m = round(abs(seconds) / 60)
     h, mm = divmod(m, 60)
-    span = (f'{h} ساعة' + (f' و{mm} دقيقة' if mm else '')) if h else f'{m} دقيقة'
-    return ('متقدّم ' if seconds > 0 else 'متأخر ') + span
+    span = _span(h, mm, m)
+    return (_tr('gB.dc_ahead', 'متقدّم %(s)s', s=span) if seconds > 0 else _tr('gB.dc_behind', 'متأخر %(s)s', s=span))
 
 
 # ------------------------------------------------------------ الجهاز بيسأل عن الوقت (Push 3.x)
@@ -422,11 +442,11 @@ def queue_time_sync(conn, device_ids):
         plans[p].append(did)
     parts = []
     if plans['send']:
-        parts.append(f"اتبعت أمر ضبط الوقت لـ {len(plans['send'])} جهاز (يوصل عند اتصاله القادم)")
+        parts.append(_tr('gB.dc_sent', 'اتبعت أمر ضبط الوقت لـ %(n)s جهاز (يوصل عند اتصاله القادم)', n=len(plans['send'])))
     if plans['self']:
-        parts.append(f"{len(plans['self'])} جهاز بياخد الوقت من الخادم بنفسه")
+        parts.append(_tr('gB.dc_self', '%(n)s جهاز بياخد الوقت من الخادم بنفسه', n=len(plans['self'])))
     if plans['header']:
-        parts.append(f"{len(plans['header'])} جهاز قديم بيزوّد 8 ساعات: بياخد الوقت مع كل اتصال من غير أمر")
+        parts.append(_tr('gB.dc_header', '%(n)s جهاز قديم بيزوّد 8 ساعات: بياخد الوقت مع كل اتصال من غير أمر', n=len(plans['header'])))
     if plans['none']:
-        parts.append(f"{len(plans['none'])} جهاز مختار له «لا ترسل وقتًا»")
-    return plans, ' — '.join(parts) or 'لا يوجد أجهزة'
+        parts.append(_tr('gB.dc_none', '%(n)s جهاز مختار له «لا ترسل وقتًا»', n=len(plans['none'])))
+    return plans, ' — '.join(parts) or _tr('gB.dc_no_devices', 'لا يوجد أجهزة')

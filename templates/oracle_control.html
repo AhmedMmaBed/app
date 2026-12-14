@@ -30,7 +30,7 @@
                         {# مفتوحة ولم تُضبط: لا مضيف ولا مستخدم، فلا يُزامَن شيء.
                            شارةٌ خضراء هنا تجعل المسؤول يطمئنّ إلى ما لا يقع. #}
                         <span class="badge fs-6 py-2 px-3" style="background:#b45309;">
-                            <i class="fas fa-circle-exclamation me-2"></i>مفعَّلة — ولم تُضبط بعد
+                            <i class="fas fa-circle-exclamation me-2"></i>{{ _('gC.ocl_enabled_not_set') }}
                         </span>
                         {% elif enabled %}
                         <span class="badge bg-success fs-6 py-2 px-3"><i class="fas fa-check-circle me-2"></i>{{ _('x.oracle_enabled_on') }}</span>
@@ -74,31 +74,30 @@
                     {% if enabled and can_open('attendance.sync_missing_to_oracle') %}
                     {# مزامنة من تاريخ: الناقص بس، أو «ابعت تاني» حتى المتبعت (جدول جديد) — ومفيش تكرار في أوراكل #}
                     <div class="border rounded p-3 mt-3" id="oracle-sync-range">
-                        <h6 class="mb-2"><i class="fas fa-calendar-alt me-1"></i>مزامنة من تاريخ</h6>
+                        <h6 class="mb-2"><i class="fas fa-calendar-alt me-1"></i>{{ _('gC.ocl_sync_from') }}</h6>
                         <div class="row g-2 align-items-end">
                             <div class="col-sm-4">
-                                <label class="form-label small mb-1" for="sync_since">من</label>
+                                <label class="form-label small mb-1" for="sync_since">{{ _('label.from') }}</label>
                                 <input type="date" class="form-control form-control-sm" id="sync_since">
                             </div>
                             <div class="col-sm-4">
-                                <label class="form-label small mb-1" for="sync_until">حتى (اختياري)</label>
+                                <label class="form-label small mb-1" for="sync_until">{{ _('gC.ocl_until_opt') }}</label>
                                 <input type="date" class="form-control form-control-sm" id="sync_until">
                             </div>
                             <div class="col-sm-4">
                                 <button type="button" class="btn btn-sm btn-success w-100" onclick="syncRange()">
-                                    <i class="fas fa-paper-plane me-1"></i>إرسال
+                                    <i class="fas fa-paper-plane me-1"></i>{{ _('gC.send') }}
                                 </button>
                             </div>
                         </div>
                         <div class="form-check mt-2">
                             <input class="form-check-input" type="checkbox" id="sync_resend">
                             <label class="form-check-label small" for="sync_resend">
-                                أعد الإرسال حتى لما أُرسل سابقًا (لجدول جديد، أو إذا حُذف شيء من أوراكل)
+                                {{ _('gC.ocl_resend_opt') }}
                             </label>
                         </div>
                         <div class="form-text">
-                            دون هذا الخيار: يُرسل ما لم يُرسل فقط. ومعه أو دونه <strong>لا يحدث تكرار</strong>:
-                            قبل كل بصمة يتحقق النظام من أنها (الموظف نفسه والوقت نفسه) غير موجودة في جدول أوراكل.
+                            {{ _('gC.ocl_no_dup_desc') }}
                         </div>
                     </div>
                     {% endif %}
@@ -172,11 +171,11 @@
     </div>
 
     <div class="alert {{ 'alert-danger' if stats.last_error else ('alert-success' if stats.last_ok_at else 'alert-secondary') }} small">
-        <i class="fas fa-sync me-1"></i>المزامنة <b>فورية</b>: أي بصمة جهاز تدخل الحضور تُرسل إلى أوراكل خلال ثوانٍ (كل {{ stats.interval_seconds }} ثوانٍ على الأكثر).
-        {% if stats.last_ok_at %}<div>آخر مزامنة نجحت: <span dir="ltr">{{ stats.last_ok_at }}</span></div>{% endif %}
-        {% if stats.last_error %}<div>آخر خطأ (<span dir="ltr">{{ stats.last_error_at }}</span>): <span dir="ltr">{{ stats.last_error }}</span>
-            — تبقى البصمات في الطابور وتُرسل عند عودة أوراكل.</div>{% endif %}
-        {% if stats.retrying %}<div>{{ stats.retrying }} حركة تُعاد محاولة إرسالها.</div>{% endif %}
+        <i class="fas fa-sync me-1"></i>{{ _('gC.ocl_realtime', n=stats.interval_seconds) }}
+        {% if stats.last_ok_at %}<div>{{ _('gC.ocl_last_ok') }} <span dir="ltr">{{ stats.last_ok_at }}</span></div>{% endif %}
+        {% if stats.last_error %}<div>{{ _('gC.ocl_last_error_open') }}<span dir="ltr">{{ stats.last_error_at }}</span>): <span dir="ltr">{{ stats.last_error }}</span>
+            {{ _('gC.ocl_queue_kept') }}</div>{% endif %}
+        {% if stats.retrying %}<div>{{ _('gC.ocl_retrying', n=stats.retrying) }}</div>{% endif %}
     </div>
 
     <div class="row g-3">
@@ -219,11 +218,11 @@
         const until = document.getElementById('sync_until').value;
         const resend = document.getElementById('sync_resend').checked;
         if (resend && !since) {
-            showAlert('اختر تاريخ البداية أولًا', 'danger');
+            showAlert({{ _('gC.ocl_pick_start')|tojson }}, 'danger');
             return;
         }
-        if (resend && !confirm('ستُعاد إرسال كل البصمات' + (since ? ' من ' + since : '') + (until ? ' حتى ' + until : '')
-                               + '. البصمات الموجودة في أوراكل ستُتخطّى ولن تتكرر. هل تريد المتابعة؟')) {
+        if (resend && !confirm({{ _('gC.ocl_resend_all')|tojson }} + (since ? ' ' + {{ _('label.from')|tojson }} + ' ' + since : '') + (until ? ' ' + {{ _('gC.ocl_until')|tojson }} + ' ' + until : '')
+                               + '. ' + {{ _('gC.ocl_resend_tail')|tojson }})) {
             return;
         }
         fetch("{{ url_for('attendance.sync_missing_to_oracle') }}", {

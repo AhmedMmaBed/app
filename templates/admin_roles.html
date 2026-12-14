@@ -34,7 +34,7 @@
                         {% for role in roles %}
                         <tr>
                             <td>
-                                <strong>{{ 'مدير النظام' if role.name == 'Super Admin' else role.name }}</strong>
+                                <strong>{{ _('gD.system_admin') if role.name == 'Super Admin' else role.name }}</strong>
                                 {% if role.name == 'Super Admin' %}
                                 <span class="badge bg-danger ms-2">{{ _('status.system_role') }}</span>
                                 {% endif %}

@@ -25,46 +25,45 @@
     </div>
 
     <div class="stg-shell">
-    <nav class="stg-nav" aria-label="أقسام الإعدادات">
+    <nav class="stg-nav" aria-label="{{ _('gA.stg_sections') }}">
         <div class="stg-search">
             <i class="fas fa-search"></i>
-            <input type="search" id="stgSearch" placeholder="دوّر على إعداد…" autocomplete="off" aria-label="بحث في الإعدادات">
+            <input type="search" id="stgSearch" placeholder="{{ _('gA.stg_search_ph') }}" autocomplete="off" aria-label="{{ _('gA.stg_search') }}">
         </div>
-        <a href="#general" data-go="general"><i class="fas fa-building"></i><span>عام</span><small>الشركة، الدورة، العملة</small></a>
-        <a href="#attendance" data-go="attendance"><i class="fas fa-user-clock"></i><span>الحضور والشفتات</span><small>بصمة البوابة، ساعة الأجهزة</small></a>
-        <a href="#payroll" data-go="payroll"><i class="fas fa-coins"></i><span>الرواتب والجزاءات</span><small>اتنقلت لسياسات الحضور والرواتب</small></a>
-        <a href="#services" data-go="services"><i class="fas fa-plug"></i><span>الخدمات والربط</span><small>السحابة، واتساب، المناديب، التحديثات</small></a>
+        <a href="#general" data-go="general"><i class="fas fa-building"></i><span>{{ _('gA.stg_general') }}</span><small>{{ _('gA.stg_general_sub') }}</small></a>
+        <a href="#attendance" data-go="attendance"><i class="fas fa-user-clock"></i><span>{{ _('gA.stg_attendance') }}</span><small>{{ _('gA.stg_attendance_sub') }}</small></a>
+        <a href="#payroll" data-go="payroll"><i class="fas fa-coins"></i><span>{{ _('gA.stg_payroll') }}</span><small>{{ _('gA.stg_payroll_sub') }}</small></a>
+        <a href="#services" data-go="services"><i class="fas fa-plug"></i><span>{{ _('gA.stg_services') }}</span><small>{{ _('gA.stg_services_sub') }}</small></a>
         <div class="stg-links">
             {% if can_open('payroll.policies_page') %}
-            <a href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-sliders-h"></i> سياسات الحضور والرواتب</a>
+            <a href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-sliders-h"></i> {{ _('gA.policies') }}</a>
             {% endif %}
             {% if can_open('branch.branches_list') %}
-            <a href="{{ url_for('branch.branches_list') }}"><i class="fas fa-code-branch"></i> الفروع والـ GPS</a>
+            <a href="{{ url_for('branch.branches_list') }}"><i class="fas fa-code-branch"></i> {{ _('gA.branches_gps') }}</a>
             {% endif %}
             {% if can_open('main.setup_wizard') %}
-            <a href="{{ url_for('main.setup_wizard') }}"><i class="fas fa-wand-magic-sparkles"></i> معالج التهيئة</a>
+            <a href="{{ url_for('main.setup_wizard') }}"><i class="fas fa-wand-magic-sparkles"></i> {{ _('gA.setup_wizard') }}</a>
             {% endif %}
         </div>
     </nav>
     <div class="stg-main">
-    <div class="stg-empty" id="stgEmpty" hidden>لا يوجد إعداد بهذا الاسم. جرّب كلمة أخرى.</div>
+    <div class="stg-empty" id="stgEmpty" hidden>{{ _('gA.stg_no_match') }}</div>
     <div data-sec="payroll" class="card stg-moved">
         <div class="card-body">
-            <h2 class="h5"><i class="fas fa-sliders-h me-2"></i>نُقلت إعدادات الرواتب والجزاءات إلى صفحة واحدة</h2>
-            <p class="mb-2">الأجر اليومي، والإضافي، والتأخير والانصراف، والبصمة الناقصة والتواجد، والسلف، والتأمينات، والربط المحاسبي —
-                أصبحت كلها الآن في <b>سياسات الحضور والرواتب</b>، ولكل تغيير تاريخ سريان، ويمكن أن يكون للشركة كلها أو لفرع أو موظف أو نوع إجازة.</p>
+            <h2 class="h5"><i class="fas fa-sliders-h me-2"></i>{{ _('gA.payroll_moved_title') }}</h2>
+            <p class="mb-2">{{ _('gA.payroll_moved_body1') }} <b>{{ _('gA.policies') }}</b>{{ _('gA.payroll_moved_body2') }}</p>
             {% if can_open('payroll.policies_page') %}
-            <a class="btn btn-success" href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-arrow-left me-1"></i> افتح سياسات الحضور والرواتب</a>
+            <a class="btn btn-success" href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-arrow-left me-1"></i> {{ _('gA.open_policies') }}</a>
             {% endif %}
         </div>
     </div>
     <div data-sec="attendance" class="card stg-moved">
         <div class="card-body">
-            <h2 class="h5"><i class="fas fa-user-clock me-2"></i>السماح والإجازات والاستئذان</h2>
-            <p class="mb-2">سماح التأخير والانصراف، وسياستهم، وأيام الإجازة المكتسبة، وحدود الاستئذان نُقلت إلى <b>سياسات الحضور والرواتب</b>
-                (أقسام «الشفتات والحضور» و«التأخير» و«الإجازات»). بقي هنا بصمة البوابة وساعة أجهزة البصمة.</p>
+            <h2 class="h5"><i class="fas fa-user-clock me-2"></i>{{ _('gA.grace_title') }}</h2>
+            <p class="mb-2">{{ _('gA.grace_body1') }} <b>{{ _('gA.policies') }}</b>
+                {{ _('gA.grace_body2') }}</p>
             {% if can_open('payroll.policies_page') %}
-            <a class="btn btn-outline-success" href="{{ url_for('payroll.policies_page') }}#sec-late"><i class="fas fa-arrow-left me-1"></i> افتح السماح والتأخير</a>
+            <a class="btn btn-outline-success" href="{{ url_for('payroll.policies_page') }}#sec-late"><i class="fas fa-arrow-left me-1"></i> {{ _('gA.open_grace') }}</a>
             {% endif %}
         </div>
     </div>
@@ -133,9 +132,9 @@
                     <div class="card-header bg-light d-flex justify-content-between align-items-center">
                         <div>
                             <i class="fas fa-cloud-arrow-up text-secondary me-2"></i>
-                            <strong>الرفع السحابي — بياناتك على client.onz.one</strong>
+                            <strong>{{ _('gA.cloud_title') }}</strong>
                         </div>
-                        <span class="badge bg-secondary">اختياري</span>
+                        <span class="badge bg-secondary">{{ _('gA.optional') }}</span>
                     </div>
                     <div class="card-body">
                         <input type="hidden" name="cloud_sync_form_present" value="1">
@@ -144,35 +143,33 @@
                                    id="cloudSyncSwitch" name="cloud_sync_enabled" value="1"
                                    {% if cloud.enabled %}checked{% endif %}>
                             <label class="form-check-label fw-bold" for="cloudSyncSwitch">
-                                تفعيل رفع البيانات
+                                {{ _('gA.cloud_enable') }}
                             </label>
                             <div class="form-text mt-1 text-muted" style="font-size:.78rem">
-                                يرفع بياناتك إلى مساحتك على
-                                <b dir="ltr">client.onz.one</b> فتراها من أي مكان —
-                                من هاتفك، أو محاسبك من بيته. الدخول بالاسم وكلمة
-                                المرور نفسيهما اللذين لك على onz.one.
+                                {{ _('gA.cloud_desc1') }}
+                                <b dir="ltr">client.onz.one</b> {{ _('gA.cloud_desc2') }}
                             </div>
                         </div>
 
                         <hr>
-                        <label class="form-label small mb-1">وجهة الرفع</label>
+                        <label class="form-label small mb-1">{{ _('gA.cloud_url') }}</label>
                         <input type="text" class="form-control form-control-sm" dir="ltr"
                                name="cloud_sync_url" placeholder="https://client.onz.one/api/sync"
                                value="{{ cloud.url }}">
 
-                        <label class="form-label small mb-1 mt-2">مُعرِّف العميل</label>
+                        <label class="form-label small mb-1 mt-2">{{ _('gA.client_id') }}</label>
                         <input type="text" class="form-control form-control-sm" dir="ltr"
                                name="cloud_sync_client_id" value="{{ cloud.client_id }}">
 
-                        <label class="form-label small mb-1 mt-2">مفتاح الرفع</label>
+                        <label class="form-label small mb-1 mt-2">{{ _('gA.cloud_key') }}</label>
                         {# المفتاح لا يُعاد إلى الصفحة: من فتح الشاشة على شاشةٍ
                            مشتركة لا يقرؤه، ومن أراد تغييره يكتب الجديد. وتركُ
                            الحقل فارغًا يُبقي المحفوظ كما هو. #}
                         <input type="password" class="form-control form-control-sm" dir="ltr"
                                name="cloud_sync_api_key" autocomplete="new-password"
-                               placeholder="{% if cloud.has_key %}محفوظ — اكتب مفتاحًا جديدًا لتغييره{% else %}sk_live_…{% endif %}">
+                               placeholder="{% if cloud.has_key %}{{ _('gA.key_saved_ph') }}{% else %}sk_live_…{% endif %}">
                         <div class="form-text mt-1" style="font-size:.78rem">
-                            الثلاثة تجدها في صفحة «الرفع» داخل
+                            {{ _('gA.cloud_find_in') }}
                             <b dir="ltr">client.onz.one</b>.
                         </div>
 
@@ -181,21 +178,18 @@
                                    id="remoteApprovalSwitch" name="remote_payroll_approval" value="1"
                                    {% if cloud.remote_approval %}checked{% endif %}>
                             <label class="form-check-label fw-bold" for="remoteApprovalSwitch">
-                                السماح بتجهيز كشف الرواتب واعتماده من بوّابة الشركة
+                                {{ _('gA.allow_portal_payroll') }}
                             </label>
                             <div class="form-text mt-1 text-muted" style="font-size:.78rem">
-                                صاحبُ الشركة يطلب من <b dir="ltr">onz.one/portal</b> «جهّز كشف الشهر»
-                                فيسحب البرنامجُ هنا البصمات ويحسب الكشف ويحفظه مسودّة، ثم يراجعها
-                                ويعتمدها من هاتفه — ويُنفَّذ الاعتماد ما دام الكشفُ لم يتغيّر بعد أن رآه.
-                                ومنها أيضًا «مزامنة الأجهزة الآن».
+                                {{ _('gA.portal_payroll_desc1') }} <b dir="ltr">onz.one/portal</b> {{ _('gA.portal_payroll_desc2') }}
                             </div>
                             {% if cloud.commands %}
                             <ul class="small mb-0 mt-2 ps-3" id="remoteCommandsLog">
                                 {% for c in cloud.commands %}
                                 <li>
                                     <bdi>{{ (c.received_at or '')[:16] }}</bdi> —
-                                    {{ {'approve_payroll': 'اعتماد كشف', 'prepare_payroll': 'تجهيز كشف', 'device_sync': 'مزامنة الأجهزة'}.get(c.type, c.type) }}:
-                                    {% if c.done_at is none %}<span class="text-muted">جارٍ…</span>
+                                    {{ {'approve_payroll': _('gA.cmd_approve_payroll'), 'prepare_payroll': _('gA.cmd_prepare_payroll'), 'device_sync': _('gA.cmd_device_sync')}.get(c.type, c.type) }}:
+                                    {% if c.done_at is none %}<span class="text-muted">{{ _('gA.in_progress') }}</span>
                                     {% elif c.ok %}<span class="text-success">{{ c.message }}</span>
                                     {% else %}<span class="text-danger">{{ c.message }}</span>{% endif %}
                                 </li>
@@ -209,27 +203,27 @@
                            لا يعني أنّ البرنامج يرفع وحده. #}
                         <div class="small mb-2" id="cloudAutoStatus" data-state="{{ cloud.auto }}">
                             {% if cloud.auto == 'off' %}
-                                <span class="badge bg-danger">الرفع التلقائي مُطفأ</span>
-                                <span class="text-muted">— «ارفع الآن» يرفع مرةً واحدة. علّم «تفعيل رفع البيانات» واحفظ ليرفع البرنامج وحده.</span>
+                                <span class="badge bg-danger">{{ _('gA.auto_upload_off') }}</span>
+                                <span class="text-muted">{{ _('gA.auto_upload_off_hint') }}</span>
                             {% elif cloud.auto == 'waiting' %}
-                                <span class="badge bg-warning">الرفع التلقائي مُفعَّل</span>
-                                <span class="text-muted">— أول محاولة خلال دقيقة من الحفظ أو من تشغيل البرنامج.</span>
+                                <span class="badge bg-warning">{{ _('gA.auto_upload_on') }}</span>
+                                <span class="text-muted">{{ _('gA.auto_upload_on_hint') }}</span>
                             {% elif cloud.auto == 'stale' %}
-                                <span class="badge bg-danger">الرفع التلقائي متوقف</span>
-                                <span class="text-muted">— آخر محاولة تلقائية <span dir="ltr">{{ cloud.last_auto }}</span>. أعد تشغيل البرنامج.</span>
+                                <span class="badge bg-danger">{{ _('gA.auto_upload_stalled') }}</span>
+                                <span class="text-muted">{{ _('gA.last_auto_attempt') }} <span dir="ltr">{{ cloud.last_auto }}</span>{{ _('gA.restart_program') }}</span>
                             {% else %}
-                                <span class="badge bg-success">الرفع التلقائي يعمل</span>
-                                <span class="text-muted">— آخر محاولة تلقائية <span dir="ltr">{{ cloud.last_auto }}</span>، ثم كل دقيقتين.</span>
+                                <span class="badge bg-success">{{ _('gA.auto_upload_running') }}</span>
+                                <span class="text-muted">{{ _('gA.last_auto_attempt') }} <span dir="ltr">{{ cloud.last_auto }}</span>{{ _('gA.then_every_2min') }}</span>
                             {% endif %}
                         </div>
                         <div class="small">
                             {% if cloud.last_ok %}
                                 <span class="text-success">
                                     <i class="fas fa-check-circle"></i>
-                                    آخر رفعٍ ناجح: <span dir="ltr">{{ cloud.last_ok }}</span>
+                                    {{ _('gA.last_upload_ok') }} <span dir="ltr">{{ cloud.last_ok }}</span>
                                 </span>
                             {% else %}
-                                <span class="text-muted">لم يقع رفعٌ ناجح بعد.</span>
+                                <span class="text-muted">{{ _('gA.no_upload_yet') }}</span>
                             {% endif %}
                             {% if cloud.last_error %}
                                 <div class="text-danger mt-1">
@@ -239,7 +233,7 @@
                             {% endif %}
                             {% if cloud.pending %}
                                 <div class="text-muted mt-1">
-                                    في انتظار الرفع: {{ cloud.pending }} تغيير.
+                                    {{ _('gA.pending_upload') }} {{ cloud.pending }} {{ _('gA.changes_word') }}
                                 </div>
                             {% endif %}
                         </div>
@@ -250,20 +244,16 @@
                         <div class="mt-3">
                             <button type="submit" form="cloudSyncRunForm"
                                     class="btn btn-sm btn-outline-primary fw-bold">
-                                <i class="fas fa-cloud-arrow-up me-1"></i> ارفع الآن
+                                <i class="fas fa-cloud-arrow-up me-1"></i> {{ _('gA.upload_now') }}
                             </button>
                             <span class="small text-muted ms-2">
-                                يحفظ ما في هذه البطاقة ثم يرفع — ويعمل ولو كان الرفع مُطفأً،
-                                فالترتيب الطبيعيّ أن تجرّب قبل أن تُفعّل.
+                                {{ _('gA.upload_now_hint') }}
                             </span>
                         </div>
                         {% endif %}
 
                         <div class="form-text mt-2" style="font-size:.78rem">
-                            يُرفع: الموظفون والحضور والأجهزة والفروع والورديّات
-                            والإجازات والرواتب. <b>ولا يُرفع</b>: كلمات مرور
-                            النظام، ولا مفتاح الترخيص، ولا قوالب البصمة الحيويّة
-                            — تبقى على هذا الجهاز.
+                            {{ _('gA.uploaded_items') }} <b>{{ _('gA.not_uploaded') }}</b>{{ _('gA.not_uploaded_items') }}
                         </div>
                     </div>
                 </div>
@@ -275,9 +265,9 @@
                     <div class="card-header bg-light d-flex justify-content-between align-items-center">
                         <div>
                             <i class="fab fa-whatsapp text-secondary me-2"></i>
-                            <strong>إشعارات واتساب — تخرج من رقم onz.one</strong>
+                            <strong>{{ _('gA.wa_title') }}</strong>
                         </div>
-                        <span class="badge bg-secondary">اختياري</span>
+                        <span class="badge bg-secondary">{{ _('gA.optional') }}</span>
                     </div>
                     <div class="card-body">
                         <input type="hidden" name="msggw_form_present" value="1">
@@ -286,32 +276,26 @@
                                    id="msgGwSwitch" name="msggw_enabled" value="1"
                                    {% if msggw.enabled %}checked{% endif %}>
                             <label class="form-check-label fw-bold" for="msgGwSwitch">
-                                تفعيل إرسال الإشعارات
+                                {{ _('gA.wa_enable') }}
                             </label>
                             <div class="form-text mt-1 text-muted" style="font-size:.78rem">
-                                طلبُ إجازةٍ جديد، وقرارٌ فيه، والاستئذان،
-                                وتذكيرُ بصمة التواجد — تصل واتسابًا لمن لا
-                                يفتح البوّابة.
+                                {{ _('gA.wa_desc') }}
                             </div>
                         </div>
 
                         <hr>
                         <div class="alert alert-light border small mb-3" style="font-size:.78rem">
                             <i class="fas fa-shield-halved text-secondary me-1"></i>
-                            <b>لا يخرج من هنا نصُّ رسالةٍ ولا رقمُ هاتف.</b>
-                            يخرج <b>وقوعُ الحدث</b> فقط، واللوحة تختار المستقبِل
-                            من بياناتك المرفوعة وتصوغ النصّ. فمن ضبط الرسائل
-                            بلا رفعٍ سحابيّ لا تجد اللوحةُ أرقامَ موظّفيه،
-                            وتظهر «لا مستقبِل» تحت.
+                            <b>{{ _('gA.wa_no_text') }}</b>
+                            {{ _('gA.wa_only1') }} <b>{{ _('gA.wa_only2') }}</b> {{ _('gA.wa_only3') }}
                         </div>
 
-                        <label class="form-label small mb-1">وجهة البوّابة</label>
+                        <label class="form-label small mb-1">{{ _('gA.gateway_url') }}</label>
                         <input type="text" class="form-control form-control-sm" dir="ltr"
-                               name="msggw_url" placeholder="تُستنبط من وجهة الرفع"
+                               name="msggw_url" placeholder="{{ _('gA.gateway_url_ph') }}"
                                value="{{ msggw.url }}">
                         <div class="form-text mt-1" style="font-size:.78rem">
-                            اتركه فارغًا: يُؤخذ من وجهة الرفع أعلاه.
-                            والمفتاح ومُعرِّف العميل هما نفساهما — فلا يُكرَّران.
+                            {{ _('gA.gateway_url_hint') }}
                         </div>
 
                         <hr>
@@ -319,10 +303,10 @@
                             {% if msggw.last_ok %}
                                 <span class="text-success">
                                     <i class="fas fa-check-circle"></i>
-                                    آخر إرسالٍ ناجح: <span dir="ltr">{{ msggw.last_ok }}</span>
+                                    {{ _('gA.last_send_ok') }} <span dir="ltr">{{ msggw.last_ok }}</span>
                                 </span>
                             {% else %}
-                                <span class="text-muted">لم يقع إرسالٌ ناجح بعد.</span>
+                                <span class="text-muted">{{ _('gA.no_send_yet') }}</span>
                             {% endif %}
                             {% if msggw.last_error %}
                                 <div class="text-danger mt-1">
@@ -335,12 +319,12 @@
                                    السطرُ الذي يُعرف منه لِمَ لم تصل رسالة. #}
                                 <div class="text-warning-emphasis mt-1">
                                     <i class="fas fa-circle-info"></i>
-                                    آخر رفض: <span dir="ltr">{{ msggw.last_refusal }}</span>
+                                    {{ _('gA.last_refusal') }} <span dir="ltr">{{ msggw.last_refusal }}</span>
                                 </div>
                             {% endif %}
                             {% if msggw.pending %}
                                 <div class="text-muted mt-1">
-                                    في انتظار الإرسال: {{ msggw.pending }} حدثًا.
+                                    {{ _('gA.pending_send') }} {{ msggw.pending }} {{ _('gA.events_word') }}
                                 </div>
                             {% endif %}
                         </div>
@@ -349,10 +333,10 @@
                         <div class="mt-3">
                             <button type="submit" form="msgGwRunForm"
                                     class="btn btn-sm btn-outline-primary fw-bold">
-                                <i class="fas fa-paper-plane me-1"></i> أرسل الآن
+                                <i class="fas fa-paper-plane me-1"></i> {{ _('gA.send_now') }}
                             </button>
                             <span class="small text-muted ms-2">
-                                يصرّف ما في الصندوق ويقول ماذا جرى.
+                                {{ _('gA.send_now_hint') }}
                             </span>
                         </div>
                         {% endif %}
@@ -365,9 +349,9 @@
                     <div class="card-header bg-light d-flex justify-content-between align-items-center">
                         <div>
                             <i class="fas fa-route text-secondary me-2"></i>
-                            <strong>وحدة المناديب — تتبّع خط السير ومحطات الزيارة</strong>
+                            <strong>{{ _('gA.field_module_title') }}</strong>
                         </div>
-                        <span class="badge bg-secondary">وحدة اختيارية</span>
+                        <span class="badge bg-secondary">{{ _('gA.optional_module') }}</span>
                     </div>
                     <div class="card-body">
                         <input type="hidden" name="field_module_present" value="1">
@@ -376,36 +360,29 @@
                                    id="fieldModuleSwitch" name="field_module_enabled" value="1"
                                    {% if field_on %}checked{% endif %}>
                             <label class="form-check-label fw-bold" for="fieldModuleSwitch">
-                                تفعيل وحدة المناديب
+                                {{ _('gA.field_module_enable') }}
                             </label>
                             <div class="form-text mt-1 text-muted" style="font-size:.78rem">
-                                مُطفأة افتراضًا: أكثر الشركات لا مناديب لها، والوحدة تتتبّع
-                                مواقع الموظفين طوال الدوام — فلا تعمل عند من لم يطلبها.
-                                عند التفعيل تظهر شاشتا «متابعة المناديب» و«المحطات والجدول»،
-                                وشاشة «رحلة اليوم» في بوابة الموظف.
+                                {{ _('gA.field_module_desc') }}
                             </div>
                         </div>
 
                         <hr>
-                        <label class="form-label small mb-1">مصدر خرائط بديل (اختياري)</label>
+                        <label class="form-label small mb-1">{{ _('gA.alt_map_source') }}</label>
                         <input type="text" class="form-control form-control-sm"
                                name="map_tile_url" dir="ltr" placeholder="https://.../{z}/{x}/{y}.png?key=..."
                                value="{{ sal.get('map_tile_url', '') }}">
                         <input type="text" class="form-control form-control-sm mt-2"
-                               name="map_tile_attribution" placeholder="نسب المصدر — يظهر أسفل الخريطة"
+                               name="map_tile_attribution" placeholder="{{ _('gA.map_attr_ph') }}"
                                value="{{ sal.get('map_tile_attribution', '') }}">
                         <div class="form-text mt-1" style="font-size:.78rem">
-                            اتركه فارغًا لاستعمال <b>OpenStreetMap</b> — مجاني بلا مفتاح،
-                            وهو الافتراضي، ويسمح بالحفظ فتعمل الخريطة بلا إنترنت.
+                            {{ _('gA.leave_empty_to_use') }} <b>OpenStreetMap</b> {{ _('gA.osm_default_desc') }}
                             <br>
-                            طلبات الخرائط تخرج من <b>الخادم</b> لا من المتصفح، فلا
-                            تحمل نطاقًا (Referer). فإن قيّدتَ مفتاحك بنطاقات في لوحة
-                            المزوّد فسيرفضه — اسمح بمجهول المصدر (<code dir="ltr">?</code>
-                            عند MapTiler) وقيّده بـ User-Agent:
+                            {{ _('gA.map_requests_from') }} <b>{{ _('gA.server') }}</b> {{ _('gA.map_referer_desc') }}<code dir="ltr">?</code>
+                            {{ _('gA.map_referer_desc2') }}
                             <code dir="ltr">OnPointHR-FieldModule</code>.
                             <br>
-                            <b>لا يصلح رابط خرائط جوجل هنا:</b> شروطها تمنع عرض
-                            مربّعاتها في غير خرائطها.
+                            <b>{{ _('gA.no_google_maps') }}</b> {{ _('gA.no_google_maps_desc') }}
                         </div>
 
                         <input type="hidden" name="map_tile_form_present" value="1">
@@ -414,29 +391,20 @@
                                    id="map_tile_cache_allowed" name="map_tile_cache_allowed" value="1"
                                    {% if sal.get('map_tile_cache_allowed', '0') == '1' %}checked{% endif %}>
                             <label class="form-check-label small" for="map_tile_cache_allowed">
-                                المزوّد يسمح بحفظ المربّعات على الخادم
+                                {{ _('gA.provider_allows_cache') }}
                             </label>
                         </div>
                         <div class="form-text mt-1" style="font-size:.78rem">
-                            مُطفأة: تُمرَّر المربّعات بلا حفظ — الخريطة تحتاج إنترنت،
-                            ولا تنزيل مسبق. وهذا الافتراض الآمن لأي مصدر خارجي، إذ
-                            يمنع أكثر المزوّدين التجاريين التخزين الوسيط في شروطهم
-                            — ومنهم <b>MapTiler Cloud</b> صراحةً.
+                            {{ _('gA.cache_off_desc') }} <b>MapTiler Cloud</b> {{ _('gA.explicitly') }}
                             <br>
-                            أشعلها إن كانت رخصتك تسمح: خادم خرائط تملكه، أو اشتراك
-                            on-prem. عندها يُحفظ ما يُعرض، ويُفتح التنزيل المسبق
-                            بسقفٍ أعلى. ولا أثر لها على المصدر الافتراضي — فهو
-                            يسمح بالحفظ دائمًا.
+                            {{ _('gA.cache_on_desc') }}
                         </div>
 
                         {% set fd = field_data or {} %}
                         {% if fd.get('stations') or fd.get('trips') or fd.get('visits') %}
                         <div class="alert alert-info py-2 px-3 small mt-3 mb-0">
-                            <b>الإطفاء إخفاءٌ لا حذف.</b>
-                            يوجد {{ fd.get('territories', 0) }} منطقة و{{ fd.get('stations', 0) }}
-                            محطة و{{ fd.get('trips', 0) }} رحلة و{{ fd.get('visits', 0) }} زيارة
-                            و{{ fd.get('photos', 0) }} صورة. تبقى كما هي عند الإطفاء، وتعود
-                            كاملةً إن أعدتَ التفعيل.
+                            <b>{{ _('gA.off_is_hide') }}</b>
+                            {{ _('gA.footprint', t=fd.get('territories', 0), s=fd.get('stations', 0), r=fd.get('trips', 0), v=fd.get('visits', 0), p=fd.get('photos', 0)) }}
                         </div>
                         {% endif %}
                     </div>
@@ -446,9 +414,9 @@
                     <div class="card-header bg-light d-flex justify-content-between align-items-center">
                         <div>
                             <i class="fas fa-mobile-screen-button text-primary me-2"></i>
-                            <strong>بصمة بوابة الموظف الذاتية (Mobile / GPS Punch)</strong>
+                            <strong>{{ _('gA.portal_punch_title') }}</strong>
                         </div>
-                        <span class="badge bg-primary">جديد الحماية</span>
+                        <span class="badge bg-primary">{{ _('gA.new_protection') }}</span>
                     </div>
                     <div class="card-body row g-3">
                         <div class="col-md-6">
@@ -456,10 +424,10 @@
                                 <input class="form-check-input ms-0 me-2" type="checkbox" id="portalAttendanceSwitch" name="portal_attendance_enabled" value="1"
                                        {% if sal.get('portal_attendance_enabled', '0') == '1' %}checked{% endif %}>
                                 <label class="form-check-label fw-bold" for="portalAttendanceSwitch">
-                                    تفعيل البصمة الذاتية من البوابة
+                                    {{ _('gA.portal_punch_enable') }}
                                 </label>
                                 <div class="form-text mt-1 text-muted" style="font-size: 0.78rem;">
-                                    عند الإيقاف، لن يتمكن الموظفون من تسجيل البصمة عبر هواتفهم وتقتصر على أجهزة البصمة المعتمدة.
+                                    {{ _('gA.portal_punch_off_desc') }}
                                 </div>
                             </div>
                         </div>
@@ -469,10 +437,10 @@
                                 <input class="form-check-input ms-0 me-2" type="checkbox" id="geofenceSwitch" name="portal_attendance_geofence_enabled" value="1"
                                        {% if sal.get('portal_attendance_geofence_enabled', '1') == '1' %}checked{% endif %}>
                                 <label class="form-check-label fw-bold" for="geofenceSwitch">
-                                    تفعيل الحماية بالنطاق الجغرافي (GPS)
+                                    {{ _('gA.geofence_enable') }}
                                 </label>
                                 <div class="form-text mt-1 text-muted" style="font-size: 0.78rem;">
-                                    منع البصمة إذا كان الموظف خارج النطاق الجغرافي لمقر الشركة.
+                                    {{ _('gA.geofence_desc') }}
                                 </div>
                             </div>
                         </div>
@@ -480,38 +448,38 @@
                         <div class="col-12" id="portalLocationSettings">
                             <div class="p-3 rounded" style="background: #f8f9fa; border: 1px dashed #ced4da;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label class="form-label mb-0 fw-bold"><i class="fas fa-map-marker-alt text-danger me-1"></i> إحداثيات مقر العمل والنطاق المسموح</label>
+                                    <label class="form-label mb-0 fw-bold"><i class="fas fa-map-marker-alt text-danger me-1"></i> {{ _('gA.workplace_coords') }}</label>
                                     <button type="button" class="btn btn-sm btn-outline-primary" onclick="captureCurrentLocation()">
-                                        <i class="fas fa-crosshairs me-1"></i> التقاط موقعي الحالي كمقر للشركة
+                                        <i class="fas fa-crosshairs me-1"></i> {{ _('gA.capture_my_location') }}
                                     </button>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-md-4">
-                                        <label class="small text-muted">خط العرض (Latitude)</label>
+                                        <label class="small text-muted">{{ _('gA.latitude_label') }}</label>
                                         <input type="text" class="form-control form-control-sm" name="company_latitude" id="companyLatitude"
-                                               value="{{ sal.get('company_latitude', '') }}" placeholder="مثال: 29.3759">
+                                               value="{{ sal.get('company_latitude', '') }}" placeholder="{{ _('gA.eg_lat') }}">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="small text-muted">خط الطول (Longitude)</label>
+                                        <label class="small text-muted">{{ _('gA.longitude_label') }}</label>
                                         <input type="text" class="form-control form-control-sm" name="company_longitude" id="companyLongitude"
-                                               value="{{ sal.get('company_longitude', '') }}" placeholder="مثال: 47.9774">
+                                               value="{{ sal.get('company_longitude', '') }}" placeholder="{{ _('gA.eg_lon') }}">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="small text-muted">نصف القطر المسموح (بالمتر)</label>
+                                        <label class="small text-muted">{{ _('gA.allowed_radius_m') }}</label>
                                         <input type="number" min="20" max="5000" step="10" class="form-control form-control-sm" name="geofence_radius_meters"
                                                value="{{ sal.get('geofence_radius_meters', '150') }}">
                                     </div>
                                     <div class="col-md-6 mt-2">
-                                        <label class="small text-muted">الحد الأدنى للمدة بين البصمتين (بالدقائق)</label>
+                                        <label class="small text-muted">{{ _('gA.min_between_punches') }}</label>
                                         <input type="number" min="1" max="60" step="1" class="form-control form-control-sm" name="portal_attendance_cooldown_minutes"
                                                value="{{ sal.get('portal_attendance_cooldown_minutes', '5') }}">
-                                        <div class="form-text text-muted" style="font-size: 0.75rem;">لمنع تكرار البصمة بالخطأ خلال فترة وجيزة.</div>
+                                        <div class="form-text text-muted" style="font-size: 0.75rem;">{{ _('gA.min_between_punches_hint') }}</div>
                                     </div>
                                     <div class="col-md-6 mt-2">
-                                        <label class="small text-muted">شبكة واي فاي / عناوين IP المعتمدة (اختياري)</label>
+                                        <label class="small text-muted">{{ _('gA.allowed_ips') }}</label>
                                         <input type="text" class="form-control form-control-sm" name="portal_attendance_allowed_ips"
-                                               value="{{ sal.get('portal_attendance_allowed_ips', '') }}" placeholder="مثال: 192.168.1.* أو 41.23.45.67">
-                                        <div class="form-text text-muted" style="font-size: 0.75rem;">لقفل البصمة على شبكة واي فاي الشركة فقط مع الـ GPS (حماية مضاعفة).</div>
+                                               value="{{ sal.get('portal_attendance_allowed_ips', '') }}" placeholder="{{ _('gA.eg_ips') }}">
+                                        <div class="form-text text-muted" style="font-size: 0.75rem;">{{ _('gA.allowed_ips_hint') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -526,7 +494,7 @@
 
         {% if can_open('main.update_settings') %}
         <div class="stg-actions">
-            <span class="stg-dirty" id="stgDirty">كل التغييرات محفوظة</span>
+            <span class="stg-dirty" id="stgDirty">{{ _('gA.all_saved') }}</span>
             <button type="submit" class="btn btn-success"><i class="fas fa-save me-2"></i>{{ _('btn.save_settings') }}</button>
         </div>
         {% endif %}
@@ -569,71 +537,68 @@
 
     {# ساعة أجهزة ADMS (utils/device_clock) — نموذجٌ مستقلّ خارج نموذج الإعدادات الكبير. #}
     <form method="POST" action="{{ url_for('main.save_device_clock') }}" data-sec="attendance" class="card mt-3" id="device-clock">
-        <div class="card-header"><i class="fas fa-clock me-2"></i>ساعة أجهزة البصمة (ADMS)</div>
+        <div class="card-header"><i class="fas fa-clock me-2"></i>{{ _('gA.device_clock_title') }}</div>
         <div class="card-body">
             <p class="small text-muted mb-2">
-                يضبط البرنامج ساعة الأجهزة كل ٢٤ ساعة على <b>توقيت الشركة</b> (الكويت {{ device_clock.company_label }}).
-                وإذا كان برنامج الجهاز الداخلي يضيف وقتًا من تلقاء نفسه (التوقيت الصيفي مثلًا) فظهر متقدّمًا بعد الضبط، يكتشف البرنامج ذلك من
-                بصماته ويعوّضه <b>لهذا الجهاز فقط</b> ويرسل إليه ضبطًا جديدًا — دون أن تغيّر شيئًا هنا.
+                {{ _('gA.clock_desc1') }} <b>{{ _('gA.company_time') }}</b> {{ _('gA.kuwait_paren') }} {{ device_clock.company_label }}{{ _('gA.clock_desc2') }} <b>{{ _('gA.this_device_only') }}</b> {{ _('gA.clock_desc3') }}
             </p>
             <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                 <select name="device_tz_offset_minutes" class="form-select form-select-sm" style="max-width: 160px" dir="ltr">
                     {% for m, l in device_clock.choices %}<option value="{{ m }}" {% if m == device_clock.offset %}selected{% endif %}>{{ l }}</option>{% endfor %}
                 </select>
-                <label class="small"><input type="checkbox" name="sync_now" value="1" checked> أرسل ضبط الوقت إلى الأجهزة الآن</label>
-                <button class="btn btn-sm btn-primary">حفظ</button>
+                <label class="small"><input type="checkbox" name="sync_now" value="1" checked> {{ _('gA.send_time_now') }}</label>
+                <button class="btn btn-sm btn-primary">{{ _('btn.save') }}</button>
             </div>
             {% if device_clock.devices %}
             <table class="table table-sm small mb-0">
-                <thead><tr><th>الجهاز</th><th>ساعة الجهاز</th><th>طريقة ضبط الوقت</th><th>تعديل الوقت لهذا الجهاز</th><th>طريقة الضبط / تعويض</th><th>آخر قياس</th><th></th></tr></thead>
+                <thead><tr><th>{{ _('attendance.device') }}</th><th>{{ _('gA.device_clock') }}</th><th>{{ _('gA.time_set_method') }}</th><th>{{ _('gA.device_time_offset') }}</th><th>{{ _('gA.method_compensation') }}</th><th>{{ _('gA.last_measure') }}</th><th></th></tr></thead>
                 <tbody>
                 {% for d in device_clock.devices %}
                 <tr><td>{{ d.device_name }} <span class="text-muted" dir="ltr">{{ d.device_ip or '' }}</span>
                     {% if d.device_model or d.device_firmware %}<div class="small text-muted" dir="ltr">{{ d.device_model or '' }} {{ d.device_firmware or '' }}</div>{% endif %}</td>
                     <td class="{{ 'text-danger fw-bold' if d.clock_skew_seconds and d.clock_skew_seconds > 120 else '' }}">{{ d.skew_label }}
-                        {% if d.clock_correction_seconds and d.clock_skew_seconds and d.clock_skew_seconds > 120 %}<div class="small text-warning fw-normal">ما زال هناك فرق بعد التعويض — تأكد من إيقاف NTP والتوقيت الصيفي على الجهاز، ثم اضغط «إلغاء التعويض» ليُعاد القياس من جديد</div>{% endif %}</td>
+                        {% if d.clock_correction_seconds and d.clock_skew_seconds and d.clock_skew_seconds > 120 %}<div class="small text-warning fw-normal">{{ _('gA.still_skewed') }}</div>{% endif %}</td>
                     <td>
                         <div class="d-flex gap-1 align-items-center">
-                            <select name="mode_{{ d.id }}" class="form-select form-select-sm" style="width: 200px" aria-label="طريقة ضبط الوقت">
+                            <select name="mode_{{ d.id }}" class="form-select form-select-sm" style="width: 200px" aria-label="{{ _('gA.time_set_method') }}">
                                 {% for k, l in device_clock.modes %}<option value="{{ k }}" {% if k == d.mode %}selected{% endif %}>{{ l }}</option>{% endfor %}
                             </select>
-                            <button class="btn btn-sm btn-outline-primary" name="mode_device" value="{{ d.id }}">حفظ</button>
+                            <button class="btn btn-sm btn-outline-primary" name="mode_device" value="{{ d.id }}">{{ _('btn.save') }}</button>
                         </div>
-                        {% if d.mode == 'plus8' %}<div class="small text-muted mt-1">يُرسل إليه وقت الخادم متأخّرًا {{ device_clock.date_shift_label }} فيظهر بتوقيت الشركة بعد أن يضيف 8 ساعات</div>{% endif %}
+                        {% if d.mode == 'plus8' %}<div class="small text-muted mt-1">{{ _('gA.plus8_desc1') }} {{ device_clock.date_shift_label }} {{ _('gA.plus8_desc2') }}</div>{% endif %}
                         {% if d.suggested_mode == 'plus8' %}
                         <button class="btn btn-sm btn-warning mt-1" name="mode_device" value="{{ d.id }}"
-                                onclick="this.form.querySelector('[name=mode_{{ d.id }}]').value='plus8'; return confirm('الجهاز متقدّم بالفرق نفسه الذي يضيفه الفيرموير القديم (8 ساعات). هل تريد اختيار «جهاز قديم بيزوّد 8 ساعات»؟')">
-                            يبدو جهازًا قديمًا يضيف 8 ساعات — اختر هذه الطريقة</button>
+                                onclick="this.form.querySelector('[name=mode_{{ d.id }}]').value='plus8'; return confirm({{ _('gA.confirm_plus8')|tojson|forceescape }})">
+                            {{ _('gA.looks_plus8') }}</button>
                         {% endif %}
                     </td>
                     <td>{% if d.mode in ('plus8', 'none') %}<span class="text-muted">—</span>{% else %}
                         <div class="d-flex gap-1 align-items-center">
-                            <select name="manual_{{ d.id }}" class="form-select form-select-sm" style="width: 130px" dir="ltr" aria-label="تعديل الوقت لهذا الجهاز">
+                            <select name="manual_{{ d.id }}" class="form-select form-select-sm" style="width: 130px" dir="ltr" aria-label="{{ _('gA.device_time_offset') }}">
                                 {% for m, l in device_clock.manual_choices %}<option value="{{ m }}" {% if m == d.manual %}selected{% endif %}>{{ l }}</option>{% endfor %}
                             </select>
-                            <button class="btn btn-sm btn-outline-primary" name="manual_device" value="{{ d.id }}">حفظ</button>
+                            <button class="btn btn-sm btn-outline-primary" name="manual_device" value="{{ d.id }}">{{ _('btn.save') }}</button>
                         </div>
                         {% if d.suggested is not none and d.suggested != d.manual and not d.suggested_mode %}
                         <button class="btn btn-sm btn-warning mt-1" name="suggest_device" value="{{ d.id }}"
-                                onclick="return confirm('هل تريد ضبط هذا الجهاز على {{ d.suggested_label }} حسب الفرق المقاس؟')">
-                            اضبط على الفرق المقاس ({{ d.suggested_label }})</button>
+                                onclick="return confirm({{ _('gA.confirm_set_measured', label=d.suggested_label)|tojson|forceescape }})">
+                            {{ _('gA.set_to_measured') }}{{ d.suggested_label }})</button>
                         {% endif %}{% endif %}
                     </td>
-                    <td>{% if d.clock_rtdata_at %}<span class="text-success">يأخذ الوقت من الخادم تلقائيًا</span>
+                    <td>{% if d.clock_rtdata_at %}<span class="text-success">{{ _('gA.auto_from_server') }}</span>
                         <div class="small text-muted" dir="ltr">{{ d.clock_rtdata_at }}</div>{% else %}{{ d.correction_label }}{% endif %}</td>
                     <td dir="ltr">{{ d.clock_checked_at or '—' }}</td>
                     <td>{% if d.clock_correction_seconds %}<button class="btn btn-sm btn-link p-0" name="reset_device" value="{{ d.id }}"
-                        onclick="return confirm('هل تريد إلغاء تعويض هذا الجهاز؟')">إلغاء التعويض</button>{% endif %}</td></tr>
+                        onclick="return confirm({{ _('gA.confirm_cancel_comp')|tojson|forceescape }})">{{ _('gA.cancel_compensation') }}</button>{% endif %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
-            <div class="small text-muted mt-1"><b>تعديل الوقت لهذا الجهاز:</b> لجهاز ساعته متقدّمة أو متأخّرة بقدر ثابت (مثل جهاز منطقته الداخلية GMT+8 فيظهر متقدّمًا ٥ ساعات)، اختر −5 ساعة أو اضغط «اضبط على الفرق المقاس»، فيُرسَل إليه الوقت معدّلًا ويظهر بتوقيت الشركة. لا يؤثر على الأجهزة الأخرى، ولا يغيّر البصمات المسجّلة سابقًا.</div>
-            <div class="small text-muted mt-1">يُقاس من أول بصمة أو عملية لحظية بعد الضبط: حدث بوقت «في المستقبل» = ساعة الجهاز متقدّمة،
-                فيسجّل البرنامج التعويض ويرسل ضبطًا جديدًا، وبعدها يجب أن يظهر «مضبوط».</div>
+            <div class="small text-muted mt-1"><b>{{ _('gA.device_time_offset_colon') }}</b> {{ _('gA.offset_help') }}</div>
+            <div class="small text-muted mt-1">{{ _('gA.measure_help') }}</div>
             {% endif %}
             {% if can_open('attendance.punch_shift_page') %}
             <a href="{{ url_for('attendance.punch_shift_page') }}" class="btn btn-sm btn-outline-secondary mt-2">
-                <i class="fas fa-history me-1"></i>تصحيح وقت بصمات سُجّلت بساعة خاطئة</a>
+                <i class="fas fa-history me-1"></i>{{ _('gA.fix_punch_times') }}</a>
             {% endif %}
         </div>
     </form>
@@ -665,17 +630,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 function captureCurrentLocation() {
     if (!navigator.geolocation) {
-        alert('المتصفح لا يدعم تحديد الموقع الجغرافي');
+        alert({{ _('gA.no_geolocation')|tojson }});
         return;
     }
     navigator.geolocation.getCurrentPosition(
         function (pos) {
             document.getElementById('companyLatitude').value = pos.coords.latitude.toFixed(6);
             document.getElementById('companyLongitude').value = pos.coords.longitude.toFixed(6);
-            alert('تم التقاط إحداثيات موقعك الحالي بنجاح: ' + pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6));
+            alert({{ _('gA.location_captured')|tojson }} + ' ' + pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6));
         },
         function (err) {
-            alert('تعذر تحديد الموقع الجغرافي: ' + err.message);
+            alert({{ _('gA.geolocation_failed')|tojson }} + ' ' + err.message);
         },
         { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -769,8 +734,8 @@ function captureCurrentLocation() {
   const dirtyEl = document.getElementById('stgDirty');
   let dirty = false;
   if (dirtyEl) {  // شريط الحفظ يظهر فقط لمن يملك الحفظ
-  form.addEventListener('input', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
-  form.addEventListener('change', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
+  form.addEventListener('input', () => { dirty = true; dirtyEl.textContent = {{ _('gA.unsaved_changes')|tojson }}; dirtyEl.classList.add('on'); });
+  form.addEventListener('change', () => { dirty = true; dirtyEl.textContent = {{ _('gA.unsaved_changes')|tojson }}; dirtyEl.classList.add('on'); });
   form.addEventListener('submit', () => { dirty = false; });
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   }

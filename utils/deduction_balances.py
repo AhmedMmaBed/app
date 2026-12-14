@@ -29,6 +29,9 @@
 """
 import json
 
+from flask_babel import lazy_gettext
+from utils.i18n import t as gettext
+
 POLICY = {
     'loan_installment': 'in_loan_balance',
     'overpayment_recovery': 'pending_review',
@@ -58,18 +61,18 @@ def status_for(P, code, day=None):
 
 
 STATUS_LABELS = {
-    'in_loan_balance': 'في رصيد السلفة',
-    'pending_review': 'بانتظار المراجعة',
-    'court_review': 'حجز قضائي — مراجعة',
-    'review_only': 'للمراجعة فقط',
-    'not_executed': 'غير منفّذ',
-    'scheduled': 'جُدوِل',
-    'waived': 'أُسقط',
-    'reversed': 'عُكس (أُعيد فتح الشهر)',
-    'settled_eos': 'خُصم من التصفية النهائية',
+    'in_loan_balance': lazy_gettext('gC.db_in_loan'),
+    'pending_review': lazy_gettext('gC.db_pending_review'),
+    'court_review': lazy_gettext('gC.db_court_review'),
+    'review_only': lazy_gettext('gC.db_review_only'),
+    'not_executed': lazy_gettext('gC.db_not_executed'),
+    'scheduled': lazy_gettext('gC.db_scheduled'),
+    'waived': lazy_gettext('gC.db_waived'),
+    'reversed': lazy_gettext('gC.db_reversed_reopen'),
+    'settled_eos': lazy_gettext('gC.db_settled_eos'),
 }
-REASON_LABELS = {'net_floor': 'الصافي لا يكفي', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف',
-                 'debt_cap': 'حد خصم الديون (م 59)'}
+REASON_LABELS = {'net_floor': lazy_gettext('gC.db_r_net_floor'), 'penalty_cap': lazy_gettext('gC.db_r_penalty_cap'), 'loan_cap': lazy_gettext('gC.db_r_loan_cap'),
+                 'debt_cap': lazy_gettext('gC.db_r_debt_cap')}
 OPEN = ('pending_review', 'court_review', 'review_only')
 SCHEDULABLE = ('pending_review', 'court_review', 'review_only')
 
@@ -160,14 +163,14 @@ def schedule(conn, balance_id, month, year, user_id, amount=None, note=''):
     ensure_schema(conn)
     b = conn.execute('SELECT * FROM payroll_deduction_balances WHERE id = ?', (balance_id,)).fetchone()
     if not b or b['status'] not in SCHEDULABLE:
-        raise ValueError('لا يمكن جدولة هذا الرصيد')
+        raise ValueError(gettext('gC.db_cannot_schedule'))
     if b['status'] == 'review_only' and len((note or '').strip()) < 3:
-        raise ValueError('لا يُجدول الجزاء الإداري إلا بقرار مكتوب — اكتب السبب')
+        raise ValueError(gettext('gC.db_admin_penalty_reason'))
     if is_period_locked(conn, int(month), int(year)):
-        raise ValueError('هذا الشهر مقفل')
+        raise ValueError(gettext('gC.db_month_locked'))
     amt = round(float(amount if amount not in (None, '') else b['remaining']), 3)
     if amt <= 0 or amt > float(b['remaining']) + 0.0005:
-        raise ValueError(f"يجب أن يكون المبلغ بين 0 و {b['remaining']}")
+        raise ValueError(gettext('gC.db_amount_range', max=b['remaining']))
     it = conn.execute('SELECT id FROM payroll_item_types WHERE code = ?', (b['code'],)).fetchone() \
         or conn.execute("SELECT id FROM payroll_item_types WHERE code = 'overpayment_recovery'").fetchone()
     cur = conn.execute('''INSERT INTO payroll_transactions (employee_id, item_type_id, month, year, amount, reason,
@@ -191,10 +194,10 @@ def schedule(conn, balance_id, month, year, user_id, amount=None, note=''):
 def waive(conn, balance_id, user_id, note):
     ensure_schema(conn)
     if len((note or '').strip()) < 3:
-        raise ValueError('اكتب سبب الإسقاط')
+        raise ValueError(gettext('gC.db_enter_waive_reason'))
     b = conn.execute('SELECT status FROM payroll_deduction_balances WHERE id = ?', (balance_id,)).fetchone()
     if not b or b['status'] not in OPEN + ('not_executed',):
-        raise ValueError('هذا الرصيد غير مفتوح')
+        raise ValueError(gettext('gC.db_not_open'))
     conn.execute('''UPDATE payroll_deduction_balances SET status = 'waived', decided_by = ?, decided_at = CURRENT_TIMESTAMP,
                     note = ? WHERE id = ?''', (user_id, note.strip(), balance_id))
 

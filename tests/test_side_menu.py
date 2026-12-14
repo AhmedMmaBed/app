@@ -12,6 +12,9 @@ def _app():
     from flask_babel import Babel
     from utils import menu
     app = Flask(__name__)
+    # نصوص القائمة مفاتيح ترجمة: التطبيق الصغير يقرأ ملفات ترجمة المشروع بالعربية.
+    app.config['BABEL_TRANSLATION_DIRECTORIES'] = os.path.join(ROOT, 'translations')
+    app.config['BABEL_DEFAULT_LOCALE'] = 'ar'
     Babel(app)
     eps = {it[0] for _g, _i, _l, items in menu.GROUPS for it in items}
     eps |= set(menu.PARENTS) | set(menu.PARENTS.values()) | {'main.index', 'branch.edit_branch'}

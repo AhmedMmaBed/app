@@ -124,7 +124,7 @@
         <h5 class="mb-0"><i class="fas fa-list me-2"></i>{{ _('x.sync_log_details') }}</h5>
         {% if logs %}
         <div class="small text-muted">
-            {{ _('x.view') }} {{ ((current_page - 1) * per_page + 1) }} - {{ ((current_page - 1) * per_page + logs|length) }} من {{
+            {{ _('x.view') }} {{ ((current_page - 1) * per_page + 1) }} - {{ ((current_page - 1) * per_page + logs|length) }} {{ _('label.from') }} {{
             total_logs }}
         </div>
         {% endif %}
@@ -208,7 +208,7 @@
 
         <!-- الترقيم -->
         {% if total_pages > 1 %}
-        <nav aria-label="ترقيم الصفحات" class="mt-4">
+        <nav aria-label="{{ _('x.pagination') }}" class="mt-4">
             <ul class="pagination justify-content-center">
                 {% if current_page > 1 %}
                 <li class="page-item">

@@ -6,7 +6,7 @@ PARENTS: الصفحات التي ليست في القائمة (تُفتح من �
 العنوان والبند الأب مفتوحين ومعلَّمين في القائمة.
 """
 from flask import g, request, session, url_for
-from flask_babel import gettext
+from utils.i18n import t as gettext
 
 
 def _t(label):
@@ -75,7 +75,7 @@ GROUPS = [
     ('menuHr', 'fa-users', 'sec.hr', [
         ('employee.employees', 'fa-users', 'nav.employees', _page('employee.employees'), ''),
         ('employee.employee_profile', 'fa-id-card', 'nav.employee_profile', _page('employee.employee_profile'), ''),
-        ('contract.index', 'fa-file-signature', 'نظام العقود', _page('contract.index'), ''),
+        ('contract.index', 'fa-file-signature', 'menu.contracts', _page('contract.index'), ''),
         ('employee.manage_structure', 'fa-sitemap', 'x.manage_departments_positions', _page('employee.manage_structure'), ''),
         ('employee.org_chart', 'fa-project-diagram', 'x.org_chart', _page('employee.org_chart'), ''),
         ('shift.index', 'fa-business-time', 'nav.shift_types', _page('shift.index'), ''),
@@ -89,14 +89,14 @@ GROUPS = [
     # للمسؤول وحده.
     ('menuAtt', 'fa-fingerprint', 'menu.attendance', [
         ('attendance.fingerprint', 'fa-fingerprint', 'nav.fingerprint', _page('attendance.fingerprint'), ''),
-        ('attendance.punches_log', 'fa-stream', 'سجل الحركات', _page('attendance.punches_log'), ''),
-        ('attendance.devices', 'fa-hdd', 'أجهزة البصمة', _page('attendance.devices'), ''),
+        ('attendance.punches_log', 'fa-stream', 'menu.punches_log', _page('attendance.punches_log'), ''),
+        ('attendance.devices', 'fa-hdd', 'menu.devices', _page('attendance.devices'), ''),
         ('first_last.index', 'fa-clock', 'x.fl_title', _page('first_last.index'), ''),
         ('attendance_excuses.index', 'fa-clipboard-check', 'nav.attendance_excuses', _page('attendance_excuses.index'), ''),
         ('payroll.hourly_perms_page', 'fa-stopwatch', 'x.hourly_perms_menu', _page('payroll.hourly_perms_page'), ''),
         ('attendance.oracle_control', 'fa-database', 'nav.oracle', _page('attendance.oracle_control'), ''),
-        ('field.monitor', 'fa-route', 'متابعة المناديب', lambda c: c.field, ''),
-        ('field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', lambda c: c.field and c.can('admin.settings'), ''),
+        ('field.monitor', 'fa-route', 'menu.field_monitor', lambda c: c.field, ''),
+        ('field.setup', 'fa-map-pin', 'menu.field_setup', lambda c: c.field and c.can('admin.settings'), ''),
     ]),
     ('menuLeave', 'fa-calendar-alt', 'x.leave_management', [
         ('leave.leaves', 'fa-calendar-alt', 'nav.leaves', _page('leave.leaves'), ''),
@@ -109,20 +109,20 @@ GROUPS = [
     ]),
     ('menuPay', 'fa-money-bill-wave', 'sec.pay', [
         ('payroll.hours_approval', 'fa-user-clock', 'x.hours_approval', _page('payroll.hours_approval'), ''),
-        ('payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', _page('payroll.overtime_approvals'), ''),
-        ('payroll.comp_rest', 'fa-bed', 'الراحة البديلة', _page('payroll.comp_rest'), ''),
+        ('payroll.overtime_approvals', 'fa-user-clock', 'menu.overtime_approvals', _page('payroll.overtime_approvals'), ''),
+        ('payroll.comp_rest', 'fa-bed', 'menu.comp_rest', _page('payroll.comp_rest'), ''),
         ('payroll.monthly_sheet', 'fa-file-invoice-dollar', 'x.payroll_monthly', _page('payroll.monthly_sheet'), ''),
         ('payroll.transactions', 'fa-exchange-alt', 'x.payroll_tx', _page('payroll.transactions'), ''),
         ('payroll.loans', 'fa-hand-holding-usd', 'x.payroll_loans', _page('payroll.loans'), ''),
-        ('payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', _page('payroll.deduction_balances'), ''),
-        ('payroll.penalty_fund_register', 'fa-piggy-bank', 'صندوق حصيلة الجزاءات', _page('payroll.penalty_fund_register'), ''),
+        ('payroll.deduction_balances', 'fa-balance-scale', 'menu.deduction_balances', _page('payroll.deduction_balances'), ''),
+        ('payroll.penalty_fund_register', 'fa-piggy-bank', 'menu.penalty_fund', _page('payroll.penalty_fund_register'), ''),
         ('payroll.ledger_page', 'fa-book', 'x.ledger_menu', _page('payroll.ledger_page'), ''),
         ('payroll.employee_history_page', 'fa-user-clock', 'x.emp_history_menu', _page('payroll.employee_history_page'), ''),
-        ('payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', _page('payroll.policies_page'), ''),
+        ('payroll.policies_page', 'fa-sliders-h', 'menu.policies', _page('payroll.policies_page'), ''),
     ]),
     ('menuRep', 'fa-chart-pie', 'sec.rep', [
         ('report.reports', 'fa-chart-bar', ('nav.reports_general', 'التقارير العامة'), _page('report.reports'), ''),
-        ('payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', _page('payroll.payroll_reports'), ''),
+        ('payroll.payroll_reports', 'fa-file-invoice-dollar', 'menu.payroll_reports', _page('payroll.payroll_reports'), ''),
         ('report.presence_daily_report', 'fa-user-clock', 'x.presence_report', _page('report.presence_daily_report'), ''),
         ('report.monthly_presence_report_page', 'fa-calendar-check', 'x.monthly_presence_report', _page('report.monthly_presence_report_page'), ''),
         ('report.fingerprint_attendance', 'fa-clock', 'x.monthly_attendance_summary', _page('report.fingerprint_attendance'), ''),
@@ -133,15 +133,15 @@ GROUPS = [
     # النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار نفسه
     # يتحقّق من ذلك ولا يكتفي بإخفاء الرابط.
     ('menuSys', 'fa-cog', 'sec.sys', [
-        ('main.alerts_center', 'fa-bell', 'مركز الإشعارات', _page('main.alerts_center'), ''),
+        ('main.alerts_center', 'fa-bell', 'menu.alerts', _page('main.alerts_center'), ''),
         ('main.settings', 'fa-cog', 'nav.settings', _page('main.settings'), ''),
-        ('branch.branches_list', 'fa-code-branch', 'إدارة الفروع', _page('branch.branches_list'), ''),
+        ('branch.branches_list', 'fa-code-branch', 'menu.branches', _page('branch.branches_list'), ''),
         ('admin.users_list', 'fa-users-cog', 'nav.users', _page('admin.users_list'), ''),
         ('admin.roles_list', 'fa-id-card', 'nav.roles', _page('admin.roles_list'), ''),
         ('translation.index', 'fa-language', 'nav.translations', _page('translation.index'), ''),
-        ('admin.admin_cleanup', 'fa-broom', 'تنظيف السجلات', _page('admin.admin_cleanup'), ''),
-        ('backup.index', 'fa-database', 'النسخ الاحتياطي', _p('admin.danger'), ''),
-        ('sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', _page('sensitive.index'), 'text-danger'),
+        ('admin.admin_cleanup', 'fa-broom', 'menu.cleanup', _page('admin.admin_cleanup'), ''),
+        ('backup.index', 'fa-database', 'menu.backup', _p('admin.danger'), ''),
+        ('sensitive.index', 'fa-shield-halved', 'menu.sensitive', _page('sensitive.index'), 'text-danger'),
     ]),
 ]
 
@@ -198,22 +198,22 @@ PARENTS = {
 # (المسار، الأيقونة، النص، الصلاحية، مساراتٌ أخرى تُعلِّم هذا التبويب)
 TABS = {
     'devices': [
-        ('attendance.devices', 'fa-hdd', 'الأجهزة', 'attendance.devices', ()),
-        ('attendance.device_access_page', 'fa-user-lock', 'من يبصم وأين', 'attendance.devices',
+        ('attendance.devices', 'fa-hdd', 'menu.tab_devices', 'attendance.devices', ()),
+        ('attendance.device_access_page', 'fa-user-lock', 'menu.device_access', 'attendance.devices',
          ('attendance.device_access_print',)),
-        ('attendance.fingerprint_settings_page', 'fa-sliders-h', 'إعدادات البصمة', 'attendance.devices', ()),
-        ('attendance.upload_users_page', 'fa-users-cog', 'مستخدمو الأجهزة', 'attendance.devices',
+        ('attendance.fingerprint_settings_page', 'fa-sliders-h', 'menu.fp_settings', 'attendance.devices', ()),
+        ('attendance.upload_users_page', 'fa-users-cog', 'menu.device_users', 'attendance.devices',
          ('attendance.sync_from_device',)),
-        ('attendance.device_lookup_page', 'fa-search', 'استعلام من الجهاز', 'attendance.devices', ()),
-        ('attendance.punch_shift_page', 'fa-history', 'تصحيح وقت البصمات', 'attendance.devices', ()),
-        ('adms_mgr.adms_commands_view', 'fa-terminal', 'أوامر ADMS', 'attendance.devices', ()),
+        ('attendance.device_lookup_page', 'fa-search', 'menu.device_lookup', 'attendance.devices', ()),
+        ('attendance.punch_shift_page', 'fa-history', 'menu.punch_shift', 'attendance.devices', ()),
+        ('adms_mgr.adms_commands_view', 'fa-terminal', 'menu.adms', 'attendance.devices', ()),
     ],
     'oracle': [
-        ('attendance.oracle_control', 'fa-database', 'مركز أوراكل', 'page.oracle_control', ()),
-        ('attendance.punch_reconcile_page', 'fa-user-check', 'تسوية البصمة', 'page.oracle_control', ()),
-        ('attendance.oracle_check', 'fa-clipboard-check', 'فحص أوراكل', 'page.oracle_control', ()),
-        ('attendance.oracle_history', 'fa-history', 'سجل المزامنة', 'attendance.view', ()),
-        ('attendance.sync_queue', 'fa-list-ol', 'طابور المزامنة', 'attendance.view', ()),
+        ('attendance.oracle_control', 'fa-database', 'menu.oracle_center', 'page.oracle_control', ()),
+        ('attendance.punch_reconcile_page', 'fa-user-check', 'menu.punch_reconcile', 'page.oracle_control', ()),
+        ('attendance.oracle_check', 'fa-clipboard-check', 'menu.oracle_check', 'page.oracle_control', ()),
+        ('attendance.oracle_history', 'fa-history', 'menu.sync_log', 'attendance.view', ()),
+        ('attendance.sync_queue', 'fa-list-ol', 'menu.sync_queue', 'attendance.view', ()),
     ],
 }
 
@@ -237,8 +237,8 @@ def tabs_for(endpoint, can):
 
 # أسماء الصفحات الوسيطة التي ليست في القائمة لكنها تظهر في مسار غيرها
 LABELS = {
-    'attendance.device_access_page': 'من يبصم وأين',
-    'report.smart_reports_page': 'مركز تقارير البصمة',
+    'attendance.device_access_page': 'menu.device_access',
+    'report.smart_reports_page': 'menu.smart_reports',
 }
 
 _ITEMS = {it[0]: (gid, it) for gid, _i, _l, items in GROUPS for it in items}
@@ -260,7 +260,8 @@ def chain(endpoint):
 def _label(ep):
     if ep in _ITEMS:
         return _t(_ITEMS[ep][1][2])
-    return LABELS.get(ep)
+    lb = LABELS.get(ep)
+    return _t(lb) if lb else None
 
 
 def build(can, admin=False, field_on=False, badges=None):
