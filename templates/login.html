@@ -32,24 +32,8 @@
             font-family: var(--font-sans);
             color: var(--ink);
             background-color: var(--paper);
-            background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--paper-line) 38px 39px);
             overflow-x: hidden;
         }
-
-        /* bqa3 lwnya khafta khalf alzujaj */
-        body::before,
-        body::after {
-            content: "";
-            position: fixed;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            filter: blur(90px);
-            pointer-events: none;
-            z-index: 0;
-        }
-        body::before { background: rgba(42, 45, 52, 0.28); top: -100px; inset-inline-start: -80px; }
-        body::after  { background: rgba(168, 64, 47, 0.20); bottom: -140px; inset-inline-end: 6%; }
 
         .login-container {
             position: relative;
@@ -61,15 +45,12 @@
             padding: 24px;
         }
 
-        /* bataqat aldukhul: zujaj fawq waraq */
+        /* بطاقة الدخول بهوية مدار: بيضاء مسطّحة (كانت زجاجًا فوق ورق مسطّر) */
         .login-card {
-            background: rgba(255, 255, 255, 0.72);
-            background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
-            backdrop-filter: blur(22px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 22px;
-            box-shadow: 0 20px 40px -12px rgba(16, 19, 24, 0.22), 0 2px 6px rgba(16, 19, 24, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            background: var(--paper-raised);
+            border: 1px solid var(--paper-line);
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(16, 19, 24, .08), 0 1px 3px rgba(16, 19, 24, .05);
             max-width: 400px;
             width: 100%;
             padding: 2rem;
@@ -96,7 +77,7 @@
         .form-check-label { color: var(--ink-muted); }
 
         .btn-login {
-            background: linear-gradient(180deg, var(--ledger) 0%, var(--ledger-dark) 100%);
+            background: var(--ledger);
             border: none;
             border-radius: 12px;
             padding: 12px;

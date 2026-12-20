@@ -11,6 +11,10 @@
   apple-touch-icon.png (180)            — iOS يقصّ الزوايا بنفسه، فخلفية كاملة
   favicon-32.png
 
+وأيقونات بوابة الموظف في static/portal/ (icon-192, icon-512, apple-touch-icon):
+ملف تعريف البوابة يستعمل الملف نفسه لـ "any" و"maskable"، فتُرسم بخلفية كاملة
+والكلمة في المنطقة الآمنة — تصلح للاستعمالين.
+
 الأيقونات مرسومة لا منسوخة: لو تغيّر لون الهوية يُعاد تشغيل الملف.
 """
 import os
@@ -97,6 +101,10 @@ def main():
     for name, (size, maskable, rounded) in jobs.items():
         _render(size, maskable=maskable, rounded=rounded).save(os.path.join(OUT, name), optimize=True)
         print('wrote', os.path.join('static', 'app', name))
+    portal = os.path.join(ROOT, 'static', 'portal')
+    for name, size in (('icon-192.png', 192), ('icon-512.png', 512), ('apple-touch-icon.png', 180)):
+        _render(size, maskable=True, rounded=False).save(os.path.join(portal, name), optimize=True)
+        print('wrote', os.path.join('static', 'portal', name))
 
 
 if __name__ == '__main__':
