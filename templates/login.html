@@ -143,6 +143,7 @@
 {% include '_partials/assets.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-ui.css') }}">
+    {% include '_partials/pwa_head.html' %}
 </head>
 
 <body>
@@ -210,6 +211,13 @@
                     <i class="fas fa-shield-alt me-1"></i>
                     {{ _('login.footer_info') }}
                 </small>
+            </div>
+
+            {# تثبيت التطبيق (static/app/pwa.js): يظهر حين يسمح المتصفح بالتثبيت، وعلى iPhone/iPad #}
+            <div class="text-center mt-3">
+                <a href="#" class="btn btn-sm btn-outline-secondary d-none" data-pwa-install>
+                    <i class="fas fa-download me-1"></i>{{ _('pwa.install') }}
+                </a>
             </div>
         </div>
     </div>

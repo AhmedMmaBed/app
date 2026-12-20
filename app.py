@@ -252,6 +252,10 @@ app.register_blueprint(field_bp)
 from routes.labor_law_routes import labor_law_bp
 app.register_blueprint(labor_law_bp)
 
+# لوحة الإدارة كتطبيق قابل للتثبيت: manifest وعامل الخدمة وصفحة «لا يوجد اتصال».
+from routes.pwa_routes import pwa_bp, PUBLIC_ENDPOINTS as PWA_PUBLIC_ENDPOINTS
+app.register_blueprint(pwa_bp)
+
 # --- Internationalization (i18n) Setup ---
 from flask_babel import Babel, gettext
 
@@ -326,6 +330,10 @@ def check_license_globally():
     # عاملُ خدمة البوّابة ملفٌّ ثابت كالذي في /static/ — والمتصفّحُ يرفض عاملَ
     # خدمةٍ يصل بتحويلة، فلو مرّ بفحص الترخيص لسقط التثبيتُ بصمتٍ يومَ يتأخّر.
     if request.endpoint == 'portal.service_worker':
+        return
+    # وكذلك عاملُ خدمة لوحة الإدارة وملفُّ تعريفها وصفحةُ «لا يوجد اتصال»
+    # (routes/pwa_routes.py): لا بيانات فيها، والتحويلةُ تُسقط التثبيت.
+    if request.endpoint in PWA_PUBLIC_ENDPOINTS:
         return
     # بروتوكولُ جهاز البصمة: الجهازُ لا يتبع تحويلةً إلى صفحة الترخيص، فتضيع
     # بصماتُه. وخادمُ البصمة المستقلّ (adms_server) لا يفحص الترخيص أصلًا —

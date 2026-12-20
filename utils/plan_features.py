@@ -95,7 +95,9 @@ FREE_MAX_EMPLOYEES = 25
 
 # المجاني = الأجهزة والبصمات والداتا بتاعتها. **قائمة المسموح** (مش المقفول): أي شاشة
 # جديدة بتتعمل بعدين بتبقى مقفولة في المجاني لوحدها لحد ما تتضاف هنا.
-FREE_BLUEPRINTS = frozenset({'auth', 'adms_mgr', 'adms_iclock', 'backup', 'sensitive'})
+FREE_BLUEPRINTS = frozenset({'auth', 'adms_mgr', 'adms_iclock', 'backup', 'sensitive',
+                             # تثبيت لوحة الإدارة كتطبيق: لا شاشة فيها ولا بيانات (routes/pwa_routes.py)
+                             'pwa'})
 FREE_ENDPOINTS = frozenset({
     'index', 'static',
     # الرئيسية والإعدادات والرخصة

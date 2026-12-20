@@ -155,6 +155,7 @@
     {# الإطار الجديد (new-design): بعد ستايل الهوية القديمة ليغلبه #}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-ui.css') }}">
+    {% include '_partials/pwa_head.html' %}
 </head>
 
 <body>
@@ -211,6 +212,15 @@
                     </div>
                 </div>
                 {% endif %}
+
+                <!-- تثبيت لوحة الإدارة كتطبيق (static/app/pwa.js): يظهر حين يسمح المتصفح بالتثبيت، وعلى iPhone/iPad دائمًا.
+                     في الشاشة الضيّقة يكون في قائمة المستخدم بدل الشريط: الشريط على عرض 390 لا يتّسع لأيقونة أخرى -->
+                <div class="nav-item me-3 d-none d-sm-block">
+                    <a class="nav-link text-white d-none" href="#" data-pwa-install title="{{ _('pwa.install') }}"
+                        aria-label="{{ _('pwa.install') }}">
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
 
                 <!-- مركز الإشعارات: كل التنبيهات (utils/alerts_center) -->
                 <div class="nav-item me-3">
@@ -308,6 +318,9 @@
                             </span></li>
                         <li><a class="dropdown-item" href="{{ url_for('portal.dashboard') }}">
                                 <i class="fas fa-id-badge me-2 text-primary"></i>{{ _('gD.ess_portal') }}
+                            </a></li>
+                        <li class="d-sm-none"><a class="dropdown-item d-none" href="#" data-pwa-install>
+                                <i class="fas fa-download me-2"></i>{{ _('pwa.install') }}
                             </a></li>
                         <li>
                             <hr class="dropdown-divider">

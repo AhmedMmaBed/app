@@ -6006,7 +6006,7 @@ msgid "x.no_attendance_for_date"
 msgstr "لا توجد سجلات حضور للتاريخ المحدد"
 
 msgid "x.attendance_summary"
-msgstr "ملخص الحضور"
+msgstr "ملخص الحضور الشهري"
 
 msgid "x.at_work"
 msgstr "في العمل"
@@ -17208,3 +17208,39 @@ msgstr "{n} موظف"
 
 msgid "gD.ps_no_bank"
 msgstr "لا يوجد حساب بنكي مسجَّل"
+
+msgid "pwa.short_name"
+msgstr "الموارد البشرية"
+
+msgid "pwa.description"
+msgstr "إدارة الموظفين والحضور والرواتب"
+
+msgid "pwa.install"
+msgstr "تثبيت التطبيق"
+
+msgid "pwa.ios_title"
+msgstr "تثبيت التطبيق على iPhone أو iPad"
+
+msgid "pwa.ios_steps"
+msgstr "اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية»."
+
+msgid "pwa.offline_title"
+msgstr "لا يوجد اتصال"
+
+msgid "pwa.offline_body"
+msgstr "تعذّر الوصول إلى الخادم. تأكّد من اتصالك بالشبكة ثم أعد المحاولة."
+
+msgid "pwa.offline_hint"
+msgstr "تُفتح الصفحة تلقائيًا عند عودة الاتصال."
+
+msgid "pwa.retry"
+msgstr "إعادة المحاولة"
+
+msgid "pwa.sc_attendance"
+msgstr "ملخص الحضور الشهري"
+
+msgid "pwa.sc_employees"
+msgstr "الموظفون"
+
+msgid "pwa.sc_alerts"
+msgstr "مركز الإشعارات"

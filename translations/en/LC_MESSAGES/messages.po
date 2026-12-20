@@ -17247,3 +17247,39 @@ msgstr "{n} employees"
 
 msgid "gD.ps_no_bank"
 msgstr "No bank account on file"
+
+msgid "pwa.short_name"
+msgstr "HR"
+
+msgid "pwa.description"
+msgstr "Employees, attendance and payroll"
+
+msgid "pwa.install"
+msgstr "Install app"
+
+msgid "pwa.ios_title"
+msgstr "Install on iPhone or iPad"
+
+msgid "pwa.ios_steps"
+msgstr "Tap the Share button in Safari, then choose \"Add to Home Screen\"."
+
+msgid "pwa.offline_title"
+msgstr "No connection"
+
+msgid "pwa.offline_body"
+msgstr "The server can't be reached. Check your network connection and try again."
+
+msgid "pwa.offline_hint"
+msgstr "The page reopens on its own when the connection is back."
+
+msgid "pwa.retry"
+msgstr "Try again"
+
+msgid "pwa.sc_attendance"
+msgstr "Monthly attendance summary"
+
+msgid "pwa.sc_employees"
+msgstr "Employees"
+
+msgid "pwa.sc_alerts"
+msgstr "Alerts center"
