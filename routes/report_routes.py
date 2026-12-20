@@ -92,9 +92,9 @@ def fingerprint_sync_logs():
         stats_query = """
             SELECT 
                 COUNT(*) as total_logs,
-                SUM(CASE WHEN level = 'INFO' THEN 1 ELSE 0 END) as info_count,
-                SUM(CASE WHEN level = 'WARNING' THEN 1 ELSE 0 END) as warning_count,
-                SUM(CASE WHEN level = 'ERROR' THEN 1 ELSE 0 END) as error_count
+                COALESCE(SUM(CASE WHEN level = 'INFO' THEN 1 ELSE 0 END), 0) as info_count,
+                COALESCE(SUM(CASE WHEN level = 'WARNING' THEN 1 ELSE 0 END), 0) as warning_count,
+                COALESCE(SUM(CASE WHEN level = 'ERROR' THEN 1 ELSE 0 END), 0) as error_count
             FROM sync_logs WHERE 1=1
         """
         stats_params = []

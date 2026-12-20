@@ -17244,3 +17244,6 @@ msgstr "الموظفون"
 
 msgid "pwa.sc_alerts"
 msgstr "مركز الإشعارات"
+
+msgid "x.lw_ot_pending_review"
+msgstr "إضافي قصير بانتظار المراجعة: {n} يوم ({mins} دقيقة) — لا يُصرف قبل الموافقة"

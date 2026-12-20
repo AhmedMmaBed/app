@@ -17283,3 +17283,6 @@ msgstr "Employees"
 
 msgid "pwa.sc_alerts"
 msgstr "Alerts center"
+
+msgid "x.lw_ot_pending_review"
+msgstr "Short overtime awaiting review: {n} day(s), {mins} min — not paid until approved"
