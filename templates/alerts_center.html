@@ -14,7 +14,7 @@
 
     <div class="d-flex flex-wrap gap-2 mb-3">
         {% for s in sections %}
-        <a href="#sec-{{ s.key }}" class="btn btn-sm {{ 'btn-outline-danger' if s['items']|selectattr('severity','equalto','danger')|list else ('btn-outline-warning' if s['items'] else 'btn-outline-secondary') }}">
+        <a href="#sec-{{ s.key }}" class="btn btn-sm text-wrap text-start mw-100 {{ 'btn-outline-danger' if s['items']|selectattr('severity','equalto','danger')|list else ('btn-outline-warning' if s['items'] else 'btn-outline-secondary') }}">
             <i class="fas {{ s.icon }}"></i> {{ s.title }} <span class="badge bg-secondary">{{ s['items']|length }}</span>
         </a>
         {% endfor %}

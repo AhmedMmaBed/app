@@ -50,7 +50,7 @@
 .emp-form-page .form-label { font-size: .8rem; font-weight: 600; color: var(--ink-muted); margin-bottom: .32rem; }
 .emp-form-page .form-control, .emp-form-page .form-select { background: var(--paper-raised); border: 1px solid var(--paper-line); border-radius: 10px; padding: .6rem .85rem; transition: border-color .15s, box-shadow .15s; }
 .emp-form-page .form-control:hover, .emp-form-page .form-select:hover { border-color: color-mix(in srgb, var(--ledger) 35%, var(--paper-line)); }
-.emp-form-page .form-control:focus, .emp-form-page .form-select:focus { border-color: var(--ledger); box-shadow: 0 0 0 .22rem rgba(31,92,74,.12); }
+.emp-form-page .form-control:focus, .emp-form-page .form-select:focus { border-color: var(--ledger); box-shadow: var(--md-ring); }
 .emp-form-page input[readonly] { background: var(--paper); color: var(--ink-muted); }
 
 /* weekly day chips */
@@ -79,7 +79,9 @@
 
 @media (max-width: 991.98px) {
   .emp-shell { flex-direction: column; }
-  .emp-rail { position: static; width: 100%; flex-direction: row; overflow-x: auto; }
+  /* flex-column في القالب عليها !important من Bootstrap، و.nav تلفّ الأسطر: فكانت
+     التبويبات تنقسم لعمودين وتخرج من البطاقة. صفٌّ واحد يتحرّك أفقيًا. */
+  .emp-rail { flex: 0 0 auto; position: static; width: 100%; flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .emp-rail .nav-item { width: auto; }
   .emp-rail .nav-link { white-space: nowrap; }
 }

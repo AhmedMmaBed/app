@@ -235,3 +235,16 @@ footer.sticky-footer .copyright > * + * { margin-inline-start: 10px; }
 }
 .sidebar .menu-group > .nav-link:not(.collapsed) .chev { transform: rotate(180deg); }
 .sidebar > .position-sticky { overflow-y: auto; }
+
+/* ---- topbar dropdowns on phones ----
+   تحت 992 يجعل Bootstrap قوائم .navbar-nav ثابتة (position: static) لأنه يفترض
+   شريطًا ينطوي. شريطنا لا ينطوي، فكانت القائمة تُفتح داخل الشريط نفسه: يلتفّ
+   لسطرين وتخرج القائمة من حافّة الشاشة. هنا تطفو فوق الصفحة، ولا تتجاوز عرض الشاشة. */
+@media (max-width: 991.98px) {
+    .app-topbar .navbar-nav .dropdown { position: relative; }
+    .app-topbar .navbar-nav .dropdown-menu {
+        position: absolute; top: calc(100% + 6px);
+        max-width: calc(100vw - 16px); z-index: 1060;
+    }
+    .app-topbar .navbar-nav .dropdown-menu.dropdown-menu-end { inset-inline-end: 0; inset-inline-start: auto; }
+}

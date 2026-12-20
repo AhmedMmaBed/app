@@ -403,3 +403,29 @@ code { color: var(--md-n800); background: var(--md-n100); padding: 1px 5px; bord
 .nav-tabs .nav-link.active{background-color:#fff !important;color:var(--md-n900) !important;border-color:var(--md-n200) var(--md-n200) #fff !important}
 :is(.stats-card,.stat-card,.card) :is(.stat-icon,.icon-box,.card-icon){background:var(--md-p-soft) !important;color:var(--md-p) !important}
 a.text-success,.link-success{color:var(--md-p) !important}
+
+/* ---- filters: selects never shrink below their value ----
+   داخل صفوف flex كانت القائمة تنضغط حتى تقطع قيمتها («026» بدل «2026»)،
+   لأن .form-select عرضه 100% بلا حدّ أدنى. 5.75rem تسع سنةً أو شهرًا مع السهم. */
+.main-content :is(.d-flex, .row, .input-group) > .form-select,
+.main-content .col-auto > .form-select { min-width: 5.75rem; }
+
+/* ---- header filter forms keep their natural height ----
+   صفّ العنوان يمدّ أبناءه لارتفاعه (align-items: stretch)، فكان نموذج الفلتر
+   وخاناته يتمطّطان لمربّعاتٍ عالية بجانب عنوانٍ من سطرين. */
+.main-content .d-flex.justify-content-between > form.d-flex { align-self: flex-start; align-items: center; }
+
+/* ---- phone: page/card header with a filter form stacks ----
+   العنوان والفلاتر في صفٍّ واحد (justify-content-between) كانا على الموبايل
+   يحشران العنوان في عمودٍ ضيّق يتكسّر على 4-5 أسطر. تحت 768 ينزل النموذج
+   تحت العنوان بعرضه كله. */
+@media (max-width: 767.98px) {
+  .main-content .d-flex.justify-content-between:has(> form, > div > form, > div > div > form) {
+    flex-wrap: wrap; gap: .75rem; align-items: stretch !important;
+  }
+  .main-content .d-flex.justify-content-between:has(> form, > div > form, > div > div > form) > * {
+    flex: 1 1 100%; min-width: 0;
+  }
+  .main-content .d-flex.justify-content-between > form.row,
+  .main-content .d-flex.justify-content-between > div > form.row { margin-inline: 0; }
+}
