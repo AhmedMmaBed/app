@@ -1310,14 +1310,30 @@ def punch_reconcile_page():
     action = request.form.get('action') if request.method == 'POST' else None
     if action and 'oracle_delete_day' in request.form.getlist('action'):
         action = 'oracle_delete_day'           # زرار «امسح اليوم» جوه نفس فورم مسح البصمة
+    if action == 'setup':
+        # أول ضبط: لا باسورد افتراضي. صاحب الحساب يُثبت نفسه بباسورد دخوله.
+        from utils.passwords import verify_password
+        row = get_db_connection().execute('SELECT password FROM users WHERE id = ?',
+                                          (session.get('user_id'),)).fetchone()
+        if not row or not verify_password(row['password'], request.form.get('account_password') or ''):
+            flash(gettext('error.incorrect_password'), 'error')
+            return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+        if (request.form.get('new_password') or '') != (request.form.get('confirm_password') or ''):
+            flash(gettext('gB.pr_pw_mismatch'), 'error')
+            return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+        ok, msg = pr.set_initial_password(request.form.get('new_password'))
+        flash(msg, 'success' if ok else 'error')
+        if ok:
+            session['reconcile_until'] = time.time() + 30 * 60
+        return redirect(url_for('attendance.punch_reconcile_page'))
     if action == 'unlock':
         if pr.check_password(request.form.get('password')):
             session['reconcile_until'] = time.time() + 30 * 60      # نص ساعة
             return redirect(url_for('attendance.punch_reconcile_page'))
         flash(gettext('error.incorrect_password'), 'error')
-        return render_template('punch_reconcile.html', locked=True)
-    if not _reconcile_unlocked():
-        return render_template('punch_reconcile.html', locked=True)
+        return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+    if not _reconcile_unlocked() or not pr.is_password_set():
+        return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
     if action == 'lock':
         session.pop('reconcile_until', None)
         return redirect(url_for('attendance.punch_reconcile_page'))

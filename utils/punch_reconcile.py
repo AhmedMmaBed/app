@@ -18,7 +18,9 @@ FIELDS = (('entry', 'in', 'دخول'), ('pres', 'pres', 'تواجد'), ('exit', 
 DEFAULT_WINDOWS = {'in': (5, 11), 'pres': (11, 14), 'out': (14, 24)}
 DEFAULT_SUGGEST = {'in': '08:00:00', 'pres': '12:00:00', 'out': '16:00:00'}
 SETTING_PASSWORD = 'punch_reconcile_password_hash'
-DEFAULT_PASSWORD = '11225588'
+# الباسورد الافتراضي القديم: كان واحدًا عند كل العملاء. أي إعداد ما زال عليه
+# يُعامل كأنه غير مضبوط، فيُطلب ضبط باسورد جديد قبل فتح الصفحة.
+_LEGACY_DEFAULT = '11225588'
 
 
 def _tr(key, ar, **kw):
@@ -45,18 +47,45 @@ def _hash(pw):
     return generate_password_hash(str(pw))
 
 
-def check_password(pw):
-    """الباسورد بتاع الصفحة دي لوحدها (متخزّن hash في الإعدادات — الافتراضي أول مرة بس)."""
+def _stored_hash():
+    from utils.db import get_setting
+    return str(get_setting(SETTING_PASSWORD, '') or '')
+
+
+def _matches(h, pw):
     from werkzeug.security import check_password_hash
-    from utils.db import get_setting, set_setting
-    h = str(get_setting(SETTING_PASSWORD, '') or '')
-    if not h:
-        h = _hash(DEFAULT_PASSWORD)
-        set_setting(SETTING_PASSWORD, h)
     try:
-        return check_password_hash(h, str(pw or ''))
+        return bool(h) and check_password_hash(h, str(pw or ''))
     except Exception:
         return False
+
+
+def is_password_set():
+    """هل للصفحة باسورد خاص مضبوط؟ (غير الافتراضي القديم المشترك بين العملاء)"""
+    h = _stored_hash()
+    return bool(h) and not _matches(h, _LEGACY_DEFAULT)
+
+
+def check_password(pw):
+    """الباسورد بتاع الصفحة دي لوحدها (hash في الإعدادات). لا يوجد باسورد افتراضي:
+    قبل أول ضبط لا يفتح شيء."""
+    if not is_password_set():
+        return False
+    return _matches(_stored_hash(), pw)
+
+
+def set_initial_password(new):
+    """أول ضبط للباسورد (أو استبدال الافتراضي القديم). صاحب الطلب يُثبت هويته
+    بباسورد حسابه قبلها — في المسار."""
+    from utils.db import set_setting
+    if is_password_set():
+        return False, _tr('gB.pr_cur_pw_wrong', 'كلمة المرور الحالية غير صحيحة')
+    if len(str(new or '')) < 6:
+        return False, _tr('gB.pr_pw_short', 'يجب أن تتكون كلمة المرور الجديدة من ٦ حروف أو أرقام على الأقل')
+    if str(new) == _LEGACY_DEFAULT:
+        return False, _tr('gB.pr_pw_legacy', 'هذه كلمة المرور الافتراضية القديمة، اختر غيرها')
+    set_setting(SETTING_PASSWORD, _hash(new))
+    return True, _tr('gB.pr_pw_changed', 'تم تغيير كلمة المرور')
 
 
 def change_password(old, new):
@@ -65,6 +94,8 @@ def change_password(old, new):
         return False, _tr('gB.pr_cur_pw_wrong', 'كلمة المرور الحالية غير صحيحة')
     if len(str(new or '')) < 6:
         return False, _tr('gB.pr_pw_short', 'يجب أن تتكون كلمة المرور الجديدة من ٦ حروف أو أرقام على الأقل')
+    if str(new) == _LEGACY_DEFAULT:
+        return False, _tr('gB.pr_pw_legacy', 'هذه كلمة المرور الافتراضية القديمة، اختر غيرها')
     set_setting(SETTING_PASSWORD, _hash(new))
     return True, _tr('gB.pr_pw_changed', 'تم تغيير كلمة المرور')
 
