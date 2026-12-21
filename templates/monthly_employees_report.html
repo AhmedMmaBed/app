@@ -195,8 +195,8 @@
                         + `<div class="small text-success">${fmtHM(h.ot_hours)}</div>`;
                     cellClass = val === 'W+' ? 'bg-secondary bg-opacity-10 text-muted fw-bold' : 'bg-warning bg-opacity-25 text-warning fw-bold';
                 }
-                else if (val === 'A') { cellContent = {{ _("symbol.absent") | tojson }}; cellClass = 'bg-danger bg-opacity-25 text-danger fw-bold';{% if can_open('leave.add_leave_request') %} clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'absent')"`; cellStyle = 'cursor:pointer;';{% endif %} }
-                else if (val === 'I') { cellContent = {{ _("symbol.invalid") | tojson }}; cellClass = 'bg-danger text-white fw-bold'; tooltip += ' ({{ _("tooltip.missing_punch") }})';{% if can_open('attendance_excuses.add_excuse') %} clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'invalid')"`; cellStyle = 'cursor:pointer;';{% endif %} }
+                else if (val === 'A') { cellContent = {{ _("symbol.absent") | tojson }}; cellClass = 'bg-danger bg-opacity-25 text-danger fw-bold';{% if can_open('leave.add_leave_request') %} clickAction = `onclick="openActionModal(${jsArg(r.id)}, ${jsArg(r.name)}, ${jsArg(dateStr)}, 'absent')"`; cellStyle = 'cursor:pointer;';{% endif %} }
+                else if (val === 'I') { cellContent = {{ _("symbol.invalid") | tojson }}; cellClass = 'bg-danger text-white fw-bold'; tooltip += ' ({{ _("tooltip.missing_punch") }})';{% if can_open('attendance_excuses.add_excuse') %} clickAction = `onclick="openActionModal(${jsArg(r.id)}, ${jsArg(r.name)}, ${jsArg(dateStr)}, 'invalid')"`; cellStyle = 'cursor:pointer;';{% endif %} }
                 else if (val > 0) { cellContent = fmtHM(val); }
                 else if (typeof val === 'number') { cellContent = val > 0 ? fmtHM(val) : '<span class="text-muted opacity-25">-</span>'; }
                 else { cellContent = '<span class="text-muted opacity-25">-</span>'; }
@@ -220,13 +220,13 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-                    <td class="fw-bold text-muted">${r.file_number || ''}</td>
+                    <td class="fw-bold text-muted">${escHtml(r.file_number)}</td>
                     <td class="text-start fw-bold" style="position:sticky; left:0; background:#fff; z-index:1;">
-                        ${r.name}
-                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${r.arabic_name}</div>` : ''}
+                        ${escHtml(r.name)}
+                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${escHtml(r.arabic_name)}</div>` : ''}
                     </td>
-                    <td>${r.department || ''}</td>
-                    <td><small>${r.position || ''}</small></td>
+                    <td>${escHtml(r.department)}</td>
+                    <td><small>${escHtml(r.position)}</small></td>
                     <td class="align-middle fw-bold text-primary">${r.expected_work_days || 0}</td>
                     <td class="align-middle fw-bold text-danger">${r.sick_emergency_leaves || 0}</td>
                     ${daysHtml}

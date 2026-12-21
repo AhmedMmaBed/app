@@ -269,11 +269,11 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
                 <td class="text-center status-cell day-col ${colorClass}" 
                     title="" 
                     data-tooltip-html="${(c.tooltip_html || '').replace(/"/g, '&quot;')}"
-                    data-emp-id="${r.employee_id}" 
-                    data-emp-name="${r.name}"
-                    data-emp-number="${r.employee_number}"
-                    data-dept="${r.department}"
-                    data-date="${c.date}">
+                    data-emp-id="${escHtml(r.employee_id)}" 
+                    data-emp-name="${escHtml(r.name)}"
+                    data-emp-number="${escHtml(r.employee_number)}"
+                    data-dept="${escHtml(r.department)}"
+                    data-date="${escHtml(c.date)}">
                     ${symbol}
                 </td>
             `;
@@ -288,9 +288,9 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
                         <i class="fas fa-user text-muted"></i>
                     </div>
                     <div>
-                        <div class="fw-bold">${r.name}</div>
-                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${r.arabic_name}</div>` : ''}
-                        <small class="text-muted">${r.position} - ${r.department}</small>
+                        <div class="fw-bold">${escHtml(r.name)}</div>
+                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${escHtml(r.arabic_name)}</div>` : ''}
+                        <small class="text-muted">${escHtml(r.position)} - ${escHtml(r.department)}</small>
                     </div>
                 </div>
             </td>
@@ -688,10 +688,10 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
             <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
             </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
             <div class='title'>{{ _("print.leave_receipt") }}</div>
-            <div class='row'><strong>{{ _("print.employee") }}:</strong> ${empName} (${empNumber})</div>
-            <div class='row'><strong>{{ _("print.date") }}:</strong> ${dateStr}</div>
-            <div class='row'><strong>{{ _("print.leave_type") }}:</strong> ${type}</div>
-            <div class='row'><strong>{{ _("print.note") }}:</strong> ${note || '-'}</div>
+            <div class='row'><strong>{{ _("print.employee") }}:</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+            <div class='row'><strong>{{ _("print.date") }}:</strong> ${escHtml(dateStr)}</div>
+            <div class='row'><strong>{{ _("print.leave_type") }}:</strong> ${escHtml(type)}</div>
+            <div class='row'><strong>{{ _("print.note") }}:</strong> ${escHtml(note || '-')}</div>
             <hr><div class='row'>{{ _("print.print_date") }}: ${new Date().toLocaleString()}</div>
             </body></html>
           `);
@@ -742,10 +742,10 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
               <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
               </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
               <div class='title'>{{ _("print.deduction_receipt") }}</div>
-              <div class='row'><strong>{{ _("print.employee") }}:</strong> ${empName} (${empNumber})</div>
-              <div class='row'><strong>{{ _("print.date") }}:</strong> ${dateStr}</div>
-              <div class='row'><strong>{{ _("print.amount_minutes") }}:</strong> ${amount}</div>
-              <div class='row'><strong>{{ _("print.reason") }}:</strong> ${reason || '-'}</div>
+              <div class='row'><strong>{{ _("print.employee") }}:</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+              <div class='row'><strong>{{ _("print.date") }}:</strong> ${escHtml(dateStr)}</div>
+              <div class='row'><strong>{{ _("print.amount_minutes") }}:</strong> ${escHtml(amount)}</div>
+              <div class='row'><strong>{{ _("print.reason") }}:</strong> ${escHtml(reason || '-')}</div>
               <hr><div class='row'>{{ _("print.print_date") }}: ${new Date().toLocaleString()}</div>
               </body></html>
             `);
@@ -810,10 +810,10 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
               <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
               </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
               <div class='title'>{{ _("print.leave_receipt") }}</div>
-              <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${empName} (${empNumber})</div>
-              <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${dateStr}</div>
-              <div class='row'><strong>{{ _('x.leave_type') }}:</strong> ${type}</div>
-              <div class='row'><strong>{{ _('x.note_colon') }}</strong> ${note || '-'}</div>
+              <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+              <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${escHtml(dateStr)}</div>
+              <div class='row'><strong>{{ _('x.leave_type') }}:</strong> ${escHtml(type)}</div>
+              <div class='row'><strong>{{ _('x.note_colon') }}</strong> ${escHtml(note || '-')}</div>
               <hr><div class='row'>{{ _('x.print_date_colon') }} ${new Date().toLocaleString({{ ("ar-EG" if get_locale()|string == "ar" else "en-GB")|tojson }})}</div>
               </body></html>
             `);
@@ -857,10 +857,10 @@ function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
                 <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
                 </head><body dir='{{ get_direction() }}'>
                 <div class='title'>{{ _('x.deduction_voucher') }}</div>
-                <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${empName} (${empNumber})</div>
-                <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${dateStr}</div>
-                <div class='row'><strong>{{ _('x.amount_minutes_colon') }}</strong> ${amount}</div>
-                <div class='row'><strong>{{ _('x.reason') }}:</strong> ${reason || '-'}</div>
+                <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+                <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${escHtml(dateStr)}</div>
+                <div class='row'><strong>{{ _('x.amount_minutes_colon') }}</strong> ${escHtml(amount)}</div>
+                <div class='row'><strong>{{ _('x.reason') }}:</strong> ${escHtml(reason || '-')}</div>
                 <hr><div class='row'>{{ _('x.print_date_colon') }} ${new Date().toLocaleString({{ ("ar-EG" if get_locale()|string == "ar" else "en-GB")|tojson }})}</div>
                 </body></html>
               `);

@@ -414,17 +414,17 @@
         employees.forEach(employee => {
             html += `
             <div class="employee-result p-2 border-bottom" 
-                 data-id="${employee.id}" 
-                 data-name="${employee.name}" 
-                 data-number="${employee.employee_number}"
+                 data-id="${escHtml(employee.id)}" 
+                 data-name="${escHtml(employee.name)}" 
+                 data-number="${escHtml(employee.employee_number)}"
                  style="cursor: pointer; transition: background-color 0.2s;">
                 <div class="d-flex align-items-center">
                     <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 12px;">
-                        ${employee.name.charAt(0)}
+                        ${escHtml((employee.name || '').charAt(0))}
                     </div>
                     <div>
-                        <div class="fw-bold">${employee.name}</div>
-                        <small class="text-muted">{{ _('label.employee_number') }}: ${employee.employee_number}</small>
+                        <div class="fw-bold">${escHtml(employee.name)}</div>
+                        <small class="text-muted">{{ _('label.employee_number') }}: ${escHtml(employee.employee_number)}</small>
                     </div>
                 </div>
             </div>

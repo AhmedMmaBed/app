@@ -7,6 +7,7 @@ from utils.db import get_db_connection
 from utils.timefmt import hours_hm
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
+from html import escape as _html_escape
 from utils.rbac import require_permission, require_any_permission, RBACService, can_view_salary
 from utils.fingerprint_utils import get_sync_logs
 from utils.salary_utils import calculate_salary_for_employee, get_late_arrival_alerts
@@ -401,9 +402,9 @@ def fingerprint_attendance_api():
                             tooltip_html += f"<span class='text-success'><strong>{gettext('gD.tt_net_late')}</strong> 0{gettext('x.minute_abbr')} ({gettext('gD.within_grace')})</span>"
                         tooltip_html += f"</div>"
                 elif status == 'holiday':
-                    tooltip_html += f"<span class='text-primary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-primary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'weekly_off':
-                    tooltip_html += f"<span class='text-secondary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-secondary'>{_html_escape(str(record['status']))}</span>"
                 else:
                     tooltip_html += f"<span class='text-danger'>{gettext('status.absent')}</span>"
 
@@ -625,7 +626,7 @@ def custom_fingerprint_attendance_api():
 
                 tooltip_html = f"<strong>{date_key}</strong><br>"
                 if status == 'present' or status == 'partial':
-                    tooltip_html += f"<strong>{gettext('gD.tt_status')}</strong> {record['status']}<br>"
+                    tooltip_html += f"<strong>{gettext('gD.tt_status')}</strong> {_html_escape(str(record['status']))}<br>"
                     tooltip_html += f"<strong>{gettext('x.in_colon')}</strong> {record.get('checkin_time', '--')}<br>"
                     tooltip_html += f"<strong>{gettext('x.out_colon')}</strong> {record.get('checkout_time', '--')}<br>"
                     if record.get('late_minutes', 0) > 0 or record.get('raw_late_minutes', 0) > 0:
@@ -639,11 +640,11 @@ def custom_fingerprint_attendance_api():
                             tooltip_html += f"<span class='text-success'><strong>{gettext('gD.tt_net_late')}</strong> 0{gettext('x.minute_abbr')} ({gettext('gD.within_grace')})</span>"
                         tooltip_html += f"</div>"
                 elif status == 'holiday':
-                    tooltip_html += f"<span class='text-primary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-primary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'weekly_off':
-                    tooltip_html += f"<span class='text-secondary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-secondary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'leave':
-                    tooltip_html += f"<span class='text-info'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-info'>{_html_escape(str(record['status']))}</span>"
                 else:
                     tooltip_html += f"<span class='text-danger'>{gettext('status.absent')}</span>"
 

@@ -990,9 +990,9 @@
                 if(data.data.length === 0) tbody.innerHTML = {{ _('x.no_dependents_row_html')|tojson }};
                 data.data.forEach(d => {
                     tbody.innerHTML += `<tr>
-                        <td>${d.name}</td>
-                        <td>${d.relation}</td>
-                        <td>${d.dob || '-'}</td>
+                        <td>${escHtml(d.name)}</td>
+                        <td>${escHtml(d.relation)}</td>
+                        <td>${escHtml(d.dob || '-')}</td>
                         <td>${d.gender === 'male' ? {{ _('x.male')|tojson }} : (d.gender === 'female' ? {{ _('x.female')|tojson }} : '-')}</td>
                         <td>
                             <button type="button" class="btn btn-sm btn-danger" onclick="deleteDependent(${d.id})"><i class="fas fa-trash"></i></button>
@@ -1028,11 +1028,11 @@
                 if(data.data.length === 0) tbody.innerHTML = {{ _('x.no_custody_row_html')|tojson }};
                 data.data.forEach(a => {
                     tbody.innerHTML += `<tr>
-                        <td>${a.asset_name}</td>
-                        <td>${a.asset_code || '-'}</td>
-                        <td>${a.issue_date || '-'}</td>
-                        <td>${a.return_date || '-'}</td>
-                        <td><span class="badge bg-info">${a.status}</span></td>
+                        <td>${escHtml(a.asset_name)}</td>
+                        <td>${escHtml(a.asset_code || '-')}</td>
+                        <td>${escHtml(a.issue_date || '-')}</td>
+                        <td>${escHtml(a.return_date || '-')}</td>
+                        <td><span class="badge bg-info">${escHtml(a.status)}</span></td>
                     </tr>`;
                 });
             });
@@ -1500,8 +1500,8 @@
                             <div class="form-check form-check-inline m-1 p-2 bg-white rounded border">
                                 <input class="form-check-input role-cb" type="checkbox" value="${role.id}" id="role_${role.id}" ${isChecked}>
                                 <label class="form-check-label fw-bold" for="role_${role.id}">
-                                    ${role.name}
-                                    ${role.description ? `<small class="text-muted d-block fw-normal" style="font-size:0.75rem">${role.description}</small>` : ''}
+                                    ${escHtml(role.name)}
+                                    ${role.description ? `<small class="text-muted d-block fw-normal" style="font-size:0.75rem">${escHtml(role.description)}</small>` : ''}
                                 </label>
                             </div>
                         `;
