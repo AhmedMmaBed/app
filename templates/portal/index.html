@@ -1762,6 +1762,8 @@
     </nav>
 
     <script>
+        // نص من المستخدمين (سبب الإجازة، الاسم، الوظيفة) يدخل innerHTML نصًّا لا كودًا.
+        function pEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch])); }
         // Tab switching logic
         const TITLES = {
             'tab-today': {{ _('portal.today')|tojson }},
@@ -2102,15 +2104,15 @@
                             html += `
                                 <div class="team-member-card">
                                     <div style="display: flex; align-items: center;">
-                                        <div class="team-avatar">${(m.name[0] || 'M').toUpperCase()}</div>
+                                        <div class="team-avatar">${pEsc(((m.name || '')[0] || 'M').toUpperCase())}</div>
                                         <div>
-                                            <h5 style="font-weight: 800; margin-bottom: 2px;">${m.name}</h5>
-                                            <p style="font-size: 0.75rem; color: var(--ios-subtext); font-weight: 600;">${m.position} • #${m.employee_number}</p>
+                                            <h5 style="font-weight: 800; margin-bottom: 2px;">${pEsc(m.name)}</h5>
+                                            <p style="font-size: 0.75rem; color: var(--ios-subtext); font-weight: 600;">${pEsc(m.position)} • #${pEsc(m.employee_number)}</p>
                                         </div>
                                     </div>
                                     <div>
                                         <span class="badge-tag ${m.is_present ? 'approved' : 'rejected'}">
-                                            ${m.is_present ? ({{ _('status.present')|tojson }} + ' ' + m.first_punch) : {{ _('portal.absent_today')|tojson }} }
+                                            ${m.is_present ? ({{ _('status.present')|tojson }} + ' ' + pEsc(m.first_punch)) : {{ _('portal.absent_today')|tojson }} }
                                         </span>
                                     </div>
                                 </div>
@@ -2130,9 +2132,9 @@
                         html += `
                             <div class="list-card" id="req-card-${r.id}">
                                 <div class="list-info">
-                                    <h5>${r.employee_name} • ${r.leave_type_name}</h5>
-                                    <p>${r.start_date} ${ {{ _('x.to')|tojson }} } ${r.end_date} (${r.days_count} ${ {{ _('portal.days_unit')|tojson }} })</p>
-                                    ${r.reason ? `<small style="color: var(--ios-subtext); display:block; margin-top:2px;">"${r.reason}"</small>` : ''}
+                                    <h5>${pEsc(r.employee_name)} • ${pEsc(r.leave_type_name)}</h5>
+                                    <p>${pEsc(r.start_date)} ${ {{ _('x.to')|tojson }} } ${pEsc(r.end_date)} (${pEsc(r.days_count)} ${ {{ _('portal.days_unit')|tojson }} })</p>
+                                    ${r.reason ? `<small style="color: var(--ios-subtext); display:block; margin-top:2px;">"${pEsc(r.reason)}"</small>` : ''}
                                 </div>
                                 <div class="approval-actions">
                                     <button class="btn-approve" onclick="handleApproval(${r.id}, 'approve')">
@@ -2225,8 +2227,8 @@
             toast.innerHTML = `
                 <div class="ios-toast-icon">${iconHtml}</div>
                 <div class="ios-toast-content">
-                    ${title ? `<div class="ios-toast-title">${title}</div>` : ''}
-                    <div class="ios-toast-msg">${message}</div>
+                    ${title ? `<div class="ios-toast-title">${pEsc(title)}</div>` : ''}
+                    <div class="ios-toast-msg">${pEsc(message)}</div>
                 </div>
             `;
 
@@ -2263,7 +2265,7 @@
                 const data = await res.json();
                 if (data.success) {
                     if (card) {
-                        card.innerHTML = `<div style="padding: 8px; text-align: center; font-weight: 700; width: 100%; color: ${action === 'approve' ? 'var(--ios-green)' : 'var(--ios-red)'}">${data.message}</div>`;
+                        card.innerHTML = `<div style="padding: 8px; text-align: center; font-weight: 700; width: 100%; color: ${action === 'approve' ? 'var(--ios-green)' : 'var(--ios-red)'}">${pEsc(data.message)}</div>`;
                         setTimeout(() => card.remove(), 1200);
                     }
                     showToast(data.message, action === 'approve' ? 'success' : 'error', {{ _('portal.request_approval')|tojson }});

@@ -21,7 +21,8 @@
         </button>
     </div>
 
-    {% if config.DEBUG or True %}
+    {# التفاصيل التقنية (مسارات، أسماء جداول، نص الاستثناء) في وضع التطوير فقط؛ في التشغيل تُكتب في السجل. #}
+    {% if config.DEBUG and error %}
     <div class="card shadow-sm border-danger text-start mx-auto" style="max-width: 800px;">
         <div class="card-header bg-danger text-white">
             <h5 class="mb-0 small"><i class="fas fa-bug me-2"></i>{{ _('x.error_details_admin_only') }}</h5>

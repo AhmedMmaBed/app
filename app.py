@@ -395,6 +395,9 @@ def sign_response(resp):
     المنفذ هو لا برنامجٌ آخر حجزه قبله (انظر utils/port_check.py)."""
     from utils.version_info import CURRENT_VERSION
     resp.headers['X-HR-System'] = CURRENT_VERSION
+    # المتصفح يأخذ نوع الملف كما يقوله الرد ولا يخمّنه من المحتوى: ملف
+    # (صورة جهاز بصمة، مرفق) فيه HTML لا يتحوّل صفحةً تعمل على عنوان النظام.
+    resp.headers.setdefault('X-Content-Type-Options', 'nosniff')
     return resp
 
 
@@ -519,7 +522,7 @@ def internal_server_error(e):
     import traceback
     logging.error(f"Internal Server Error: {e}\n{traceback.format_exc()}")
     # Show a clean Arabic error message for production
-    return render_template('errors/500.html', error=str(e)), 500
+    return render_template('errors/500.html', error=(str(e) if app.debug else None)), 500
 
 def main():
     """تشغيل التطبيق مع تهيئة القاعدة وقراءة الإعدادات."""
