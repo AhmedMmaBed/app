@@ -391,7 +391,7 @@ def add_official_holiday():
         
     return redirect(url_for('leave.official_holidays'))
 
-@leave_bp.route('/official_holidays/delete/<int:id>')
+@leave_bp.route('/official_holidays/delete/<int:id>', methods=['POST'])
 @login_required
 @require_permission('leave.settings')
 def delete_official_holiday(id):

@@ -260,7 +260,11 @@ def api_stopped_punch_action(emp_id, action):
     reactivated = False
     has_eos = (emp['end_of_service_date'] or '').strip() or conn.execute(
         'SELECT 1 FROM end_of_service_records WHERE employee_id = ?', (emp_id,)).fetchone()
-    if not emp['is_active'] and not has_eos:
+    # إرجاع الموظف «نشطًا» يُدخله الرواتب: قرار تعديل موظف، لا قرار أجهزة.
+    # بصلاحية الأجهزة وحدها ترجع البصمات فقط ويبقى الموظف كما هو.
+    from utils.rbac import RBACService
+    can_reactivate = RBACService.has_permission(session.get('user_id'), 'employee.edit')
+    if not emp['is_active'] and not has_eos and can_reactivate:
         conn.execute('UPDATE employees SET is_active = 1 WHERE id = ?', (emp_id,))
         try:
             from utils.payroll_engine import log_employee_event
@@ -722,7 +726,7 @@ def edit_device(id):
     # Always return JSON since device editing is modal-based
     return jsonify(dev_dict)
 
-@attendance_bp.route('/fingerprint/devices/toggle/<int:id>')
+@attendance_bp.route('/fingerprint/devices/toggle/<int:id>', methods=['POST'])
 @login_required
 @require_permission('attendance.devices')
 def toggle_device(id):

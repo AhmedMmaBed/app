@@ -3,6 +3,7 @@
 {% block title %}{{ _('fingerprint.manage_devices_title') }}{% endblock %}
 
 {% block content %}
+<form id="deviceToggleForm" method="post" class="d-none"></form>
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2"><i class="fas fa-microchip me-2"></i>{{ _('fingerprint.manage_devices_title') }}</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
@@ -139,11 +140,13 @@
                                     title="{{ _('x.show_device_employee_count') }}">
                                     <i class="fas fa-users"></i>
                                 </button>
-                                <a href="{{ url_for('attendance.toggle_device', id=device.id) }}"
+                                {# زرار POST لا رابط: رابط يغيّر البيانات يشتغل من أي موقع تاني يفتحه. #}
+                                <button type="submit" form="deviceToggleForm"
+                                    formaction="{{ url_for('attendance.toggle_device', id=device.id) }}"
                                     class="btn btn-outline-{{ 'secondary' if device.is_active else 'success' }}"
                                     title="{{ _('btn.deactivate') if device.is_active else _('btn.activate') }}">
                                     <i class="fas fa-{{ 'pause' if device.is_active else 'play' }}"></i>
-                                </a>
+                                </button>
                                 {% if can_open('attendance.reboot_device_api') %}
                                 <button class="btn btn-outline-secondary" onclick="rebootDevice({{ device.id }})"
                                     title="{{ _('x.restart_device') }}">
@@ -979,11 +982,11 @@
                                 </tr>
                                 <tr>
                                     <td><strong>${ {{ _('gB.fdv_fw')|tojson }} }</strong></td>
-                                    <td>${info.firmware_version}</td>
+                                    <td>${escHtml(info.firmware_version)}</td>
                                 </tr>
                                 <tr>
                                     <td><strong>${ {{ _('fingerprint.device_name')|tojson }} }:</strong></td>
-                                    <td>${info.device_name}</td>
+                                    <td>${escHtml(info.device_name)}</td>
                                 </tr>
                             </table>
                         </div>

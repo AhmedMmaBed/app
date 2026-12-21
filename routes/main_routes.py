@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_babel import _, gettext
 from datetime import datetime, date
 from utils.db import get_db_connection
-from utils.auth import login_required
+from utils.auth import login_required, get_allowed_department_name
 from utils.rbac import require_permission, require_any_permission
 from utils.document_utils import get_document_expiry_alerts
 from utils.settings_utils import get_system_settings
@@ -730,15 +730,16 @@ def api_team_today():
     وجود صورة من جهاز البصمة (user_photos، مفتاحها PIN = رقم الموظف)."""
     conn = get_db_connection()
     today = datetime.now().strftime('%Y-%m-%d')
+    dept = get_allowed_department_name()      # مدير القسم: فريق قسمه فقط
     rows = conn.execute("""
         SELECT e.employee_number, e.name,
                EXISTS(SELECT 1 FROM attendance_records a
                       WHERE a.employee_id = e.id AND DATE(a.check_time) = ?) AS present,
                EXISTS(SELECT 1 FROM user_photos p WHERE p.pin = e.employee_number) AS has_photo
         FROM employees e
-        WHERE e.is_active = 1
+        WHERE e.is_active = 1 AND (? IS NULL OR e.department = ?)
         ORDER BY present DESC, has_photo DESC, e.name
-        LIMIT 8""", (today,)).fetchall()
+        LIMIT 8""", (today, dept, dept)).fetchall()
     return jsonify({'success': True, 'team': [dict(r) for r in rows]})
 
 
@@ -749,7 +750,12 @@ def api_employee_photo(pin):
     """صورة الموظف كما سحبها جهاز البصمة (Base64 في user_photos)."""
     import base64
     from flask import Response, abort
-    row = get_db_connection().execute(
+    conn = get_db_connection()
+    dept = get_allowed_department_name()      # مدير القسم: صور قسمه فقط
+    if dept and not conn.execute('SELECT 1 FROM employees WHERE employee_number = ? AND department = ?',
+                                 (pin, dept)).fetchone():
+        abort(404)
+    row = conn.execute(
         'SELECT photo_data FROM user_photos WHERE pin = ?', (pin,)).fetchone()
     if not row or not row['photo_data']:
         abort(404)
