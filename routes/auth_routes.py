@@ -73,7 +73,11 @@ def login():
 def logout():
     session.clear()
     flash(gettext('x.f_logged_out'), 'success')
-    return redirect(url_for('auth.login'))
+    resp = redirect(url_for('auth.login'))
+    # نسخ الصفحات في ذاكرة المتصفح (زر الرجوع، bfcache) لا تبقى بعد الخروج.
+    # وصفحات البوابة المحفوظة للعمل بلا شبكة تمسحها صفحة الدخول (static/app/pwa.js).
+    resp.headers['Clear-Site-Data'] = '"cache"'
+    return resp
 
 @auth_bp.route('/reset-password', methods=['GET', 'POST'])
 def reset_password():

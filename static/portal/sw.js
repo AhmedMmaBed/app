@@ -2,7 +2,7 @@
 // v2: التصميم الزجاجيّ (٢.٢٦). v3: يُخدَم من /portal/sw.js فيتحكّم في البوّابة كلِّها. الملفّاتُ محلّيّةٌ لا من شبكات التوزيع —
 // البرنامجُ يعمل في شبكة الشركة، وقد لا يصل الإنترنت.
 // v4: صفحةُ «رحلة اليوم» تُحفظ عند كلّ فتحٍ بشبكة — المندوبُ يفتحها بلا شبكة في الطريق.
-const CACHE_NAME = 'portal-cache-v6'; // v6: أيقونات مدار الفحمية بدل الخضراء
+const CACHE_NAME = 'portal-cache-v7'; // v6: أيقونات مدار الفحمية. v7: لا يمسح ملفات لوحة الإدارة
 // صفحاتٌ تُحدَّث نسختُها المحفوظة كلّما فُتحت بشبكة.
 const KEEP_FRESH = ['/portal/dashboard', '/portal/trip'];
 const STATIC_ASSETS = [
@@ -29,7 +29,9 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => {
       return Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        // نسخ البوابة القديمة فقط: نفس الموقع فيه ملفات لوحة الإدارة (admin-*،
+        // static/app/sw.js) ومنها صفحة «لا يوجد اتصال»؛ كانت تُمسح هنا.
+        keys.filter(key => key.startsWith('portal-cache') && key !== CACHE_NAME).map(key => caches.delete(key))
       );
     })
   );

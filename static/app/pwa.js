@@ -10,6 +10,19 @@
     });
   }
 
+  // صفحة الدخول = لا جلسة: تُمسح صفحات البوابة المحفوظة للفتح بلا شبكة
+  // (فيها بيانات آخر موظف دخل). على موبايل مشترك كان من يمسكه بعد
+  // تسجيل الخروج يفتح البوابة بلا شبكة فيرى صفحة غيره.
+  if (window.PWA_SIGNED_OUT && 'caches' in window) {
+    caches.keys().then(function (keys) {
+      keys.filter(function (k) { return k.indexOf('portal-cache') === 0; }).forEach(function (k) {
+        caches.open(k).then(function (c) {
+          ['/portal/dashboard', '/portal/trip'].forEach(function (u) { c.delete(u); });
+        });
+      });
+    }).catch(function () {});
+  }
+
   var standalone = window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
   if (standalone) {
