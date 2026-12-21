@@ -17247,3 +17247,24 @@ msgstr "مركز الإشعارات"
 
 msgid "x.lw_ot_pending_review"
 msgstr "إضافي قصير بانتظار المراجعة: {n} يوم ({mins} دقيقة) — لا يُصرف قبل الموافقة"
+
+msgid "gB.pr_setup_title"
+msgstr "اضبط كلمة مرور تسوية البصمة"
+
+msgid "gB.pr_setup_hint"
+msgstr "لهذه الصفحة كلمة مرور خاصة بها ولا توجد كلمة افتراضية. أكّد هويتك بكلمة مرور حسابك، ثم اختر كلمة مرور للصفحة."
+
+msgid "gB.pr_account_pw"
+msgstr "كلمة مرور حسابك"
+
+msgid "gB.pr_confirm_pw"
+msgstr "تأكيد كلمة المرور الجديدة"
+
+msgid "gB.pr_setup_save"
+msgstr "حفظ وفتح الصفحة"
+
+msgid "gB.pr_pw_mismatch"
+msgstr "كلمتا المرور الجديدتان غير متطابقتين"
+
+msgid "gB.pr_pw_legacy"
+msgstr "هذه كلمة المرور الافتراضية القديمة، اختر غيرها"

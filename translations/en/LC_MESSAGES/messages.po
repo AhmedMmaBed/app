@@ -17286,3 +17286,24 @@ msgstr "Alerts center"
 
 msgid "x.lw_ot_pending_review"
 msgstr "Short overtime awaiting review: {n} day(s), {mins} min — not paid until approved"
+
+msgid "gB.pr_setup_title"
+msgstr "Set the punch reconcile password"
+
+msgid "gB.pr_setup_hint"
+msgstr "This page has its own password and there is no default. Confirm it is you with your account password, then choose a password for the page."
+
+msgid "gB.pr_account_pw"
+msgstr "Your account password"
+
+msgid "gB.pr_confirm_pw"
+msgstr "Confirm the new password"
+
+msgid "gB.pr_setup_save"
+msgstr "Save and open the page"
+
+msgid "gB.pr_pw_mismatch"
+msgstr "The new passwords do not match"
+
+msgid "gB.pr_pw_legacy"
+msgstr "That is the old default password; choose another one"
