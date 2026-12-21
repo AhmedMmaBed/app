@@ -16,7 +16,8 @@ import queue
 import uuid
 
 app = Flask(__name__)
-app.secret_key = 'fingerprint_test_secret_key_2024'
+# المفتاح لا يُكتب في الكود: الريبو عام، ومن يعرف المفتاح يزوّر جلسات Flask.
+app.secret_key = os.environ.get('FINGERPRINT_TEST_SECRET_KEY') or os.urandom(32)
 
 # Global variables
 devices = []
@@ -416,4 +417,10 @@ if __name__ == '__main__':
     print("🚀 Starting Fingerprint Device Connection Test Flask Application...")
     print("📱 Web interface available at: http://localhost:5000")
     print("🔧 API endpoints available at: http://localhost:5000/api/")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # أداة اختبار محلية: تستمع على هذا الجهاز فقط، ووضع debug مطفأ.
+    # مُصحّح Werkzeug (debug=True) يسمح بتنفيذ أوامر على الجهاز لمن يصل للصفحة،
+    # فتشغيله على 0.0.0.0 يفتح الجهاز لكل من على الشبكة.
+    # للتجربة على الشبكة: FINGERPRINT_TEST_HOST=0.0.0.0، ولـ debug محليًا: FINGERPRINT_TEST_DEBUG=1.
+    host = os.environ.get('FINGERPRINT_TEST_HOST', '127.0.0.1')
+    debug = os.environ.get('FINGERPRINT_TEST_DEBUG') == '1' and host in ('127.0.0.1', 'localhost')
+    app.run(debug=debug, host=host, port=5000)
