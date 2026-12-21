@@ -46,6 +46,16 @@ class RBACService:
             pass
         return RBACService.get_user_permissions(user_id)
 
+def can_view_salary():
+    """هل صاحب الطلب يقرأ المرتبات (salary.view)؟
+
+    واجهات كثيرة يفتحها من يرى الموظف أو التقرير، وفي ردّها أرقام مال.
+    من لا يملك salary.view يأخذ الرد نفسه بلا أرقام المال، لا رفضًا.
+    """
+    uid = session.get('user_id')
+    return bool(uid) and RBACService.has_permission(uid, 'salary.view')
+
+
 def _refuse():
     """ردّ الرفض نفسه في require_permission وrequire_any_permission."""
     if request.is_json or request.path.startswith('/api/') or '/api/' in request.path \

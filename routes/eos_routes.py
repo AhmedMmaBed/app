@@ -365,6 +365,9 @@ def terminate_employee():
 @eos_bp.route('/api/eos/calculate')
 @login_required
 @require_any_permission('salary.calculate', 'page.eos')
+# الرد كله أرقام مال (الأجر واليومية والسلف والصافي): لمن يرى الرواتب
+# أو يعدّلها في ملف الموظف، لا لكل من يفتح صفحة نهاية الخدمة.
+@require_any_permission('salary.calculate', 'salary.view', 'employee.edit')
 def api_calculate_eos():
     emp_id = request.args.get('employee_id')
     term_date = request.args.get('termination_date')
@@ -401,9 +404,48 @@ def list_eos():
     return render_template('eos/list.html', records=records)
 
 
+def _restore_eos_settlement(conn, rec, uid):
+    """يرجّع ما سوّته التصفية الملغاة: السلف تعود نشطة بلا دفعة التصفية،
+    والديون (payroll_deduction_balances) تعود لحالتها قبل التصفية.
+
+    بدون ذلك كان الإلغاء يمسح السجل ويترك الدين «مسوّى» والسلفة «مسدّدة»
+    من غير أن يُخصم منها شيء فعلًا — فيضيع المبلغ على الشركة.
+    """
+    import json as _j
+    try:
+        calc = _j.loads(rec['breakdown_json'] or '{}')
+    except (TypeError, ValueError):
+        calc = {}
+    td = str(rec['termination_date'] or '')
+    try:
+        month, year = int(td[5:7]), int(td[:4])
+    except ValueError:
+        month = year = None
+    for ln in calc.get('loans') or []:
+        lid = ln.get('loan_id')
+        if not lid:
+            continue
+        if month:
+            conn.execute("DELETE FROM loan_payments WHERE loan_id = ? AND source = 'eos' "
+                         "AND month = ? AND year = ?", (lid, month, year))
+        conn.execute("UPDATE employee_loans SET status = 'active' "
+                     "WHERE id = ? AND status = 'settled'", (lid,))
+    for b in calc.get('balances') or []:
+        bid = b.get('balance_id')
+        if not bid:
+            continue
+        conn.execute("""UPDATE payroll_deduction_balances SET status = ?, decided_by = ?,
+                        decided_at = CURRENT_TIMESTAMP,
+                        note = TRIM(COALESCE(note, '') || ' [أُلغيت التصفية #' || ? || ']')
+                        WHERE id = ? AND status = 'settled_eos'""",
+                     (b.get('status') or 'pending_review', uid, rec['id'], bid))
+
+
 @eos_bp.route('/eos/cancel/<int:rec_id>', methods=['POST'])
 @login_required
 @require_permission('page.eos')
+# الإلغاء يعكس تسوية مالية (مكافأة وسلف وديون)، فلا تكفيه صلاحية فتح الصفحة.
+@require_any_permission('salary.approve_run', 'admin.danger')
 def cancel_eos(rec_id):
     """يلغي سجل إنهاء خدمة (لتصحيح سجلّ مكرَّر أو خاطئ). لو مافضلش للموظف
     سجلّ تاني يرجع نشطًا ويتمسح تاريخ نهاية خدمته — ويتسجّل كله في سجلّ الموظف."""
@@ -440,8 +482,7 @@ def cancel_eos(rec_id):
             log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
                                user_id=uid, source='eos_cancel')
         msg += ' ' + gettext('gD.eos_reactivated')
-    if rec['loans_deducted']:
-        msg += ' ' + gettext('gD.eos_loans_note')
+    _restore_eos_settlement(conn, rec, uid)
     conn.commit()
     flash(msg, "success")
     return redirect(url_for('eos.list_eos'))

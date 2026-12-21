@@ -351,7 +351,7 @@
     gauge(h.active ? t.present / h.active : 0);
     // الطلبات
     $('dshPending').textContent = o.pending_leaves;
-    $('dshLoans').textContent = num(o.loans_outstanding);
+    $('dshLoans').textContent = o.loans_outstanding == null ? '—' : num(o.loans_outstanding);
     const lm = o.leaves_month || {}, A = lm.approved || 0, P = lm.pending || 0, R = lm.rejected || 0, N = A + P + R;
     $('dshStA').textContent = A; $('dshStP').textContent = P; $('dshStR').textContent = R;
     const bar = $('dshStBar');

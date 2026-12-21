@@ -7,7 +7,7 @@ import openpyxl
 from datetime import datetime
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission, require_any_permission
+from utils.rbac import require_permission, require_any_permission, can_view_salary
 from utils.common import allowed_file
 from utils.fingerprint_utils import queue_adms_user_update, queue_adms_user_delete
 
@@ -41,7 +41,8 @@ def get_employees_api():
         query += ' ORDER BY CAST(e.employee_number AS INTEGER), e.employee_number'
         
         employees = conn.execute(query, params).fetchall()
-        
+        show_pay = can_view_salary()
+
         # Convert rows to dict list
         employees_list = []
         for emp in employees:
@@ -54,7 +55,7 @@ def get_employees_api():
                 'department': emp['department'],
                 'position': emp['position'],
                 'hire_date': emp['hire_date'],
-                'salary': emp['salary'],
+                'salary': emp['salary'] if show_pay else None,
                 'cost_center': emp['cost_center'],
                 'shift_type': emp['shift_type'],
                 'arabic_name': emp['arabic_name'] if 'arabic_name' in emp.keys() else '',
@@ -2042,6 +2043,11 @@ def api_employee_profile():
     if not rows:
         return jsonify({'success': False, 'code': 'not_found'}), 404
     emp = dict(rows[0])
+    # مدير القسم يرى ملفات قسمه فقط، كما في قائمة الموظفين.
+    allowed_dept = get_allowed_department_name()
+    if allowed_dept and emp.get('department') != allowed_dept:
+        return jsonify({'success': False, 'code': 'not_found'}), 404
+    show_pay = can_view_salary()
     basic = float(emp['salary'] or 0)
 
     now = _dt.now()
@@ -2108,6 +2114,19 @@ def api_employee_profile():
     """, (id,)).fetchone()
     user_account = dict(user_row) if user_row else None
 
+    # من يفتح الملف بلا salary.view (HR بدون رواتب، مدير قسم) يرى
+    # الملف كله إلا أرقام المال: الأساسي والبدلات والسلف ومبالغ
+    # نهاية الخدمة، وسطور سجل التغييرات التي تخص الراتب.
+    if not show_pay:
+        basic = None
+        fixed_earnings = []
+        loans = []
+        if eos:
+            eos = {k: eos.get(k) for k in
+                   ('id', 'employee_id', 'termination_date', 'reason',
+                    'years_of_service', 'created_at')}
+        audit = [a for a in audit if a.get('category') != 'pay']
+
     return jsonify({'success': True,
                     'employee': {'id': emp['id'],
                                 'employee_number': emp['employee_number'],
@@ -2127,8 +2146,9 @@ def api_employee_profile():
                     'salary_structure': {'basic': basic,
                                         'fixed_earnings': fixed_earnings,
                                         'monthly_total':
-                                            round(basic + sum(
-                                                x['amount'] for x in fixed_earnings), 3)},
+                                            (round(basic + sum(
+                                                x['amount'] for x in fixed_earnings), 3)
+                                             if show_pay else None)},
                     'leave_balance': bal,
                     'leaves': leaves,
                     'leave_type_summary': type_summary,
@@ -2151,6 +2171,11 @@ def api_employee_profile_attendance():
         id = int(request.args.get('employee_id'))
         month = int(request.args.get('month'))
         year = int(request.args.get('year'))
+        allowed_dept = get_allowed_department_name()
+        if allowed_dept:
+            row = conn.execute('SELECT department FROM employees WHERE id = ?', (id,)).fetchone()
+            if not row or row['department'] != allowed_dept:
+                return jsonify({'success': False, 'code': 'not_found'}), 404
         data = compute_employee_days(conn, id, month, year)
     except (TypeError, ValueError):
         return jsonify({'success': False, 'message': 'bad params'}), 400

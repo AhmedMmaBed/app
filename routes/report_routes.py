@@ -7,7 +7,7 @@ from utils.db import get_db_connection
 from utils.timefmt import hours_hm
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission, require_any_permission, RBACService
+from utils.rbac import require_permission, require_any_permission, RBACService, can_view_salary
 from utils.fingerprint_utils import get_sync_logs
 from utils.salary_utils import calculate_salary_for_employee, get_late_arrival_alerts
 from smart_reports import SmartFingerprintReport
@@ -1236,8 +1236,15 @@ def custom_employees_report_api():
             })
 
         _apply_payroll_engine(conn, rows, start_d, end_d)
+        show_money = can_view_salary()
+        if not show_money:
+            # التقرير بصلاحية التقارير: الحضور والساعات لكل الأدوار، والمال لمن يرى الرواتب.
+            for row in rows:
+                row['salary'] = None
+                row['financials'] = {}
         return jsonify({
             'success': True,
+            'show_money': show_money,
             'rows': rows,
             'days_diff': days_diff,
             'start_date': start_date,

@@ -102,6 +102,8 @@ def build(data, company='', dept='', pos='', labels=None):
              ('ot', 'overtime_hours'), ('total_h', 'total_work_hours'), ('late', None),
              ('present', 'present_days'), ('absent', 'absent_days')]
     money = [('basic', C_MONEY), ('allow', C_MONEY), ('ot_val', C_MONEY), ('ded', C_DED), ('net', C_NET)]
+    if data.get('show_money') is False:
+        money = []          # من يرى التقرير بلا salary.view: الساعات والأيام فقط
     n_info, n_days = len(info), len(dates)
     first_day = n_info + 1
     first_hours = first_day + n_days
@@ -231,7 +233,7 @@ def build(data, company='', dept='', pos='', labels=None):
             c.alignment, c.border = CENTER, BORDER
             if zebra:
                 c.fill = zebra
-        mv = [row['salary'], fi.get('allowances', 0), fi['overtime_reward'], fi['total_deduction'], fi['net_salary']]
+        mv = [row['salary'], fi.get('allowances', 0), fi['overtime_reward'], fi['total_deduction'], fi['net_salary']] if money else []
         for j, v in enumerate(mv):
             c = ws.cell(r, first_money + j, round(float(v or 0), 3))
             c.number_format = MONEY

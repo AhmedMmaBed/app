@@ -312,6 +312,8 @@
                 const e = res.employee, b = res.leave_balance, eos = res.eos;
                 const ss = res.salary_structure;
                 const u = res.user_account;
+                // الاسم واسم الدخول لا يدخلان الـ onclick نصًّا (esc لا يحمي داخل JS في خاصية HTML).
+                EP_LINK = {name: e.arabic_name || e.name || '', user: u ? u.username : e.employee_number};
                 const openLoans = (res.loans || []).filter(l => l.status === 'active');
                 const ol = { count: openLoans.length,
                              total: openLoans.reduce((s, l) => s + (l.remaining || 0), 0) };
@@ -329,7 +331,7 @@
                                 <div class="col-6"><b>${esc(EPT.position)}:</b> ${esc(e.position || '—')}</div>
                                 <div class="col-6"><b>${esc(EPT.hireTo)}:</b> ${esc(e.hire_date)} ←
                                     ${e.end_of_service_date ? esc(e.end_of_service_date) : '...'}</div>
-                                <div class="col-6"><b>${esc(EPT.basic)}:</b> ${num(e.basic)}</div>
+                                ${CAN_SALARY ? `<div class="col-6"><b>${esc(EPT.basic)}:</b> ${num(e.basic)}</div>` : ''}
                             </div>
                             ${ss.fixed_earnings.length ? `
                             <div class="small text-muted mt-2">
@@ -351,10 +353,10 @@
                                     href="${EOS_URL_BASE}${eos.id}">
                                     <i class="fas fa-print me-1"></i>${esc(EPT.eosLink)}</a>` : ''}
                             </div>
-                            <div class="mt-2 small ${ol.count ? 'text-danger' : 'text-muted'}">
+                            ${CAN_SALARY ? `<div class="mt-2 small ${ol.count ? 'text-danger' : 'text-muted'}">
                                 <i class="fas fa-hand-holding-usd me-1"></i>${esc(EPT.openLoans)}:
                                 ${ol.count ? num(ol.total) + ` (${ol.count})` : esc(EPT.noLoans)}
-                            </div>
+                            </div>` : ''}
                         </div></div>
                     </div>
                     <div class="col-lg-6">
@@ -394,7 +396,7 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
                                         ${u ? `
                                             {% if can_open('employee.api_generate_reset_link') %}
-                                            <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="generatePortalLink(${id}, '${esc(e.arabic_name || e.name)}', '${esc(u.username)}')">
+                                            <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="generatePortalLink(${Number(id)}, EP_LINK.name, EP_LINK.user)">
                                                 <i class="fas fa-key me-1"></i>${ {{ _('gD.gen_pw_wa')|tojson }} }
                                             </button>
                                             {% endif %}
@@ -410,7 +412,7 @@
                                             {% endif %}
                                         ` : `
                                             {% if can_open('employee.api_generate_reset_link') %}
-                                            <button type="button" class="btn btn-sm btn-success shadow-sm px-3 fw-bold" onclick="generatePortalLink(${id}, '${esc(e.arabic_name || e.name)}', '${esc(e.employee_number)}')">
+                                            <button type="button" class="btn btn-sm btn-success shadow-sm px-3 fw-bold" onclick="generatePortalLink(${Number(id)}, EP_LINK.name, EP_LINK.user)">
                                                 <i class="fas fa-magic me-1"></i>${ {{ _('gD.activate_now')|tojson }} }
                                             </button>
                                             {% endif %}
@@ -486,6 +488,7 @@
                 }
             });
     }
+    let EP_LINK = {name: '', user: ''};
     function generatePortalLink(empId, empName, username) {
         document.getElementById('modalEmpName').textContent = empName || '';
         document.getElementById('modalUsername').textContent = username || '';

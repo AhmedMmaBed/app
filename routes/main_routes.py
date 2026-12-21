@@ -709,7 +709,12 @@ def api_recent_activities():
     ''').fetchall()
     
     pass # conn.close() removed to prevent leak in Flask g
-    
+
+    # الرئيسية تُفتح لكل مستخدم داخل: صافي المرتبات لمن يرى الرواتب فقط.
+    from utils.rbac import can_view_salary
+    if not can_view_salary():
+        recent_salaries = []
+
     return jsonify({
         'recent_employees': [dict(row) for row in recent_employees],
         'recent_salaries': [dict(row) for row in recent_salaries],
@@ -749,18 +754,24 @@ def api_employee_photo(pin):
     if not row or not row['photo_data']:
         abort(404)
     data = row['photo_data'].strip()
-    mime = 'image/jpeg'
     if data.startswith('data:'):
-        head, _, data = data.partition(',')
-        mime = head[5:].split(';')[0] or mime
+        data = data.partition(',')[2]
     try:
         raw = base64.b64decode(data, validate=False)
     except Exception:
         abort(404)
-    if raw[:8] == b'\x89PNG\r\n\x1a\n':
+    # النوع من بايتات الملف نفسه، لا مما كتبه الجهاز في أول البيانات: جهاز
+    # (أو من يكتب في user_photos) يقدر يقول «text/html» أو «image/svg+xml»
+    # فتعمل صفحةٌ على عنوان النظام عند من يفتح الصورة. JPEG وPNG فقط.
+    if raw[:3] == b'\xff\xd8\xff':
+        mime = 'image/jpeg'
+    elif raw[:8] == b'\x89PNG\r\n\x1a\n':
         mime = 'image/png'
+    else:
+        abort(404)
     resp = Response(raw, mimetype=mime)
     resp.headers['Cache-Control'] = 'private, max-age=3600'
+    resp.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
     return resp
 
 
@@ -871,6 +882,14 @@ def api_dashboard_analytics():
                     'pending': by_status.get('pending', 0),
                     'rejected': by_status.get('rejected', 0)}
 
+    # الرئيسية تُفتح لكل مستخدم داخل (حتى موظف البوابة): إجمالي المرتبات
+    # المصروفة ورصيد السلف لمن يرى الرواتب فقط.
+    from utils.rbac import can_view_salary
+    loans_outstanding = round(active_loans['outstanding'] or 0, 3)
+    if not can_view_salary():
+        trend = []
+        loans_outstanding = None
+
     ps, pe = resolve_period(conn, now.month, now.year)
     current_run = conn.execute(
         'SELECT status FROM payroll_runs WHERE month = ? AND year = ?',
@@ -886,7 +905,7 @@ def api_dashboard_analytics():
                   'date': today},
         'open_items': {'pending_leaves': pending_leaves,
                        'active_loans': active_loans['n'] or 0,
-                       'loans_outstanding': round(active_loans['outstanding'] or 0, 3),
+                       'loans_outstanding': loans_outstanding,
                        'leaves_month': leaves_month},
         'current_period': {'month': now.month, 'year': now.year,
                            'start': ps.isoformat(), 'end': pe.isoformat(),

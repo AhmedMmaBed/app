@@ -89,6 +89,7 @@
                                 }}</th>
                             <th rowspan="2" class="align-middle bg-secondary text-white">{{ _('tbl.header.absent_days')
                                 }}</th>
+                            {% if has_permission('salary.view') %}
                             <!-- المالي -->
                             <th rowspan="2" class="align-middle bg-info text-white" style="min-width:80px">{{
                                 _('tbl.header.basic_salary') }}
@@ -103,6 +104,7 @@
                             <th rowspan="1" class="align-middle bg-primary text-white" style="min-width:90px">{{
                                 _('tbl.header.net_salary') }}
                             </th>
+                            {% endif %}
                         </tr>
                     </thead>
                     <tbody id="pbody">
@@ -148,7 +150,7 @@
                 renderTable(data.rows);
                 var _eb = document.getElementById('btnExportExcel'); if (_eb) _eb.disabled = false;
             } else {
-                document.getElementById('pbody').innerHTML = `<tr><td colspan="100%" class="text-danger py-5">{{ _('error.generic') }}: ${data.message}</td></tr>`;
+                document.getElementById('pbody').innerHTML = `<tr><td colspan="100%" class="text-danger py-5">{{ _('error.generic') }}: ${_esc(data.message)}</td></tr>`;
             }
         } catch (e) {
             console.error(e);
@@ -156,6 +158,7 @@
         }
     }
 
+    const CAN_MONEY = {{ has_permission('salary.view')|tojson }};
     function renderTable(rows) {
         const tbody = document.getElementById('pbody');
         tbody.innerHTML = '';
@@ -190,25 +193,33 @@
                 if (c.in_leave) { tooltip += '\n' + {{ _('gD.in_leave_tip')|tojson }}; cellContent += '<div class="small text-info">' + {{ _('gD.leave_letter')|tojson }} + '</div>'; }
                 // «كيف اتحسبت؟» لأي يوم — والغياب/البصمة الناقصة فيهم زرار التعديل جوه الشباك.
                 const editKind = CAN_EDIT_ATT && (statusText === 'absent' || statusText === 'partial') ? (statusText === 'absent' ? 'absent' : 'invalid') : '';
-                clickAction = `onclick="explainDay(${r.id}, '${(r.name || '').replace(/'/g, '')}', '${c.date}', '${editKind}')"`;
+                // الاسم لا يدخل الـ onclick: يأتي من جهاز البصمة أو الإدخال، فيُقرأ من صف التقرير.
+                clickAction = `onclick="explainDay(${rows.indexOf(r)}, '${_esc(c.date)}', '${editKind}')"`;
                 cellStyle = 'cursor:pointer;';
                 daysHtml += `<td class="${cellClass}" title="${tooltip}" style="${cellStyle}" ${clickAction}>${cellContent}</td>`;
             });
 
             // تفصيل الخصومات من كشف الرواتب نفسه (نفس البنود والمبالغ).
-            let deductionTooltip = `{{ _("tooltip.total_deductions") }}: ${r.financials.total_deduction}`;
-            (r.financials.deductions_detail || []).forEach(d => { deductionTooltip += `\n${d.name}: ${d.amount}`; });
-            if (r.financials.partial_period) deductionTooltip += '\n' + {{ _('gD.partial_tip')|tojson }};
+            const fin = r.financials || {};
+            let deductionTooltip = `{{ _("tooltip.total_deductions") }}: ${fin.total_deduction}`;
+            (fin.deductions_detail || []).forEach(d => { deductionTooltip += `\n${d.name}: ${d.amount}`; });
+            if (fin.partial_period) deductionTooltip += '\n' + {{ _('gD.partial_tip')|tojson }};
+            const moneyCells = CAN_MONEY ? `
+                    <td class="text-info fw-bold">${_esc(r.salary)}</td>
+                    <td class="text-success">${_esc(fin.allowances || 0)}</td>
+                    <td class="text-success fw-bold" style="cursor:pointer" onclick="explainMoney(${rows.indexOf(r)})">${_esc(fin.overtime_reward)}</td>
+                    <td class="text-danger fw-bold" title="${_esc(deductionTooltip)}" style="cursor:pointer" onclick="explainMoney(${rows.indexOf(r)})">${_esc(fin.total_deduction)}</td>
+                    <td class="text-primary fw-bold text-decoration-underline">${_esc(fin.net_salary)}</td>` : '';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                    <td class="fw-bold text-muted">${r.employee_number || ''}</td>
+                    <td class="fw-bold text-muted">${_esc(r.employee_number)}</td>
                     <td class="text-start fw-bold" style="position:sticky; left:0; background:#fff; z-index:1;">
-                        ${r.name}
-                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${r.arabic_name}</div>` : ''}
+                        ${_esc(r.name)}
+                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${_esc(r.arabic_name)}</div>` : ''}
                     </td>
-                    <td>${r.department || ''}</td>
-                    <td><small>${r.position || ''}</small></td>
+                    <td>${_esc(r.department)}</td>
+                    <td><small>${_esc(r.position)}</small></td>
                     <td class="align-middle fw-bold text-primary">${r.stats.work_days}</td>
                     <td class="align-middle fw-bold text-danger">${r.stats.sick_days}</td>
                     <td class="align-middle fw-bold text-warning">${r.stats.emergency_days || 0}</td>
@@ -221,30 +232,28 @@
                     <td class="text-danger">${fmtHM(r.stats.total_late_mins / 60)}</td>
                     <td class="text-success">${r.stats.present_days}</td>
                     <td class="text-danger">${r.stats.absent_days}</td>
-                    <td class="text-info fw-bold">${r.salary}</td>
-                    <td class="text-success">${r.financials.allowances || 0}</td>
-                    <td class="text-success fw-bold" style="cursor:pointer" onclick="explainMoney(${rows.indexOf(r)})">${r.financials.overtime_reward}</td>
-                    <td class="text-danger fw-bold" title="${deductionTooltip}" style="cursor:pointer" onclick="explainMoney(${rows.indexOf(r)})">${r.financials.total_deduction}</td>
-                    <td class="text-primary fw-bold text-decoration-underline">${r.financials.net_salary}</td>
+                    ${moneyCells}
                 `;
             tbody.appendChild(tr);
         });
     }
 
     // «كيف اتحسبت؟» (utils/explain + شرح بنود كشف الرواتب)
-    function _esc(t) { return String(t == null ? '' : t).replace(/[&<>]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[ch])); }
+    function _esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch])); }
     function showExplain(title, html, footer) {
         document.getElementById('explainTitle').textContent = title;
         document.getElementById('explainBody').innerHTML = html;
         document.getElementById('explainFooter').innerHTML = footer || '';
         bootstrap.Modal.getOrCreateInstance(document.getElementById('explainModal')).show();
     }
-    async function explainDay(empId, name, date, editKind) {
+    async function explainDay(rowIdx, date, editKind) {
+        const row = (window.reportData || [])[rowIdx]; if (!row) return;
+        const empId = row.id, name = row.name || '';
         const r = await fetch(`/api/payroll/explain_day?employee_id=${empId}&date=${date}`).then(x => x.json()).catch(() => ({}));
         const body = r.success ? '<table class="table table-sm small mb-0">' + r.lines.map(l =>
             `<tr><th class="text-nowrap">${_esc(l[0])}</th><td>${_esc(l[1])}</td></tr>`).join('') + '</table>'
             : `<div class="text-danger">${_esc(r.message || {{ _('attendance.no_data')|tojson }})}</div>`;
-        const foot = editKind && document.getElementById(editKind === 'absent' ? 'addLeaveModal' : 'addExcuseModal') ? `<button class="btn btn-sm btn-primary" onclick="bootstrap.Modal.getInstance(document.getElementById('explainModal')).hide(); openActionModal('${empId}', '${name}', '${date}', '${editKind}')">${ {{ _('gD.edit_attendance')|tojson }} }</button>` : '';
+        const foot = editKind && document.getElementById(editKind === 'absent' ? 'addLeaveModal' : 'addExcuseModal') ? `<button class="btn btn-sm btn-primary" onclick="bootstrap.Modal.getInstance(document.getElementById('explainModal')).hide(); openActionModal(window.reportData[${rowIdx}].id, window.reportData[${rowIdx}].name || '', '${_esc(date)}', '${editKind}')">${ {{ _('gD.edit_attendance')|tojson }} }</button>` : '';
         showExplain(`${name} — ${date}`, body, foot);
     }
     function explainMoney(i) {

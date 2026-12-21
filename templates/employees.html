@@ -211,11 +211,11 @@
             const email = emp.email || {{ _('x.no_email')|tojson }};
             const costCenter = emp.cost_center || '-';
             const phone = emp.phone || {{ _('x.not_specified')|tojson }};
-            const salary = parseFloat(emp.salary).toFixed(2);
+            const salary = emp.salary == null ? '—' : parseFloat(emp.salary).toFixed(2) + ' {{ currency_symbol }}';
 
             tr.innerHTML = `
             <td><span class="badge bg-primary">${orderNumber}</span></td>
-            <td><span class="badge bg-secondary">${emp.employee_number}</span></td>
+            <td><span class="badge bg-secondary">${esc(emp.employee_number)}</span></td>
             <td>
                 <div class="d-flex align-items-center">
                     <div class="avatar me-3">
@@ -224,30 +224,30 @@
                         </div>
                     </div>
                     <div>
-                        <div class="fw-bold">${emp.name}</div>
-                        ${emp.arabic_name ? `<div class="text-dark fw-bold">${emp.arabic_name}</div>` : ''}
-                        <small class="text-muted">${email}</small>
+                        <div class="fw-bold">${esc(emp.name)}</div>
+                        ${emp.arabic_name ? `<div class="text-dark fw-bold">${esc(emp.arabic_name)}</div>` : ''}
+                        <small class="text-muted">${esc(email)}</small>
                     </div>
                 </div>
             </td>
-            <td>${costCenter}</td>
-            <td>${phone}</td>
-            <td><span class="badge bg-secondary">${emp.department}</span></td>
-            <td>${emp.position}</td>
-            <td>${emp.hire_date}</td>
-            <td><strong>${salary} {{ currency_symbol }}</strong></td>
+            <td>${esc(costCenter)}</td>
+            <td>${esc(phone)}</td>
+            <td><span class="badge bg-secondary">${esc(emp.department)}</span></td>
+            <td>${esc(emp.position)}</td>
+            <td>${esc(emp.hire_date)}</td>
+            <td><strong>${esc(salary)}</strong></td>
             <td>
                 {% if can_open('employee.api_generate_reset_link') %}
                 ${emp.has_user ? (
                     emp.user_active ? 
-                        `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.user_username || emp.employee_number)}', true)" title="${ {{ _('gD.portal_active_tip')|tojson }} }">
+                        `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, true)" title="${ {{ _('gD.portal_active_tip')|tojson }} }">
                             <i class="fas fa-check-circle me-1"></i>${ {{ _('status.active')|tojson }} }
                         </button>` :
-                        `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.user_username || emp.employee_number)}', false)" title="${ {{ _('gD.portal_disabled_tip')|tojson }} }">
+                        `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, false)" title="${ {{ _('gD.portal_disabled_tip')|tojson }} }">
                             <i class="fas fa-ban me-1"></i>${ {{ _('gD.disabled')|tojson }} }
                         </button>`
                 ) : `
-                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.employee_number)}', null)" title="${ {{ _('gD.portal_activate_tip')|tojson }} }">
+                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, null)" title="${ {{ _('gD.portal_activate_tip')|tojson }} }">
                         <i class="fas fa-plus me-1"></i>${ {{ _('btn.activate')|tojson }} }
                     </button>
                 `}
@@ -356,6 +356,14 @@
 
     let currentModalEmpId = null;
     let currentModalActive = false;
+
+    // الاسم واسم الدخول لا يدخلان الـ onclick: يُقرآن من بيانات القائمة نفسها.
+    function quickPortalById(empId, isActive) {
+        const emp = allEmployees.find(e => e.id === empId);
+        if (!emp) return;
+        const user = isActive === null ? emp.employee_number : (emp.user_username || emp.employee_number);
+        quickPortalModal(empId, emp.arabic_name || emp.name, user, isActive);
+    }
 
     function quickPortalModal(empId, empName, username, isActive) {
         currentModalEmpId = empId;

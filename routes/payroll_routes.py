@@ -215,7 +215,7 @@ def set_loan_status(loan_id):
 # ================= Employee Salary Structure APIs =================
 @payroll_bp.route('/api/employees/salary_items')
 @login_required
-@require_any_permission('employee.view', 'employee.edit')
+@require_any_permission('salary.view', 'employee.edit')
 def get_salary_items():
     employee_id = request.args.get('employee_id')
     conn = get_db_connection()
