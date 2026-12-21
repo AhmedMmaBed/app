@@ -46,6 +46,21 @@ class RBACService:
             pass
         return RBACService.get_user_permissions(user_id)
 
+# النسخ الاحتياطي: التنزيل فيه كل المرتبات وبصمات كلمات مرور المستخدمين،
+# والاسترجاع يقدر يرجّع جدولي المستخدمين والأدوار فيرفع صاحبه لكل
+# الصلاحيات. فلا تكفيه «العمليات الحساسة» (مسح الموظفين والأجهزة)؛ يلزمه
+# ما يجعل منه مدير النظام أصلًا.
+BACKUP_PERMS = ('admin.danger', 'admin.users', 'admin.roles', 'salary.view')
+
+
+def can_manage_backup(user_id=None):
+    uid = user_id or session.get('user_id')
+    if not uid:
+        return False
+    perms = RBACService.user_permissions_cached(uid)
+    return all(p in perms for p in BACKUP_PERMS)
+
+
 def can_view_salary():
     """هل صاحب الطلب يقرأ المرتبات (salary.view)؟
 

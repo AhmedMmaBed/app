@@ -66,6 +66,10 @@ def _any(*perms):
     return lambda c: any(c.can(p) for p in perms)
 
 
+def _all(*perms):
+    return lambda c: all(c.can(p) for p in perms)
+
+
 def _p(perm):
     return lambda c: c.can(perm)
 
@@ -140,7 +144,7 @@ GROUPS = [
         ('admin.roles_list', 'fa-id-card', 'nav.roles', _page('admin.roles_list'), ''),
         ('translation.index', 'fa-language', 'nav.translations', _page('translation.index'), ''),
         ('admin.admin_cleanup', 'fa-broom', 'menu.cleanup', _page('admin.admin_cleanup'), ''),
-        ('backup.index', 'fa-database', 'menu.backup', _p('admin.danger'), ''),
+        ('backup.index', 'fa-database', 'menu.backup', _all('admin.danger', 'admin.users', 'admin.roles', 'salary.view'), ''),
         ('sensitive.index', 'fa-shield-halved', 'menu.sensitive', _page('sensitive.index'), 'text-danger'),
     ]),
 ]

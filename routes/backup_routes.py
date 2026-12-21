@@ -27,10 +27,10 @@ def admin_required(f):
     """المسؤول وحده. login_required لا تكفي هنا."""
     @wraps(f)
     def wrapper(*args, **kwargs):
-        from utils.rbac import RBACService
+        from utils.rbac import can_manage_backup
         user = get_current_user()
-        # بصلاحية «العمليات الحساسة» من الأدوار، مش بخانة الدور القديمة.
-        if not user or not RBACService.has_permission(user['id'], 'admin.danger'):
+        # «العمليات الحساسة» وحدها لا تكفي: utils/rbac.BACKUP_PERMS.
+        if not user or not can_manage_backup(user['id']):
             flash(gettext('gC.bk_admin_only'), 'error')
             return redirect(url_for('main.index'))
         return f(*args, **kwargs)

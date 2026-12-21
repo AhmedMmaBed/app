@@ -50,7 +50,7 @@ CODE_INFO = {
     'admin.settings': ('إعدادات النظام', 'الإعدادات العامة، الفروع، الترجمات، الورديات، وتنظيف السجلات'),
     'admin.users': ('إدارة المستخدمين', 'إضافة المستخدمين وتعديلهم ومسحهم'),
     'admin.roles': ('إدارة الأدوار', 'إنشاء الأدوار وتحديد صلاحياتها'),
-    'admin.danger': ('العمليات الحساسة', 'مسح الموظفين والأجهزة، وسلة المحذوفات'),
+    'admin.danger': ('العمليات الحساسة', 'مسح الموظفين والأجهزة، وسلة المحذوفات. والنسخ الاحتياطي مع إدارة المستخدمين والأدوار وقراءة الرواتب'),
 }
 
 # أزرار كل صفحة: الصفحة ← {العمود: [صلاحيات]}. عمود «عرض» هنا إضافةٌ على
@@ -101,7 +101,7 @@ PAGE_ACTIONS = {
     'admin.users_list': {'edit': ['admin.users'], 'delete': ['admin.users']},
     'admin.roles_list': {'edit': ['admin.roles'], 'delete': ['admin.roles']},
     'translation.index': {'edit': ['admin.settings']},
-    'backup.index': {'view': ['admin.danger']},
+    'backup.index': {'view': ['admin.danger', 'admin.users', 'admin.roles', 'salary.view']},
     'field.setup': {'view': ['admin.settings']},
 }
 

@@ -103,9 +103,12 @@ def test_hidden_items_and_empty_groups_do_not_show():
 
 def test_admin_only_items():
     ids = lambda m: {i['endpoint'] for g in m['groups'] for i in g['items']}
-    # بصلاحية «العمليات الحساسة» من الأدوار، مش بخانة الدور القديمة.
+    # النسخ الاحتياطي: «العمليات الحساسة» مع إدارة المستخدمين والأدوار وقراءة
+    # الرواتب (utils/rbac.BACKUP_PERMS) — من الأدوار، مش بخانة الدور القديمة.
+    full = {'admin.danger', 'admin.users', 'admin.roles', 'salary.view'}
     assert 'backup.index' not in ids(_build('main.index', can=lambda p: p != 'admin.danger', admin=True))
-    assert 'backup.index' in ids(_build('main.index', can=lambda p: p == 'admin.danger', admin=False))
+    assert 'backup.index' not in ids(_build('main.index', can=lambda p: p == 'admin.danger', admin=False))
+    assert 'backup.index' in ids(_build('main.index', can=lambda p: p in full, admin=False))
 
 
 def test_branch_sub_pages_mark_branches():
