@@ -2,8 +2,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_babel import _, gettext
 from datetime import datetime, date
 from utils.db import get_db_connection
-from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.auth import login_required, get_allowed_department_name
+from utils.rbac import require_permission, require_any_permission
 from utils.document_utils import get_document_expiry_alerts
 from utils.settings_utils import get_system_settings
 from utils.license import verify_license_key, get_current_license_info, save_license_key
@@ -93,17 +93,24 @@ def _device_clock_state(conn):
     try:
         dc.ensure_schema(conn)
         devices = [dict(r) for r in conn.execute(
-            "SELECT id, device_name, device_ip, clock_skew_seconds, clock_checked_at, clock_correction_seconds, clock_rtdata_at FROM fingerprint_devices "
+            "SELECT id, device_name, device_ip, clock_skew_seconds, clock_checked_at, clock_correction_seconds, clock_rtdata_at, clock_mode, device_model, device_firmware FROM fingerprint_devices "
             "WHERE is_active = 1 AND COALESCE(is_adms, 0) = 1 ORDER BY device_name").fetchall()]
     except Exception:
         devices = []
     for d in devices:
         d['skew_label'] = dc.skew_label(d.get('clock_skew_seconds'))
+        d['manual'] = dc.manual_minutes(conn, d['id'])
+        d['suggested'] = dc.suggested_manual(conn, d['id'])
+        d['suggested_label'] = dc.manual_label(d['suggested']) if d['suggested'] is not None else ''
         d['correction_label'] = dc.correction_label(d.get('clock_correction_seconds'))
+        d['mode'] = dc.clock_mode(conn, d['id'])
+        d['suggested_mode'] = dc.suggested_mode(conn, d['id'])
     off = dc.offset_minutes(conn)
     return {'offset': off, 'label': dc.label(off), 'company': dc.company_offset_minutes(conn),
             'company_label': dc.label(dc.company_offset_minutes(conn)), 'devices': devices,
-            'choices': [(m, dc.label(m)) for m in range(-12 * 60, 14 * 60 + 1, 30)]}
+            'modes': list(dc.MODES.items()), 'date_shift_label': dc.manual_label(-dc.date_shift_minutes(conn)),
+            'choices': [(m, dc.label(m)) for m in range(-12 * 60, 14 * 60 + 1, 30)],
+            'manual_choices': [(m, dc.manual_label(m)) for m in range(-12 * 60, 12 * 60 + 1, 15)]}
 
 
 @main_bp.route('/settings/device-clock', methods=['POST'])
@@ -112,28 +119,60 @@ def _device_clock_state(conn):
 def save_device_clock():
     from utils.db import set_setting
     from utils import device_clock as dc
+    if request.form.get('mode_device'):
+        conn = get_db_connection()
+        did = int(request.form['mode_device'])
+        mode = request.form.get(f'mode_{did}') or request.form.get('mode_value')
+        try:
+            dc.set_mode(conn, did, mode)
+        except ValueError:
+            flash(gettext('gD.invalid_value'), 'error')
+            return redirect(url_for('main.settings') + '#device-clock')
+        if mode in ('auto', 'command'):
+            from utils.fingerprint_utils import queue_adms_set_time
+            queue_adms_set_time(did)
+        flash(gettext('gD.clock_mode_saved', mode=dc.MODES[mode]),
+              'success')
+        return redirect(url_for('main.settings') + '#device-clock')
+    if request.form.get('manual_device') or request.form.get('suggest_device'):
+        conn = get_db_connection()
+        did = int(request.form.get('manual_device') or request.form['suggest_device'])
+        try:
+            raw = 'suggested' if request.form.get('suggest_device') else request.form.get(f'manual_{did}')
+            if raw == 'suggested':
+                raw = dc.suggested_manual(conn, did)
+                if raw is None:
+                    raise ValueError
+            dc.set_manual(conn, did, int(raw))
+        except (TypeError, ValueError):
+            flash(gettext('gD.invalid_value'), 'error')
+            return redirect(url_for('main.settings') + '#device-clock')
+        from utils.fingerprint_utils import queue_adms_set_time
+        queue_adms_set_time(did)
+        m = dc.manual_minutes(conn, did)
+        flash(gettext('gD.clock_manual_saved', v=dc.manual_label(m)), 'success')
+        return redirect(url_for('main.settings') + '#device-clock')
     if request.form.get('reset_device'):
         conn = get_db_connection()
         dc.reset_correction(conn, int(request.form['reset_device']))
         from utils.fingerprint_utils import queue_adms_set_time
         queue_adms_set_time(int(request.form['reset_device']))
-        flash('اتلغى تعويض الجهاز واتبعتله ضبط وقت', 'success')
+        flash(gettext('gD.clock_reset'), 'success')
         return redirect(url_for('main.settings') + '#device-clock')
     try:
         v = int(request.form.get('device_tz_offset_minutes'))
         if not -14 * 60 <= v <= 14 * 60:
             raise ValueError
     except (TypeError, ValueError):
-        flash('قيمة غير صحيحة', 'error')
+        flash(gettext('gD.invalid_value'), 'error')
         return redirect(url_for('main.settings') + '#device-clock')
     set_setting(dc.SETTING, str(v))
-    msg = f'اتحفظت منطقة الأجهزة: {dc.label(v)}'
+    msg = gettext('gD.tz_saved', tz=dc.label(v))
     if request.form.get('sync_now') == '1':
-        from utils.fingerprint_utils import queue_adms_set_time
-        n = sum(1 for r in get_db_connection().execute(
-            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()
-            if queue_adms_set_time(r['id']))
-        msg += f' — واتبعت ضبط الوقت لـ {n} جهاز (بيوصل أول ما الجهاز يسأل السيرفر)'
+        conn = get_db_connection()
+        ids = [r['id'] for r in conn.execute(
+            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()]
+        msg += ' — ' + dc.queue_time_sync(conn, ids)[1]
     flash(msg, 'success')
     return redirect(url_for('main.settings') + '#device-clock')
 
@@ -357,26 +396,24 @@ def run_cloud_sync_now():
     except Exception as e:                      # noqa: BLE001
         # لا يُرمى في وجه المستخدم: زرٌّ يُسقط الصفحة أسوأ من زرٍّ
         # يقول «تعذّر».
-        flash(f'تعذّر الرفع: {str(e)[:160]}', 'danger')
+        flash(gettext('gD.upload_failed', e=str(e)[:160]), 'danger')
         return redirect(url_for('main.settings') + '#cloud-sync')
 
     if res.get('skipped') == 'unconfigured':
-        missing = [label for label, value in (('وجهة الرفع', _cs._settings()['url']),
-                                              ('مُعرِّف العميل', _cs._settings()['client_id']),
-                                              ('مفتاح الرفع', _cs._settings()['api_key'])) if not value]
-        flash('ناقص: ' + '، '.join(missing or ['وجهة الرفع']) + ' — اكتبه في البطاقة ثم اضغط «ارفع الآن».', 'warning')
+        missing = [label for label, value in ((gettext('gD.upload_target'), _cs._settings()['url']),
+                                              (gettext('gD.client_id'), _cs._settings()['client_id']),
+                                              (gettext('gD.upload_key'), _cs._settings()['api_key'])) if not value]
+        flash(gettext('gD.missing_upload', items='، '.join(missing or [gettext('gD.upload_target')])), 'warning')
     elif not res.get('ok'):
-        flash(f"تعذّر الرفع: {res.get('error') or 'سبب غير معروف'}", 'danger')
+        flash(gettext('gD.upload_failed', e=res.get('error') or gettext('gD.unknown_reason')), 'danger')
     elif res.get('idle'):
-        flash('الاتصال سليم — ولا تغييرات تنتظر الرفع.', 'success')
+        flash(gettext('gD.conn_ok_no_changes'), 'success')
     else:
-        flash(f"رُفع {res.get('sent', 0)} سجلًّا، وحُذف {res.get('deleted', 0)}، "
-              f"وبقي {res.get('pending', 0)}.", 'success')
+        flash(gettext('gD.upload_result', sent=res.get('sent', 0), deleted=res.get('deleted', 0), pending=res.get('pending', 0)), 'success')
     # الزرُّ يعمل والرفعُ مُطفأ (عن قصد: جرّب ثم فعّل). لكنّ من رأى الزرَّ ينجح
     # يظنّ الرفعَ يعمل وحده — فيُقال له صراحةً إنه لن يعمل حتى يُفعَّل.
     if res.get('ok') and str(get_setting(_cs.SETTING_ENABLED, '0') or '0') not in ('1', 'true', 'True'):
-        flash('تنبيه: الرفع التلقائي مُطفأ — «ارفع الآن» يرفع مرةً واحدة فقط. '
-              'علّم «تفعيل رفع البيانات» ثم احفظ، ليرفع البرنامج وحده كل دقيقتين.', 'warning')
+        flash(gettext('gD.auto_upload_off'), 'warning')
     elif res.get('ok') and _cs.has_backlog(res):
         _cs.wake()
     # وطلباتُ بوّابة الشركة الآن (تجهيزُ كشف، اعتمادُه، مزامنةُ الأجهزة) — لا بعد دورة.
@@ -385,8 +422,7 @@ def run_cloud_sync_now():
             from utils import remote_commands
             got = remote_commands.poll(conn, force=True)
             if got.get('received'):
-                flash(f"واستُلم {got['received']} طلب من بوّابة الشركة — يُنفَّذ الآن، "
-                      f"ونتيجته تظهر في البوّابة خلال دقيقتين.", 'info')
+                flash(gettext('gD.portal_reqs', n=got['received']), 'info')
         except Exception as e:                  # noqa: BLE001
             print(f'[cloud] تعذّر سؤالُ البوّابة عن الطلبات: {e}')
     return redirect(url_for('main.settings') + '#cloud-sync')
@@ -403,21 +439,21 @@ def run_message_gateway_now():
     try:
         res = _mo.run_once(conn=conn, force=True)
     except Exception as e:                      # noqa: BLE001
-        flash(f'تعذّر الإرسال: {str(e)[:160]}', 'danger')
+        flash(gettext('gD.send_failed', e=str(e)[:160]), 'danger')
         return redirect(url_for('main.settings') + '#msg-gateway')
 
     if res.get('skipped') == 'unconfigured':
-        flash('أكمل إعداد الرفع السحابي أولًا — البوّابة تستعمل مفتاحه.', 'warning')
+        flash(gettext('gD.finish_cloud_first'), 'warning')
     elif not res.get('ok'):
-        flash(f"تعذّر الإرسال: {res.get('error') or 'سبب غير معروف'}", 'danger')
+        flash(gettext('gD.send_failed', e=res.get('error') or gettext('gD.unknown_reason')), 'danger')
     elif res.get('idle'):
-        flash('الاتصال سليم — ولا أحداث تنتظر الإرسال.', 'success')
+        flash(gettext('gD.conn_ok_no_events'), 'success')
     else:
-        msg = f"رُفع {res.get('sent', 0)} حدثًا"
+        msg = gettext('gD.events_sent', n=res.get('sent', 0))
         if res.get('expired'):
-            msg += f"، وأُسقط {res.get('expired')} لانتهاء عمره"
+            msg += gettext('gD.events_expired', n=res.get('expired'))
         if res.get('refusals'):
-            msg += f". ورُفض: {' · '.join(res['refusals'][:3])}"
+            msg += gettext('gD.events_refused', r=' · '.join(res['refusals'][:3]))
         flash(msg + '.', 'success')
     return redirect(url_for('main.settings') + '#msg-gateway')
 
@@ -435,7 +471,7 @@ def setup_wizard():
     # Handle user opting to skip the wizard directly
     if request.args.get('skip') == '1':
         set_setting('setup_wizard_completed', '1')
-        flash('تم تخطي المعالج، يمكنك دائماً تعديل الإعدادات من صفحة الإعدادات العامة.', 'info')
+        flash(gettext('gD.wizard_skipped'), 'info')
         return redirect(url_for('main.index'))
 
     conn = get_db_connection()
@@ -526,7 +562,7 @@ def setup_wizard_save():
     import utils.settings_utils as _su
     _su._SETTINGS_CACHE = None
 
-    flash('تهانينا! تم ضبط إعدادات الشركة ولائحة الجزاءات والسياسات بنجاح. النظام جاهز للعمل الآن.', 'success')
+    flash(gettext('gD.wizard_done'), 'success')
     return redirect(url_for('main.index'))
 
 @main_bp.route('/license', methods=['GET', 'POST'])
@@ -545,7 +581,7 @@ def license_page():
             # التاريخ، الخطّة) كان يستنّى لحد ساعة. ده بيسأل اللوحة دلوقتي.
             from utils.license import refresh_license_now
             ok, msg = refresh_license_now()
-            flash(('اتحدّث الترخيص من onz.one' if ok else 'ماقدرناش نحدّث الترخيص دلوقتي') + f' — {msg}',
+            flash((gettext('gD.license_refreshed') if ok else gettext('gD.license_refresh_failed')) + f' — {msg}',
                   'success' if ok else 'error')
             return redirect(url_for('main.license_page'))
 
@@ -616,7 +652,11 @@ def api_stats():
     total_documents = conn.execute('SELECT COUNT(*) as count FROM documents').fetchone()['count']
     
     # إجمالي الرواتب
-    total_salary_amount = conn.execute('SELECT SUM(net_salary) as total FROM salaries').fetchone()['total'] or 0
+    # لمن له عرض الرواتب فقط: الرئيسية تُفتح لكل مستخدم داخل.
+    from utils.rbac import RBACService
+    total_salary_amount = None
+    if RBACService.has_permission(session.get('user_id'), 'salary.view'):
+        total_salary_amount = conn.execute('SELECT SUM(net_salary) as total FROM salaries').fetchone()['total'] or 0
     
     # عدد الموظفين حسب القسم
     dept_stats = conn.execute('''
@@ -660,7 +700,7 @@ def api_recent_activities():
     
     # آخر طلبات الإجازات
     recent_leaves = conn.execute('''
-        SELECT lr.start_date, lr.days_count, e.name, e.arabic_name, lt.name as leave_type 
+        SELECT lr.start_date, lr.days_count, lr.status, e.name, e.arabic_name, lt.name as leave_type 
         FROM leave_requests lr 
         JOIN employees e ON lr.employee_id = e.id 
         JOIN leave_types lt ON lr.leave_type_id = lt.id 
@@ -669,12 +709,76 @@ def api_recent_activities():
     ''').fetchall()
     
     pass # conn.close() removed to prevent leak in Flask g
-    
+
+    # الرئيسية تُفتح لكل مستخدم داخل: صافي المرتبات لمن يرى الرواتب فقط.
+    from utils.rbac import can_view_salary
+    if not can_view_salary():
+        recent_salaries = []
+
     return jsonify({
         'recent_employees': [dict(row) for row in recent_employees],
         'recent_salaries': [dict(row) for row in recent_salaries],
         'recent_leaves': [dict(row) for row in recent_leaves]
     })
+
+
+@main_bp.route('/api/team/today')
+@login_required
+@require_permission('employee.view')
+def api_team_today():
+    """فريق اليوم للوحة التحكم: من بصم اليوم أولًا ثم الباقون، مع علامة
+    وجود صورة من جهاز البصمة (user_photos، مفتاحها PIN = رقم الموظف)."""
+    conn = get_db_connection()
+    today = datetime.now().strftime('%Y-%m-%d')
+    dept = get_allowed_department_name()      # مدير القسم: فريق قسمه فقط
+    rows = conn.execute("""
+        SELECT e.employee_number, e.name,
+               EXISTS(SELECT 1 FROM attendance_records a
+                      WHERE a.employee_id = e.id AND DATE(a.check_time) = ?) AS present,
+               EXISTS(SELECT 1 FROM user_photos p WHERE p.pin = e.employee_number) AS has_photo
+        FROM employees e
+        WHERE e.is_active = 1 AND (? IS NULL OR e.department = ?)
+        ORDER BY present DESC, has_photo DESC, e.name
+        LIMIT 8""", (today, dept, dept)).fetchall()
+    return jsonify({'success': True, 'team': [dict(r) for r in rows]})
+
+
+@main_bp.route('/api/employee-photo/<pin>')
+@login_required
+@require_permission('employee.view')
+def api_employee_photo(pin):
+    """صورة الموظف كما سحبها جهاز البصمة (Base64 في user_photos)."""
+    import base64
+    from flask import Response, abort
+    conn = get_db_connection()
+    dept = get_allowed_department_name()      # مدير القسم: صور قسمه فقط
+    if dept and not conn.execute('SELECT 1 FROM employees WHERE employee_number = ? AND department = ?',
+                                 (pin, dept)).fetchone():
+        abort(404)
+    row = conn.execute(
+        'SELECT photo_data FROM user_photos WHERE pin = ?', (pin,)).fetchone()
+    if not row or not row['photo_data']:
+        abort(404)
+    data = row['photo_data'].strip()
+    if data.startswith('data:'):
+        data = data.partition(',')[2]
+    try:
+        raw = base64.b64decode(data, validate=False)
+    except Exception:
+        abort(404)
+    # النوع من بايتات الملف نفسه، لا مما كتبه الجهاز في أول البيانات: جهاز
+    # (أو من يكتب في user_photos) يقدر يقول «text/html» أو «image/svg+xml»
+    # فتعمل صفحةٌ على عنوان النظام عند من يفتح الصورة. JPEG وPNG فقط.
+    if raw[:3] == b'\xff\xd8\xff':
+        mime = 'image/jpeg'
+    elif raw[:8] == b'\x89PNG\r\n\x1a\n':
+        mime = 'image/png'
+    else:
+        abort(404)
+    resp = Response(raw, mimetype=mime)
+    resp.headers['Cache-Control'] = 'private, max-age=3600'
+    resp.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    return resp
 
 
 @main_bp.route('/api/dashboard/analytics')
@@ -774,6 +878,24 @@ def api_dashboard_analytics():
                            WHERE l2.status = 'active'), 0) AS outstanding
         FROM employee_loans l WHERE l.status = 'active'""").fetchone()
 
+    # طلبات الإجازة المقدَّمة هذا الشهر حسب حالتها (شريط حالة الطلبات)
+    month_start = now.strftime('%Y-%m-01')
+    by_status = {r['status']: r['n'] for r in conn.execute("""
+        SELECT status, COUNT(*) AS n FROM leave_requests
+        WHERE COALESCE(is_deleted, 0) = 0 AND DATE(created_at) >= ?
+        GROUP BY status""", (month_start,)).fetchall()}
+    leaves_month = {'approved': by_status.get('approved', 0),
+                    'pending': by_status.get('pending', 0),
+                    'rejected': by_status.get('rejected', 0)}
+
+    # الرئيسية تُفتح لكل مستخدم داخل (حتى موظف البوابة): إجمالي المرتبات
+    # المصروفة ورصيد السلف لمن يرى الرواتب فقط.
+    from utils.rbac import can_view_salary
+    loans_outstanding = round(active_loans['outstanding'] or 0, 3)
+    if not can_view_salary():
+        trend = []
+        loans_outstanding = None
+
     ps, pe = resolve_period(conn, now.month, now.year)
     current_run = conn.execute(
         'SELECT status FROM payroll_runs WHERE month = ? AND year = ?',
@@ -789,7 +911,8 @@ def api_dashboard_analytics():
                   'date': today},
         'open_items': {'pending_leaves': pending_leaves,
                        'active_loans': active_loans['n'] or 0,
-                       'loans_outstanding': round(active_loans['outstanding'] or 0, 3)},
+                       'loans_outstanding': loans_outstanding,
+                       'leaves_month': leaves_month},
         'current_period': {'month': now.month, 'year': now.year,
                            'start': ps.isoformat(), 'end': pe.isoformat(),
                            'status': (current_run['status'] if current_run else None)},
@@ -800,6 +923,7 @@ def api_dashboard_analytics():
 
 @main_bp.route('/api/license/unbind', methods=['POST'])
 @login_required
+@require_permission('admin.settings')
 def unbind_license_hwid():
     """فكّ ارتباط التركيب بالجهاز.
 
@@ -861,3 +985,34 @@ def version_api():
     """معلومات الإصدار — للدعم الفني ولفحص التحديث."""
     from utils.version_info import version_info
     return jsonify(version_info())
+
+
+@main_bp.route('/alerts')
+@login_required
+@require_any_permission('attendance.devices', 'employee.edit', 'employee.view', 'page.eos',
+                        'admin.settings', 'attendance.view')
+def alerts_center():
+    """مركز الإشعارات: كل التنبيهات في صفحة واحدة، حسب صلاحيات المستخدم (utils/alerts_center)."""
+    from utils import alerts_center as ac
+    from utils.rbac import RBACService
+    conn = get_db_connection()
+    perms = RBACService.user_permissions_cached(session['user_id'])
+    sections = ac.collect(conn, lambda p: p in perms, session['user_id'])
+    conn.commit()
+    total = sum(len(s['items']) for s in sections if s['key'] != 'mine')
+    return render_template('alerts_center.html', sections=sections, total=total)
+
+
+@main_bp.route('/api/alerts/count')
+@login_required
+def alerts_center_count():
+    """عدد التنبيهات للجرس العام في الشريط العلوي."""
+    from utils import alerts_center as ac
+    from utils.rbac import RBACService
+    conn = get_db_connection()
+    perms = RBACService.user_permissions_cached(session['user_id'])
+    sections = ac.collect(conn, lambda p: p in perms, session['user_id'])
+    conn.commit()
+    urgent = sum(1 for s in sections if s['key'] != 'mine' for i in s['items'] if i['severity'] == 'danger')
+    total = sum(len(s['items']) for s in sections if s['key'] != 'mine')
+    return jsonify({'success': True, 'total': total, 'urgent': urgent})

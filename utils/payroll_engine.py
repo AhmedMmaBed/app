@@ -30,9 +30,18 @@ METRIC_FIELDS = ('required_days', 'actual_days', 'required_hours', 'actual_hours
                  'unentitled_rest_days')
 
 SICK_NAME_HINTS = ('مرض', 'sick')
+_INTERNAL_WEIGHTS = frozenset(('late_w', 'early_w', 'ot_weekday_w', 'ot_weekend_w', 'ot_holiday_w',
+                               'late_ws', 'early_ws', 'ot_weekday_ws', 'ot_weekend_ws', 'ot_holiday_ws',
+                               'absent_f', 'unpaid_f'))
 
 # مقاييسُ القانون: تُحسب مع الشهر ولا تدخل توقيعَ الاعتماد.
 LAW_METRIC_FIELDS = ('late_actual_mins', 'early_actual_mins',
+                     # الدقايق ÷ ساعات شفت اليوم نفسه: أجر الساعة لكل يوم بشفته (اتنقل من 8 لـ 6 في نص الشهر
+                     # ← دقيقة النص الأول بأجر ساعة على 8، والتاني على 6). الفلوس = المجموع ÷ 60 × الأجر اليومي.
+                     'late_w', 'early_w', 'ot_weekday_w', 'ot_weekend_w', 'ot_holiday_w',
+                     # نفس الأوزان × (راتب اليوم ÷ متوسط الدورة) — لسياسة «الراتب الساري في اليوم».
+                     'late_ws', 'early_ws', 'ot_weekday_ws', 'ot_weekend_ws', 'ot_holiday_ws',
+                     'absent_f', 'unpaid_f',
                      'ot_days_over_2h', 'ot_weeks_over_3d', 'ot_days',
                      'ramadan_over_6h', 'paid_leave_days')
 
@@ -64,8 +73,10 @@ def _parse_d(s):
         return None
 
 
-def _weekly_off_set(emp):
-    """App convention day numbers (0=Sunday .. 6=Saturday = isoweekday % 7)."""
+def _weekly_off_set(emp, default=None):
+    """App convention day numbers (0=Sunday .. 6=Saturday = isoweekday % 7).
+
+    `default` («5,6»): سياسة «أيام الراحة لو مش متسجلة للموظف» — بتتطبق بس لو الملف مافيهوش أي حاجة."""
     raw = emp['weekly_leave_selected_days'] if 'weekly_leave_selected_days' in emp.keys() else None
     days = set()
     if raw:
@@ -75,6 +86,8 @@ def _weekly_off_set(emp):
                 days.add(int(part) % 7)
     if days:
         return days
+    if default and emp['weekly_leave_start'] is None:
+        return {int(x) % 7 for x in str(default).split(',') if x.strip().isdigit()}
     try:
         start = int(emp['weekly_leave_start']) if emp['weekly_leave_start'] is not None else 5
     except (ValueError, TypeError):
@@ -85,6 +98,39 @@ def _weekly_off_set(emp):
         count = 2
     count = max(0, min(count, 7))
     return {(start + i) % 7 for i in range(count)}
+
+
+class _WeeklyOff:
+    """أيام راحة الموظف في يوم بعينه: من تاريخها (utils/policies.record_weekly_off)، وإلا ملفه، وإلا السياسة."""
+
+    def __init__(self, conn, default=None):
+        try:
+            from utils.policies import weekly_off_history
+            self.hist = weekly_off_history(conn)
+        except Exception:
+            self.hist = {}
+        self.default = default
+        self._file = {}
+
+    def on(self, emp, d):
+        ds = d.isoformat() if hasattr(d, 'isoformat') else str(d)
+        hit = None
+        for eff, days in self.hist.get(emp['id'], ()):
+            if eff <= ds:
+                hit = days
+        if hit is not None:
+            return hit
+        if emp['id'] not in self._file:
+            self._file[emp['id']] = _weekly_off_set(emp, self.default)
+        return self._file[emp['id']]
+
+
+def _leave_kind(law_kind, name):
+    """تصنيف نوع الإجازة: العمود الصريح `leave_types.law_kind` — والاسم بس لو العمود فاضي (أنواع قديمة)."""
+    k = (law_kind or '').strip()
+    if k:
+        return k
+    return 'sick' if _is_sick_type(name) else ''
 
 
 def _is_sick_type(name):
@@ -135,15 +181,59 @@ def _charged_late_early(first_t, last_t, emp, sal):
         return int(actual)  # actual_time
 
     late = early = 0
+    # سياسة «بعد السماح بيتحسب من»: بداية الشفت (كل الوقت) أو نهاية السماح (الزيادة بس).
+    late_from = sh_start + (grace_late if str(sal.get('late_count_from', 'shift_start')) == 'grace_end' else 0)
+    early_to = sh_end - (grace_early if str(sal.get('early_count_from', 'shift_end')) == 'grace_end' else 0)
     if first_t:
         fin = _t2m(first_t, '00:00')
+        # بصمة واحدة بعد نص الشفت = بصمة انصراف والدخول هو الناقص — مش «دخول متأخر 9 ساعات».
+        # عقوبتها «البصمة الناقصة» لوحدها، من غير تأخير فوقها.
+        _end = sh_end + (24 * 60 if sh_end <= sh_start else 0)
+        _fin = fin + (24 * 60 if sh_end <= sh_start and fin < sh_start - 6 * 60 else 0)
+        if not last_t and _fin >= (sh_start + _end) / 2:
+            first_t = None
+    if first_t:
         if fin > sh_start + grace_late:
-            late = convert(fin - sh_start, pol_late)
+            late = convert(fin - late_from, pol_late)
     if last_t:
         lout = _t2m(last_t, '00:00')
         if lout < sh_end - grace_early:
-            early = convert(sh_end - lout, pol_early)
+            early = convert(early_to - lout, pol_early)
     return late, early
+
+
+def _split_late_early(times, emp, sal):
+    """الشفت المقسّم: التأخير والانصراف لكل فترة من بدايتها ونهايتها (بنفس السماح والسياسة).
+
+    قبل كده كان بيتحسب من أول بصمة لبداية الشفت ومن آخر بصمة لنهاية الشفت كله — فاللي ماجاش الفترة
+    التانية كان بيتحسب عليه «انصراف بدري» من نهاية الأولى لآخر اليوم (والراحة بينهم ضمنهم)، والتأخير
+    في الفترة التانية ماكانش بيتشاف. الفترة اللي مالهاش بصمتين أصلًا = بصمة ناقصة (عقوبتها لوحدها)، مش انصراف."""
+    periods = emp['periods'] if 'periods' in emp.keys() else []
+    if not periods or not times:
+        return 0, 0
+    grace_late = int(float(sal.get('grace_late_minutes', 10) or 10))
+    grace_early = int(float(sal.get('early_departure_grace_minutes', sal.get('grace_early_minutes', 5)) or 5))
+    from_grace = str(sal.get('late_count_from', 'shift_start')) == 'grace_end'
+    to_grace = str(sal.get('early_count_from', 'shift_end')) == 'grace_end'
+    late = early = 0
+    for i, per in enumerate(periods):
+        if 2 * i + 1 >= len(times):
+            break                                   # فترة من غير بصمتين: بصمة ناقصة، مش انصراف
+        tin, tout = _t2m(times[2 * i], '00:00'), _t2m(times[2 * i + 1], '00:00')
+        ps_, pe_ = _t2m(per['start_time'], '00:00'), _t2m(per['end_time'], '00:00')
+        if tin > ps_ + grace_late:
+            late += tin - ps_ - (grace_late if from_grace else 0)
+        if tout < pe_ - grace_early:
+            early += pe_ - tout - (grace_early if to_grace else 0)
+    shift_mins = int(float(emp['hours_per_day'] or 8) * 60)
+
+    def convert(m, policy):
+        if not m:
+            return 0
+        return {'warning': 0, 'quarter_day': int(shift_mins * .25), 'half_day': int(shift_mins * .5),
+                'full_day': shift_mins}.get(policy, int(m))
+    return (convert(late, sal.get('late_arrival_policy', 'actual_time')),
+            convert(early, sal.get('early_departure_policy', 'actual_time')))
 
 
 def _actual_late(first_t, emp):
@@ -219,7 +309,7 @@ PAYROLL_EMP_COLUMNS = """e.id, e.employee_number, e.name, e.arabic_name,
        COALESCE(st.is_split, 0) AS is_split,
        COALESCE(st.break_minutes, 0) AS break_minutes,
        e.nationality, e.gender, e.nursing_until, e.pay_type,
-       e.shift_type"""
+       e.shift_type, e.branch_location"""
 
 
 def fetch_payroll_employees(conn, dept=None, employee_id=None, active_only=True, period=None):
@@ -227,7 +317,13 @@ def fetch_payroll_employees(conn, dept=None, employee_id=None, active_only=True,
     routes. Every consumer (metrics, payroll, approval API, print, day
     drill-down) MUST use this instead of writing its own SELECT — duplicated
     column lists caused two real bugs (pages disagreeing on the same truth)."""
-    q = f"""SELECT {PAYROLL_EMP_COLUMNS}
+    # ساعات اليوم لموظف مالوش شفت: سياسة «ساعات اليوم لو الموظف مالوش شفت» (8 لو مش متحددة).
+    try:
+        from utils.policies import load as _lp
+        _dh = float(_lp(conn).get('default_hours_per_day') or 8)
+    except Exception:
+        _dh = 8.0
+    q = f"""SELECT {PAYROLL_EMP_COLUMNS.replace('COALESCE(st.hours_per_day, 8)', f'COALESCE(st.hours_per_day, {_dh:g})')}
             FROM employees e
             LEFT JOIN shift_types st ON st.name = e.shift_type
             WHERE 1 = 1"""
@@ -317,7 +413,34 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
 
     if employees is None:
         employees = fetch_payroll_employees(conn, period=(p_start, p_end))
-    sal = get_salary_settings_v2(conn)
+    sal = get_salary_settings_v2(conn, with_policies=False)
+    from utils.policies import load as _load_policies
+    _P = _load_policies(conn, sal)          # سياسات بتاريخ سريان: لكل يوم قيمته (utils/policies)
+    _WO = _WeeklyOff(conn, _P.get('default_weekly_off', day=p_end))
+    from utils.policies import approved_overtime as _ot_appr
+    _OTA = _ot_appr(conn, start_iso, end_iso)
+
+    def _ot_gate(mins, emp_id_, ds_, sd_):
+        """الإضافي بعد سياسات اليوم: أقل حد، والموافقة (لو مطلوبة: لحد المعتمد لليوم ده)."""
+        if mins <= 0:
+            return 0
+        if mins < float(sd_.get('overtime_min_minutes', 0) or 0):
+            return 0
+        _ap = _OTA.get((int(emp_id_), ds_))
+        if str(sd_.get('overtime_requires_approval', '0')) == '1':
+            return min(mins, _ap or 0)
+        # الإضافي القصير (أقل من حد المراجعة) مابيضيعش ومابيتصرفش لوحده: محتاج تصنيف/موافقة
+        # (لو التكليف ثابت). بيتصرف لو اتوافق عليه، وغير كده بيتسجل «محتاج مراجعة».
+        if mins < float(sd_.get('overtime_review_minutes', 15) or 0):
+            if _ap is not None:
+                return min(mins, _ap)
+            _OT_PEND[(int(emp_id_), ds_)] = int(mins)
+            return 0
+        return mins
+    _OT_PEND = {}
+    # الراتب الساري في كل يوم (سياسة «الراتب المستخدم»): معامل اليوم = راتبه ÷ متوسط الدورة.
+    from utils.pay_history import salary_history as _sh_load, salary_on as _sal_on, period_salary as _psal
+    _SH = _sh_load(conn, [e['id'] for e in employees])
 
     holidays = {
         r['date'][:10] for r in conn.execute(
@@ -334,7 +457,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
     leave_rows = conn.execute('''
         SELECT lr.employee_id, lr.start_date, lr.end_date,
                COALESCE(lr.is_paid_leave, 0) AS is_paid,
-               lt.name AS type_name,
+               lt.name AS type_name, lt.law_kind AS law_kind,
                lr.leave_duration_type, lr.start_time, lr.end_time
         FROM leave_requests lr
         JOIN leave_types lt ON lt.id = lr.leave_type_id
@@ -356,7 +479,8 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                         (round(_h, 2), str(r['start_time'])[:5], str(r['end_time'])[:5])
             continue
         leaves_map.setdefault(r['employee_id'], []).append(
-            (s, e, bool(r['is_paid']), _is_sick_type(r['type_name']), r['type_name']))
+            (s, e, bool(r['is_paid']), _leave_kind(r['law_kind'], r['type_name']) == 'sick', r['type_name'],
+             _leave_kind(r['law_kind'], r['type_name'])))
 
     # Excuses in the month
     exc_rows = conn.execute('''
@@ -379,7 +503,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
     for emp in employees:
         emp_id = emp['id']
         _W = _wdays.get(emp_id, {'views': {}, 'rec': {}})
-        off_days = _weekly_off_set(emp)
+        _avg_sal = _psal(_SH.get(emp_id), emp['salary'], p_start, p_end)[0] or 0.0
         # المرضيّةُ تغلب ما تداخل معها (المادة 70): يومٌ مرضيٌّ داخل السنويّة
         # يُحسب مرضيًّا بشرائحه، ولا يُنقص رصيدَ السنويّة.
         emp_leaves = sorted(leaves_map.get(emp_id, []), key=lambda lv: not lv[3])
@@ -407,11 +531,14 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         _ot_net_late = str(sal.get('overtime_net_of_late', '0')).strip() == '1'
 
         _pend = None   # [ds, kind, note, rec, snap] — يوم ينتظر التفريغ
+        _dayx = {}     # يوم ← {الراتب الساري، أساس أجر الساعة} — بيتحفظ مع أيام الكشف المعتمد
 
         def _flush(p):
             ds_, kind_, note_, rec_, snap_ = p
             delta = {}
             for k, v in m.items():
+                if k in _INTERNAL_WEIGHTS:
+                    continue                      # أوزان داخلية للفلوس — مش عدّادات يوم
                 dv = v - snap_.get(k, 0)
                 if dv:
                     delta[k] = round(dv, 4) if isinstance(dv, float) else dv
@@ -422,6 +549,8 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 'punches': len(rec_[3]) if rec_ else 0,
                 'span_hours': round(rec_[0], 4) if rec_ else 0.0,
                 'delta': delta,
+                'salary_on_day': (_dayx.get(ds_) or {}).get('salary'),
+                'hour_basis': (_dayx.get(ds_) or {}).get('hours'),
             })
 
         for d in _period_days:
@@ -435,6 +564,21 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
             ev = _W['views'].get(ds) or emp
             evk = ev.keys()
             hpd = float(ev['hours_per_day'] or 8)
+            # سياسات اليوم ده (سماح، سياسة تأخير/انصراف، تقريب الإضافي…): تغيير يوم 15 بيسري من 15.
+            if _P.rows:
+                _sd = _P.day_view(sal, emp_id, d, emp['branch_location'] if 'branch_location' in emp.keys() else None)
+                _gl = int(float(_sd.get('grace_late_minutes', 10) or 10))
+                _ge = int(float(_sd.get('early_departure_grace_minutes', _sd.get('grace_early_minutes', 5)) or 5))
+                _ot_step = int(float(_sd.get('overtime_round_to_minutes', 0) or 0))
+                _ot_net_late = str(_sd.get('overtime_net_of_late', '0')).strip() == '1'
+            else:
+                _sd = sal
+            # أجر الساعة: ساعات شفت اليوم، أو عدد ثابت (سياسة «أساس أجر الساعة»).
+            _hr = (float(_sd.get('hourly_rate_fixed_hours', 8) or 8)
+                   if str(_sd.get('hourly_rate_basis', 'shift')) == 'fixed' else hpd) or 8.0
+            _sal_day = _sal_on(_SH.get(emp_id), emp['salary'], ds)
+            _f = (_sal_day / _avg_sal) if _avg_sal else 1.0
+            _dayx[ds] = {'salary': round(float(_sal_day or 0), 3), 'hours': _hr}
             flex = _emp_flex_mode(ev)
             pres_ps = ev['presence_start_time'] if 'presence_start_time' in evk else None
             pres_pe = ev['presence_end_time'] if 'presence_end_time' in evk else None
@@ -457,30 +601,50 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
             if eos_dt and d > eos_dt:
                 continue
             _wk = (d - timedelta(days=(d.isoweekday() % 7))).isoformat()
-            if (d.isoweekday() % 7) in off_days:
+            # الإجازة مع الراحة أو العطلة: حسب سياسة نوع الإجازة (utils/policies.leave_rules).
+            # الافتراضي (أيام عمل، تستثني الراحة والعطلات) = الراحة والعطلة مقدَّمين زي ما كان.
+            _is_rest = (d.isoweekday() % 7) in _WO.on(emp, d)
+            _is_hol = ds in holidays
+            leave_hit = next((lv for lv in emp_leaves if lv[0] <= d <= lv[1]), None)
+            if leave_hit:
+                _cal, _x_rest, _x_hol, _punch_work = _P.leave_rules(leave_hit[5], emp_id, d, emp['branch_location'] if 'branch_location' in emp.keys() else None)
+                if (_is_rest and not _cal and _x_rest) or (_is_hol and not _cal and _x_hol):
+                    if _pend is not None:
+                        _pend[2] = 'in_leave:' + str(leave_hit[4] or '')
+                    leave_hit = None                       # اليوم يفضل راحة/عطلة («داخل فترة إجازة»)
+                elif _punch_work and span is not None and span > 0:
+                    leave_hit = None                       # بصمة في يوم الإجازة = يوم شغل (سياسة)؛ نوعه الطبيعي زي ما هو
+                else:
+                    _is_rest = _is_hol = False             # اليوم إجازة
+            if _is_rest:
                 if _pend is not None: _pend[1] = 'rest'
                 m['weekly_off_days'] += 1
                 _worked = span is not None and span > 0
                 if _worked:
                     m['actual_days'] += 1
                     m['actual_hours'] += span
-                    m['ot_weekend_mins'] += _ot_round(span * 60, _ot_step)
+                    _x = _ot_gate(_ot_round(span * 60, _ot_step), emp_id, ds, _sd)
+                    m['ot_weekend_mins'] += _x
+                    m['ot_weekend_w'] += _x / _hr
+                    m['ot_weekend_ws'] += _x / _hr * _f
                 _day_log.append((_wk, 'rest', _worked))
                 continue
-            if ds in holidays:
+            if _is_hol:
                 if _pend is not None: _pend[1] = 'holiday'
                 m['holiday_days'] += 1
                 _worked = span is not None and span > 0
                 if _worked:
                     m['actual_days'] += 1
                     m['actual_hours'] += span
-                    m['ot_holiday_mins'] += _ot_round(span * 60, _ot_step)
+                    _x = _ot_gate(_ot_round(span * 60, _ot_step), emp_id, ds, _sd)
+                    m['ot_holiday_mins'] += _x
+                    m['ot_holiday_w'] += _x / _hr
+                    m['ot_holiday_ws'] += _x / _hr * _f
                 _day_log.append((_wk, 'rest', _worked))
                 continue
 
-            leave_hit = next((lv for lv in emp_leaves if lv[0] <= d <= lv[1]), None)
             if leave_hit:
-                _, _, is_paid, is_sick, _ = leave_hit
+                _, _, is_paid, is_sick, _, _kind = leave_hit
                 if _pend is not None:
                     _pend[1] = ('leave_sick' if is_sick
                                 else 'leave_paid' if is_paid else 'leave_unpaid')
@@ -490,6 +654,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                     m['sick_days'] += 1
                 elif not is_paid:
                     m['unpaid_days'] += 1
+                    m['unpaid_f'] += _f
                 else:
                     m['paid_leave_days'] += 1
                 if span is not None and span > 0:
@@ -538,6 +703,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                         m['presence_missing'] += 1
                 elif not excused:
                     m['absent_days'] += 1
+                    m['absent_f'] += _f
                 continue
 
             hp_touch_start = hp_touch_end = hp_cover_pres = False
@@ -563,22 +729,38 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                         _d_ot = _ot_round(_ot_raw, _ot_step)
                 elif flex == 'fixed_hours' and span > hpd:
                     _d_ot = _ot_round((span - hpd) * 60, _ot_step)
+                _d_ot = _ot_gate(_d_ot, emp_id, ds, _sd)
                 if _d_ot > 0:
                     m['ot_weekday_mins'] += _d_ot
+                    m['ot_weekday_w'] += _d_ot / _hr
+                    m['ot_weekday_ws'] += _d_ot / _hr * _f
                     m['ot_days'] += 1
                     if _d_ot > OT_DAY_MAX_MINS:
                         m['ot_days_over_2h'] += 1
                     _ot_week_days[_wk] = _ot_week_days.get(_wk, 0) + 1
             if punched and flex == 'none':
-                lm, em = _charged_late_early(rec[1], rec[2], ev, sal)
-                if exc_side == 'in' or hp_touch_start:
-                    lm = 0   # entry excuse / start-side permission waives lateness
-                if exc_side == 'out' or hp_touch_end:
-                    em = 0   # exit excuse / end-side permission waives early leave
+                if ev['is_split'] if 'is_split' in ev.keys() else False:
+                    lm, em = _split_late_early(rec[3], ev, _sd)
+                else:
+                    lm, em = _charged_late_early(rec[1], rec[2], ev, _sd)
+                _hp_reduce = str(_sd.get('hourly_perm_effect', 'cancel')) == 'reduce'
+                _hp_m = int(round(hp[0] * 60)) if hp else 0
+                if exc_side == 'in':
+                    lm = 0   # entry excuse waives lateness
+                elif hp_touch_start:
+                    lm = max(0, lm - _hp_m) if _hp_reduce else 0   # الاستئذان: يلغي أو يقلل بمدته (سياسة)
+                if exc_side == 'out':
+                    em = 0   # exit excuse waives early leave
+                elif hp_touch_end:
+                    em = max(0, em - _hp_m) if _hp_reduce else 0
                 if nursing_on(emp, d):
                     lm, em = nursing_waive(lm, em)
                 m['late_mins'] += lm
                 m['early_mins'] += em
+                m['late_w'] += lm / _hr
+                m['early_w'] += em / _hr
+                m['late_ws'] += lm / _hr * _f
+                m['early_ws'] += em / _hr * _f
                 if lm:
                     m['late_actual_mins'] += min(lm, _actual_late(rec[1], ev))
                 if em:
@@ -597,6 +779,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                     m['actual_days'] += 1
             elif span is None:
                 m['absent_days'] += 1
+                m['absent_f'] += _f
             elif span <= 0:
                 m['partial_days'] += 1  # punched, but missing in/out
                 if rec[4] and rec[0] > 0:
@@ -611,6 +794,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         m['hourly_perm_hours'] = round(m['hourly_perm_hours'], 2)
         m['ot_weeks_over_3d'] = sum(1 for n in _ot_week_days.values()
                                     if n > OT_WEEK_MAX_DAYS)
+        m['ot_pending_review'] = sorted((d_, n_) for (e_, d_), n_ in _OT_PEND.items() if e_ == emp_id)
         _credited_weeks = {w for (w, k, c) in _day_log if c}
         m['unentitled_rest_days'] = sum(
             1 for (w, k, c) in _day_log
@@ -740,11 +924,11 @@ def attest_hours(conn, month, year, items, user_id):
 def _sick_tiers(conn):
     """Kuwait sick-pay tiers for the sick leave type: [(start_day, end_day, pct)]."""
     rows = conn.execute("""
-        SELECT t.start_day, t.end_day, t.payment_percentage, lt.name
+        SELECT t.start_day, t.end_day, t.payment_percentage, lt.name, lt.law_kind
         FROM leave_tiers t JOIN leave_types lt ON lt.id = t.leave_type_id
         ORDER BY t.start_day""").fetchall()
     return [(r['start_day'], r['end_day'], float(r['payment_percentage']))
-            for r in rows if _is_sick_type(r['name'])]
+            for r in rows if _leave_kind(r['law_kind'], r['name']) == 'sick']
 
 
 def _tier_pct(tiers, position):
@@ -754,7 +938,7 @@ def _tier_pct(tiers, position):
     return 0.0  # beyond the last tier -> unpaid
 
 
-def _prior_sick_map(conn, employees, p_start, basis='calendar'):
+def _prior_sick_map(conn, employees, p_start, basis='calendar', count='working'):
     """Approved sick WORKING days per employee within the tier year window,
     up to (but excluding) the period start — the cumulative base for tiers.
     basis='calendar' -> Jan 1 of the period year.
@@ -786,7 +970,7 @@ def _prior_sick_map(conn, employees, p_start, basis='calendar'):
         "SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?",
         (min_ys.isoformat(), cutoff)).fetchall()}
     rows = conn.execute("""
-        SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name
+        SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name, lt.law_kind AS law_kind
         FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
         WHERE lr.status = 'approved'
           AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?""",
@@ -794,7 +978,7 @@ def _prior_sick_map(conn, employees, p_start, basis='calendar'):
     off_by_emp = {e['id']: _weekly_off_set(e) for e in employees}
     out = {}
     for r in rows:
-        if not _is_sick_type(r['type_name']):
+        if _leave_kind(r['law_kind'], r['type_name']) != 'sick':
             continue
         emp_id = r['employee_id']
         off = off_by_emp.get(emp_id)
@@ -806,13 +990,135 @@ def _prior_sick_map(conn, employees, p_start, basis='calendar'):
         d = max(d, ys_map.get(emp_id, min_ys))
         e = min(e, p_start - timedelta(days=1))
         while d <= e:
-            if (d.isoweekday() % 7) not in off and d.isoformat() not in hol:
+            if count == 'calendar' or ((d.isoweekday() % 7) not in off and d.isoformat() not in hol):
                 out[emp_id] = out.get(emp_id, 0) + 1
             d += timedelta(days=1)
     return out
 
 
-def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
+def _unexec(item, cut, reason, original=None):
+    """بند اتحسب وجزء منه ماتنفّذش: الأصل، والمخصوم، والباقي، والسبب."""
+    orig = round(float(original if original is not None else item['amount']), 3)
+    cut = round(float(cut), 3)
+    return {'code': item.get('code'), 'name_ar': item.get('name_ar'), 'source': item.get('source'),
+            'tx_id': item.get('tx_id'), 'loan_id': item.get('loan_id'), 'reference': item.get('reference'),
+            'original': orig, 'deducted': round(orig - cut, 3), 'remaining': cut, 'reason': reason}
+
+
+_SRC_LABEL = {'employee': 'استثناء الموظف', 'group': 'سياسة المجموعة', 'company': 'سياسة الشركة',
+              'legacy': 'صفحة الإعدادات', 'system': 'افتراضي النظام', 'leave_kind': 'سياسة نوع الإجازة',
+              'item': 'سياسة البند'}
+
+
+def policy_source(P, key, emp, day):
+    """«القيمة — المصدر (من التاريخ)» للعرض في «كيف اتحسبت؟»."""
+    from utils.policies import REGISTRY
+    v, src, row = P.resolve(key, emp['id'], day, emp['branch_location'] if 'branch_location' in emp.keys() else None)
+    meta = REGISTRY.get(key, {})
+    shown = dict(meta.get('choices') or []).get(v, v)
+    return f"{meta.get('label', key)}: {shown} — {_SRC_LABEL.get(src, src)}" + (
+        f" من {row['effective_from']}" if row else '')
+
+
+def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_wage, att, ot_detail,
+                   late_f, ot_f, basis, custom_div, sal, pen_f=1.0):
+    """«كيف اتحسبت؟» لكل بند محسوب: المعادلة بالأرقام، والسياسات اللي اتطبقت ومصدرها وتاريخها."""
+    div = {'26': '26', '30': '30', 'working': 'أيام الجدول', 'custom': f'{custom_div:g}'}.get(basis, basis)
+    rate = f"الأجر اليومي {daily_rate:.3f} = الأساسي {basic:.3f} ÷ {div}"
+    src = lambda k: policy_source(P, k, emp, day)
+    # الأجر المكتوب هو اللي اتحسب بيه البند فعلًا (من مبلغه وأيامه)، مش حساب تاني — عشان التفسير
+    # مايقولش رقم والخصم بيقول رقم تاني.
+    def _per(d):
+        n = float(d.get('days') or 0)
+        a = float(d.get('amount') or 0) + float(d.get('deferred') or 0) + float(d.get('capped_by_law') or 0)
+        return a / n if n else day_wage
+    def _base_note(f):
+        return (f" = الأجر اليومي {daily_rate:.3f} × {f:.4f} (الأساسي + البدلات الداخلة ÷ الأساسي)"
+                if abs(f - 1) > 1e-9 else '')
+    for d in deductions + allowances:
+        c, ex = d.get('code'), None
+        if c == 'absence_deduction':
+            _p = _per(d)
+            ex = [f"{d.get('days', att.get('absent_days', 0))} يوم × أجر يوم {_p:.3f}" + _base_note(_p / daily_rate if daily_rate else 1), rate,
+                  src('absence_deduction_base'), src('daily_rate_basis'), src('salary_day_basis')]
+        elif c == 'unpaid_leave_deduction':
+            _p = _per(d)
+            ex = [f"{d.get('days')} يوم × أجر يوم {_p:.3f}" + _base_note(_p / daily_rate if daily_rate else 1), rate,
+                  src('absence_deduction_base')]
+        elif c in ('lateness_deduction', 'early_leave_deduction'):
+            late = c == 'lateness_deduction'
+            ex = [f"{att.get('late_mins' if late else 'early_mins', 0)} دقيقة ÷ 60 × أجر ساعة كل يوم (الأجر اليومي ÷ ساعات شفت اليوم)"
+                  + (f" × {late_f:.4f} (البدلات الداخلة)" if abs(late_f - 1) > 1e-9 else ''), rate,
+                  src('grace_late_minutes' if late else 'early_departure_grace_minutes'),
+                  src('late_arrival_policy' if late else 'early_departure_policy'),
+                  src('late_count_from' if late else 'early_count_from'), src('hourly_rate_basis'), src('late_wage_base')]
+            if d.get('capped_by_law'):
+                ex.append(f"خُفّض {d['capped_by_law']:.3f} بسقف الجزاءات — " + src('penalty_monthly_cap_days'))
+        elif c == 'missing_punch_penalty':
+            ex = [f"{d.get('days')} يوم ناقص البصمة ← أيام خصم حسب السياسة × أجر يوم {daily_rate * pen_f:.3f}"
+                  + _base_note(pen_f), src('penalty_wage_base'),
+                  src('missing_punch_policy'), src('missing_punch_penalty_1'), src('missing_punch_penalty_2'),
+                  src('missing_punch_penalty_3')]
+        elif c == 'overtime' and ot_detail:
+            ex = [f"عادي {ot_detail['weekday_hours']:g} س = {ot_detail['weekday_amount']:.3f}، راحة {ot_detail['weekend_hours']:g} س = "
+                  f"{ot_detail['weekend_amount']:.3f}، عطلة {ot_detail['holiday_hours']:g} س = {ot_detail['holiday_amount']:.3f}",
+                  "كل ساعة × أجر ساعة يومها × المعامل" + (f" × {ot_f:.4f} (البدلات الداخلة)" if abs(ot_f - 1) > 1e-9 else ''),
+                  rate, src('weekday_ot_multiplier'), src('weekend_ot_multiplier'), src('holiday_ot_multiplier'),
+                  src('overtime_round_to_minutes'), src('overtime_min_minutes'), src('overtime_requires_approval'),
+                  src('overtime_wage_base')]
+        elif c == 'social_insurance_emp':
+            ex = [f"الأجر الخاضع {d.get('base', 0):.3f} × النسبة" + (' (صندوق)' if d.get('fund_id') else ''),
+                  src('pifss_subject'), src('pifss_wage_base')] + ([] if d.get('fund_id') else
+                                                                   [src('pifss_employee_pct'), src('pifss_salary_cap')])
+        elif c == 'loan_installment':
+            ex = ['قسط السلفة الشهري' + (f" — أُجّل منه {d['deferred']:.3f} بحد السلف" if d.get('deferred') else ''),
+                  src('loan_deduction_cap_pct'), src('loan_cap_wage_base')]
+        elif c in ('pre_hire_days', 'post_service_days'):
+            ex = [f"{d.get('days')} يوم × أجر يوم {_per(d):.3f}", rate, src('proration_basis')]
+        if ex:
+            if d.get('deferred') and c != 'loan_installment':
+                ex.append(f"رُحّل منه {d['deferred']:.3f} (الصافي لا يكفي) — " + src('net_floor_order'))
+            d['explain'] = ex
+
+
+def _day_units(mins, live, mins_key, w_key, hpd_now):
+    """الدقايق ← «أيام أجر» (×الأجر اليومي = المبلغ)، كل دقيقة على ساعات شفت يومها.
+
+    الحساب الحي بيجمع دقايق÷ساعات اليوم (`*_w`). الأرقام المعتمدة (اعتماد الساعات) هي نفسها الحية
+    لما الاعتماد سليم، فبنستخدم نفس الوزن؛ ولو مختلفة (اعتماد قديم) بنرجع لشفت الموظف الحالي."""
+    if not mins:
+        return 0.0
+    lm, lw = live.get(mins_key, 0) or 0, live.get(w_key, 0) or 0
+    if lm and lw and abs(lm - mins) < 1e-6:
+        return lw / 60.0
+    return mins / 60.0 / (hpd_now or 8.0)
+
+
+def compute_monthly_payroll(conn, month, year, day_sink=None, period=None, live=False):
+    """الشهر المعتمد (المقفول) بيرجع **المحفوظ** وقت الحفظ (payroll_runs.frozen_json) — نفس اللي
+    في القسيمة وملف البنك — مش حساب جديد من بيانات اتغيرت بعدها. `live=True` (أو day_sink/period)
+    = حساب من البيانات الحالية."""
+    if not live and day_sink is None and period is None:
+        _fz = frozen_payroll(conn, month, year)
+        if _fz is not None:
+            return _fz
+    return _compute_monthly_payroll_live(conn, month, year, day_sink=day_sink, period=period)
+
+
+def frozen_payroll(conn, month, year):
+    try:
+        r = conn.execute("SELECT status, frozen_json FROM payroll_runs WHERE month = ? AND year = ?",
+                         (int(month), int(year))).fetchone()
+    except Exception:
+        return None
+    if not r or r['status'] != 'approved' or not r['frozen_json']:
+        return None
+    d = json.loads(r['frozen_json'])
+    d['frozen'] = True
+    return d
+
+
+def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None):
     """
     Returns {month, year, rows, totals, hours_approval:{approved, stale, total}}.
     Hours shown for an APPROVED employee come from the attested snapshot;
@@ -824,9 +1130,19 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
 
     p_start, p_end = period or resolve_period(conn, month, year)
     employees = fetch_payroll_employees(conn, period=(p_start, p_end))
-    sal = get_salary_settings_v2(conn)
-    _basis = str(sal.get('daily_rate_basis', '26') or '26').strip()
-    if _basis not in ('30', '26', 'working'):
+    sal = get_salary_settings_v2(conn, with_policies=False)
+    from utils.policies import load as _load_policies
+    _P = _load_policies(conn, sal)
+    # قيم الفلوس (القاسم، المعاملات، السقوف، التأمينات): الساري آخر يوم في الدورة — للموظف لو ليه استثناء.
+    _basis = str(_P.get('daily_rate_basis', day=p_end) or '26').strip()
+    try:
+        _custom_div = float(_P.get('daily_rate_custom_divisor', day=p_end) or 26) or 26.0
+    except (TypeError, ValueError):
+        _custom_div = 26.0
+    _WO2 = _WeeklyOff(conn, _P.get('default_weekly_off', day=p_end))
+    from utils.policies import pifss_funds as _pf_load
+    _pifss_funds_at = _pf_load(conn, p_end)
+    if _basis not in ('30', '26', 'working', 'custom'):
         _basis = '30'
     _holidays_set = {str(r['date'])[:10] for r in conn.execute(
         'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
@@ -835,14 +1151,13 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                  for i in range((p_end - p_start).days + 1)]
 
     def _scheduled_days(emp_row, win_s=None, win_e=None):
-        offs = _weekly_off_set(emp_row)
         n = 0
         for _d in _all_days:
             if win_s and _d < win_s:
                 continue
             if win_e and _d > win_e:
                 continue
-            if (_d.isoweekday() % 7) in offs:
+            if (_d.isoweekday() % 7) in _WO2.on(emp_row, _d):      # أيام الراحة السارية في اليوم
                 continue
             if _d.isoformat() in _holidays_set:
                 continue
@@ -854,6 +1169,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             return 0.0
         if _basis == '26':
             return basic_v / 26.0
+        if _basis == 'custom':
+            return basic_v / _custom_div
         if _basis == 'working':
             sched = _scheduled_days(emp_row)
             return (basic_v / sched) if sched else 0.0
@@ -892,7 +1209,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         fixed_map.setdefault(r['employee_id'], []).append(r)
 
     tx_rows = conn.execute('''
-        SELECT t.employee_id, t.amount, t.reason,
+        SELECT t.id AS tx_id, t.employee_id, t.amount, t.reason, t.reference,
                it.code, it.name_ar, it.name_en, it.kind, it.sort_order
         FROM payroll_transactions t
         JOIN payroll_item_types it ON it.id = t.item_type_id
@@ -905,6 +1222,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
 
     loan_rows = conn.execute('''
         SELECT l.id AS loan_id, l.employee_id, l.principal, l.monthly_installment,
+               COALESCE(l.kind, 'loan') AS kind, l.reason AS reason,
                COALESCE(p.paid, 0) AS paid
         FROM employee_loans l
         LEFT JOIN (
@@ -923,11 +1241,27 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             inst = min(r['monthly_installment'] or 0, remaining)
             if inst > MONEY_EPS:
                 loans_map.setdefault(r['employee_id'], []).append(
-                    {'loan_id': r['loan_id'], 'amount': round(inst, 3)})
+                    {'loan_id': r['loan_id'], 'amount': round(inst, 3), 'kind': r['kind'],
+                     'reason': r['reason'], 'remaining': round(remaining - inst, 3)})
 
     sick_tiers = _sick_tiers(conn)
+    # عدّ أيام الشرائح (منفصل عن الخصم): «أيام الشغل» زي ما كان، أو «تقويمي» — سياسة على نوع الإجازة.
+    _sick_count = str(_P.get('sick_tier_count_basis', day=p_end, leave_kind='sick') or 'working')
     prior_sick = _prior_sick_map(conn, employees, p_start,
-                                 sal.get('sick_tier_year_basis', 'calendar'))
+                                 sal.get('sick_tier_year_basis', 'calendar'), count=_sick_count)
+    _sick_cal = {}
+    if _sick_count == 'calendar' and sick_tiers:
+        # ترتيب كل يوم مرضي في الدورة بالتقويم؛ الخصم بعد كده على أيام الشغل بس، كل يوم بشريحته.
+        for r in conn.execute('''SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name, lt.law_kind
+                                 FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
+                                 WHERE lr.status = 'approved' AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?
+                                 ORDER BY lr.start_date''', (p_end.isoformat(), p_start.isoformat())).fetchall():
+            if _leave_kind(r['law_kind'], r['type_name']) != 'sick':
+                continue
+            d_, e_ = max(_parse_d(r['start_date']), p_start), min(_parse_d(r['end_date']), p_end)
+            while d_ <= e_:
+                _sick_cal.setdefault(r['employee_id'], []).append(d_)
+                d_ += timedelta(days=1)
 
     hpd_of = {e['id']: float(e['hours_per_day'] or 8) for e in employees}
     from utils.pay_history import salary_history, period_salary, monthly_equivalent
@@ -937,6 +1271,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
     def _basis_divisor(emp_row):
         if _basis == '26':
             return 26.0
+        if _basis == 'custom':
+            return _custom_div
         if _basis == 'working':
             return float(_scheduled_days(emp_row) or 26)
         return DAILY_RATE_DIVISOR
@@ -962,11 +1298,16 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
     rows = []
     totals = {'basic': 0.0, 'allowances': 0.0, 'deductions': 0.0,
               'net': 0.0, 'required_hours': 0.0, 'actual_hours': 0.0,
-              'employer_pifss': 0.0}
+              'employer_pifss': 0.0, 'basic_earned': 0.0, 'deductions_ex_proration': 0.0,
+              'company_cost': 0.0}
     n_approved = n_stale = 0
 
     for emp in employees:
         emp_id = emp['id']
+        sal_e = (_P.day_view(sal, emp_id, p_end, emp['branch_location'] if 'branch_location' in emp.keys() else None)
+                 if _P.rows else sal)
+        _pifss_on_e = str(sal_e.get('pifss_enabled', '0')) == '1'
+        _pen_cap_days = float(sal_e.get('penalty_monthly_cap_days', 5) or 0)
         # الأساسيُّ بتاريخ سريانه (زيادةٌ يوم 15 تُحسب من 15)، واليوميُّ × القاسم.
         _sal_period, salary_parts = period_salary(_sal_hist.get(emp_id), emp['salary'],
                                                   p_start, p_end)
@@ -988,6 +1329,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         law_warnings = []
         ot_detail = None    # الإضافيُّ مفصّلًا بنوعه — لكشف الرواتب المطبوع
         penalties = []      # [(البند, الجزء الذي هو جزاءٌ لا أجرُ وقتٍ لم يُعمل)]
+        # اللي اتحسب وماتخصمش (سقف/صافي مايكفيش) — مايتمسحش في صمت: بيتحفظ مع السطر، وعند اعتماد
+        # الكشف بيتسجل رصيد للمراجعة (utils/deduction_balances).
+        unexecuted = []
         for it in fixed_map.get(emp_id, []):
             if it['calc_method'] == 'percent_of_basic':
                 amount = round(basic * float(it['percent_value'] or 0) / 100.0, 3)
@@ -1009,8 +1353,12 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         for t in tx_map.get(emp_id, []):
             entry = {'code': t['code'], 'name_ar': t['name_ar'],
                      'name_en': t['name_en'],
-                     'amount': round(float(t['amount'] or 0), 3), 'source': 'tx'}
+                     'amount': round(float(t['amount'] or 0), 3), 'source': 'tx',
+                     'tx_id': t['tx_id'], 'reference': t['reference']}
             (allowances if t['kind'] == 'earning' else deductions).append(entry)
+            # الجزاء الإداري جزاء تأديبي: داخل سقف أجر 5 أيام في الشهر (م 38)، والزيادة بتترحّل رصيد.
+            if t['code'] == 'admin_penalty' and str(sal_e.get('admin_penalty_in_cap', '1')) == '1':
+                penalties.append((entry, entry['amount']))
 
         # --- Attendance-based deductions (from the attested figures) ---
         if state == 'approved':
@@ -1035,54 +1383,74 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         # `absence_deduction_base`. الأجرُ في القانون يشمل البدلات.
         _fixed_monthly = sum(a.get('full_amount', a['amount']) for a in allowances
                              if a.get('source') == 'fixed')
+        def _fx(calc, base, full=False):
+            """البدلات الثابتة الداخلة في حساب (سياسة البند، وإلا سياسة الحساب: wage = كلها)."""
+            return sum((a.get('full_amount', a['amount']) if full else a['amount']) for a in allowances
+                       if a.get('source') == 'fixed' and _P.item_included(calc, a['code'], base, emp_id, p_end))
         _day_wage = daily_rate
-        if (str(sal.get('absence_deduction_base', 'wage') or 'wage') == 'wage'
-                and basic > MONEY_EPS):
-            _day_wage = daily_rate * (basic + _fixed_monthly) / basic
+        if basic > MONEY_EPS:
+            _day_wage = daily_rate * (basic + _fx('absence', str(sal_e.get('absence_deduction_base', 'wage') or 'wage'),
+                                                  True)) / basic
+        # سياسات الأجر (utils/policies): راتب اليوم نفسه أو متوسط الدورة، وأساس التأخير والإضافي.
+        _day_mode = str(sal_e.get('salary_day_basis', 'period_average')) == 'day'
+        _wk = '_ws' if _day_mode else '_w'
+        _late_f = ((basic + _fx('late', str(sal_e.get('late_wage_base', 'wage')), True)) / basic
+                   if basic > MONEY_EPS else 1.0)
+        _ot_f = ((basic + _fx('overtime', str(sal_e.get('overtime_wage_base', 'wage')), True)) / basic
+                 if basic > MONEY_EPS else 1.0)
+        # الجزاءات بالأيام (البصمة الناقصة، التواجد) وشرائح المرضية: بأجر اليوم الشامل زي الغياب (سياسة).
+        _pen_f = ((basic + _fx('absence', str(sal_e.get('penalty_wage_base', 'wage')), True)) / basic
+                  if basic > MONEY_EPS else 1.0)
+
+        def _days_of(n, f_key):
+            """أيام (غياب/بدون راتب) — براتب كل يوم لو السياسة كده والأرقام هي الحية."""
+            if _day_mode and abs(live.get(f_key[:-2] + '_days', -1) - n) < 1e-9:
+                return live.get(f_key, n)
+            return n
         if daily_rate > MONEY_EPS:
             if att['absent_days'] > 0:
                 deductions.append({'code': 'absence_deduction',
                                    'name_ar': f"خصم غياب ({att['absent_days']} يوم)",
                                    'name_en': f"Absence Deduction ({att['absent_days']} d)",
-                                   'amount': round(att['absent_days'] * _day_wage, 3),
+                                   'amount': round(_days_of(att['absent_days'], 'absent_f') * _day_wage, 3),
                                    'source': 'computed', 'days': att['absent_days']})
             if att['unpaid_days'] > 0:
                 deductions.append({'code': 'unpaid_leave_deduction',
                                    'name_ar': f"خصم إجازة بدون راتب ({att['unpaid_days']} يوم)",
                                    'name_en': f"Unpaid Leave ({att['unpaid_days']} d)",
-                                   'amount': round(att['unpaid_days'] * _day_wage, 3),
+                                   'amount': round(_days_of(att['unpaid_days'], 'unpaid_f') * _day_wage, 3),
                                    'source': 'computed', 'days': att['unpaid_days']})
-            hourly_rate = round(daily_rate / float(emp['hours_per_day'] or 8), 4)
+            hpd_now = float(emp['hours_per_day'] or 8)
             if att['late_mins'] > 0:
+                _amt = daily_rate * _late_f * _day_units(att['late_mins'], live, 'late_mins', 'late' + _wk, hpd_now)
                 _e = {'code': 'lateness_deduction',
                       'name_ar': f"خصم تأخير ({att['late_mins']} د)",
                       'name_en': f"Lateness ({att['late_mins']} min)",
-                      'amount': round(att['late_mins'] / 60.0 * hourly_rate, 3),
-                      'source': 'computed'}
+                      'amount': round(_amt, 3), 'source': 'computed'}
                 deductions.append(_e)
                 _act = min(att['late_mins'], live.get('late_actual_mins', att['late_mins']))
-                penalties.append((_e, max(0.0, _e['amount'] - _act / 60.0 * hourly_rate)))
+                penalties.append((_e, max(0.0, _amt - _amt * _act / att['late_mins'])))
             if att['early_mins'] > 0:
+                _amt = daily_rate * _late_f * _day_units(att['early_mins'], live, 'early_mins', 'early' + _wk, hpd_now)
                 _e = {'code': 'early_leave_deduction',
                       'name_ar': f"خصم انصراف مبكر ({att['early_mins']} د)",
                       'name_en': f"Early Leave ({att['early_mins']} min)",
-                      'amount': round(att['early_mins'] / 60.0 * hourly_rate, 3),
-                      'source': 'computed'}
+                      'amount': round(_amt, 3), 'source': 'computed'}
                 deductions.append(_e)
                 _act = min(att['early_mins'], live.get('early_actual_mins', att['early_mins']))
-                penalties.append((_e, max(0.0, _e['amount'] - _act / 60.0 * hourly_rate)))
+                penalties.append((_e, max(0.0, _amt - _amt * _act / att['early_mins'])))
             if att['partial_days'] > 0:
-                mp = sal.get('missing_punch_policy', 'invalid')
+                mp = sal_e.get('missing_punch_policy', 'invalid')
                 n = int(att['partial_days'])
                 if mp == 'penalty_tiered':
-                    p1 = float(sal.get('missing_punch_penalty_1', 0) or 0)
-                    p2 = float(sal.get('missing_punch_penalty_2', 0.25) or 0)
-                    p3 = float(sal.get('missing_punch_penalty_3', 1.0) or 0)
+                    p1 = float(sal_e.get('missing_punch_penalty_1', 0) or 0)
+                    p2 = float(sal_e.get('missing_punch_penalty_2', 0.25) or 0)
+                    p3 = float(sal_e.get('missing_punch_penalty_3', 1.0) or 0)
                     charged_days = (p1 if n >= 1 else 0) + (p2 if n >= 2 else 0) \
                                    + (p3 * max(0, n - 2))
                 else:  # 'invalid' or 'zero_hours': the day is not a valid workday
                     charged_days = float(n)
-                mp_amount = round(charged_days * daily_rate, 3)
+                mp_amount = round(charged_days * daily_rate * _pen_f, 3)
                 if mp_amount > MONEY_EPS:
                     _e = {'code': 'missing_punch_penalty',
                           'name_ar': f"عقوبة بصمة ناقصة ({n} يوم)",
@@ -1090,22 +1458,22 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                           'amount': mp_amount, 'source': 'computed', 'days': n}
                     deductions.append(_e)
                     penalties.append((_e, mp_amount))
-            pmp = sal.get('presence_missing_policy', 'warning')
+            pmp = sal_e.get('presence_missing_policy', 'warning')
             if att['presence_missing'] > 0 and pmp != 'warning':
                 n = int(att['presence_missing'])
                 if pmp == 'penalty_tiered':
-                    q1 = float(sal.get('presence_penalty_1', 0) or 0)
-                    q2 = float(sal.get('presence_penalty_2', 0.25) or 0)
-                    q3 = float(sal.get('presence_penalty_3', 0.5) or 0)
+                    q1 = float(sal_e.get('presence_penalty_1', 0) or 0)
+                    q2 = float(sal_e.get('presence_penalty_2', 0.25) or 0)
+                    q3 = float(sal_e.get('presence_penalty_3', 0.5) or 0)
                     charged_days = (q1 if n >= 1 else 0) + (q2 if n >= 2 else 0) \
                                    + (q3 * max(0, n - 2))
                 else:  # deduct_fraction
-                    frac = float(sal.get('presence_penalty_day_fraction', 0.25) or 0)
+                    frac = float(sal_e.get('presence_penalty_day_fraction', 0.25) or 0)
                     charged_days = frac * n
-                cap = float(sal.get('presence_penalty_monthly_cap_days', 5) or 0)
+                cap = float(sal_e.get('presence_penalty_monthly_cap_days', 5) or 0)
                 if cap > 0:
                     charged_days = min(charged_days, cap)
-                pp_amount = round(charged_days * daily_rate, 3)
+                pp_amount = round(charged_days * daily_rate * _pen_f, 3)
                 if pp_amount > MONEY_EPS:
                     _e = {'code': 'presence_penalty',
                           'name_ar': f"جزاء بصمة تواجد ({n} يوم)",
@@ -1118,15 +1486,16 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             # أوّلًا (التواجد، ثم البصمة الناقصة، ثم الانصراف، ثم التأخير)
             # ولا يُمسّ أجرُ الوقت الذي لم يُعمل.
             _pen_total = sum(p for _, p in penalties)
-            _pen_cap = _pen_cap_days * daily_rate
+            _pen_cap = _pen_cap_days * daily_rate * _pen_f
             if _pen_cap_days > 0 and _pen_total > _pen_cap + MONEY_EPS:
                 _excess = _pen_total - _pen_cap
-                _order = {'presence_penalty': 0, 'missing_punch_penalty': 1,
+                _order = {'admin_penalty': -1, 'presence_penalty': 0, 'missing_punch_penalty': 1,
                           'early_leave_deduction': 2, 'lateness_deduction': 3}
                 for _e, _p in sorted(penalties, key=lambda t: _order.get(t[0]['code'], 9)):
                     _cut = min(_excess, _p)
                     if _cut <= 0:
                         continue
+                    unexecuted.append(_unexec(_e, _cut, 'penalty_cap'))
                     _e['amount'] = round(_e['amount'] - _cut, 3)
                     _e['capped_by_law'] = round(_cut, 3)
                     _e['name_ar'] += ' — بعد سقف الجزاءات'
@@ -1136,6 +1505,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                 law_warnings.append({'code': 'penalty_capped',
                                      'n': _pen_cap_days,
                                      'amount': round(_pen_total - _pen_cap, 3)})
+            # الجزء التأديبي من كل بند (فوق أجر الوقت اللي ماتشتغلش) — ده اللي بيروح صندوق الجزاءات (م 40).
+            for _e, _p in penalties:
+                _e['penalty_part'] = round(max(0.0, min(_e['amount'], _p - float(_e.get('capped_by_law') or 0))), 3)
             ot_src = appr if state == 'approved' else live
             akx = ot_src.keys() if hasattr(ot_src, 'keys') else ot_src
             def _g(k):
@@ -1149,12 +1521,15 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             ot_total = wk_h + we_h + ho_h
             # حدودُ الإضافيّ (سقفُ الشهر والمادة 66) قيدٌ على التشغيل لا على
             # الأجر: الساعةُ التي اشتُغلت تُدفع كلُّها، والتجاوزُ تنبيه.
-            cap = float(sal.get('overtime_cap_monthly_hours', 0) or 0)
+            cap = float(sal_e.get('overtime_cap_monthly_hours', 0) or 0)
             if cap > 0 and ot_total > cap + 1e-9:
                 law_warnings.append({'code': 'ot_month_cap', 'n': cap,
                                      'hours': round(ot_total, 2)})
             if live.get('ot_days_over_2h', 0):
                 law_warnings.append({'code': 'ot_day_2h', 'n': live['ot_days_over_2h']})
+            if live.get('ot_pending_review'):
+                law_warnings.append({'code': 'ot_pending_review', 'n': len(live['ot_pending_review']),
+                                     'mins': sum(n for _, n in live['ot_pending_review'])})
             if live.get('ot_weeks_over_3d', 0):
                 law_warnings.append({'code': 'ot_week_3d', 'n': live['ot_weeks_over_3d']})
             if wk_h > MONEY_EPS:
@@ -1168,14 +1543,19 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             if live.get('ramadan_over_6h', 0):
                 law_warnings.append({'code': 'ramadan_6h', 'n': live['ramadan_over_6h']})
             if ot_total > MONEY_EPS and daily_rate > MONEY_EPS:
-                hourly_rate = daily_rate / hpd_of.get(emp_id, 8.0)
-                m_wk = float(sal.get('weekday_ot_multiplier', 1.25) or 0)
-                m_we = float(sal.get('weekend_ot_multiplier', 1.5) or 0)
-                m_ho = float(sal.get('holiday_ot_multiplier', 2.0) or 0)
-                ot_amount = round((wk_h * m_wk + we_h * m_we + ho_h * m_ho)
-                                  * hourly_rate, 3)
-                _wk_amt = round(wk_h * m_wk * hourly_rate, 3)
-                _we_amt = round(we_h * m_we * hourly_rate, 3)
+                _hn = hpd_of.get(emp_id, 8.0)
+                m_wk = float(sal_e.get('weekday_ot_multiplier', 1.25) or 0)
+                m_we = float(sal_e.get('weekend_ot_multiplier', 1.5) or 0)
+                m_ho = float(sal_e.get('holiday_ot_multiplier', 2.0) or 0)
+                # كل ساعة إضافي بأجر ساعة يومها (شفت اليوم)، مش شفت آخر الشهر.
+                _r = daily_rate * _ot_f
+                # الإضافي دايمًا بالأجر الساري في يومه (زيادة في نص الشهر: الأيام بعدها بالراتب الجديد) —
+                # مش بمتوسط الشهر، أيًّا كانت سياسة «الراتب المستخدم» للخصومات.
+                _wd = '_ws'
+                _wk_amt = round(_r * m_wk * _day_units(_g('ot_weekday_mins'), live, 'ot_weekday_mins', 'ot_weekday' + _wd, _hn), 3)
+                _we_amt = round(_r * m_we * _day_units(_g('ot_weekend_mins'), live, 'ot_weekend_mins', 'ot_weekend' + _wd, _hn), 3)
+                _ho_amt = _r * m_ho * _day_units(_g('ot_holiday_mins'), live, 'ot_holiday_mins', 'ot_holiday' + _wd, _hn)
+                ot_amount = round(_wk_amt + _we_amt + _ho_amt, 3)
                 ot_detail = {'weekday_hours': round(wk_h, 4), 'weekend_hours': round(we_h, 4),
                              'holiday_hours': round(ho_h, 4),
                              'weekday_amount': _wk_amt, 'weekend_amount': _we_amt,
@@ -1186,12 +1566,25 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                        'name_ar': f"العمل الإضافي ({round(ot_total, 2)} س)",
                                        'name_en': f"Overtime ({round(ot_total, 2)} h)",
                                        'amount': ot_amount, 'source': 'computed'})
-            if att['sick_days'] > 0 and sick_tiers:
+            # حالة مرض مزمن (سياسة على الموظف بقرار مكتوب): الأيام بتتعد ومابيتخصمش عنها.
+            _chronic = str(_P.get('sick_chronic_case', emp_id, p_end) or 'none') == 'no_deduction'
+            if att['sick_days'] > 0 and sick_tiers and not _chronic:
                 prior = prior_sick.get(emp_id, 0)
                 unpaid_fraction = 0.0
-                for i in range(1, int(att['sick_days']) + 1):
-                    unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
-                sick_ded = round(unpaid_fraction * daily_rate, 3)
+                _cal_days = _sick_cal.get(emp_id)
+                if _cal_days:
+                    _paid_n = 0
+                    for i, d_ in enumerate(_cal_days, 1):
+                        if _paid_n >= int(att['sick_days']):
+                            break
+                        if (d_.isoweekday() % 7) in _WO2.on(emp, d_) or d_.isoformat() in _holidays_set:
+                            continue                       # بيتعد في الشريحة ومابيتخصمش
+                        _paid_n += 1
+                        unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
+                else:
+                    for i in range(1, int(att['sick_days']) + 1):
+                        unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
+                sick_ded = round(unpaid_fraction * daily_rate * _pen_f, 3)
                 if sick_ded > MONEY_EPS:
                     deductions.append({'code': 'sick_tier_deduction',
                                        'name_ar': f"خصم شرائح الإجازة المرضية ({att['sick_days']} يوم)",
@@ -1215,7 +1608,13 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             _h = _parse_d(emp['hire_date']) if 'hire_date' in emp.keys() else None
             _e = (_parse_d(emp['end_of_service_date'])
                   if 'end_of_service_date' in emp.keys() else None)
-            if _basis == '30':
+            # سياسة تناسب التعيين/الخروج (منفصلة عن قاسم الأجر اليومي): الافتراضي «بقاسم الأجر اليومي»
+            # زي ما كان. «تقويمي» = أيام الدورة اللي بره الخدمة ÷ أيام الدورة. «أيام الجدول» = أيام الشغل
+            # بره الخدمة ÷ أيام شغل الدورة. اللي مستحق الشهر كله ياخده كامل في كل الحالات.
+            _pro = str(_P.get('proration_basis', emp['id'], p_end) or 'daily_rate')
+            _pro_rate = daily_rate
+            _cal = _basis == '30' if _pro == 'daily_rate' else _pro == 'calendar'
+            if _cal:
                 pre_days = (_h - p_start).days if _h and _h > p_start else 0
                 post_days = (p_end - _e).days if _e and _e < p_end else 0
             else:
@@ -1223,24 +1622,29 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                             if _h and _h > p_start else 0)
                 post_days = (_scheduled_days(emp, win_s=_e + timedelta(days=1))
                              if _e and _e < p_end else 0)
+            if _pro == 'calendar':
+                _pro_rate = basic / len(_all_days)
+            elif _pro == 'schedule':
+                _sch = _scheduled_days(emp)
+                _pro_rate = (basic / _sch) if _sch else daily_rate
             if pre_days > 0:
                 deductions.append({'code': 'pre_hire_days',
                                    'name_ar': f'خصم ما قبل التعيين ({pre_days} يوم)',
                                    'name_en': f'Pre-hire days ({pre_days} d)',
-                                   'amount': round(pre_days * daily_rate, 3),
+                                   'amount': round(min(basic, pre_days * _pro_rate), 3),
                                    'source': 'computed', 'days': pre_days})
             if post_days > 0:
                 deductions.append({'code': 'post_service_days',
                                    'name_ar': f'خصم ما بعد انتهاء الخدمة ({post_days} يوم)',
                                    'name_en': f'Post-service days ({post_days} d)',
-                                   'amount': round(post_days * daily_rate, 3),
+                                   'amount': round(min(basic, post_days * _pro_rate), 3),
                                    'source': 'computed', 'days': post_days})
             # البدلاتُ الثابتة تُستحقّ عن أيّام الخدمة كالأساسيّ: من عُيّن في
             # منتصف الدورة أو انتهت خدمتُه فيها يأخذ منها بقدر أيّامه، بالقاسم
             # نفسِه (26 أو 30 أو أيّام الجدول). `full_amount` يبقى للعرض.
             _out_days = pre_days + post_days
             if _out_days > 0:
-                _div = basic / daily_rate
+                _div = basic / _pro_rate
                 for _it in allowances:
                     if _it.get('source') != 'fixed':
                         continue
@@ -1284,48 +1688,108 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                  if d_['code'] not in _day_codes or d_['amount'] > MONEY_EPS]
 
         employer_pifss = 0.0
-        if _pifss_on and is_kuwaiti(emp['nationality'] if 'nationality' in emp.keys() else None):
-            # الأجرُ الخاضع: الأساسيّ والبدلاتُ الثابتة، مسقوفًا.
-            _wage = basic + sum(a['amount'] for a in allowances if a.get('source') == 'fixed')
-            _base, _emp_sh, employer_pifss = pifss_shares(_wage, sal)
-            if _emp_sh > MONEY_EPS:
-                deductions.append({'code': 'social_insurance_emp',
-                                   'name_ar': f'التأمينات الاجتماعية — حصة الموظف ({sal.get("pifss_employee_pct")}%)',
-                                   'name_en': f'Social insurance — employee ({sal.get("pifss_employee_pct")}%)',
-                                   'amount': _emp_sh, 'source': 'computed',
-                                   'base': _base})
+        _nat = emp['nationality'] if 'nationality' in emp.keys() else None
+        _subj_pol = str(sal_e.get('pifss_subject', 'kuwaiti'))
+        from utils.labor_law import insurance_country as _ins_ctry
+        _ctry = _ins_ctry(_nat)                     # KW، أو كود دولة خليجية، أو None
+        _subject = (_subj_pol == 'all' or _ctry == 'KW'
+                    or (_subj_pol == 'kuwaiti_gcc' and _ctry is not None))
+        # شهر من غير أي أجر مستحق (الأساسي والبدلات اتخصموا كلهم): سياسة «بتتحسب/مابتتحسبش».
+        _earned_any = (basic + sum(a['amount'] for a in allowances)
+                       - sum(d_['amount'] for d_ in deductions if d_['code'] in (
+                           'absence_deduction', 'unpaid_leave_deduction', 'pre_hire_days', 'post_service_days',
+                           'rest_days_unentitled'))) > MONEY_EPS
+        if not _earned_any and str(sal_e.get('pifss_zero_earned', 'charge')) == 'skip':
+            _subject = False
+            law_warnings.append({'code': 'pifss_skipped_zero', 'amount': 0})
+        if _pifss_on_e and _subject:
+            # الأجرُ الخاضع: الأساسي + البدلات الداخلة (سياسة الحساب أو البند)، مسقوفًا.
+            _wage = basic + _fx('pifss', str(sal_e.get('pifss_wage_base', 'wage')))
+            # صناديق دولة الموظف (مواطن خليجي: بنسب دولته — «مد الحماية»). «كل الموظفين» لغير الخليجي = صناديق الكويت.
+            _fc = _ctry or 'KW'
+            _funds = [f for f in _pifss_funds_at if (f.get('country') or 'KW') == _fc]
+            if _fc != 'KW' and not _funds:
+                law_warnings.append({'code': 'pifss_no_rates', 'country': _fc})
+            elif _funds:
+                # صناديق سارية: كل صندوق سطر لوحده بنسبه وسقفه (utils/policies.pifss_funds).
+                for _fd in _funds:
+                    _b = min(_wage, float(_fd['salary_cap'])) if _fd['salary_cap'] else _wage
+                    _es = round(_b * float(_fd['employee_pct']) / 100.0, 3)
+                    employer_pifss += round(_b * float(_fd['employer_pct']) / 100.0, 3)
+                    if _es > MONEY_EPS:
+                        deductions.append({'code': 'social_insurance_emp',
+                                           'name_ar': f"التأمينات — {_fd['name']} ({_fd['employee_pct']:g}%)",
+                                           'name_en': f"Social insurance — {_fd['name']} ({_fd['employee_pct']:g}%)",
+                                           'amount': _es, 'source': 'computed', 'base': round(_b, 3),
+                                           'fund_id': _fd['id']})
+            else:
+                _base, _emp_sh, employer_pifss = pifss_shares(_wage, sal_e)
+                if _emp_sh > MONEY_EPS:
+                    deductions.append({'code': 'social_insurance_emp',
+                                       'name_ar': f'التأمينات الاجتماعية — حصة الموظف ({sal_e.get("pifss_employee_pct")}%)',
+                                       'name_en': f'Social insurance — employee ({sal_e.get("pifss_employee_pct")}%)',
+                                       'amount': _emp_sh, 'source': 'computed',
+                                       'base': _base})
 
         # أقساطُ السلف لا تتجاوز 10% من الأجر (المادة 60)؛ الباقي يُرحَّل.
-        _loans = [{'code': 'loan_installment',
-                   'name_ar': 'قسط سلفة', 'name_en': 'Loan Installment',
-                   'amount': ln['amount'], 'source': 'loan',
-                   'loan_id': ln['loan_id']} for ln in loans_map.get(emp_id, [])]
-        _loan_wage = basic + sum(a['amount'] for a in allowances if a.get('source') == 'fixed')
-        _deferred = cap_loan_installments(_loans, _loan_wage, sal)
+        # السلف واسترداد الصرف الزائد (دين على الموظف) — الاتنين أقساط من رصيد، وتحت حد المادة 59.
+        _loans = [{'code': 'overpayment_installment' if ln.get('kind') == 'overpayment' else 'loan_installment',
+                   'name_ar': ('قسط استرداد صرف زائد' + (f" — {ln['reason']}" if ln.get('reason') else ''))
+                              if ln.get('kind') == 'overpayment' else 'قسط سلفة',
+                   'name_en': 'Overpayment Recovery Installment' if ln.get('kind') == 'overpayment' else 'Loan Installment',
+                   'amount': ln['amount'], 'source': 'loan', 'loan_id': ln['loan_id'],
+                   'balance_after': ln.get('remaining')} for ln in loans_map.get(emp_id, [])]
+        # بنود «استرداد صرف زائد» المتسجلة يدوي للشهر: داخل نفس الحد (سياسة)، والباقي بيترحّل رصيد.
+        _debt_tx = ([d_ for d_ in deductions if d_.get('source') == 'tx' and d_['code'] == 'overpayment_recovery']
+                    if str(sal_e.get('debt_cap_includes_overpayment', '1')) == '1' else [])
+        for d_ in _debt_tx:
+            deductions.remove(d_)
+        _loan_wage = basic + _fx('loan_cap', str(sal_e.get('loan_cap_wage_base', 'wage')))
+        _capped = _loans + _debt_tx
+        _deferred = cap_loan_installments(_capped, _loan_wage, sal_e)
+        for _ln in _capped:
+            if _ln.get('deferred', 0) > MONEY_EPS:
+                unexecuted.append(_unexec(_ln, _ln['deferred'], 'loan_cap' if _ln.get('source') == 'loan' else 'debt_cap',
+                                          original=_ln['amount'] + _ln['deferred']))
         if _deferred > MONEY_EPS:
             law_warnings.append({'code': 'loan_capped', 'amount': _deferred,
-                                 'n': sal.get('loan_deduction_cap_pct', 10)})
-        deductions.extend(i for i in _loans if i['amount'] > MONEY_EPS)
+                                 'n': sal_e.get('loan_deduction_cap_pct', 10)})
+        deductions.extend(i for i in _capped if i['amount'] > MONEY_EPS)
 
         # الصافي لا ينزل تحت الصفر: يُرحَّل ما زاد — السلفُ أوّلًا، ثم الحركاتُ
         # اليدويّة، ثم الجزاءات، ثم الباقي — ويظهر تنبيهًا بمقداره.
         _net_raw = basic + sum(a['amount'] for a in allowances) - sum(d_['amount'] for d_ in deductions)
         if _net_raw < -MONEY_EPS:
             _short = -_net_raw
-            _rank = lambda d_: (0 if d_.get('source') == 'loan' else 1 if d_.get('source') == 'tx'
-                                else 2 if d_['code'] in ('lateness_deduction', 'early_leave_deduction',
-                                                         'missing_punch_penalty', 'presence_penalty')
-                                else 3)
-            for d_ in sorted(deductions, key=_rank):
+            # الترتيب من سياسة «أولوية الترحيل» (الافتراضي: السلف ← اليدوي ← الجزاءات ← الباقي).
+            _ord = {'loans_tx_penalties': ('loan', 'tx', 'pen'), 'penalties_tx_loans': ('pen', 'tx', 'loan'),
+                    'tx_loans_penalties': ('tx', 'loan', 'pen')}.get(str(sal_e.get('net_floor_order', 'loans_tx_penalties')),
+                                                                     ('loan', 'tx', 'pen'))
+            def _rank(d_):
+                g = ('loan' if d_.get('source') == 'loan' else 'tx' if d_.get('source') == 'tx'
+                     else 'pen' if d_['code'] in ('missing_punch_penalty', 'presence_penalty') else None)
+                return _ord.index(g) if g in _ord else 3
+            # خصومات الوقت (غياب، بدون راتب، تأخير/انصراف، أيام خارج الخدمة، راحة غير مستحقة، شرائح المرضية)
+            # معناها إن الأجر ده مااستُحقش أصلًا — عمرها ما تترحّل ولا تبقى دين. اللي بيترحّل بس البنود اللي
+            # بتتحصّل: السلف، واليدوي، والجزاءات، وحصة الموظف في التأمينات (بتبقى رصيد عليه).
+            _time = ('absence_deduction', 'unpaid_leave_deduction', 'lateness_deduction', 'early_leave_deduction',
+                     'pre_hire_days', 'post_service_days', 'rest_days_unentitled', 'sick_tier_deduction')
+            for d_ in sorted((x for x in deductions if x['code'] not in _time), key=_rank):
                 if _short <= MONEY_EPS:
                     break
                 _cut = min(_short, d_['amount'])
+                if _cut > MONEY_EPS:
+                    unexecuted.append(_unexec(d_, _cut, 'net_floor'))
                 d_['deferred'] = round(d_.get('deferred', 0) + _cut, 3)
                 d_['amount'] = round(d_['amount'] - _cut, 3)
                 _short -= _cut
             deductions[:] = [d_ for d_ in deductions if d_['amount'] > MONEY_EPS]
             law_warnings.append({'code': 'net_floor', 'amount': round(-_net_raw, 3)})
 
+        _explain_items(allowances, deductions, _P, emp, p_end, basic, daily_rate,
+                       locals().get('_day_wage', daily_rate), att if 'att' in locals() else {},
+                       ot_detail, locals().get('_late_f', 1.0), locals().get('_ot_f', 1.0), _basis, _custom_div, sal_e,
+                       pen_f=locals().get('_pen_f', 1.0))
         for _it in allowances:
             _it['amount'] = _rnd(_it['amount'])
         if ot_detail:
@@ -1341,6 +1805,10 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         total_allow = _rnd(sum(a['amount'] for a in allowances))
         total_ded = _rnd(sum(d['amount'] for d in deductions))
         net = _rnd(basic + total_allow - total_ded)
+        # للعرض المحاسبي (الصافي هو هو): الأساسي المستحق عن أيام الخدمة، وخصومات من غير بنود التناسب،
+        # وتكلفة الشركة = الإجمالي المستحق + حصة الشركة في التأمينات.
+        _prorate = _rnd(sum(d_['amount'] for d_ in deductions if d_['code'] in ('pre_hire_days', 'post_service_days')))
+        basic_earned = _rnd(basic - _prorate)
 
         rows.append({'employee_id': emp_id,
                      'employee_number': emp['employee_number'],
@@ -1355,14 +1823,21 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                      'total_allowances': total_allow,
                      'total_deductions': total_ded, 'net': net,
                      'employer_pifss': _rnd(employer_pifss),
+                     'basic_earned': basic_earned, 'proration': _prorate,
+                     'deductions_ex_proration': _rnd(total_ded - _prorate),
+                     'company_cost': _rnd(basic_earned + total_allow + employer_pifss),
                      'daily_rate': round(daily_rate, 6),
                      'salary_parts': salary_parts,
                      'pay_type': (emp['pay_type'] if 'pay_type' in emp.keys() else None) or 'monthly',
                      'ot_detail': ot_detail,
+                     'unexecuted': unexecuted,
                      'law_warnings': law_warnings})
         totals['employer_pifss'] += employer_pifss
 
         totals['basic'] += basic
+        totals['basic_earned'] += basic_earned
+        totals['deductions_ex_proration'] += total_ded - _prorate
+        totals['company_cost'] += basic_earned + total_allow + employer_pifss
         totals['allowances'] += total_allow
         totals['deductions'] += total_ded
         totals['net'] += net
@@ -1370,7 +1845,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         totals['actual_hours'] += actual_hours
 
     for k in totals:
-        if k in ('basic', 'allowances', 'deductions', 'net', 'employer_pifss'):
+        if k in ('basic', 'allowances', 'deductions', 'net', 'employer_pifss', 'basic_earned',
+                 'deductions_ex_proration', 'company_cost'):
             totals[k] = _rnd(totals[k])
         else:
             totals[k] = round(totals[k], 2)
@@ -1386,6 +1862,10 @@ class RunLockedError(Exception):
     def __init__(self, run):
         self.run = dict(run)
         super().__init__('payroll run is locked')
+
+
+class OvertimeCapError(Exception):
+    """الإضافي عدّى حد الشهر وسياسة الشركة «يمنع الحفظ لحد المراجعة»."""
 
 
 class HoursNotApprovedError(Exception):
@@ -1421,6 +1901,18 @@ def save_monthly_payroll(conn, month, year, user_id):
                for r in data_check['rows'] if r['hours_state'] != 'approved']
     if missing:
         raise HoursNotApprovedError(missing)
+    # سياسة «لو الإضافي عدّى حد الشهر» = يمنع الحفظ: الساعات مابتضيعش، بس الكشف مابيتحفظش لحد المراجعة.
+    try:
+        from utils.policies import load as _lpc
+        if str(_lpc(conn).get('overtime_cap_action', day=resolve_period(conn, month, year)[1])) == 'block':
+            over = [r['employee_number'] for r in data_check['rows']
+                    if any(w.get('code') == 'ot_month_cap' for w in r.get('law_warnings', []))]
+            if over:
+                raise OvertimeCapError(over)
+    except OvertimeCapError:
+        raise
+    except Exception:
+        pass
 
     if existing:
         cur.execute('DELETE FROM payroll_run_lines WHERE run_id = ?', (existing['id'],))
@@ -1462,6 +1954,9 @@ def save_monthly_payroll(conn, month, year, user_id):
                      t['deductions'], t['net'],
                      data['period']['start'], data['period']['end'], user_id))
         run_id = cur.lastrowid
+    # نسخة الكشف كاملة زي ما اتحفظ: الشهر المعتمد بيتعرض منها في كل الصفحات (compute_monthly_payroll).
+    cur.execute('UPDATE payroll_runs SET frozen_json = ?, needs_resave = 0 WHERE id = ?',
+                (json.dumps(data, default=str), run_id))
 
     for row in data['rows']:
         cur.execute('''INSERT INTO payroll_run_lines
@@ -1473,6 +1968,7 @@ def save_monthly_payroll(conn, month, year, user_id):
                      row['total_allowances'], row['total_deductions'], row['net'],
                      json.dumps({'allowances': row['allowances'],
                                  'deductions': row['deductions'],
+                                 'unexecuted': row.get('unexecuted', []),
                                  'employer_pifss': row.get('employer_pifss', 0),
                                  'law_warnings': row.get('law_warnings', [])},
                                 ensure_ascii=False)))
@@ -1494,8 +1990,8 @@ def save_monthly_payroll(conn, month, year, user_id):
                        (run_id, employee_id, day, kind, note, first_punch,
                         last_punch, punches, span_hours, required_hours,
                         actual_hours, late_mins, early_mins, ot_mins,
-                        presence_missing, delta_json)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                        presence_missing, delta_json, salary_on_day, hour_basis)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
                     (run_id, dr['employee_id'], dr['date'], dr['kind'], dr['note'],
                      dr['first'], dr['last'], dr['punches'], dr['span_hours'],
                      dl.get('required_hours', 0), dl.get('actual_hours', 0),
@@ -1503,7 +1999,7 @@ def save_monthly_payroll(conn, month, year, user_id):
                      dl.get('ot_weekday_mins', 0) + dl.get('ot_weekend_mins', 0)
                      + dl.get('ot_holiday_mins', 0),
                      dl.get('presence_missing', 0),
-                     json.dumps(dl, ensure_ascii=False)))
+                     json.dumps(dl, ensure_ascii=False), dr.get('salary_on_day'), dr.get('hour_basis')))
 
     cur.execute('''UPDATE employee_loans SET status = 'settled'
                    WHERE status = 'active'
@@ -1554,6 +2050,10 @@ def post_to_ledger(conn, month, year, user_id, note=None):
                        (int(month), int(year))).fetchone()
     if not run or run['status'] != 'approved':
         raise ValueError('post_requires_locked_run')
+    # ترحيل واحد ساري للشهر: لو اترحّل ومااتعكسش، مايترحّلش تاني (الرواتب المستحقة ماتتضاعفش).
+    act = active_posting(conn, month, year)
+    if act:
+        return act['id']
     lines = conn.execute(
         """SELECT l.*, e.employee_number, e.name, e.arabic_name
            FROM payroll_run_lines l
@@ -1600,8 +2100,64 @@ def post_to_ledger(conn, month, year, user_id, note=None):
                (posting_id, employee_id, employee_number, name, arabic_name,
                 basic, total_allowances, total_deductions, net, details_json, line_hash)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (pid,) + r)
+    # القيد المحاسبي نفسه (الحسابات والمدين والدائن) بيتحفظ مع الترحيل — من نفس الكشف المحفوظ.
+    try:
+        from utils.payroll_journal import build as _jb
+        fz = frozen_payroll(conn, month, year)
+        if fz:
+            conn.execute('UPDATE payroll_ledger_postings SET journal_json = ? WHERE id = ?',
+                         (json.dumps(_jb(conn, fz['rows'], run['period_end']), ensure_ascii=False), pid))
+    except Exception:
+        pass
     conn.commit()
     return pid
+
+
+def active_posting(conn, month, year):
+    """آخر ترحيل للشهر لسه ماتعكسش (أو None)."""
+    for p in conn.execute('SELECT * FROM payroll_ledger_postings WHERE month = ? AND year = ? ORDER BY id DESC',
+                          (int(month), int(year))).fetchall():
+        if p['reverses_id']:
+            return None                     # آخر حركة عكس → مفيش ترحيل ساري
+        return p
+    return None
+
+
+def reverse_posting(conn, month, year, user_id, reason=''):
+    """فتح الشهر: قيد عكسي في نفس السلسلة (بالسالب)، مش مسح — والدفتر يفضل متحقق منه."""
+    p = active_posting(conn, month, year)
+    if not p:
+        return None
+    prev = conn.execute('SELECT chain_hash FROM payroll_ledger_postings ORDER BY id DESC LIMIT 1').fetchone()
+    prev_hash = prev['chain_hash'] if prev else ''
+    neg = lambda v: (-float(v or 0)) + 0.0          # + 0.0: مايطلعش -0.0 فيبوّظ الهاش
+    note = f"عكس ترحيل #{p['id']}: {reason}".strip()
+    line_rows, hashes = [], []
+    for l in conn.execute('SELECT * FROM payroll_ledger_lines WHERE posting_id = ? ORDER BY id', (p['id'],)).fetchall():
+        payload = _canon({'emp': l['employee_id'], 'no': l['employee_number'], 'basic': neg(l['basic']),
+                          'allow': neg(l['total_allowances']), 'ded': neg(l['total_deductions']),
+                          'net': neg(l['net']), 'details': l['details_json']})
+        h = _sha(payload)
+        hashes.append(h)
+        line_rows.append((l['employee_id'], l['employee_number'], l['name'], l['arabic_name'], neg(l['basic']),
+                          neg(l['total_allowances']), neg(l['total_deductions']), neg(l['net']), l['details_json'], h))
+    entry = _canon({'m': p['month'], 'y': p['year'], 'ps': p['period_start'], 'pe': p['period_end'],
+                    'n': p['employees_count'], 'basic': neg(p['total_basic']), 'allow': neg(p['total_allowances']),
+                    'ded': neg(p['total_deductions']), 'net': neg(p['total_net']), 'lines': hashes, 'note': note})
+    eh = _sha(entry)
+    cur = conn.execute("""INSERT INTO payroll_ledger_postings
+           (month, year, period_start, period_end, run_id, note, employees_count, total_basic, total_allowances,
+            total_deductions, total_net, entry_hash, prev_hash, chain_hash, posted_by, reverses_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (p['month'], p['year'], p['period_start'], p['period_end'], p['run_id'], note, p['employees_count'],
+         neg(p['total_basic']), neg(p['total_allowances']), neg(p['total_deductions']), neg(p['total_net']),
+         eh, prev_hash, _sha(prev_hash + eh), user_id, p['id']))
+    rid = cur.lastrowid
+    for r in line_rows:
+        conn.execute("""INSERT INTO payroll_ledger_lines (posting_id, employee_id, employee_number, name, arabic_name,
+                        basic, total_allowances, total_deductions, net, details_json, line_hash)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (rid,) + r)
+    return rid
 
 
 def verify_ledger(conn):
@@ -1640,16 +2196,67 @@ def lock_run(conn, month, year, user_id):
         raise ValueError('run_not_found')
     if run['status'] == 'approved':
         raise RunLockedError(run)
+    # اتفتح بعد آخر حفظ؟ لازم يتحفظ تاني (بالتصحيح) قبل القفل — وإلا هيتقفل على الأرقام القديمة.
+    if 'needs_resave' in run.keys() and run['needs_resave']:
+        raise ValueError('resave_required')
     conn.execute("""UPDATE payroll_runs
                     SET status = 'approved', approved_by = ?, approved_at = CURRENT_TIMESTAMP
                     WHERE id = ?""", (user_id, run['id']))
+    # نسخة السياسات اللي اتبنى عليها الكشف (utils/policies): تعديل بعد كده مابيغيّرش الشهر المقفول.
+    try:
+        from utils.policies import snapshot_json
+        conn.execute('UPDATE payroll_runs SET policy_snapshot = ? WHERE id = ?',
+                     (snapshot_json(conn, str(run['period_start'] or '')[:10], str(run['period_end'] or '')[:10]),
+                      run['id']))
+    except Exception:
+        pass
+    # الخصومات اللي ماتنفّذتش بتتسجل أرصدة عند الاعتماد بس (utils/deduction_balances).
+    from utils.deduction_balances import record_for_run
+    record_for_run(conn, run['id'], user_id)
+    from utils import penalty_fund
+    penalty_fund.record_for_run(conn, run['id'], user_id)
+    if publish_mode(conn) == 'on_lock':
+        conn.execute('UPDATE payroll_runs SET published_at = CURRENT_TIMESTAMP, published_by = ? WHERE id = ?',
+                     (user_id, run['id']))
     return run['id']
+
+
+def publish_mode(conn):
+    try:
+        from utils.policies import load as _ld
+        return str(_ld(conn).get('payslip_publish') or 'on_lock')
+    except Exception:
+        return 'on_lock'
+
+
+def publish_run(conn, month, year, user_id):
+    """نشر القسائم للموظفين (سياسة «بزرار نشر»): الكشف لازم يكون معتمد ومقفول."""
+    run = conn.execute('SELECT * FROM payroll_runs WHERE month = ? AND year = ?', (int(month), int(year))).fetchone()
+    if not run or run['status'] != 'approved':
+        raise ValueError('publish_requires_locked_run')
+    conn.execute('UPDATE payroll_runs SET published_at = CURRENT_TIMESTAMP, published_by = ? WHERE id = ?',
+                 (user_id, run['id']))
+    return run['id']
+
+
+def is_published(conn, run):
+    """القسيمة ظاهرة للموظف؟ معتمد + (منشور، أو سياسة «مع الاعتماد» لكشوف قديمة قبل عمود النشر)."""
+    if not run or run['status'] != 'approved':
+        return False
+    if 'published_at' in run.keys() and run['published_at']:
+        return True
+    return publish_mode(conn) == 'on_lock'
 
 
 def unlock_run(conn, month, year, user_id, reason):
     """Documented un-approval: reason is mandatory and recorded."""
     reason = (reason or '').strip()
-    if len(reason) < 3:
+    try:
+        from utils.policies import load as _ld
+        _min = int(float(_ld(conn).get('unlock_reason_min_chars') or 10))
+    except Exception:
+        _min = 10
+    if len(reason) < _min:
         raise ValueError('reason_required')
     run = conn.execute('SELECT * FROM payroll_runs WHERE month = ? AND year = ?',
                        (int(month), int(year))).fetchone()
@@ -1659,8 +2266,13 @@ def unlock_run(conn, month, year, user_id, reason):
         raise ValueError('not_locked')
     conn.execute("""UPDATE payroll_runs
                     SET status = 'saved', unlocked_by = ?, unlocked_at = CURRENT_TIMESTAMP,
-                        unlock_reason = ?
+                        unlock_reason = ?, needs_resave = 1, published_at = NULL, published_by = NULL
                     WHERE id = ?""", (user_id, reason, run['id']))
+    from utils.deduction_balances import reverse_for_run
+    reverse_for_run(conn, run['id'], user_id, reason)
+    from utils import penalty_fund
+    penalty_fund.reverse_for_run(conn, run['id'], user_id, reason)
+    reverse_posting(conn, month, year, user_id, reason)
     return run['id']
 
 
@@ -1742,6 +2354,24 @@ def fetch_shift_periods(conn, shift_type_id):
             "WHERE shift_type_id = ? ORDER BY seq", (shift_type_id,)).fetchall()]
     except Exception:
         return []
+
+
+def auto_break_times(times, periods):
+    """الشفت المقسّم بـ«خصم الراحة تلقائي»: لو أول بصمة قبل نهاية أول فترة وآخر بصمة بعد بداية آخر فترة،
+    بنكمّل البصمات بحدود الراحات (نهاية كل فترة وبداية اللي بعدها) — فالراحة بتتخصم من الساعات،
+    والتأخير بيتحسب من بداية أول فترة، والانصراف/الإضافي من نهاية آخر فترة. غير كده: None.
+    """
+    if not times or len(times) < 2 or not periods or len(periods) < 2:
+        return None
+    m = lambda t: int(str(t)[:2]) * 60 + int(str(t)[3:5])
+    first, last = times[0], times[-1]
+    if not (m(first) < m(periods[0]['end_time']) and m(last) > m(periods[-1]['start_time']) and m(last) > m(first)):
+        return None
+    out = [first]
+    for a, b in zip(periods, periods[1:]):
+        out += [str(a['end_time'])[:5], str(b['start_time'])[:5]]
+    out.append(last)
+    return out
 
 
 def compute_split_day(times, periods):
@@ -1828,7 +2458,7 @@ def fetch_employee_loans_detail(conn, employee_id):
     return loans
 
 
-def compute_employee_days(conn, employee_id, month, year):
+def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
     """
     Day-by-day breakdown for ONE employee across the payroll period.
     Single source used by the drill-down API and the print report.
@@ -1838,14 +2468,18 @@ def compute_employee_days(conn, employee_id, month, year):
     emp = rows[0] if rows else None
     if not emp:
         return None
-    sal = get_salary_settings_v2(conn)
+    sal = get_salary_settings_v2(conn, with_policies=False)
 
     p_start, p_end = resolve_period(conn, month, year)
     start_iso, end_iso = p_start.isoformat(), p_end.isoformat()
     hire_dt = _parse_d(emp['hire_date'])
     eos_dt = (_parse_d(emp['end_of_service_date'])
               if 'end_of_service_date' in emp.keys() else None)
-    off_days = _weekly_off_set(emp)
+    from utils.policies import load as _lp_d
+    _Pd = _lp_d(conn, sal)
+    _WOd = _WeeklyOff(conn, _Pd.get('default_weekly_off', day=p_end))
+    from utils.policies import approved_overtime as _ot_appr_d
+    _OTAd = _ot_appr_d(conn, start_iso, end_iso)
 
     # شفتُ كلّ يومٍ وبصماتُه من المصدر نفسِه الذي يقرؤه الحسابُ الشهريّ.
     from utils import workday as _wday
@@ -1865,7 +2499,7 @@ def compute_employee_days(conn, employee_id, month, year):
     hperms = {}
     for r in conn.execute('''
         SELECT lr.start_date, lr.end_date, COALESCE(lr.is_paid_leave,0) AS is_paid,
-               lr.reason AS leave_reason, lt.name AS type_name,
+               lr.reason AS leave_reason, lt.name AS type_name, lt.law_kind AS law_kind,
                lr.leave_duration_type, lr.start_time, lr.end_time
         FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
         WHERE lr.employee_id = ? AND lr.status = 'approved'
@@ -1884,8 +2518,9 @@ def compute_employee_days(conn, employee_id, month, year):
                                              'to': str(r['end_time'])[:5],
                                              'reason': r['leave_reason']}
             continue
-        leaves.append((s, e, bool(r['is_paid']), r['type_name'], r['leave_reason']))
-    leaves.sort(key=lambda lv: not _is_sick_type(lv[3]))
+        leaves.append((s, e, bool(r['is_paid']), r['type_name'], r['leave_reason'],
+                       _leave_kind(r['law_kind'], r['type_name'])))
+    leaves.sort(key=lambda lv: lv[5] != 'sick')
 
     excuses = {str(r['date'])[:10]: {'reason': r['reason'], 'type': r['type'],
                                      'side': r['side'], 'by': r['by_name']}
@@ -1918,6 +2553,17 @@ def compute_employee_days(conn, employee_id, month, year):
         has_manual = bool(wrec) and any(t.strftime('%Y-%m-%d %H:%M') in manual for t in wrec[6])
 
         leave_hit = next((lv for lv in leaves if lv[0] <= d <= lv[1]), None)
+        # نفس قاعدة حساب الشهر: سياسة نوع الإجازة مع الراحة والعطلة والبصمة (utils/policies.leave_rules).
+        _is_rest = (d.isoweekday() % 7) in _WOd.on(emp, d)
+        _is_hol = ds in holidays
+        _leave_day, _in_leave = bool(leave_hit), False
+        if leave_hit:
+            _cal, _xr, _xh, _pw = _Pd.leave_rules(leave_hit[5], employee_id, d,
+                                                  emp['branch_location'] if 'branch_location' in emp.keys() else None)
+            if (_is_rest and not _cal and _xr) or (_is_hol and not _cal and _xh):
+                _leave_day, _in_leave = False, True        # «ر — داخل فترة إجازة»
+            elif _pw and wrec and (wrec[0] or 0) > 0:
+                _leave_day = False                          # بصمة = يوم شغل (سياسة)
         exc = excuses.get(ds)
 
         hp = hperms.get(ds)
@@ -1929,8 +2575,13 @@ def compute_employee_days(conn, employee_id, month, year):
         d_ot = 0
         d_ot_kind = None
         d_late = d_early = 0
+        _grp = emp['branch_location'] if 'branch_location' in emp.keys() else None
+        _sdd = _Pd.day_view(sal, employee_id, d, _grp)      # سياسات اليوم ده — زي حساب الشهر
         if recs and flex == 'none':
-            d_late, d_early = _charged_late_early(first_t, last_t, ev, sal)
+            if ev['is_split'] if 'is_split' in ev.keys() else False:
+                d_late, d_early = _split_late_early(times, ev, _sdd)
+            else:
+                d_late, d_early = _charged_late_early(first_t, last_t, ev, _sdd)
             if exc and exc.get('side') == 'in':
                 d_late = 0
             if exc and exc.get('side') == 'out':
@@ -1940,13 +2591,15 @@ def compute_employee_days(conn, employee_id, month, year):
                 _pt = _t2m(_wday.rotate(ev, hp['to']), '00:00')
                 _shs = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
                 _she = _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00'))
-                _gl = int(float(sal.get('grace_late_minutes', 10) or 10))
-                _ge = int(float(sal.get('early_departure_grace_minutes',
-                                        sal.get('grace_early_minutes', 5)) or 5))
+                _gl = int(float(_sdd.get('grace_late_minutes', 10) or 10))
+                _ge = int(float(_sdd.get('early_departure_grace_minutes',
+                                         _sdd.get('grace_early_minutes', 5)) or 5))
+                _red = str(_sdd.get('hourly_perm_effect', 'cancel')) == 'reduce'
+                _hm = int(round(hp['hours'] * 60))
                 if _pf <= _shs + _gl:
-                    d_late = 0
+                    d_late = max(0, d_late - _hm) if _red else 0
                 if _pt >= _she - _ge:
-                    d_early = 0
+                    d_early = max(0, d_early - _hm) if _red else 0
             if nursing_on(emp, d):
                 d_late, d_early = nursing_waive(d_late, d_early)
 
@@ -1954,12 +2607,12 @@ def compute_employee_days(conn, employee_id, month, year):
             status = 'not_hired'
         elif eos_dt and d > eos_dt:
             status = 'ended'
-        elif leave_hit:
-            status = 'leave_sick' if _is_sick_type(leave_hit[3]) else (
+        elif leave_hit and _leave_day:
+            status = 'leave_sick' if leave_hit[5] == 'sick' else (
                 'leave_paid' if leave_hit[2] else 'leave_unpaid')
-        elif (d.isoweekday() % 7) in off_days:
+        elif _is_rest:
             status = 'weekly_off'
-        elif ds in holidays:
+        elif _is_hol:
             status = 'holiday'
         elif exc and not recs:
             status = 'excused'
@@ -2000,6 +2653,12 @@ def compute_employee_days(conn, employee_id, month, year):
                     if span_h > _hpdx:
                         d_ot = _ot_round((span_h - _hpdx) * 60, _ot_step_d); d_ot_kind = 'weekday'
 
+        if d_ot:
+            # نفس بوابة الإضافي في حساب الشهر: أقل حد والموافقة (utils/policies).
+            if d_ot < float(_Pd.get('overtime_min_minutes', employee_id, d) or 0):
+                d_ot = 0
+            elif not raw_ot and str(_Pd.get('overtime_requires_approval', employee_id, d)) == '1':
+                d_ot = min(d_ot, _OTAd.get((int(employee_id), ds), 0))
         _hp_pres = False
         if hp and pres_on:
             _pf = _t2m(_wday.rotate(ev, hp['from']), '00:00')
@@ -2022,6 +2681,8 @@ def compute_employee_days(conn, employee_id, month, year):
                      'ot_mins': d_ot, 'ot_kind': d_ot_kind,
                      'holiday_name': holidays.get(ds),
                      'leave_type': leave_hit[3] if leave_hit else None,
+                     'leave_kind': leave_hit[5] if leave_hit else None,
+                     'in_leave': _in_leave,   # راحة/عطلة جوه فترة إجازة — مابتتحسبش منها (سياسة النوع)
                      'leave_reason': leave_hit[4] if leave_hit else None,
                      'excuse': exc,
                      'check_in': (real[0] if real else None) or '--',
@@ -2032,7 +2693,7 @@ def compute_employee_days(conn, employee_id, month, year):
                      # التأخيرُ الفعليّ بجوار المحتسَب: سياسةُ «ربع يوم» تجعل
                      # تأخيرَ 13 دقيقة «120 د» — والرقمان معًا يشرحان نفسيهما.
                      'late_actual': _actual_late(first_t, ev) if d_late else 0,
-                     'late_policy': sal.get('late_arrival_policy', 'actual_time') if d_late else None,
+                     'late_policy': _sdd.get('late_arrival_policy', 'actual_time') if d_late else None,
                      'has_manual': has_manual})
         d += timedelta(days=1)
 

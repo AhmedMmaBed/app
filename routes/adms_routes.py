@@ -1,4 +1,5 @@
 from flask import Blueprint, request, Response, render_template, jsonify
+from flask_babel import gettext
 from datetime import datetime
 import logging
 import os
@@ -95,15 +96,22 @@ def resolve_device(conn, sn):
     if not addr:
         return None
 
-    row = conn.execute(
-        'SELECT * FROM fingerprint_devices WHERE device_ip = ?', (addr,)).fetchone()
-    if not row:
+    # المطابقة بالعنوان لجهاز قديم مسجّل باسم وصفي بس — وبشرط إن العنوان ده لجهاز واحد، وإن الجهاز ده
+    # لسه مااتثبّتش على رقم تسلسلي تاني. خلف وسيط (Apache/Traefik) كل الأجهزة بتوصل بعنوان واحد
+    # (172.25.0.1)، فجهاز جديد لسه مااتعتمدش كان بيتطابق على الجهاز القديم ويغيّر اسمه — فبصماته
+    # تتسجّل على جهاز غيره.
+    rows = conn.execute(
+        'SELECT * FROM fingerprint_devices WHERE device_ip = ?', (addr,)).fetchall()
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    if _is_pinned(row, sn):
         return None
 
     try:
         if not row['device_name'] or row['device_name'] != sn:
-            conn.execute('UPDATE fingerprint_devices SET device_name = ? WHERE id = ?',
-                         (sn, row['id']))
+            conn.execute('UPDATE fingerprint_devices SET device_name = ?, serial_number = ? WHERE id = ?',
+                         (sn, sn, row['id']))
             conn.commit()
             logger.info(
                 f"ADMS identity pinned | SN={sn} | device_id={row['id']} — "
@@ -113,6 +121,19 @@ def resolve_device(conn, sn):
         pass
 
     return row
+
+
+_SERIAL_RE = __import__('re').compile(r'^[A-Z0-9]{8,}$')
+
+
+def _is_pinned(row, sn):
+    """الجهاز ده متثبّت على رقم تسلسلي غير `sn`؟ (serial_number محفوظ، أو اسمه نفسه رقم تسلسلي)"""
+    keys = row.keys()
+    ser = (row['serial_number'] if 'serial_number' in keys else None) or ''
+    if ser and ser != sn:
+        return True
+    name = (row['device_name'] or '').strip()
+    return bool(name) and name != sn and bool(_SERIAL_RE.match(name))
 
 
 _unknown_seen = {}
@@ -267,6 +288,7 @@ def cdata():
     # فالمنع الآن مقصور على كتابة بيانات الحضور والمستخدمين، والاكتشاف
     # يمضي: يُرى الجهاز، ويُعتمد بقرار، ثم تُقبل بياناته.
     _gate_ok = True
+    _gate_dev = None
     _gate_reason = None
     try:
         _gconn = get_db_connection()
@@ -307,13 +329,15 @@ def cdata():
 
             
             # Also update fingerprint_devices if exists (Heartbeat)
-            conn.execute('''
-                UPDATE fingerprint_devices 
-                SET last_sync_time = CURRENT_TIMESTAMP, 
-                    last_activity = CURRENT_TIMESTAMP,
-                    is_active = 1
-                WHERE device_ip = ? OR device_name = ?
-            ''', (device_addr(), sn))
+            # الجهاز اللي اتصل بس (بالـ id من البوّابة) — مش كل الأجهزة اللي ليها نفس العنوان خلف الوسيط.
+            if _gate_dev is not None:
+                conn.execute('''
+                    UPDATE fingerprint_devices
+                    SET last_sync_time = CURRENT_TIMESTAMP,
+                        last_activity = CURRENT_TIMESTAMP,
+                        is_active = 1
+                    WHERE id = ?
+                ''', (_gate_dev['id'],))
             
             # جهازٌ يتصل عبر بروتوكول ADMS هو جهاز ADMS بحكم اتصاله، فتُضبط
             # الراية تلقائيًّا. كانت تُضبط من خانة اختيار في نموذج الإضافة
@@ -858,6 +882,12 @@ def get_request():
     # INFO: الجهازُ يذكر إصدارَ خوارزميّة البصمة والوجه عنده — لنرفع إليه ما يقرؤه.
     if device and request.args.get('INFO'):
         try:
+            from utils import device_clock as _dcl
+            _dcl.remember_info(conn, device['id'], request.args.get('INFO'),
+                               request.args.get('DeviceType') or request.args.get('devicetype'))
+        except Exception as e:
+            logger.warning(f'INFO firmware: {e}')
+        try:
             from utils import biometric_templates as bio
             for _t, _v in bio.parse_info(request.args.get('INFO')).items():
                 bio.remember_version(conn, device['id'], _t, _v)
@@ -979,8 +1009,20 @@ def get_request():
                  # مسح بصمات موظف بس (هو بيفضل متسجّل): «DATA DELETE BIODATA Pin=365».
                  cmd_str = f"C:{cmd_id}:{cmd_type} " + "\t".join(f"{k}={v}" for k, v in payload.items())
             
-            elif cmd_type == 'SET TIME' and _clock_self_sync(conn, device['id']):
+            elif (cmd_type == 'SET TIME'
+                  and __import__('utils.device_clock', fromlist=['x']).sends_set_time(conn, device['id']) is False):
+                 # «طريقة ضبط الوقت» للجهاز: بيزوّد 8 ساعات (بياخد وقته من هيدر Date) أو «لا ترسل وقتًا».
+                 conn.execute("UPDATE adms_commands SET status = 'SKIPPED', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                              (cmd_id,))
+                 adms_protocol_logger.info(f"SET TIME skipped | SN: {sn} | طريقة ضبط الوقت للجهاز")
+                 continue
+
+            elif (cmd_type == 'SET TIME' and _clock_self_sync(conn, device['id'])
+                  and not __import__('utils.device_clock', fromlist=['x']).sends_set_time(conn, device['id'])
+                  and not __import__('utils.device_clock', fromlist=['x']).manual_minutes(conn, device['id'])):
                  # الجهاز بيسأل عن الوقت بنفسه (/iclock/rtdata) — الأمر القديم بيقدّمه ساعة: مايتبعتش.
+                 # إلا لو المسؤول حدّد له «تعديل وقت» يدوي: ساعتها بيتبعتله الأمر بالوقت المعدّل، لأن
+                 # أجهزة زي BZD مابتسألش عن الوقت تاني بعد أول مرة (حتى بعد إعادة التشغيل).
                  conn.execute("UPDATE adms_commands SET status = 'SKIPPED', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                               (cmd_id,))
                  adms_protocol_logger.info(f"SET TIME skipped | SN: {sn} | الجهاز بياخد وقته من /iclock/rtdata")
@@ -1155,6 +1197,25 @@ def _clock_self_sync(conn, device_id):
     return device_clock.uses_rtdata(conn, device_id)
 
 
+@adms_bp.after_request
+def _shift_date_header(resp):
+    """جهاز «بيزوّد 8 ساعات»: بياخد وقته من هيدر Date — فنبعتهوله متأخّر بالفرق (utils/device_clock)."""
+    sn = request.args.get('SN')
+    if not sn:
+        return resp
+    try:
+        from utils import device_clock as dcl
+        conn = get_db_connection()
+        dcl.ensure_schema(conn)
+        r = conn.execute("SELECT id FROM fingerprint_devices WHERE device_name = ? AND clock_mode = 'plus8'",
+                         (sn,)).fetchone()
+        if r:
+            resp.headers['Date'] = dcl.shifted_http_date(conn)
+    except Exception as e:
+        logger.warning(f'Date header shift: {e}')
+    return resp
+
+
 @adms_bp.route('/rtdata', methods=['GET', 'POST'])
 def rtdata():
     """Push 3.x: الجهاز بيسأل عن الوقت بنفسه — `?type=time` ← `DateTime=<UTC>,ServerTZ=+0300` (utils/device_clock).
@@ -1173,7 +1234,7 @@ def rtdata():
         ok, _reason, dev = device_gate(conn, sn)
     except Exception:
         ok, dev = False, None
-    reply = device_clock.time_reply(conn=conn)
+    reply = device_clock.time_reply(conn=conn, device_id=dev['id'] if (ok and dev is not None) else None)
     if ok and dev is not None:
         device_clock.mark_rtdata(conn, dev['id'])
     adms_protocol_logger.info(f"RTDATA reply | SN: {sn} | {reply} | server={datetime.now():%Y-%m-%d %H:%M:%S}")
@@ -1242,31 +1303,27 @@ def clear_adms_commands():
     conn.execute('DELETE FROM adms_commands')
     conn.commit()
     pass # conn.close() removed to prevent leak in Flask g
-    return jsonify({'success': True, 'message': 'تم مسح جميع الأوامر بنجاح'})
+    return jsonify({'success': True, 'message': gettext('gB.adm_cleared')})
 
 @adms_bp.route('/api/adms/sync_time_all', methods=['POST'])
 @login_required
 @require_permission('attendance.edit')
 def sync_time_all_adms_devices():
-    """Queue SET TIME commands for all active ADMS devices"""
-    from utils.fingerprint_utils import queue_adms_set_time
-    
+    """«تحديث الوقت لكل الأجهزة» — حسب «طريقة ضبط الوقت» لكل جهاز (utils/device_clock.queue_time_sync)."""
+    from utils import device_clock as dcl
     conn = get_db_connection()
     try:
-        devices = conn.execute('SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()
-        if not devices:
-            return jsonify({'success': False, 'message': 'لا يوجد أجهزة ADMS نشطة'})
-            
-        count = 0
-        for device in devices:
-            if queue_adms_set_time(device['id']):
-                count += 1
-                
-        return jsonify({'success': True, 'message': f'تمت جدولة تحديث الوقت لـ {count} أجهزة'})
+        dcl.ensure_schema(conn)
+        ids = [r['id'] for r in conn.execute(
+            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()]
+        if not ids:
+            return jsonify({'success': False, 'message': gettext('gB.adm_none')})
+        plans, msg = dcl.queue_time_sync(conn, ids)
+        return jsonify({'success': True, 'message': msg, 'plans': plans})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ: {str(e)}'})
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
+        return jsonify({'success': False, 'message': gettext('gB.error_colon', e=str(e))})
+
+
 @adms_bp.route('/api/adms/sync_all_to_device/<int:device_id>', methods=['POST'])
 @login_required
 @require_permission('attendance.edit')
@@ -1279,13 +1336,13 @@ def sync_all_to_adms_device(device_id):
         # Check if device is ADMS
         device = conn.execute('SELECT id, is_adms FROM fingerprint_devices WHERE id = ?', (device_id,)).fetchone()
         if not device or not device['is_adms']:
-            return jsonify({'success': False, 'message': 'الجهاز غير موجود أو ليس بنظام ADMS'})
+            return jsonify({'success': False, 'message': gettext('gB.adm_not_found')})
         
         # Get all active employees
         employees = conn.execute('SELECT employee_number, name, privilege, password, group_id, card_number FROM employees WHERE is_active = 1').fetchall()
         
         if not employees:
-            return jsonify({'success': False, 'message': 'لا يوجد موظفين نشطين للمزامنة'})
+            return jsonify({'success': False, 'message': gettext('gB.adm_no_active')})
         
         # We manually queue for THIS specific device instead of all devices
         cursor = conn.cursor()
@@ -1321,8 +1378,8 @@ def sync_all_to_adms_device(device_id):
                 ''', (device_id, cmd_type, payload))
 
         conn.commit()
-        return jsonify({'success': True, 'message': f'تمت جدولة {count} موظف للمزامنة لهذا الجهاز'})
+        return jsonify({'success': True, 'message': gettext('gB.adm_scheduled', n=count)})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ أثناء الجدولة: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gB.ar_sched_err', e=str(e))})
     finally:
         pass # conn.close() removed to prevent leak in Flask g

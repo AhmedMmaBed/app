@@ -49,7 +49,7 @@
                                 {% elif user.role == 'department_manager' %}
                                 <span class="badge badge-warning">{{ _('x.department_manager') }}</span>
                                 {% elif user.role == 'employee' %}
-                                <span class="badge badge-success"><i class="fas fa-id-badge me-1"></i>موظف (بوابة ذاتية)</span>
+                                <span class="badge badge-success"><i class="fas fa-id-badge me-1"></i>{{ _('gD.emp_self_portal') }}</span>
                                 {% else %}
                                 <span class="badge badge-secondary">{{ user.role }}</span>
                                 {% endif %}
@@ -64,7 +64,7 @@
                             <td>
                                 {% if user.roles_list %}
                                 {% for r in user.roles_list.split(', ') %}
-                                <span class="badge badge-info">{{ r }}</span>
+                                <span class="badge badge-info">{{ 'مدير النظام' if r == 'Super Admin' else r }}</span>
                                 {% endfor %}
                                 {% else %}
                                 <span class="text-muted small">{{ _('status.no_roles') }}</span>
@@ -131,7 +131,7 @@
                         <select class="form-control" name="role" id="roleSelect" onchange="toggleDepartmentSelect()">
                             <option value="admin">{{ _('x.gm_full_permissions') }}</option>
                             <option value="department_manager">{{ _('x.dm_limited') }}</option>
-                            <option value="employee">موظف (بوابة الخدمة الذاتية فقط)</option>
+                            <option value="employee">{{ _('gD.emp_ess_only') }}</option>
                         </select>
                     </div>
 
@@ -159,7 +159,7 @@
                                 <input type="checkbox" class="custom-control-input role-check" id="role_{{ role.id }}"
                                     name="roles" value="{{ role.id }}">
                                 <label class="custom-control-label" for="role_{{ role.id }}">
-                                    {{ role.name }}
+                                    {{ 'مدير النظام' if role.name == 'Super Admin' else role.name }}
                                 </label>
                             </div>
                             {% endfor %}

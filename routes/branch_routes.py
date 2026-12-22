@@ -47,7 +47,7 @@ def branches_list():
 
         return render_template('branches.html', branches=branches, stats=stats)
     except Exception as e:
-        flash(f"حدث خطأ أثناء تحميل الفروع: {e}", "error")
+        flash(gettext('gD.branches_load_err', e=e), "error")
         return render_template('branches.html', branches=[], stats={'total': 0, 'active': 0, 'with_gps': 0, 'total_devices': 0})
 
 @branch_bp.route('/branches/save', methods=['POST'])
@@ -70,7 +70,7 @@ def save_branch():
     radius_raw = data.get('geofence_radius')
 
     if not name:
-        msg = "اسم الفرع مطلوب ولا يمكن تركه فارغاً"
+        msg = gettext('gD.branch_name_req')
         if is_ajax:
             return jsonify({'success': False, 'message': msg}), 400
         flash(msg, "error")
@@ -104,7 +104,7 @@ def save_branch():
             # Update existing branch
             existing = conn.execute('SELECT id FROM branches WHERE id = ?', (branch_id,)).fetchone()
             if not existing:
-                msg = "الفرع المطلوب تعديله غير موجود"
+                msg = gettext('gD.branch_edit_nf')
                 if is_ajax:
                     return jsonify({'success': False, 'message': msg}), 404
                 flash(msg, "error")
@@ -113,7 +113,7 @@ def save_branch():
             # Check duplicate name with other branch
             dup = conn.execute('SELECT id FROM branches WHERE name = ? AND id != ?', (name, branch_id)).fetchone()
             if dup:
-                msg = f"يوجد فرع آخر مسجل مسبقاً بنفس الاسم ({name})"
+                msg = gettext('gD.branch_dup_other', name=name)
                 if is_ajax:
                     return jsonify({'success': False, 'message': msg}), 400
                 flash(msg, "error")
@@ -127,7 +127,7 @@ def save_branch():
             ''', (name, location, latitude, longitude, geofence_radius, allowed_ips, wifi_name, address_details, branch_id))
             conn.commit()
 
-            msg = f"تم تحديث بيانات الفرع ({name}) بنجاح"
+            msg = gettext('gD.branch_updated', name=name)
             if is_ajax:
                 return jsonify({'success': True, 'message': msg, 'branch_id': branch_id})
             flash(msg, "success")
@@ -137,7 +137,7 @@ def save_branch():
             # Insert new branch
             dup = conn.execute('SELECT id FROM branches WHERE name = ?', (name,)).fetchone()
             if dup:
-                msg = f"يوجد فرع مسجل مسبقاً بهذا الاسم ({name})"
+                msg = gettext('gD.branch_dup', name=name)
                 if is_ajax:
                     return jsonify({'success': False, 'message': msg}), 400
                 flash(msg, "error")
@@ -151,7 +151,7 @@ def save_branch():
             new_id = cursor.lastrowid
             conn.commit()
 
-            msg = f"تمت إضافة الفرع الجديد ({name}) بنجاح"
+            msg = gettext('gD.branch_added', name=name)
             if is_ajax:
                 return jsonify({'success': True, 'message': msg, 'branch_id': new_id})
             flash(msg, "success")
@@ -159,7 +159,7 @@ def save_branch():
 
     except Exception as e:
         conn.rollback()
-        msg = f"حدث خطأ أثناء حفظ الفرع: {e}"
+        msg = gettext('gD.branch_save_err', e=e)
         if is_ajax:
             return jsonify({'success': False, 'message': msg}), 500
         flash(msg, "error")
@@ -172,17 +172,16 @@ def toggle_branch(id):
     conn = get_db_connection()
     branch = conn.execute('SELECT id, name, is_active FROM branches WHERE id = ?', (id,)).fetchone()
     if not branch:
-        return jsonify({'success': False, 'message': 'الفرع غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('gD.branch_nf')}), 404
 
     new_status = 0 if branch['is_active'] else 1
     conn.execute('UPDATE branches SET is_active = ? WHERE id = ?', (new_status, id))
     conn.commit()
 
-    action_text = "تفعيل" if new_status else "تعطيل"
     return jsonify({
         'success': True,
         'is_active': new_status,
-        'message': f"تم {action_text} الفرع ({branch['name']}) بنجاح"
+        'message': (gettext('gD.branch_enabled', name=branch['name']) if new_status else gettext('gD.branch_disabled', name=branch['name']))
     })
 
 @branch_bp.route('/branches/delete/<int:id>', methods=['POST'])
@@ -192,7 +191,7 @@ def delete_branch(id):
     conn = get_db_connection()
     branch = conn.execute('SELECT id, name FROM branches WHERE id = ?', (id,)).fetchone()
     if not branch:
-        flash("الفرع غير موجود", "error")
+        flash(gettext('gD.branch_nf'), "error")
         return redirect(url_for('branch.branches_list'))
 
     b_name = branch['name']
@@ -201,16 +200,16 @@ def delete_branch(id):
 
     if emp_count > 0 or dev_count > 0:
         # Prevent hard delete if associated with data to protect integrity
-        flash(f"لا يمكن حذف الفرع ({b_name}) لوجود {emp_count} موظف و {dev_count} جهاز بصمة مرتبطين به. يمكنك تعطيل الفرع بدلاً من ذلك.", "warning")
+        flash(gettext('gD.branch_in_use', name=b_name, emps=emp_count, devs=dev_count), "warning")
         return redirect(url_for('branch.branches_list'))
 
     try:
         conn.execute('DELETE FROM branches WHERE id = ?', (id,))
         conn.commit()
-        flash(f"تم حذف الفرع ({b_name}) بنجاح", "success")
+        flash(gettext('gD.branch_deleted', name=b_name), "success")
     except Exception as e:
         conn.rollback()
-        flash(f"حدث خطأ أثناء حذف الفرع: {e}", "error")
+        flash(gettext('gD.branch_del_err', e=e), "error")
 
     return redirect(url_for('branch.branches_list'))
 

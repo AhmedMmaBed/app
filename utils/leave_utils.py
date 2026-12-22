@@ -1,3 +1,4 @@
+from utils.i18n import t as gettext
 from datetime import datetime, date, timedelta
 import calendar
 from utils.db import get_db_connection
@@ -126,17 +127,17 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         ''', (leave_request_id,)).fetchone()
         
         if not leave_request:
-            return {'eligible': False, 'message': 'الإجازة غير موجودة'}
+            return {'eligible': False, 'message': gettext('x.f_leave_not_found')}
         
         if leave_request['status'] != 'approved':
-            return {'eligible': False, 'message': 'يمكن قطع الإجازات المعتمدة فقط'}
+            return {'eligible': False, 'message': gettext('gD.cut_approved_only')}
         
         # التحقق من أن الإجازة لم تنته بعد
         today = datetime.now().date()
         end_date = datetime.strptime(leave_request['end_date'], '%Y-%m-%d').date()
         
         if today >= end_date:
-            return {'eligible': False, 'message': 'لا يمكن قطع إجازة منتهية'}
+            return {'eligible': False, 'message': gettext('gD.cut_ended')}
         
         # التحقق من عدم وجود قطع سابق
         existing_cancellation = conn.execute('''
@@ -144,7 +145,7 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         ''', (leave_request_id,)).fetchone()
         
         if existing_cancellation:
-            return {'eligible': False, 'message': 'تم قطع هذه الإجازة مسبقاً'}
+            return {'eligible': False, 'message': gettext('gD.cut_already')}
         
         return {
             'eligible': True,
@@ -153,7 +154,7 @@ def check_leave_cancellation_eligibility(conn, leave_request_id):
         }
         
     except Exception as e:
-        return {'eligible': False, 'message': f'خطأ في التحقق: {str(e)}'}
+        return {'eligible': False, 'message': gettext('gD.verify_error', e=str(e))}
 
 def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, cancelled_by):
     """قطع الإجازة (إلغاء مبكر)"""
@@ -167,11 +168,11 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         ''', (leave_request_id,)).fetchone()
         
         if not leave_request:
-            return {'success': False, 'message': 'الإجازة غير موجودة أو غير معتمدة'}
+            return {'success': False, 'message': gettext('gD.leave_nf_unapproved')}
         
         # التحقق من أن تاريخ القطع قبل تاريخ انتهاء الإجازة
         if cancellation_date >= leave_request['end_date']:
-            return {'success': False, 'message': 'تاريخ القطع يجب أن يكون قبل تاريخ انتهاء الإجازة'}
+            return {'success': False, 'message': gettext('gD.cut_before_end')}
         
         # حساب الأيام الملغاة
         end_date = datetime.strptime(leave_request['end_date'], '%Y-%m-%d').date()
@@ -179,7 +180,7 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         cancelled_days = (end_date - cancel_date).days
         
         if cancelled_days <= 0:
-            return {'success': False, 'message': 'لا يمكن قطع الإجازة - التاريخ غير صحيح'}
+            return {'success': False, 'message': gettext('gD.cut_bad_date')}
         
         # تحديث الإجازة
         conn.execute('''
@@ -204,14 +205,14 @@ def cancel_leave_request(conn, leave_request_id, cancellation_date, reason, canc
         
         return {
             'success': True, 
-            'message': f'تم قطع الإجازة بنجاح. تم إلغاء {cancelled_days} أيام وإرجاعها لرصيد الموظف',
+            'message': gettext('gD.cut_ok', n=cancelled_days),
             'cancelled_days': cancelled_days,
             'employee_name': leave_request['employee_name']
         }
         
     except Exception as e:
         conn.rollback()
-        return {'success': False, 'message': f'خطأ في قطع الإجازة: {str(e)}'}
+        return {'success': False, 'message': gettext('gD.cut_error', e=str(e))}
 
 def get_leave_cancellations(conn, employee_id=None):
     """جلب عمليات قطع الإجازات"""
@@ -262,7 +263,7 @@ def check_is_official_holiday(conn, check_date):
         print(f"خطأ في التحقق من الإجازة الرسمية: {e}")
         return None
 
-def calculate_actual_leave_days(conn, start_date, end_date, employee_id=None):
+def calculate_actual_leave_days(conn, start_date, end_date, employee_id=None, leave_type_id=None):
     """
     حساب عدد أيام الإجازة الفعلية باستثناء العطلات الأسبوعية والرسمية.
 
@@ -271,6 +272,22 @@ def calculate_actual_leave_days(conn, start_date, end_date, employee_id=None):
     لا تُحسب عليه. وبلا موظّف: الجمعة والسبت كما كان.
     """
     off_iso = {5, 6}   # isoweekday % 7: الجمعة 5 والسبت 6
+    _wo, _emp, _P, kind = None, None, None, None
+    if employee_id is not None or leave_type_id is not None:
+        # سياسة نوع الإجازة (utils/policies): أيام عمل أو تقويمي، واستثناء الراحة والعطلات —
+        # وأيام الراحة السارية في كل يوم (تاريخها). من غير سياسات = زي ما كان.
+        try:
+            from utils.policies import load as _lp
+            from utils.payroll_engine import _WeeklyOff, _leave_kind
+            _P = _lp(conn)
+            if leave_type_id is not None:
+                lt = conn.execute('SELECT name, law_kind FROM leave_types WHERE id = ?', (leave_type_id,)).fetchone()
+                kind = _leave_kind(lt['law_kind'], lt['name']) if lt else None
+            if employee_id is not None:
+                _emp = conn.execute('SELECT * FROM employees WHERE id = ?', (employee_id,)).fetchone()
+                _wo = _WeeklyOff(conn, _P.get('default_weekly_off'))
+        except Exception:
+            _P = None
     if employee_id is not None:
         try:
             from utils.payroll_engine import _weekly_off_set
@@ -298,13 +315,16 @@ def calculate_actual_leave_days(conn, start_date, end_date, employee_id=None):
         holiday_dates = {row['date'] for row in official_holidays}
         
         while current_date <= end_date:
-            # استبعاد الجمعة (4) والسبت (5)
-            # Python: 0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun
-            if (current_date.isoweekday() % 7) not in off_iso:
-                # استبعاد الإجازات الرسمية
-                if current_date.strftime('%Y-%m-%d') not in holiday_dates:
-                    days_count += 1
-            
+            offs = _wo.on(_emp, current_date) if (_wo is not None and _emp is not None) else off_iso
+            is_rest = (current_date.isoweekday() % 7) in offs
+            is_hol = current_date.strftime('%Y-%m-%d') in holiday_dates
+            if _P is not None:
+                cal, x_rest, x_hol, _ = _P.leave_rules(kind, employee_id, current_date)
+                skip = not cal and ((is_rest and x_rest) or (is_hol and x_hol))
+            else:
+                skip = is_rest or is_hol
+            if not skip:
+                days_count += 1
             current_date += timedelta(days=1)
             
         return days_count

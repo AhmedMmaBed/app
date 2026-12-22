@@ -1,3 +1,4 @@
+from flask_babel import gettext
 from flask import Blueprint, request, jsonify, render_template, current_app, send_file, flash, redirect, url_for
 import os
 from datetime import datetime
@@ -54,12 +55,12 @@ def index():
 @require_permission('employee.documents')
 def upload_excel():
     if 'file' not in request.files:
-        flash("لم يتم تحديد ملف", "danger")
+        flash(gettext('gD.no_file_selected'), "danger")
         return redirect(url_for('contract.index'))
         
     file = request.files['file']
     if file.filename == '':
-        flash("لم يتم تحديد ملف", "danger")
+        flash(gettext('gD.no_file_selected'), "danger")
         return redirect(url_for('contract.index'))
         
     if file and (file.filename.endswith('.xlsx') or file.filename.endswith('.xls')):
@@ -116,11 +117,11 @@ def upload_excel():
                     ))
             
             conn.commit()
-            flash("تم رفع البيانات بنجاح", "success")
+            flash(gettext('gD.data_uploaded'), "success")
         except Exception as e:
-            flash(f"حدث خطأ أثناء معالجة الملف: {e}", "danger")
+            flash(gettext('gD.file_process_error', e=e), "danger")
     else:
-        flash("يرجى رفع ملف Excel صحيح", "danger")
+        flash(gettext('gD.upload_valid_excel'), "danger")
         
     return redirect(url_for('contract.index'))
 
@@ -160,7 +161,7 @@ def save_contract():
         ))
         
     conn.commit()
-    flash("تم حفظ البيانات بنجاح", "success")
+    flash(gettext('gD.data_saved'), "success")
     return redirect(url_for('contract.index'))
 
 
@@ -183,11 +184,11 @@ def generate_contract(id):
     contract = conn.execute("SELECT * FROM contract_data WHERE id=?", (id,)).fetchone()
     
     if not contract:
-        flash("لم يتم العثور على العقد", "danger")
+        flash(gettext('gD.contract_not_found2'), "danger")
         return redirect(url_for('contract.index'))
         
     if not os.path.exists(DEFAULT_TEMPLATE):
-        flash("قالب العقد غير موجود. يرجى التأكد من رفع القالب.", "danger")
+        flash(gettext('gD.contract_tpl_missing'), "danger")
         return redirect(url_for('contract.index'))
         
     try:
@@ -214,5 +215,5 @@ def generate_contract(id):
         
         return send_file(output_path, as_attachment=True, download_name=filename)
     except Exception as e:
-        flash(f"حدث خطأ أثناء توليد العقد: {e}", "danger")
+        flash(gettext('gD.contract_gen_error', e=e), "danger")
         return redirect(url_for('contract.index'))

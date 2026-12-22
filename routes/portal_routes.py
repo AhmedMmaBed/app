@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for, flash, send_from_directory, current_app
-from flask_babel import gettext as _
+from flask_babel import gettext as _, gettext
 from datetime import datetime, date, timedelta
 import os
 
@@ -103,6 +103,13 @@ def arabic_date(d):
     return f'{_AR_DAYS[d.weekday()]}، {d.day} {_AR_MONTHS[d.month - 1]} {d.year}'
 
 
+def _portal_today_display(d):
+    from flask_babel import get_locale
+    if str(get_locale() or 'ar').startswith('ar'):
+        return arabic_date(d)
+    return f"{d.strftime('%A')}, {d.day} {d.strftime('%B')} {d.year}"
+
+
 @portal_bp.route('/sw.js')
 def service_worker():
     """عاملُ الخدمة من /portal/ لا من /static/portal/.
@@ -194,7 +201,7 @@ def dashboard():
         leave_types=leave_types,
         portal_att=portal_att,
         today_date=date.today().strftime('%Y-%m-%d'),
-        today_display=arabic_date(date.today()),
+        today_display=_portal_today_display(date.today()),
         preview_of=portal_preview_of()
     )
 
@@ -349,8 +356,24 @@ def payslip():
     except (TypeError, ValueError):
         return jsonify({'success': False, 'message': 'bad period'}), 400
     sysx = get_system_settings() or {}
-    slips = slips_saved(get_db_connection(), month, year, emp_id)
-    return render_template('payslip.html', slips=slips, month=month, year=year,
+    conn = get_db_connection()
+    from utils.payslip import saved_run
+    run = saved_run(conn, month, year)
+    # القسيمة بتتنشر للموظف بعد الاعتماد النهائي بس — مش بمجرد الحفظ. لو الشهر اتفتح للتعديل،
+    # النسخة القديمة بتتسحب لحد ما النسخة المعدلة تتعتمد.
+    notice = None
+    from utils.payroll_engine import is_published
+    if is_published(conn, run):
+        slips = slips_saved(conn, month, year, emp_id)
+    else:
+        slips = []
+        if run is not None and run['unlocked_at']:
+            notice = gettext('portal.payslip_withdrawn')
+        elif run is not None and run['status'] == 'approved':
+            notice = gettext('portal.payslip_approved_pending')
+        elif run is not None:
+            notice = gettext('portal.payslip_not_approved')
+    return render_template('payslip.html', slips=slips, month=month, year=year, notice=notice,
                            company=sysx.get('company_name', ''),
                            currency=sysx.get('currency_symbol', ''), lang=str(get_locale()))
 
@@ -360,7 +383,7 @@ def payslip():
 def api_my_data():
     emp_id = get_portal_employee_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'لا يوجد حساب موظف مرتبط'}), 404
+        return jsonify({'success': False, 'message': gettext('portal.no_linked_employee')}), 404
     
     conn = get_db_connection()
     today_str = date.today().strftime('%Y-%m-%d')
@@ -375,7 +398,7 @@ def api_my_data():
         FROM employees e WHERE e.id = ?
     ''', (emp_id,)).fetchone()
     if not emp_row:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
     emp = dict(emp_row)
     
     # 2. Today's Punches
@@ -417,9 +440,19 @@ def api_my_data():
     ''', (emp_id, f'{cur_month:02d}', str(cur_year))).fetchone()[0]
     
     # 4. Leave Balance
+    # نفس دالة القسيمة (utils/leave_balance.compute_leave_balance) — بتاريخ النهارده. القسيمة بتاريخ آخر
+    # يوم في دورتها، فالفرق بينهم فرق تاريخ بس، مش طريقة حساب.
+    leave_as_of = today_str
+    try:
+        from utils.leave_balance import compute_leave_balance
+        _b = compute_leave_balance(conn, emp_id, as_of=today_str)
+    except Exception:
+        _b = None
     try:
         bal = calculate_leave_balance(conn, emp_id, cur_month, cur_year)
-        annual_balance = bal.get('closing_balance', 0) if bal else 30
+        annual_balance = (_b['balance'] if _b else None)
+        if annual_balance is None:
+            annual_balance = bal.get('closing_balance', 0) if bal else 30
         annual_accrued = bal.get('accrued_days', 0) if bal else 30
         annual_taken = bal.get('consumed_days', 0) if bal else 0
     except Exception:
@@ -458,7 +491,8 @@ def api_my_data():
         },
         'stats': {
             'days_worked': month_days_worked,
-            'annual_balance': round(annual_balance, 1),
+            'annual_balance': round(annual_balance, 2),
+            'annual_balance_as_of': leave_as_of,
             'annual_accrued': round(annual_accrued, 1),
             'annual_taken': round(annual_taken, 1),
             'loan_remaining': round(total_loan_remaining, 2),
@@ -472,43 +506,48 @@ def api_my_data():
 def api_attendance():
     emp_id = get_portal_employee_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'لا يوجد موظف'}), 404
+        return jsonify({'success': False, 'message': gettext('portal.no_employee')}), 404
     
     conn = get_db_connection()
     now = datetime.now()
     month = request.args.get('month', type=int) or now.month
     year = request.args.get('year', type=int) or now.year
     
-    # Fetch punches for this month
-    records = conn.execute('''
-        SELECT DATE(check_time) as date, GROUP_CONCAT(TIME(check_time)) as punches
-        FROM attendance_records
-        WHERE employee_id = ? AND strftime('%m', check_time) = ? AND strftime('%Y', check_time) = ?
-        GROUP BY DATE(check_time)
-        ORDER BY date DESC
-    ''', (emp_id, f'{month:02d}', str(year))).fetchall()
-    
+    # كل أيام الدورة من نفس حساب الكشف (compute_employee_days): الغياب، والإجازات، والراحة، والعطلات —
+    # مش أيام البصمة بس. واليوم المتأخر بيقول «حاضر — تأخير N دقيقة» زي القسيمة.
+    from utils.payroll_engine import compute_employee_days
+    from utils.explain import _STATUS
+    res = compute_employee_days(conn, int(emp_id), month, year) or {}
+    fmt = lambda t: t.strftime('%H:%M') if hasattr(t, 'strftime') else (str(t)[:5] if t else '-')
     data = []
-    for r in records:
-        all_p = r['punches'].split(',') if r['punches'] else []
-        t_in = all_p[0][:5] if all_p else '-'
-        t_out = all_p[-1][:5] if len(all_p) > 1 else '-'
-        data.append({
-            'date': r['date'],
-            'check_in': t_in,
-            'check_out': t_out,
-            'punches_count': len(all_p),
-            'status': 'حاضر' if len(all_p) >= 2 else ('بصمة واحدة' if len(all_p) == 1 else 'غياب')
-        })
-    
-    return jsonify({'success': True, 'month': month, 'year': year, 'records': data})
+    for d in reversed(res.get('days', [])):
+        st = d.get('status')
+        if st in ('not_hired', 'ended'):
+            continue
+        label = gettext('portal.st_' + st) if st in _STATUS else (st or '')
+        if st and st.startswith('leave') and d.get('leave_type'):
+            label += f" — {d['leave_type']}"
+        if st == 'holiday' and d.get('holiday_name'):
+            label += f" — {d['holiday_name']}"
+        extra = []
+        if d.get('late_mins'):
+            extra.append(gettext('portal.late_n_min', n=d['late_mins']))
+        if d.get('early_mins'):
+            extra.append(gettext('portal.early_leave_n_min', n=d['early_mins']))
+        if extra:
+            label += ' — ' + gettext('x.comma_space').join(extra)
+        data.append({'date': d['date'], 'check_in': fmt(d.get('check_in')), 'check_out': fmt(d.get('check_out')),
+                     'punches_count': d.get('punch_count') or 0, 'status': label, 'status_code': st,
+                     'late_mins': d.get('late_mins') or 0})
+    per = res.get('period') or {}
+    return jsonify({'success': True, 'month': month, 'year': year, 'period': per, 'records': data})
 
 @portal_bp.route('/api/request-leave', methods=['POST'])
 @login_required
 def api_request_leave():
     emp_id = get_portal_employee_id(for_write=True)
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حساب الموظف غير محدد'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.employee_account_unset')}), 400
     
     data = request.get_json(silent=True) or request.form
     leave_type_id = data.get('leave_type_id')
@@ -517,7 +556,7 @@ def api_request_leave():
     reason = data.get('reason', '').strip()
     
     if not all([leave_type_id, start_date, end_date]):
-        return jsonify({'success': False, 'message': 'يرجى تعبئة كافة الحقول الإلزامية'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.fill_required')}), 400
 
     conn = get_db_connection()
 
@@ -528,15 +567,15 @@ def api_request_leave():
         start_dt = datetime.strptime(str(start_date), '%Y-%m-%d')
         end_dt = datetime.strptime(str(end_date), '%Y-%m-%d')
     except ValueError:
-        return jsonify({'success': False, 'message': 'صيغة التاريخ غير صحيحة (المطلوب YYYY-MM-DD)'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.bad_date_format')}), 400
 
     if end_dt < start_dt:
         return jsonify({'success': False,
-                        'message': 'تاريخ النهاية قبل تاريخ البداية'}), 400
+                        'message': gettext('portal.end_before_start')}), 400
 
     if not conn.execute('SELECT 1 FROM leave_types WHERE id = ?',
                         (leave_type_id,)).fetchone():
-        return jsonify({'success': False, 'message': 'نوع الإجازة غير موجود'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.leave_type_not_found')}), 400
 
     # تداخل مع طلب قائم: الموظف لا يكون في إجازتين معًا، والطلبان
     # المتداخلان يُعتمدان كلاهما فيُخصم الرصيد مرتين عن الأيام نفسها.
@@ -549,11 +588,11 @@ def api_request_leave():
     if clash:
         return jsonify({
             'success': False,
-            'message': f"يوجد طلب قائم يتداخل مع هذه المدة ({clash['start_date']} — {clash['end_date']})"
+            'message': gettext('portal.leave_overlap', start=clash['start_date'], end=clash['end_date'])
         }), 400
 
     try:
-        days_count = calculate_actual_leave_days(conn, start_date, end_date, emp_id)
+        days_count = calculate_actual_leave_days(conn, start_date, end_date, emp_id, leave_type_id)
         if days_count <= 0:
             days_count = 1
         
@@ -604,16 +643,16 @@ def api_request_leave():
         except Exception:
             pass
 
-        return jsonify({'success': True, 'message': 'تم تقديم طلب الإجازة بنجاح وهو بانتظار الاعتماد.'})
+        return jsonify({'success': True, 'message': gettext('portal.leave_submitted')})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'حدث خطأ: {e}'}), 500
+        return jsonify({'success': False, 'message': gettext('error.generic_with_msg', msg=e)}), 500
 
 @portal_bp.route('/api/request-excuse', methods=['POST'])
 @login_required
 def api_request_excuse():
     emp_id = get_portal_employee_id(for_write=True)
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حساب الموظف غير محدد'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.employee_account_unset')}), 400
     
     data = request.get_json(silent=True) or request.form
     date_str = data.get('date') or date.today().strftime('%Y-%m-%d')
@@ -643,11 +682,11 @@ def api_request_excuse():
         except Exception:
             pass
 
-        return jsonify({'success': True, 'message': 'تم تسجيل طلب الاستئذان/المهمة بنجاح.'})
+        return jsonify({'success': True, 'message': gettext('portal.excuse_submitted')})
     except Exception as e:
         if 'UNIQUE' in str(e):
-            return jsonify({'success': False, 'message': 'يوجد استئذان مسجل بالفعل لهذا التاريخ'}), 400
-        return jsonify({'success': False, 'message': f'خطأ: {e}'}), 500
+            return jsonify({'success': False, 'message': gettext('portal.excuse_exists')}), 400
+        return jsonify({'success': False, 'message': gettext('portal.err_x', msg=e)}), 500
 
 # =========================================================================
 # DIRECT MANAGER (MY TEAM) ENDPOINTS
@@ -699,8 +738,8 @@ def api_team_summary():
             'id': mid,
             'name': m['name'] or m['arabic_name'],
             'employee_number': m['employee_number'],
-            'position': m['position'] or 'موظف',
-            'department': m['department'] or 'عام',
+            'position': m['position'] or gettext('portal.employee'),
+            'department': m['department'] or gettext('portal.general_dept'),
             'is_present': is_in,
             'first_punch': first_punch,
             'last_punch': last_punch,
@@ -773,7 +812,7 @@ def api_approve_request():
     action = data.get('action') # 'approve' or 'reject'
     
     if not req_id or action not in ['approve', 'reject']:
-        return jsonify({'success': False, 'message': 'بيانات الإجراء غير صحيحة'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.bad_action_data')}), 400
     
     conn = get_db_connection()
     req = conn.execute('''
@@ -784,7 +823,7 @@ def api_approve_request():
     ''', (req_id,)).fetchone()
     
     if not req:
-        return jsonify({'success': False, 'message': 'طلب الإجازة غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_leave_request_not_found')}), 404
     
     # الصلاحية: مدير مباشر أو مسؤول نظام.
     #
@@ -796,12 +835,12 @@ def api_approve_request():
     if not is_admin:
         if not emp_id:
             return jsonify({'success': False,
-                            'message': 'حسابك غير مرتبط بموظف، فلا يمكن اعتماد الطلبات'}), 403
+                            'message': gettext('portal.cannot_approve_unlinked')}), 403
         if not req['manager_id']:
             return jsonify({'success': False,
-                            'message': 'لا مدير مُسنَد لهذا الموظف — الاعتماد لمسؤول النظام'}), 403
+                            'message': gettext('portal.no_manager_admin_approves')}), 403
         if req['manager_id'] != emp_id:
-            return jsonify({'success': False, 'message': 'لا تملك صلاحية اعتماد هذا الطلب'}), 403
+            return jsonify({'success': False, 'message': gettext('portal.no_approve_permission')}), 403
     
     new_status = 'approved' if action == 'approve' else 'rejected'
     conn.execute("UPDATE leave_requests SET status = ? WHERE id = ?", (new_status, req_id))
@@ -827,7 +866,7 @@ def api_approve_request():
     except Exception:
         pass
 
-    msg = 'تمت الموافقة على الطلب بنجاح ✅' if action == 'approve' else 'تم رفض الطلب ❌'
+    msg = gettext('portal.req_approved') if action == 'approve' else gettext('portal.req_rejected')
     return jsonify({'success': True, 'message': msg, 'new_status': new_status})
 
 
@@ -840,7 +879,7 @@ def api_approve_request():
 def api_punch_status():
     emp_id = get_portal_employee_id()
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حساب الموظف غير محدد'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.employee_account_unset')}), 400
     
     from utils.settings_utils import get_portal_attendance_settings
     conn = get_db_connection()
@@ -952,7 +991,7 @@ def api_punch():
     import math
     emp_id = get_portal_employee_id(for_write=True)
     if not emp_id:
-        return jsonify({'success': False, 'message': 'حساب الموظف غير محدد'}), 400
+        return jsonify({'success': False, 'message': gettext('portal.employee_account_unset')}), 400
         
     from utils.settings_utils import get_portal_attendance_settings, calculate_haversine_distance
     conn = get_db_connection()
@@ -962,7 +1001,7 @@ def api_punch():
     if not stg['enabled']:
         return jsonify({
             'success': False,
-            'message': 'تسجيل البصمة الذاتية عبر الهاتف غير مفعّل وفق سياسة الشركة. يرجى استخدام جهاز البصمة المكتبي.'
+            'message': gettext('portal.mobile_punch_disabled')
         }), 403
         
     data = request.get_json(silent=True) or request.form
@@ -1019,7 +1058,7 @@ def api_punch():
         if not ip_allowed(client_ip, branch_ips):
             return jsonify({
                 'success': False,
-                'message': f'يجب الاتصال بشبكة واي فاي الفرع المعتمدة لتسجيل البصمة (عنوان IP الحالي: {client_ip}).'
+                'message': gettext('portal.wifi_required', ip=client_ip)
             }), 403
 
     # 2. Multi-Branch Geofence & GPS Verification
@@ -1030,7 +1069,7 @@ def api_punch():
         if emp_lat is None or emp_lon is None:
             return jsonify({
                 'success': False,
-                'message': 'يرجى السماح بصلاحية الوصول إلى موقعك الجغرافي (GPS) للتحقق من تواجدك بمقر العمل.'
+                'message': gettext('portal.gps_permission')
             }), 400
 
         # Anti-Spoofing: Check GPS Timestamp Freshness (prevent stale/delayed replay)
@@ -1042,7 +1081,7 @@ def api_punch():
                 if abs(server_ts_sec - gps_ts_sec) > 35:
                     return jsonify({
                         'success': False,
-                        'message': 'بيانات الموقع الجغرافي قديمة أو تم حفظها مسبقاً. يرجى الضغط للبصمة اللحظية الآن.'
+                        'message': gettext('portal.gps_stale')
                     }), 400
             except (ValueError, TypeError):
                 pass
@@ -1088,13 +1127,13 @@ def api_punch():
                 matched_branch_name = 'المقر الرئيسي'
             elif d < min_distance:
                 min_distance = d
-                closest_branch_title = 'المقر الرئيسي'
+                closest_branch_title = gettext('portal.hq')
 
         if not gps_matched:
             target_desc = f" ({closest_branch_title})" if closest_branch_title else ""
             return jsonify({
                 'success': False,
-                'message': f'أنت خارج النطاق الجغرافي المسموح به لمقر العمل{target_desc} (المسافة: {int(min_distance)} متراً).'
+                'message': gettext('portal.out_of_range', target=target_desc, dist=int(min_distance))
             }), 400
 
     # 3. Cooldown Verification (Anti-duplication)
@@ -1114,7 +1153,7 @@ def api_punch():
                 rem_mins = int(math.ceil((cooldown_sec - diff_sec) / 60))
                 return jsonify({
                     'success': False,
-                    'message': f'تم تسجيل بصمة مسبقاً قبل قليل. يرجى الانتظار {rem_mins} دقيقة قبل تسجيل بصمة أخرى.'
+                    'message': gettext('portal.punch_cooldown', n=rem_mins)
                 }), 400
         except Exception:
             pass
@@ -1178,9 +1217,10 @@ def api_punch():
     # كانت بتتحط هنا يدوي كمان — ومع الـtrigger كانت هتتحط مرتين.
 
     branch_display = f" ({matched_branch_name})" if matched_branch_name else ""
+    punch_label_ui = {2: gettext('x.presence_punch'), 0: gettext('portal.check_out_lbl'), 1: gettext('portal.check_in_lbl')}.get(check_type_code, punch_label)
     return jsonify({
         'success': True,
-        'message': f'تم تسجيل {punch_label} بنجاح الساعة {check_time_str[11:16]} 🎯{branch_display}',
+        'message': gettext('portal.punch_ok', label=punch_label_ui, time=check_time_str[11:16], branch=branch_display),
         'punch_type': punch_action_name,
         'punch_label': punch_label,
         'check_time': check_time_str,

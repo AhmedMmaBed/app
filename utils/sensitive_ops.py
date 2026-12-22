@@ -26,15 +26,18 @@
 import json
 import logging
 
+from flask_babel import lazy_gettext
+from utils.i18n import t as gettext
+
 logger = logging.getLogger(__name__)
 
-KIND_LABELS = {'employee': 'موظف', 'device': 'جهاز بصمة'}
+KIND_LABELS = {'employee': lazy_gettext('x.employee_unit'), 'device': lazy_gettext('gC.so_kind_device')}
 ACTION_LABELS = {
-    'employee.delete': 'مسح موظف',
-    'employee.delete_all': 'مسح كل الموظفين',
-    'employee.restore': 'استرجاع موظف',
-    'device.delete': 'مسح جهاز',
-    'device.restore': 'استرجاع جهاز',
+    'employee.delete': lazy_gettext('gC.so_act_emp_delete'),
+    'employee.delete_all': lazy_gettext('gC.so_act_emp_delete_all'),
+    'employee.restore': lazy_gettext('gC.so_act_emp_restore'),
+    'device.delete': lazy_gettext('gC.so_act_dev_delete'),
+    'device.restore': lazy_gettext('gC.so_act_dev_restore'),
 }
 
 
@@ -222,19 +225,18 @@ def restore(conn, bin_id, reupload=False, who=None):
     ensure_schema(conn)
     item = conn.execute('SELECT * FROM recycle_bin WHERE id = ?', (bin_id,)).fetchone()
     if not item:
-        return False, 'العنصر غير موجود في السلّة'
+        return False, gettext('gC.so_not_in_bin')
     if item['restored_at']:
-        return False, 'اتسترجع قبل كده'
+        return False, gettext('gC.so_already_restored')
     who = who or actor()
     data = json.loads(item['payload'])
     if item['kind'] == 'employee':
         if conn.execute('SELECT 1 FROM employees WHERE id = ?', (data.get('id'),)).fetchone():
-            return False, 'رقم الموظف في الجدول مستخدم حاليًا — مينفعش يرجع بنفس الرقم'
+            return False, gettext('gC.so_emp_id_used')
         other = conn.execute('SELECT name FROM employees WHERE employee_number = ?',
                              (data.get('employee_number'),)).fetchone()
         if other:
-            return False, (f"الرقم الوظيفي {data.get('employee_number')} مستخدم حاليًا للموظف "
-                           f"«{other['name']}» — غيّر رقمه الأول وبعدين استرجع")
+            return False, gettext('gC.so_empno_used', num=data.get('employee_number'), name=other['name'])
         _insert_back(conn, 'employees', data)
         try:
             from utils import device_access
@@ -257,20 +259,21 @@ def restore(conn, bin_id, reupload=False, who=None):
             pass
         if details:
             reupload_employee(data.get('id'), [d['id'] for d in scope['devices']])
-        return True, f"اتسترجع {item['label']}" + (f' — {details}' if details else '')
+        return True, gettext('gC.so_restored_x', label=item['label']) + (f' — {details}' if details else '')
     if item['kind'] == 'device':
         if conn.execute('SELECT 1 FROM fingerprint_devices WHERE id = ?', (data.get('id'),)).fetchone():
-            return False, 'رقم الجهاز في الجدول مستخدم حاليًا'
-        if data.get('device_ip') and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ?',
-                                                  (data.get('device_ip'),)).fetchone():
-            return False, f"فيه جهاز تاني بنفس العنوان {data.get('device_ip')} — امسحه أو غيّر عنوانه الأول"
+            return False, gettext('gC.so_dev_id_used')
+        if (data.get('device_ip') and not data.get('is_adms')
+                and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ? AND COALESCE(is_adms, 0) = 0',
+                                 (data.get('device_ip'),)).fetchone()):
+            return False, gettext('gC.so_dev_ip_used', ip=data.get('device_ip'))
         _insert_back(conn, 'fingerprint_devices', data)
         conn.execute("UPDATE recycle_bin SET restored_at = CURRENT_TIMESTAMP, restored_by = ? WHERE id = ?",
                      (who['name'], bin_id))
         log(conn, 'device.restore', 'device', data.get('id'), item['label'], '', who)
         conn.commit()
-        return True, f"اتسترجع {item['label']}"
-    return False, 'نوع غير معروف'
+        return True, gettext('gC.so_restored_x', label=item['label'])
+    return False, gettext('gC.so_unknown_kind')
 
 
 def reupload_employee(emp_id, device_ids):

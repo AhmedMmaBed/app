@@ -8,6 +8,7 @@ import os
 import tempfile
 from functools import wraps
 
+from flask_babel import gettext
 from flask import (Blueprint, Response, flash, redirect, render_template,
                    request, session, url_for)
 from werkzeug.utils import secure_filename
@@ -26,9 +27,11 @@ def admin_required(f):
     """المسؤول وحده. login_required لا تكفي هنا."""
     @wraps(f)
     def wrapper(*args, **kwargs):
+        from utils.rbac import can_manage_backup
         user = get_current_user()
-        if not user or user['role'] != 'admin':
-            flash('هذه الصفحة لمسؤول النظام وحده.', 'error')
+        # «العمليات الحساسة» وحدها لا تكفي: utils/rbac.BACKUP_PERMS.
+        if not user or not can_manage_backup(user['id']):
+            flash(gettext('gC.bk_admin_only'), 'error')
             return redirect(url_for('main.index'))
         return f(*args, **kwargs)
     return wrapper
@@ -103,8 +106,7 @@ def download_archive():
     att_bytes, _att_count = bk.attachments_size()
     fits, free = bk.archive_fits(bk.database_size() + att_bytes)
     if not fits:
-        flash(f'المساحة لا تكفي للأرشيف (المتاح {bk.human_size(free)}). '
-              'نزّل القاعدة وحدها، أو فرّغ مساحة.', 'error')
+        flash(gettext('gC.bk_no_space', free=bk.human_size(free)), 'error')
         return redirect(url_for('backup.index'))
 
     try:
@@ -112,7 +114,7 @@ def download_archive():
         with open(tmp, 'rb') as fh:
             data = fh.read()
     except Exception as e:                               # noqa: BLE001
-        flash(f'تعذّر بناء الأرشيف: {e}', 'error')
+        flash(gettext('gC.bk_archive_failed', e=e), 'error')
         return redirect(url_for('backup.index'))
     finally:
         if os.path.exists(tmp):
@@ -162,7 +164,7 @@ def download_sql():
 def inspect():
     f = request.files.get('backupfile')
     if not f or not f.filename:
-        flash('اختر ملفًا أولًا.', 'error')
+        flash(gettext('gC.bk_choose_file'), 'error')
         return redirect(url_for('backup.index'))
 
     os.makedirs(_UPLOAD_DIR, exist_ok=True)
@@ -177,11 +179,11 @@ def inspect():
         info['path'] = path
         info['name'] = secure_filename(f.filename) or 'backup'
         session['backup_inspected'] = info
-        flash('قُرئ الملف. اختر ما تريد استعادته.', 'success')
+        flash(gettext('gC.bk_file_read'), 'success')
     except Exception as e:                            # noqa: BLE001
         if os.path.exists(path):
             os.remove(path)
-        flash(f'تعذّرت قراءة الملف: {e}', 'error')
+        flash(gettext('gC.bk_read_failed', e=e), 'error')
 
     return redirect(url_for('backup.index'))
 
@@ -192,17 +194,17 @@ def inspect():
 def restore():
     info = session.get('backup_inspected')
     if not info or not os.path.isfile(info.get('path', '')):
-        flash('لا ملف مفحوص. ارفع الملف وافحصه أولًا.', 'error')
+        flash(gettext('gC.bk_no_inspected'), 'error')
         return redirect(url_for('backup.index'))
 
     # تأكيد مكتوب لا مربّع اختيار: ضغطة واحدة لا تكفي لفعلٍ يمحو.
     if (request.form.get('confirm') or '').strip() != 'استعادة':
-        flash('اكتب كلمة «استعادة» في خانة التأكيد لتنفيذ العملية.', 'error')
+        flash(gettext('gC.bk_type_word'), 'error')
         return redirect(url_for('backup.index'))
 
     tables = request.form.getlist('tables')
     if not tables:
-        flash('اختر جدولًا واحدًا على الأقل.', 'error')
+        flash(gettext('gC.bk_choose_table'), 'error')
         return redirect(url_for('backup.index'))
 
     keep_license = request.form.get('keep_license') == '1'
@@ -210,13 +212,11 @@ def restore():
     try:
         res = bk.restore(info['path'], tables, keep_license=keep_license)
         if res['ok']:
-            flash(f"تمّت الاستعادة: {res['ran']} عملية. "
-                  f"نسخة ما قبلها محفوظة باسم {res['safety_copy']}.", 'success')
+            flash(gettext('gC.bk_restored', n=res['ran'], name=res['safety_copy']), 'success')
         else:
-            flash(f"تمّت الاستعادة مع {len(res['errors'])} خطأ. "
-                  f"أوّلها: {res['errors'][0]}", 'error')
+            flash(gettext('gC.bk_restored_errors', n=len(res['errors']), first=res['errors'][0]), 'error')
     except Exception as e:                            # noqa: BLE001
-        flash(f'فشلت الاستعادة: {e}', 'error')
+        flash(gettext('gC.bk_restore_failed', e=e), 'error')
     finally:
         if os.path.exists(info['path']):
             os.remove(info['path'])
@@ -232,7 +232,7 @@ def discard():
     info = session.pop('backup_inspected', None)
     if info and os.path.exists(info.get('path', '')):
         os.remove(info['path'])
-    flash('حُذف الملف المرفوع.', 'success')
+    flash(gettext('gC.bk_upload_deleted'), 'success')
     return redirect(url_for('backup.index'))
 
 
@@ -248,9 +248,9 @@ def auto_save():
             keep=int(request.form.get('keep') or 7),
             hours=int(request.form.get('hours') or 24),
         )
-        flash('حُفظت إعدادات النسخ التلقائي.', 'success')
+        flash(gettext('gC.bk_auto_saved'), 'success')
     except (TypeError, ValueError):
-        flash('قيم غير صحيحة.', 'error')
+        flash(gettext('gC.bk_invalid'), 'error')
     return redirect(url_for('backup.index'))
 
 
@@ -260,7 +260,7 @@ def auto_save():
 def auto_run():
     """نسخة الآن، بلا انتظار الموعد — للتأكّد أن الآلية تعمل أصلًا."""
     ok, msg = bk.run_auto_backup(force=True)
-    flash(f'أُخذت نسخة: {msg}' if ok else f'تعذّرت النسخة: {msg}',
+    flash(gettext('gC.bk_taken', msg=msg) if ok else gettext('gC.bk_take_failed', msg=msg),
           'success' if ok else 'error')
     return redirect(url_for('backup.index'))
 
@@ -287,7 +287,7 @@ def _auto_path(name):
 def auto_get(name):
     path = _auto_path(name)
     if not path:
-        flash('نسخة غير موجودة.', 'error')
+        flash(gettext('gC.bk_not_found'), 'error')
         return redirect(url_for('backup.index'))
 
     with open(path, 'rb') as fh:
@@ -306,8 +306,8 @@ def auto_get(name):
 def auto_delete():
     path = _auto_path(request.form.get('name'))
     if not path:
-        flash('نسخة غير موجودة.', 'error')
+        flash(gettext('gC.bk_not_found'), 'error')
     else:
         os.remove(path)
-        flash('حُذفت النسخة.', 'success')
+        flash(gettext('gC.bk_deleted'), 'success')
     return redirect(url_for('backup.index'))

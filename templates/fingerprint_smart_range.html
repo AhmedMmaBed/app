@@ -196,20 +196,20 @@
                                     <td>
                                         {% set parts = [] %}
                                         {% if r.early_arrival_minutes and r.early_arrival_minutes > 0 %}
-                                            {% set _ = parts.append(r.early_arrival_minutes ~ 'د مبكر') %}
+                                            {% set _x = parts.append(r.early_arrival_minutes ~ _('gB.m_early')) %}
                                         {% endif %}
                                         {% if r.late_minutes and r.late_minutes > 0 %}
-                                            {% set _ = parts.append(r.late_minutes ~ 'د تأخير') %}
+                                            {% set _x = parts.append(r.late_minutes ~ _('gB.m_late')) %}
                                         {% endif %}
                                         {{ parts|join(' / ') if parts|length > 0 else '0' }}
                                     </td>
                                     <td>
                                         {% set parts = [] %}
                                         {% if r.early_leave_minutes and r.early_leave_minutes > 0 %}
-                                            {% set _ = parts.append(r.early_leave_minutes ~ 'د مبكر') %}
+                                            {% set _x = parts.append(r.early_leave_minutes ~ _('gB.m_early')) %}
                                         {% endif %}
                                         {% if r.late_departure_minutes and r.late_departure_minutes > 0 %}
-                                            {% set _ = parts.append(r.late_departure_minutes ~ 'د متأخر') %}
+                                            {% set _x = parts.append(r.late_departure_minutes ~ _('gB.m_late_dep')) %}
                                         {% endif %}
                                         {{ parts|join(' / ') if parts|length > 0 else '0' }}
                                     </td>

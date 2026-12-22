@@ -35,6 +35,18 @@ import logging
 import threading
 from datetime import datetime, timedelta
 
+
+def _tr(key, ar, **kw):
+    """Translate inside a request; outside one (threads, CLI, tests) keep the Arabic text."""
+    try:
+        from flask import has_request_context
+        if has_request_context():
+            from flask_babel import gettext
+            return gettext(key, **kw)
+    except Exception:
+        pass
+    return ar % kw if kw else ar
+
 logger = logging.getLogger(__name__)
 
 PLAN_CAP_SOURCE = 'plan_cap'
@@ -479,7 +491,7 @@ def place_labels(conn, device_ids, names=None):
         if mine == by_branch[b]:
             out.append(b)
         else:
-            out.append(f"{b} ({'، '.join(names.get(i, str(i)) for i in sorted(mine))})")
+            out.append(f"{b} ({(_tr('x.comma', '،') + ' ').join(names.get(i, str(i)) for i in sorted(mine))})")
     out += [names.get(i, str(i)) for i in sorted(ids - used)]
     return out
 
@@ -1080,7 +1092,7 @@ def push_direct(conn, device, employees, templates='all'):
                     # لكلّ إصبع نسختُه بإصدار هذا الجهاز (utils/biometric_templates).
                     from utils import biometric_templates as bio
                     if templates == 'missing' and old is not None:
-                        details.append({'user': emp['name'], 'status': 'success', 'message': 'اتحدّثت بياناته'})
+                        details.append({'user': emp['name'], 'status': 'success', 'message': _tr('gB.dac_updated', 'حُدّثت بياناته')})
                         continue
                     rows, skipped = bio.pick(conn, pin, {1: bio.norm_ver(fp_ver)} if fp_ver else {}, types={1})
                     any_saved = conn.execute("SELECT 1 FROM fingerprint_templates WHERE pin = ? "
@@ -1095,26 +1107,26 @@ def push_direct(conn, device, employees, templates='all'):
                                                   base64.b64decode(t['template_data'])))
                         except Exception:
                             skipped += 1
-                    msg = 'رُفع'
+                    msg = _tr('gB.dac_uploaded', 'رُفع')
                     status = 'success'
                     if fingers:
                         try:
                             dev.save_user_template(user, fingers)
-                            msg += f' ومعه {len(fingers)} بصمة'
+                            msg += _tr('gB.dac_with_n', ' ومعه %(n)s بصمة', n=len(fingers))
                         except Exception as e:      # noqa: BLE001
                             status = 'warning'
-                            msg += f' بدون بصمات — الجهاز رفضها ({str(e)[:60]})'
+                            msg += _tr('gB.dac_rejected', ' بدون بصمات — الجهاز رفضها (%(e)s)', e=str(e)[:60])
                     elif not any_saved:
                         status = 'warning'
-                        msg += ' بدون بصمات — لا بصمات محفوظة له (اسحبها من جهازه أولًا)'
+                        msg += _tr('gB.dac_none_saved', ' بدون بصمات — لا بصمات محفوظة له (اسحبها من جهازه أولًا)')
                     if skipped:
                         status = 'warning'
-                        msg += (f' — {skipped} صباع محفوظ بإصدار غير إصدار الجهاز ({fp_ver or "؟"})'
-                                f'، يبصم عليه مرة واحدة وتسحبها منه')
+                        msg += _tr('gB.dac_skipped', ' — %(n)s إصبع محفوظ بإصدار يختلف عن إصدار الجهاز (%(v)s)، ليبصم عليه مرة واحدة ثم اسحبها منه',
+                               n=skipped, v=fp_ver or '؟')
                     details.append({'user': emp['name'], 'status': status, 'message': msg})
                 except Exception as e:              # noqa: BLE001
                     details.append({'user': emp['name'], 'status': 'error',
-                                    'message': f'فشل الرفع: {str(e)[:120]}'})
+                                    'message': _tr('gB.dac_up_fail', 'فشل الرفع: %(e)s', e=str(e)[:120])})
         finally:
             try:
                 dev.enable_device()

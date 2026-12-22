@@ -5,9 +5,11 @@
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">{{ _('x.manage_shift_types') }}</h1>
+    {% if can_open('shift.add_shift_api') %}
     <button class="btn btn-primary" onclick="openAddModal()">
         <i class="fas fa-plus me-1"></i> {{ _('x.add_new_shift') }}
     </button>
+    {% endif %}
 </div>
 
 <div class="card">
@@ -51,6 +53,11 @@
                         <label class="form-label">{{ _('x.shift_name') }}</label>
                         <input type="text" class="form-control" id="shiftName" required>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('tbl.header.description') }} <span class="text-muted small">({{ _('gB.optional') }})</span></label>
+                        <input type="text" class="form-control" id="shiftDescription" maxlength="200"
+                               placeholder="{{ _('gB.ms_desc_ph') }}">
+                    </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">{{ _('x.time_start') }}</label>
@@ -91,6 +98,11 @@
                                     <div class="form-text">{{ _('x.shift_split_hint') }}</div>
                                 </div>
                                 <div id="splitBox" class="mt-3 d-none">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="autoBreak">
+                                        <label class="form-check-label fw-bold" for="autoBreak">{{ _('gB.ms_auto_break') }}</label>
+                                        <div class="form-text">{{ _('gB.ms_auto_break_hint') }}</div>
+                                    </div>
                                     <div id="periodRows"></div>
                                     <button type="button" class="btn btn-sm btn-outline-secondary"
                                             onclick="addPeriodRow()">
@@ -131,6 +143,9 @@
 {% block scripts %}
 <script>
     let shiftModal;
+    const SHIFTS = {};
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,
+        c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
     document.addEventListener('DOMContentLoaded', function () {
         shiftModal = new bootstrap.Modal(document.getElementById('shiftModal'));
@@ -146,6 +161,7 @@
                     tbody.innerHTML = '';
 
                     data.shifts.forEach(shift => {
+                        SHIFTS[shift.id] = shift;
                         const flexText = shift.flex_mode === 'any_time'
                             ? `<span class="badge bg-warning text-dark">{{ _('x.fmb_any') }}</span>`
                             : shift.flex_mode === 'fixed_hours'
@@ -164,7 +180,8 @@
 
                         tbody.innerHTML += `
                             <tr>
-                                <td>${shift.name}</td>
+                                <td>${esc(shift.name)}${shift.description
+                                    ? `<div class="small text-muted">${esc(shift.description)}</div>` : ''}</td>
                                 <td>${shift.start_time}</td>
                                 <td>${shift.end_time}</td>
                                 <td>${shift.hours_per_day}</td>
@@ -172,12 +189,16 @@
                                 <td>${flexText}</td>
                                 <td>${presenceText}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary" onclick='editShift(${JSON.stringify(shift)})'>
+                                    {% if can_open('shift.update_shift_api') %}
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editShift(SHIFTS[${shift.id}])">
                                         <i class="fas fa-edit"></i>
                                     </button>
+                                    {% endif %}
+                                    {% if can_open('shift.delete_shift_api') %}
                                     <button class="btn btn-sm btn-outline-danger" onclick="deleteShift(${shift.id})">
                                         <i class="fas fa-trash"></i>
                                     </button>
+                                    {% endif %}
                                 </td>
                             </tr>
                         `;
@@ -252,6 +273,7 @@
     function editShift(shift) {
         document.getElementById('shiftId').value = shift.id;
         document.getElementById('shiftName').value = shift.name;
+        document.getElementById('shiftDescription').value = shift.description || '';
         document.getElementById('startTime').value = shift.start_time;
         document.getElementById('endTime').value = shift.end_time;
         document.getElementById('hoursPerDay').value = shift.hours_per_day;
@@ -262,6 +284,7 @@
         // الفترات المحفوظة تُحمَّل قبل العرض: بناؤها من الصفر يفقدها عند
         // أول حفظ، لأن الحفظ يعكس ما في النموذج لا ما في قاعدة البيانات.
         setSplit(!!shift.is_split, shift.periods || []);
+        document.getElementById('autoBreak').checked = !!shift.auto_break;
 
         document.getElementById('modalTitle').innerText = {{ _('x.edit_shift')|tojson }};
         shiftModal.show();
@@ -272,6 +295,7 @@
         const data = {
             id: id,
             name: document.getElementById('shiftName').value,
+            description: document.getElementById('shiftDescription').value,
             start_time: document.getElementById('startTime').value,
             end_time: document.getElementById('endTime').value,
             hours_per_day: document.getElementById('hoursPerDay').value,
@@ -280,6 +304,7 @@
             flex_mode: document.getElementById('flexMode').value,
             break_minutes: document.getElementById('breakMinutes').value,
             is_split: document.getElementById('isSplit').checked,
+            auto_break: document.getElementById('autoBreak').checked,
             periods: collectPeriods()
         };
 

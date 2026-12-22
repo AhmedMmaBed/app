@@ -32,17 +32,21 @@
 """
 
 VERSION_MAJOR = 2
-VERSION_MINOR = 45
-VERSION_PATCH = 2
+VERSION_MINOR = 46
+VERSION_PATCH = 0
 VERSION_BUILD = 0
 
 CURRENT_VERSION = f"{VERSION_MAJOR}.{VERSION_MINOR}.{VERSION_PATCH}.{VERSION_BUILD}"
 
 # تاريخ البناء — يُحدَّث مع BUILD
-BUILD_DATE = "2026-10-31"
+BUILD_DATE = "2026-12-21"
 
 # اسم الإصدار الداخلي: يُذكر في الدعم الفني ليُعرف ما يحمله العميل
-RELEASE_NAME = "التقرير الشامل بأرقام كشف الرواتب"
+RELEASE_NAME = "سياسات الرواتب، تصميم مدار، تطبيق لوحة الإدارة، إصلاحات أمنية"
+
+# True = نسخة تجريبية: الإصدار على GitHub بيتعلّم pre-release.
+# 2.46.0.0 نسخة مستقرة رايحة main.
+PRERELEASE = False
 
 COPYRIGHT_YEAR = "2026"
 COPYRIGHT_OWNER = "ONZ"

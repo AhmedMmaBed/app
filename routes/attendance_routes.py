@@ -6,7 +6,7 @@ import json
 from utils.db import get_db_connection
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.fingerprint_utils import test_fingerprint_device, test_duplicate_prevention, get_sync_logs, upload_user_to_device, clear_fingerprint_device_users, get_device_user_count, reboot_fingerprint_device, factory_reset_fingerprint_device
 from fingerprint_sync import sync_all_fingerprint_devices, sync_users_to_employees
 from utils.license import get_effective_max_devices
@@ -188,10 +188,10 @@ def device_access_print():
     except Exception:
         pass
     filt = ' · '.join(x for x in (
-        ('الفرع: ' + ('بدون فرع' if branch == '__none__' else branch)) if branch else '',
-        ('القسم: ' + dept) if dept else '',
-        {'all': 'بيبصموا على كل الأجهزة', 'limited': 'محدّد لهم أجهزة'}.get(state, ''),
-        ('بحث: ' + q) if q else '') if x)
+        (gettext('x.branch') + ': ' + (gettext('gB.no_branch') if branch == '__none__' else branch)) if branch else '',
+        (gettext('label.department') + ': ' + dept) if dept else '',
+        {'all': gettext('gB.dap_all_dev'), 'limited': gettext('gB.dap_limited')}.get(state, ''),
+        (gettext('btn.search') + ': ' + q) if q else '') if x)
     return render_template('device_access_print.html', groups=sorted(groups.items()), devices=devices,
                            totals=totals, count=count, limited=limited, stuck_n=stuck_n, header=header,
                            filt=filt, now=_dt.now().strftime('%Y-%m-%d %H:%M'),
@@ -226,6 +226,64 @@ def device_access_accept_punches():
     return jsonify({'success': True, **res})
 
 
+@attendance_bp.route('/api/alerts/stopped_punches')
+@login_required
+@require_any_permission('attendance.devices', 'employee.edit')
+def api_stopped_punch_alerts():
+    """جرس «موظف موقوف/منتهية خدمته بيبصم» (utils/stopped_punch_alerts)."""
+    from utils import stopped_punch_alerts as spa
+    conn = get_db_connection()
+    items = spa.pending(conn)
+    conn.commit()
+    return jsonify({'success': True, 'items': items})
+
+
+@attendance_bp.route('/api/alerts/stopped_punches/<int:emp_id>/<action>', methods=['POST'])
+@login_required
+@require_any_permission('attendance.devices', 'employee.edit')
+def api_stopped_punch_action(emp_id, action):
+    """dismiss: تم المراجعة · accept: ارجع بصماته للحضور (لحد آخر يوم خدمته) وفعّله لو مالوش إنهاء خدمة."""
+    from flask import session
+    from utils import stopped_punch_alerts as spa
+    from utils import device_access as da
+    conn = get_db_connection()
+    if action == 'dismiss':
+        n = spa.dismiss(conn, emp_id)
+        conn.commit()
+        return jsonify({'success': True, 'dismissed': n})
+    if action != 'accept':
+        return jsonify({'success': False, 'error': 'bad action'}), 400
+    emp = conn.execute('SELECT is_active, end_of_service_date FROM employees WHERE id = ?', (emp_id,)).fetchone()
+    if not emp:
+        return jsonify({'success': False, 'error': 'not found'}), 404
+    res = da.accept_ignored(conn, spa.accept_ids(conn, emp_id))
+    reactivated = False
+    has_eos = (emp['end_of_service_date'] or '').strip() or conn.execute(
+        'SELECT 1 FROM end_of_service_records WHERE employee_id = ?', (emp_id,)).fetchone()
+    # إرجاع الموظف «نشطًا» يُدخله الرواتب: قرار تعديل موظف، لا قرار أجهزة.
+    # بصلاحية الأجهزة وحدها ترجع البصمات فقط ويبقى الموظف كما هو.
+    from utils.rbac import RBACService
+    can_reactivate = RBACService.has_permission(session.get('user_id'), 'employee.edit')
+    if not emp['is_active'] and not has_eos and can_reactivate:
+        conn.execute('UPDATE employees SET is_active = 1 WHERE id = ?', (emp_id,))
+        try:
+            from utils.payroll_engine import log_employee_event
+            log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
+                               user_id=session.get('user_id'), source='stopped_punch_alert',
+                               note=f"إعادة تفعيل من تنبيه البصمات المرفوضة، ورجعت {res['accepted']} بصمة")
+        except Exception as _e:
+            print(f'audit log failed: {_e}')
+        reactivated = True
+    spa.dismiss(conn, emp_id)
+    conn.commit()
+    if reactivated:
+        try:
+            da.apply_now()
+        except Exception as _e:
+            print(f'device access apply failed: {_e}')
+    return jsonify({'success': True, 'reactivated': reactivated, **res})
+
+
 @attendance_bp.route('/fingerprint/device-lookup', methods=['GET', 'POST'])
 @login_required
 @require_permission('attendance.devices')
@@ -242,7 +300,7 @@ def device_lookup_page():
     pin = str(data.get('pin') or '').strip()
     dev = conn.execute('SELECT * FROM fingerprint_devices WHERE id = ?', (int(data.get('device_id') or 0),)).fetchone()
     if not dev or not pin:
-        return jsonify({'success': False, 'message': 'اختار الجهاز واكتب رقم الموظف'}), 400
+        return jsonify({'success': False, 'message': gettext('gB.ar_choose_dev_pin')}), 400
     da.ensure_schema(conn)
     emp = conn.execute('SELECT id, name, card_number, password, privilege, is_active, branch_location '
                        'FROM employees WHERE CAST(employee_number AS TEXT) = ?', (pin,)).fetchone()
@@ -285,7 +343,7 @@ def device_lookup_page():
     try:
         out['device_data'] = da.lookup_direct(dev, pin)
     except Exception as e:                      # noqa: BLE001
-        return jsonify({'success': False, 'message': f'تعذّر الاتصال بالجهاز: {str(e)[:120]}'})
+        return jsonify({'success': False, 'message': gettext('gB.ar_conn_fail', e=str(e)[:120])})
     return jsonify(out)
 
 
@@ -372,7 +430,8 @@ def punches_log_export():
     ws = wb.active
     ws.title = 'Punches'
     ws.sheet_view.rightToLeft = True
-    head = ['الرقم', 'الاسم', 'القسم', 'التاريخ', 'الوقت', 'النوع', 'طريقة التحقق', 'الجهاز', 'المصدر', 'ملاحظة']
+    head = [gettext('x.the_number'), gettext('th.name'), gettext('label.department'), gettext('label.date'), gettext('gB.time'), gettext('label.type'),
+            gettext('gB.verify_mode'), gettext('attendance.device'), gettext('gB.source'), gettext('gB.note')]
     ws.append(head)
     for c in ws[1]:
         c.font = Font(bold=True, color='FFFFFF')
@@ -432,7 +491,7 @@ def device_access_save():
         for r in rows:
             ids = by_branch.get(str(r['b']).strip())
             if not ids:
-                skipped.append(f"{r['name']} ({r['b'] or 'بدون فرع'})")
+                skipped.append(f"{r['name']} ({r['b'] or gettext('gB.no_branch')})")
                 continue
             changed += da.set_allowed_devices(conn, [r['employee_number']], ids)
     else:
@@ -482,23 +541,23 @@ def punch_shift_page():
             devs = [int(x) for x in data.get('devices') or []]
             minutes = int(data.get('minutes') or 0)
             if not devs or not minutes or not data.get('date_from') or not data.get('date_to'):
-                return jsonify({'success': False, 'message': 'اختار الأجهزة والفترة وعدد الدقائق'}), 400
+                return jsonify({'success': False, 'message': gettext('gB.ar_choose_shift')}), 400
             # الكهربا لما بتفصل ساعة الجهاز ممكن ترجع أيام — مش ساعة بس.
             if abs(minutes) > 366 * 24 * 60:
-                return jsonify({'success': False, 'message': 'أقصى تصحيح سنة'}), 400
+                return jsonify({'success': False, 'message': gettext('gB.ar_max_year')}), 400
             if action == 'apply':
                 res = ps.apply(conn, devs, data['date_from'], data['date_to'], minutes, session.get('user_id'))
             else:
                 res = ps.preview(conn, devs, data['date_from'], data['date_to'], minutes)
             return jsonify({'success': True, **res})
         except ValueError:
-            return jsonify({'success': False, 'message': 'التاريخ مش مظبوط'}), 400
+            return jsonify({'success': False, 'message': gettext('gB.invalid_date')}), 400
     devices = conn.execute('SELECT id, device_name, device_ip FROM fingerprint_devices ORDER BY id').fetchall()
     names = {int(d['id']): d['device_name'] for d in devices}
     batches = []
     for b in ps.history(conn):
         b = dict(b)
-        b['device_names'] = '، '.join(names.get(int(x), x) for x in str(b['device_ids']).split(',') if x.isdigit())
+        b['device_names'] = (gettext('x.comma') + ' ').join(names.get(int(x), x) for x in str(b['device_ids']).split(',') if x.isdigit())
         batches.append(b)
     return render_template('punch_shift.html', devices=devices, batches=batches)
 
@@ -510,7 +569,7 @@ def add_branch_quick():
     conn = get_db_connection()
     name = (request.form.get('name') or (request.get_json(silent=True) or {}).get('name') or '').strip()
     if not name:
-        return jsonify({'success': False, 'message': 'اسم الفرع مطلوب'}), 400
+        return jsonify({'success': False, 'message': gettext('gB.ar_branch_required')}), 400
     try:
         conn.execute('INSERT OR IGNORE INTO branches (name) VALUES (?)', (name,))
         conn.commit()
@@ -518,6 +577,20 @@ def add_branch_quick():
         return jsonify({'success': True, 'branch': dict(branch) if branch else {'id': None, 'name': name}})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
+
+def _device_conflict(conn, device_name, device_ip, device_port, is_adms, exclude_id=None):
+    """رسالة لو الجهاز متعارض مع جهاز مسجّل — أو None."""
+    ex = exclude_id or 0
+    if is_adms:
+        if device_name and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_name = ? AND id != ?',
+                                        (device_name, ex)).fetchone():
+            return gettext('gB.ar_dup_serial', s=device_name)
+        return None
+    if conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ? AND COALESCE(device_port, 4370) = ? '
+                    'AND COALESCE(is_adms, 0) = 0 AND id != ?', (device_ip, device_port, ex)).fetchone():
+        return gettext('gB.ar_dup_ip', a=f'{device_ip}:{device_port}')
+    return None
+
 
 @attendance_bp.route('/fingerprint/devices/add', methods=['POST'])
 @login_required
@@ -554,19 +627,24 @@ def add_device():
         except Exception as be:
             print(f"Error registering branch: {be}")
     
+    # أجهزة ADMS بتتعرّف برقمها التسلسلي، وكذا جهاز ممكن يوصل بنفس العنوان (خلف وسيط أو NAT)،
+    # فالعنوان مايتكررش للأجهزة اللي البرنامج بيتصل بيها بس (السحب بالـ IP).
+    dup = _device_conflict(conn, device_name, device_ip, device_port, is_adms)
+    if dup:
+        flash(dup, 'error')
+        return redirect(url_for('attendance.devices'))
     try:
         conn.execute('''
-            INSERT INTO fingerprint_devices (device_name, device_ip, device_port, is_active, is_adms, branch_name, branch_id)
-            VALUES (?, ?, ?, 1, ?, ?, ?)
-        ''', (device_name, device_ip, device_port, is_adms, branch_name or 'الفرع الرئيسي', branch_id))
+            INSERT INTO fingerprint_devices (device_name, device_ip, device_port, is_active, is_adms, branch_name, branch_id, serial_number)
+            VALUES (?, ?, ?, 1, ?, ?, ?, ?)
+        ''', (device_name, device_ip, device_port, is_adms, branch_name or 'الفرع الرئيسي', branch_id,
+              device_name if is_adms else None))
         conn.commit()
-        
-        # If ADMS, remove from pending list if exists
+
+        # جهاز ADMS اتعتمد: يتشال من قائمة الاكتشاف برقمه التسلسلي (مش بالعنوان — العنوان مشترك).
         if is_adms:
-            # Assuming we match by IP if name is used as SN??
-            # Or try to delete by IP
-             conn.execute('DELETE FROM pending_adms_devices WHERE ip_address = ?', (device_ip,))
-             conn.commit()
+            conn.execute('DELETE FROM pending_adms_devices WHERE device_sn = ?', (device_name,))
+            conn.commit()
              
         flash(gettext('x.f_device_added'), 'success')
     except Exception as e:
@@ -613,6 +691,10 @@ def edit_device(id):
             except Exception as e:
                 print(e)
                 
+        dup = _device_conflict(conn, device_name, device_ip, device_port, is_adms, exclude_id=id)
+        if dup:
+            flash(dup, 'error')
+            return redirect(url_for('attendance.edit_device', id=id))
         try:
             conn.execute('''
                 UPDATE fingerprint_devices 
@@ -632,7 +714,7 @@ def edit_device(id):
     
     if not device:
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '') or True:
-            return jsonify({'success': False, 'message': 'الجهاز غير موجود'}), 404
+            return jsonify({'success': False, 'message': gettext('gB.device_not_found')}), 404
             
     dev_dict = dict(device)
     for k, v in dev_dict.items():
@@ -644,7 +726,7 @@ def edit_device(id):
     # Always return JSON since device editing is modal-based
     return jsonify(dev_dict)
 
-@attendance_bp.route('/fingerprint/devices/toggle/<int:id>')
+@attendance_bp.route('/fingerprint/devices/toggle/<int:id>', methods=['POST'])
 @login_required
 @require_permission('attendance.devices')
 def toggle_device(id):
@@ -690,7 +772,7 @@ def test_device_api(device_id):
     if success:
         return jsonify({
             'success': True,
-            'message': 'تم الاتصال بالجهاز بنجاح',
+            'message': gettext('gB.ar_conn_ok'),
             'device_info': result
         })
     else:
@@ -730,13 +812,13 @@ def sync_fingerprint():
         result = device_autosync.run_punches()
         if result is None:
             return jsonify({'success': False, 'busy': True,
-                            'message': 'مزامنةٌ جارية الآن (تلقائيّة أو من مستخدمٍ آخر) — حاول بعد دقيقة.'})
+                            'message': gettext('gB.ar_sync_busy')})
         device_autosync.log_run('manual', started, result, device_autosync.SKIP)
         from utils import remote_commands
         remote_commands.poll_soon()             # وطلباتُ البوّابة مع المزامنة
         return jsonify(result)
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gB.error_colon', e=str(e))})
 
 @attendance_bp.route('/fingerprint/sync_users', methods=['POST'])
 @login_required
@@ -746,7 +828,7 @@ def sync_users():
     from utils import device_autosync
     if device_autosync.busy():
         return jsonify({'success': False, 'busy': True,
-                        'message': 'مزامنةٌ جارية الآن (تلقائيّة أو من مستخدمٍ آخر) — حاول بعد دقيقة.'})
+                        'message': gettext('gB.ar_sync_busy')})
     def _users_logged():
         started = time.strftime('%Y-%m-%d %H:%M:%S')
         res = device_autosync.run_users()
@@ -759,7 +841,7 @@ def sync_users():
     
     return jsonify({
         'success': True, 
-        'message': 'بدأت عملية مزامنة المستخدمين في الخلفية'
+        'message': gettext('gB.ar_user_sync_started')
     })
 
 
@@ -772,7 +854,7 @@ def toggle_device_autosync():
     from utils.db import set_setting
     on = request.form.get('enabled') in ('1', 'on', 'true')
     set_setting(device_autosync.SETTING_ENABLED, '1' if on else '0')
-    flash('المزامنة التلقائيّة كلَّ ساعة: ' + ('مفعّلة' if on else 'متوقّفة'), 'success')
+    flash(gettext('gB.fd_autosync') + ': ' + (gettext('gB.enabled_f') if on else gettext('gB.stopped_f')), 'success')
     return redirect(url_for('attendance.fingerprint'))
 
 @attendance_bp.route('/fingerprint/autosync/templates', methods=['POST'])
@@ -784,7 +866,7 @@ def toggle_device_autosync_templates():
     from utils.db import set_setting
     on = request.form.get('enabled') in ('1', 'on', 'true')
     set_setting(device_autosync.SETTING_TEMPLATES, '1' if on else '0')
-    flash('سحب البصمات نفسها من الأجهزة مرة في اليوم: ' + ('مفعّل' if on else 'متوقّف'), 'success')
+    flash(gettext('gB.ar_daily_tpl') + ': ' + (gettext('gB.enabled') if on else gettext('gB.stopped')), 'success')
     return redirect(url_for('attendance.fingerprint'))
 
 @attendance_bp.route('/fingerprint/autosync/run', methods=['POST'])
@@ -794,9 +876,9 @@ def run_device_autosync_now():
     """«مزامنة الآن» من بطاقة المزامنة التلقائيّة: البصماتُ والمستخدمون معًا، في الخلفيّة."""
     from utils import device_autosync
     if device_autosync.start_in_background('manual'):
-        flash('بدأت المزامنة الآن (البصمات ثم المستخدمون) — حدّث الصفحة بعد دقيقة لترى نتيجتها في السجلّ.', 'success')
+        flash(gettext('gB.ar_sync_started'), 'success')
     else:
-        flash('مزامنةٌ جارية الآن (تلقائيّة أو من مستخدمٍ آخر) — حدّث الصفحة بعد دقيقة.', 'warning')
+        flash(gettext('gB.ar_sync_busy2'), 'warning')
     return redirect(url_for('attendance.fingerprint'))
 
 
@@ -841,7 +923,7 @@ def upload_users_api():
     device_ids = data.get('device_ids', [])
     
     if not user_ids or not device_ids:
-        return jsonify({'success': False, 'message': 'يجب اختيار مستخدم واحد وجهاز واحد على الأقل'})
+        return jsonify({'success': False, 'message': gettext('gB.ar_need_user_dev')})
         
     conn = get_db_connection()
     results = []
@@ -860,7 +942,7 @@ def upload_users_api():
         device = conn.execute('SELECT * FROM fingerprint_devices WHERE id = ?', (device_id,)).fetchone()
         if not device:
             device_results['fail_count'] = len(employees)
-            device_results['details'].append({'user': '-', 'status': 'error', 'message': 'الجهاز غير موجود'})
+            device_results['details'].append({'user': '-', 'status': 'error', 'message': gettext('gB.device_not_found')})
             results.append(device_results)
             continue
 
@@ -892,15 +974,14 @@ def upload_users_api():
                     conn.commit()
                     device_results['success_count'] += 1
                     if cmds:
-                        msg, status = f'في الطابور ومعه {len(cmds)} بصمة/وجه', 'success'
+                        msg, status = gettext('gB.ar_queued_n', n=len(cmds)), 'success'
                     elif st.get('skipped'):
-                        msg, status = 'في الطابور بدون بصمات', 'warning'
+                        msg, status = gettext('gB.ar_queued_none'), 'warning'
                     else:
-                        msg, status = 'في الطابور بدون بصمات — لا بصمات محفوظة له', 'warning'
+                        msg, status = gettext('gB.ar_queued_nosaved'), 'warning'
                     if st.get('skipped'):
                         status = 'warning'
-                        msg += (f" — {st['skipped']} بصمة محفوظة بإصدار غير إصدار الجهاز"
-                                f" ({bio.device_versions(device).get(1, '؟')}): يبصم عليه مرة واحدة")
+                        msg += gettext('gB.ar_skipped_ver', n=st['skipped'], v=bio.device_versions(device).get(1, '?'))
                     device_results['details'].append({'user': emp['name'], 'status': status, 'message': msg})
                 except Exception as e:
                     device_results['fail_count'] += 1
@@ -912,7 +993,7 @@ def upload_users_api():
                 details, _ver = device_access.push_direct(conn, device, employees)
             except Exception as e:
                 details = [{'user': emp['name'], 'status': 'error',
-                            'message': f'خطأ في الاتصال بالجهاز: {str(e)[:120]}'} for emp in employees]
+                            'message': gettext('gB.ar_conn_err', e=str(e)[:120])} for emp in employees]
             for d in details:
                 if d['status'] == 'error':
                     device_results['fail_count'] += 1
@@ -956,7 +1037,7 @@ def sync_from_device_api():
     user_pins = data.get('user_pins', []) # New: specific pins to sync
     
     if not device_ids:
-        return jsonify({'success': False, 'message': 'لم يتم اختيار أي أجهزة'})
+        return jsonify({'success': False, 'message': gettext('gB.no_devices_selected')})
         
     conn = get_db_connection()
     results = []
@@ -969,17 +1050,17 @@ def sync_from_device_api():
                 # مباشر: البصماتُ تُسحب الآن وتُحفظ — لتُرفع منه لأيّ جهاز.
                 try:
                     r = device_access.pull_direct(conn, device, user_pins or None)
-                    msg = f"سُحبت {r['templates']} بصمة لـ {r['employees']} موظف"
+                    msg = gettext('gB.ar_pulled', t=r['templates'], e=r['employees'])
                     if r['fp_version']:
-                        msg += f" (إصدار البصمة {r['fp_version']})"
+                        msg += gettext('gB.ar_fpv_paren', v=r['fp_version'])
                     if r['unknown']:
-                        msg += f" — {len(r['unknown'])} مستخدم على الجهاز غير مسجّل في البرنامج"
+                        msg += gettext('gB.ar_unknown_users', n=len(r['unknown']))
                     if r['missing']:
-                        msg += f" — غير موجود على الجهاز: {', '.join(r['missing'][:10])}"
+                        msg += gettext('gB.ar_missing_on_dev', l=', '.join(r['missing'][:10]))
                     results.append({'device_id': dev_id, 'success': True, 'message': msg})
                 except Exception as e:
                     results.append({'device_id': dev_id, 'success': False,
-                                    'message': f'تعذّر الاتصال بالجهاز: {str(e)[:120]}'})
+                                    'message': gettext('gB.ar_conn_fail', e=str(e)[:120])})
                 continue
             if user_pins:
                 # Sync specific users
@@ -1008,7 +1089,7 @@ def sync_from_device_api():
                             VALUES (?, 'DATA QUERY BIODATA', ?, 'PENDING')
                         ''', (dev_id, json.dumps({"Type": _bt, "PIN": str(pin)})))
                 
-                msg = f'تمت جدولة سحب لـ {len(user_pins)} موظف'
+                msg = gettext('gB.ar_sched_n', n=len(user_pins))
             else:
                 # Bulk sync (All users)
                 conn.execute('''
@@ -1028,7 +1109,7 @@ def sync_from_device_api():
                         INSERT INTO adms_commands (device_id, command_type, payload, status)
                         VALUES (?, 'DATA QUERY BIODATA', ?, 'PENDING')
                     ''', (dev_id, json.dumps({"Type": _bt})))
-                msg = 'تمت جدولة سحب كافة الموظفين والبصمات'
+                msg = gettext('gB.ar_sched_all')
             
             results.append({
                 'device_id': dev_id,
@@ -1039,7 +1120,7 @@ def sync_from_device_api():
         conn.commit()
         return jsonify({'success': True, 'results': results})
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ في الجدولة: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gB.ar_sched_err', e=str(e))})
     finally:
         pass # conn.close() removed to prevent leak in Flask g
 
@@ -1093,7 +1174,7 @@ def add_devices_bulk():
         devices = [{'ip': ip, 'name': f"Device {ip}"} for ip in data['ips']]
     
     if not devices:
-        return jsonify({'success': False, 'message': 'لم يتم اختيار أي جهاز'})
+        return jsonify({'success': False, 'message': gettext('gB.no_device_selected')})
         
     conn = get_db_connection()
     success_count = 0
@@ -1106,7 +1187,7 @@ def add_devices_bulk():
         
         if current_active >= max_limit:
             pass # conn.close() removed to prevent leak in Flask g
-            return jsonify({'success': False, 'message': f'عفواً، لقد وصلت للحد الأقصى المسموح به للأجهزة ({max_limit})'})
+            return jsonify({'success': False, 'message': gettext('gB.ar_max_dev', n=max_limit)})
     except Exception as e:
         print(f"Error checking limit in bulk add: {e}")
         max_limit = 3 # Fallback
@@ -1116,7 +1197,7 @@ def add_devices_bulk():
         try:
              count_now = conn.execute('SELECT COUNT(*) FROM fingerprint_devices WHERE is_active = 1').fetchone()[0]
              if count_now >= max_limit:
-                 errors.append(f"تم الوصول للحد الأقصى ({max_limit}). لم يتم إضافة باقي الأجهزة المختارة.")
+                 errors.append(gettext('gB.ar_max_reached', n=max_limit))
                  break
         except: pass
 
@@ -1135,7 +1216,7 @@ def add_devices_bulk():
                 ''', (name, ip, 4370, branch_name))
                 success_count += 1
             else:
-                errors.append(f"{ip}: موجود مسبقاً")
+                errors.append(f"{ip}: {gettext('gB.already_exists')}")
         except Exception as e:
             errors.append(f"{ip}: {str(e)}")
             
@@ -1144,7 +1225,7 @@ def add_devices_bulk():
     return jsonify({
         'success': success_count > 0, 
         'count': success_count, 
-        'message': f'تم إضافة {success_count} جهاز بنجاح',
+        'message': gettext('gB.ar_added_n', n=success_count),
         'errors': errors
     })
 
@@ -1158,17 +1239,17 @@ def manage_device_limit():
     if request.method == 'POST':
         data = request.get_json()
         if not data or 'max_devices' not in data:
-            return jsonify({'success': False, 'message': 'بيانات غير مكتملة'}), 400
+            return jsonify({'success': False, 'message': gettext('gB.incomplete_data')}), 400
             
         try:
             new_limit = int(data['max_devices'])
             if new_limit < 1:
-                return jsonify({'success': False, 'message': 'الحد الأدنى هو 1'}), 400
+                return jsonify({'success': False, 'message': gettext('gB.ar_min_1')}), 400
                 
             set_setting('max_devices', str(new_limit))
-            return jsonify({'success': True, 'message': f'تم تحديث الحد الأقصى للأجهزة إلى {new_limit}'})
+            return jsonify({'success': True, 'message': gettext('gB.ar_limit_updated', n=new_limit)})
         except ValueError:
-            return jsonify({'success': False, 'message': 'قيمة غير صالحة'}), 400
+            return jsonify({'success': False, 'message': gettext('gB.invalid_value')}), 400
             
     # GET Request
     conn = get_db_connection()
@@ -1231,14 +1312,32 @@ def punch_reconcile_page():
     from datetime import date as _date
     from utils import punch_reconcile as pr
     action = request.form.get('action') if request.method == 'POST' else None
+    if action and 'oracle_delete_day' in request.form.getlist('action'):
+        action = 'oracle_delete_day'           # زرار «امسح اليوم» جوه نفس فورم مسح البصمة
+    if action == 'setup':
+        # أول ضبط: لا باسورد افتراضي. صاحب الحساب يُثبت نفسه بباسورد دخوله.
+        from utils.passwords import verify_password
+        row = get_db_connection().execute('SELECT password FROM users WHERE id = ?',
+                                          (session.get('user_id'),)).fetchone()
+        if not row or not verify_password(row['password'], request.form.get('account_password') or ''):
+            flash(gettext('error.incorrect_password'), 'error')
+            return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+        if (request.form.get('new_password') or '') != (request.form.get('confirm_password') or ''):
+            flash(gettext('gB.pr_pw_mismatch'), 'error')
+            return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+        ok, msg = pr.set_initial_password(request.form.get('new_password'))
+        flash(msg, 'success' if ok else 'error')
+        if ok:
+            session['reconcile_until'] = time.time() + 30 * 60
+        return redirect(url_for('attendance.punch_reconcile_page'))
     if action == 'unlock':
         if pr.check_password(request.form.get('password')):
             session['reconcile_until'] = time.time() + 30 * 60      # نص ساعة
             return redirect(url_for('attendance.punch_reconcile_page'))
-        flash('الباسورد غلط', 'error')
-        return render_template('punch_reconcile.html', locked=True)
-    if not _reconcile_unlocked():
-        return render_template('punch_reconcile.html', locked=True)
+        flash(gettext('error.incorrect_password'), 'error')
+        return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
+    if not _reconcile_unlocked() or not pr.is_password_set():
+        return render_template('punch_reconcile.html', locked=True, needs_setup=not pr.is_password_set())
     if action == 'lock':
         session.pop('reconcile_until', None)
         return redirect(url_for('attendance.punch_reconcile_page'))
@@ -1264,6 +1363,21 @@ def punch_reconcile_page():
 
     keep = ('user_id', 'month', 'year', 'in_from', 'in_to', 'pres_from', 'pres_to', 'out_from', 'out_to',
             'ct_in', 'ct_pres', 'ct_out', 'suggest_in', 'suggest_pres', 'suggest_out')
+    if action == 'oracle_delete_day' and user_id:
+        from utils.oracle_db import is_oracle_enabled
+        if not is_oracle_enabled():
+            flash(gettext('x.oracle_is_disabled'), 'error')
+        else:
+            dd = (request.form.get('day') or '').strip()
+            r = pr.delete_day_from_oracle(conn, user_id, dd, request.form.get('book_no'), session.get('user_id'))
+            if r.get('ok'):
+                flash(gettext('gB.ar_day_deleted', d=dd, n=r['deleted'], b=request.form.get('book_no')), 'success')
+            else:
+                flash(gettext('gB.ar_not_deleted', e=r.get('error')) + (gettext('gB.ar_deleted_before', n=r['deleted']) if r.get('deleted') else ''),
+                      'error')
+        return redirect(url_for('attendance.punch_reconcile_page',
+                                **{k: v for k, v in request.form.items() if k in keep}))
+
     if action == 'oracle_delete' and user_id:
         # «امسح من أوراكل»: بصمة معيّنة من جدول أوراكل بس، بكتاب معتمد ومتسجّلة.
         from utils.oracle_db import is_oracle_enabled
@@ -1273,10 +1387,9 @@ def punch_reconcile_page():
             t = (request.form.get('check_time') or '').strip()
             r = pr.delete_from_oracle(conn, user_id, t, request.form.get('book_no'), session.get('user_id'))
             if r.get('ok'):
-                flash(f"اتمسحت بصمة {t} من أوراكل — كتاب رقم {request.form.get('book_no')}. "
-                      "الحضور عندنا زي ما هو.", 'success')
+                flash(gettext('gB.ar_punch_deleted', t=t, b=request.form.get('book_no')), 'success')
             else:
-                flash(f"ماتمسحتش: {r.get('error')}", 'error')
+                flash(gettext('gB.ar_not_deleted', e=r.get('error')), 'error')
         return redirect(url_for('attendance.punch_reconcile_page',
                                 **{k: v for k, v in request.form.items() if k in keep}))
 
@@ -1291,14 +1404,15 @@ def punch_reconcile_page():
             values = {k: v for k, v in request.form.items() if k.startswith(('entry_', 'pres_', 'exit_'))}
         built = pr.build(conn, user_id, month, year, windows, codes, suggest)
         res = pr.save(conn, user_id, days, values, windows, built.get('codes', codes),
-                      request.form.get('book_no'), session.get('user_id'))
+                      request.form.get('book_no'), session.get('user_id'), clear_empty=bool(picks))
         if res.get('saved'):
-            flash(f"اتحفظ {res['saved']} بصمة (اتشال {res['replaced']} قديمة) — كتاب رقم {request.form.get('book_no')}. "
-                  f"بتتبعت لأوراكل في ثواني.", 'success')
-        elif not res.get('errors'):
-            flash('مفيش تغيير يتحفظ', 'warning')
+            flash(gettext('gB.ar_saved_rec', n=res['saved'], r=res['replaced'], b=request.form.get('book_no')), 'success')
+        if res.get('cleared') or res.get('oracle_deleted'):
+            flash(gettext('gB.ar_cleared', n=res.get('cleared', 0), o=res.get('oracle_deleted', 0), b=request.form.get('book_no')), 'success')
+        if not (res.get('saved') or res.get('cleared') or res.get('oracle_deleted') or res.get('errors')):
+            flash(gettext('gB.no_changes_save'), 'warning')
         if res.get('locked'):
-            flash('أيام في شهر كشفه اتقفل ماتلمستش: ' + '، '.join(res['locked']), 'warning')
+            flash(gettext('gB.ar_locked_days') + ' ' + (gettext('x.comma') + ' ').join(res['locked']), 'warning')
         for e in res.get('errors', [])[:15]:
             flash(e, 'error')
         q = {k: v for k, v in request.form.items() if k in (
@@ -1401,7 +1515,7 @@ def oracle_history():
         LIMIT 200
     ''').fetchall()
     table_name = _odb.table_name()
-    sync_interval = f"أول بأول (كل {_odb.SYNC_SECONDS} ثواني)"
+    sync_interval = gettext('gB.ar_instant', n=_odb.SYNC_SECONDS)
     
     return render_template('oracle_history.html', 
                           history=history, 
@@ -1441,14 +1555,14 @@ def sync_missing_to_oracle():
             try:
                 _dtm.strptime(v, '%Y-%m-%d')
             except ValueError:
-                return jsonify({'success': False, 'message': f'تاريخ غلط: {v}'})
+                return jsonify({'success': False, 'message': gettext('gB.ar_bad_date', v=v)})
     if since and until and until < since:
-        return jsonify({'success': False, 'message': 'تاريخ النهاية قبل تاريخ البداية'})
+        return jsonify({'success': False, 'message': gettext('portal.end_before_start')})
     try:
         added = backfill(since, until=until, resend=resend)
-        rng = (f' من {since}' if since else '') + (f' لحد {until}' if until else '')
-        msg = (f'اتحطّت {added} بصمة{rng} في الطابور تاني — اللي موجود في أوراكل بيتعدّى ومابيتكررش'
-               if resend else f'تم إضافة {added} حركة جديدة{rng} إلى طابور المزامنة')
+        rng = (gettext('gB.ar_rng_from', d=since) if since else '') + (gettext('gB.ar_rng_until', d=until) if until else '')
+        msg = (gettext('gB.ar_resent', n=added, r=rng)
+               if resend else gettext('gB.ar_backfilled', n=added, r=rng))
         return jsonify({'success': True, 'message': msg, 'added_count': added})
     except ValueError as e:
         return jsonify({'success': False, 'message': str(e)})
@@ -1497,10 +1611,9 @@ def oracle_check_upload():
     except ValueError as e:
         r = {'ok': False, 'error': str(e)}
     if r.get('ok'):
-        flash(f"اتحطّت {r['queued']} بصمة ناقصة في الطابور (من {r['missing']}) — بتتبعت خلال ثواني. "
-              "افحص تاني بعد شوية تتأكد.", 'success')
+        flash(gettext('gB.ar_queued_missing', n=r['queued'], m=r['missing']), 'success')
     else:
-        flash(f"ماقدرناش نرفع الناقص: {r.get('error')}", 'error')
+        flash(gettext('gB.ar_upload_missing_fail', e=r.get('error')), 'error')
     return redirect(url_for('attendance.oracle_check', since=since, until=until, run=1))
 
 
@@ -1513,7 +1626,7 @@ def oracle_retry():
     if not is_oracle_enabled():
         return jsonify({'success': False, 'message': gettext('x.oracle_is_disabled')})
     n = retry_failed()
-    return jsonify({'success': True, 'message': f'هتتبعت دلوقتي ({n} حركة رجعت للطابور)'})
+    return jsonify({'success': True, 'message': gettext('gB.ar_retry_now', n=n)})
 
 @attendance_bp.route('/api/adms/sync_users/<int:device_id>', methods=['POST'])
 @login_required
@@ -1536,7 +1649,7 @@ def adms_sync_users(device_id):
         employees = conn.execute('SELECT employee_number FROM employees WHERE is_active = 1').fetchall()
         
         if not employees:
-            return jsonify({'success': False, 'message': 'لا يوجد موظفين نشطين لعمل مزامنة لهم'})
+            return jsonify({'success': False, 'message': gettext('gB.ar_no_active_sync')})
             
         count = 0
         for emp in employees:
@@ -1564,7 +1677,7 @@ def adms_sync_users(device_id):
         ''', (device_id,))
         
         conn.commit()
-        return jsonify({'success': True, 'message': f'تم إدراج {count} أمر مزامنة بنجاح لجميع الموظفين. سيتم التنفيذ تباعاً.'})
+        return jsonify({'success': True, 'message': gettext('gB.ar_cmds_queued', n=count)})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
     finally:
@@ -1603,7 +1716,7 @@ def clear_device_users_api(device_id):
     })
 @attendance_bp.route('/fingerprint/api/devices/user_count/<int:device_id>', methods=['GET'])
 @login_required
-@require_permission('attendance.view')
+@require_any_permission('attendance.view', 'attendance.devices')
 def get_device_user_count_api(device_id):
     """API endpoint to get the number of users on a device"""
     success, result = get_device_user_count(device_id)

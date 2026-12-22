@@ -4,7 +4,7 @@ from flask_babel import gettext
 from datetime import datetime
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 
 eos_bp = Blueprint('eos', __name__)
 
@@ -181,7 +181,20 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
                                              waived=notice_waived,
                                              in_probation=probation)
 
-    net = gratuity + leave_amount - loans_total + notice_amt
+    # الأرصدة المفتوحة (utils/deduction_balances): الدين المستحق (استرداد صرف زائد، تأمينات مرحّلة…)
+    # بيتخصم من التصفية؛ والمحتاج قرار (جزاء إداري، حجز قضائي) بيظهر للمراجعة ومابيتخصمش لوحده.
+    from utils import deduction_balances as _DB
+    balances, balances_review, balances_total = [], [], 0.0
+    for b in _DB.listing(conn, 'open', employee_id):
+        item = {'balance_id': b['id'], 'code': b['code'], 'name': b['name'], 'remaining': round(float(b['remaining'] or 0), 3),
+                'status': b['status']}
+        if b['status'] == 'pending_review':
+            balances.append(item)
+            balances_total += item['remaining']
+        else:
+            balances_review.append(item)
+
+    net = gratuity + leave_amount - loans_total - balances_total + notice_amt
     return {'employee_id': employee_id,
             'wage_lines': wage_lines,
             'monthly_wage': round(wage, 3),
@@ -206,6 +219,9 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
             'leave_amount': round(leave_amount, 3),
             'loans': loans,
             'loans_total': round(loans_total, 3),
+            'balances': balances,
+            'balances_total': round(balances_total, 3),
+            'balances_review': balances_review,
             'in_probation': probation,
             'notice_served_days': notice_served_days,
             'notice_short_days': notice_short,
@@ -250,6 +266,14 @@ def terminate_employee():
             flash(gettext('x.f_employee_not_found'), "danger")
             return redirect(url_for('eos.terminate_employee'))
             
+        prev = conn.execute("SELECT id, termination_date FROM end_of_service_records "
+                            "WHERE employee_id = ? ORDER BY id DESC LIMIT 1",
+                            (employee_id,)).fetchone()
+        if prev:
+            # كان بيتسجّل إنهاءُ خدمة تاني لنفس الموظف (سجلّين بصافيين مختلفين).
+            # التصحيح بإلغاء السجل القديم من قائمة نهاية الخدمة ثم الإنهاء من جديد.
+            flash(gettext('gD.eos_exists', d=prev['termination_date']), "danger")
+            return redirect(url_for('eos.list_eos'))
         err = _validate_reason(emp, reason, request.form.get('art41_clause'),
                                notes)
         if err:
@@ -295,6 +319,10 @@ def terminate_employee():
                           session.get('user_id')))
             conn.execute("UPDATE employee_loans SET status = 'settled' "
                          "WHERE id = ?", (ln['loan_id'],))
+        for b in calc.get('balances', []):
+            conn.execute("""UPDATE payroll_deduction_balances SET status = 'settled_eos', decided_by = ?,
+                            decided_at = CURRENT_TIMESTAMP, note = TRIM(COALESCE(note, '') || ' [اتخصم من التصفية #' || ? || ']')
+                            WHERE id = ?""", (session.get('user_id'), cur.lastrowid, b['balance_id']))
         conn.execute("UPDATE employees SET is_active = 0, "
                      "end_of_service_date = ? WHERE id = ?",
                      (termination_date, employee_id))
@@ -305,6 +333,10 @@ def terminate_employee():
                                user_id=session.get('user_id'),
                                source='eos_settlement',
                                note=eos_reason_label(reason) if reason else None)
+            if emp['is_active']:
+                log_employee_event(conn, int(employee_id), 'is_active', '1', '0',
+                                   'status', user_id=session.get('user_id'),
+                                   source='eos_settlement')
         except Exception as _e:
             print(f'audit log failed on EOS: {_e}')
         conn.commit()
@@ -332,7 +364,10 @@ def terminate_employee():
 
 @eos_bp.route('/api/eos/calculate')
 @login_required
-@require_permission('salary.calculate')
+@require_any_permission('salary.calculate', 'page.eos')
+# الرد كله أرقام مال (الأجر واليومية والسلف والصافي): لمن يرى الرواتب
+# أو يعدّلها في ملف الموظف، لا لكل من يفتح صفحة نهاية الخدمة.
+@require_any_permission('salary.calculate', 'salary.view', 'employee.edit')
 def api_calculate_eos():
     emp_id = request.args.get('employee_id')
     term_date = request.args.get('termination_date')
@@ -367,6 +402,90 @@ def list_eos():
     ''').fetchall()
     pass # conn.close() removed to prevent leak in Flask g
     return render_template('eos/list.html', records=records)
+
+
+def _restore_eos_settlement(conn, rec, uid):
+    """يرجّع ما سوّته التصفية الملغاة: السلف تعود نشطة بلا دفعة التصفية،
+    والديون (payroll_deduction_balances) تعود لحالتها قبل التصفية.
+
+    بدون ذلك كان الإلغاء يمسح السجل ويترك الدين «مسوّى» والسلفة «مسدّدة»
+    من غير أن يُخصم منها شيء فعلًا — فيضيع المبلغ على الشركة.
+    """
+    import json as _j
+    try:
+        calc = _j.loads(rec['breakdown_json'] or '{}')
+    except (TypeError, ValueError):
+        calc = {}
+    td = str(rec['termination_date'] or '')
+    try:
+        month, year = int(td[5:7]), int(td[:4])
+    except ValueError:
+        month = year = None
+    for ln in calc.get('loans') or []:
+        lid = ln.get('loan_id')
+        if not lid:
+            continue
+        if month:
+            conn.execute("DELETE FROM loan_payments WHERE loan_id = ? AND source = 'eos' "
+                         "AND month = ? AND year = ?", (lid, month, year))
+        conn.execute("UPDATE employee_loans SET status = 'active' "
+                     "WHERE id = ? AND status = 'settled'", (lid,))
+    for b in calc.get('balances') or []:
+        bid = b.get('balance_id')
+        if not bid:
+            continue
+        conn.execute("""UPDATE payroll_deduction_balances SET status = ?, decided_by = ?,
+                        decided_at = CURRENT_TIMESTAMP,
+                        note = TRIM(COALESCE(note, '') || ' [أُلغيت التصفية #' || ? || ']')
+                        WHERE id = ? AND status = 'settled_eos'""",
+                     (b.get('status') or 'pending_review', uid, rec['id'], bid))
+
+
+@eos_bp.route('/eos/cancel/<int:rec_id>', methods=['POST'])
+@login_required
+@require_permission('page.eos')
+# الإلغاء يعكس تسوية مالية (مكافأة وسلف وديون)، فلا تكفيه صلاحية فتح الصفحة.
+@require_any_permission('salary.approve_run', 'admin.danger')
+def cancel_eos(rec_id):
+    """يلغي سجل إنهاء خدمة (لتصحيح سجلّ مكرَّر أو خاطئ). لو مافضلش للموظف
+    سجلّ تاني يرجع نشطًا ويتمسح تاريخ نهاية خدمته — ويتسجّل كله في سجلّ الموظف."""
+    conn = get_db_connection()
+    rec = conn.execute("SELECT * FROM end_of_service_records WHERE id = ?",
+                       (rec_id,)).fetchone()
+    if not rec:
+        flash(gettext('gD.record_nf'), "danger")
+        return redirect(url_for('eos.list_eos'))
+    emp_id = rec['employee_id']
+    uid = session.get('user_id')
+    from utils.payroll_engine import log_employee_event
+    conn.execute("DELETE FROM end_of_service_records WHERE id = ?", (rec_id,))
+    log_employee_event(conn, emp_id, 'end_of_service_record',
+                       f"#{rec_id} {rec['termination_date']} {rec['reason']} صافي {rec['net_payout']}",
+                       'ملغي', 'status', user_id=uid, source='eos_cancel')
+    left = conn.execute("SELECT termination_date FROM end_of_service_records "
+                        "WHERE employee_id = ? ORDER BY id DESC LIMIT 1", (emp_id,)).fetchone()
+    emp = conn.execute("SELECT is_active, end_of_service_date FROM employees WHERE id = ?",
+                       (emp_id,)).fetchone()
+    msg = gettext('gD.eos_cancelled')
+    if left:
+        if emp and emp['end_of_service_date'] != left['termination_date']:
+            conn.execute("UPDATE employees SET end_of_service_date = ? WHERE id = ?",
+                         (left['termination_date'], emp_id))
+            log_employee_event(conn, emp_id, 'end_of_service_date', emp['end_of_service_date'] or '',
+                               left['termination_date'], 'status', user_id=uid, source='eos_cancel')
+    elif emp:
+        conn.execute("UPDATE employees SET is_active = 1, end_of_service_date = NULL WHERE id = ?",
+                     (emp_id,))
+        log_employee_event(conn, emp_id, 'end_of_service_date', emp['end_of_service_date'] or '',
+                           '', 'status', user_id=uid, source='eos_cancel')
+        if not emp['is_active']:
+            log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
+                               user_id=uid, source='eos_cancel')
+        msg += ' ' + gettext('gD.eos_reactivated')
+    _restore_eos_settlement(conn, rec, uid)
+    conn.commit()
+    flash(msg, "success")
+    return redirect(url_for('eos.list_eos'))
 
 
 @eos_bp.route('/eos/print/<int:rec_id>')

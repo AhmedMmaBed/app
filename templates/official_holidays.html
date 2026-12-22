@@ -62,14 +62,16 @@
                                     </td>
                                     <td>
                                         <button type="button" class="btn btn-sm btn-outline-primary"
-                                            onclick="editHoliday({{ holiday.id }}, '{{ holiday.name }}', '{{ holiday.date }}', '{{ holiday.type }}', {{ holiday.is_paid }})">
+                                            onclick="editHoliday({{ holiday.id|int }}, {{ holiday.name|tojson|forceescape }}, {{ holiday.date|string|tojson|forceescape }}, {{ holiday.type|tojson|forceescape }}, {{ holiday.is_paid|int }})">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <a href="{{ url_for('leave.delete_official_holiday', id=holiday.id) }}"
-                                            class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('{{ _('confirm.delete_holiday') }}')">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
+                                        <form method="post" class="d-inline m-0"
+                                              action="{{ url_for('leave.delete_official_holiday', id=holiday.id) }}"
+                                              onsubmit="return confirm({{ _('confirm.delete_holiday')|tojson|forceescape }})">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                                 {% endfor %}

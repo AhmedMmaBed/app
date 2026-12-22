@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>معالج التهيئة السريعة للنظام | نظام الموارد البشرية</title>
+    <title>{{ _('gA.wz_page_title') }}</title>
     
     <!-- Fonts & Icons -->
     
@@ -12,26 +12,26 @@
 
     <style>
         :root {
-            --paper: #FAFAF7;
+            --paper: #f7f8fa;
             --paper-raised: #FFFFFF;
-            --paper-line: #E3E0D3;
-            --ink: #1A2420;
-            --ink-muted: #5F6B62;
+            --paper-line: #e4e7ec;
+            --ink: #101318;
+            --ink-muted: #475467;
             --ink-faint: #98A199;
-            --ledger: #1F5C4A;
-            --ledger-dark: #163F32;
-            --ledger-light: #E7F1EC;
-            --debit: #A8402F;
+            --ledger: #2a2d34;
+            --ledger-dark: #16181d;
+            --ledger-light: #eceef2;
+            --debit: #b91c1c;
             --blue: #007AFF;
             --blue-light: #EBF5FF;
             --gold: #D97706;
             --gold-light: #FEF3C7;
-            --border: #E2E8F0;
+            --border: #e4e7ec;
             --radius-lg: 20px;
             --radius-md: 14px;
             --radius-sm: 10px;
-            --shadow-card: 0 12px 36px -8px rgba(31, 92, 74, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04);
-            --shadow-float: 0 20px 40px -10px rgba(22, 63, 50, 0.2);
+            --shadow-card: 0 12px 36px -8px rgba(42, 45, 52, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04);
+            --shadow-float: 0 20px 40px -10px rgba(16, 19, 24, 0.2);
             --font-sans: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
         }
 
@@ -41,7 +41,7 @@
             font-family: var(--font-sans);
             color: var(--ink);
             background-color: var(--paper);
-            background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--paper-line) 38px 39px);
+            background-image: none;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -59,7 +59,7 @@
             pointer-events: none;
             z-index: 0;
         }
-        body::before { background: rgba(31, 92, 74, 0.18); top: -150px; right: -100px; }
+        body::before { background: rgba(42, 45, 52, 0.18); top: -150px; right: -100px; }
         body::after { background: rgba(0, 122, 255, 0.12); bottom: -150px; left: -100px; }
 
         .wizard-container {
@@ -74,7 +74,7 @@
         /* Header Card */
         .wizard-header-card {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 24px 30px;
@@ -97,13 +97,13 @@
             width: 52px;
             height: 52px;
             border-radius: 16px;
-            background: linear-gradient(135deg, var(--ledger), var(--ledger-dark));
+            background: #2a2d34;
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.6rem;
-            box-shadow: 0 8px 18px rgba(31, 92, 74, 0.3);
+            box-shadow: 0 8px 18px rgba(42, 45, 52, 0.3);
         }
 
         .wizard-title {
@@ -135,14 +135,14 @@
             gap: 6px;
         }
         .btn-skip-wizard:hover {
-            background: #F1F5F9;
+            background: #f0f2f5;
             color: var(--ledger-dark);
         }
 
         /* Stepper */
         .stepper-wrap {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 16px 20px;
@@ -172,7 +172,7 @@
             top: 24px;
             right: 40px;
             height: 4px;
-            background: linear-gradient(90deg, var(--ledger), var(--blue));
+            background: #2a2d34;
             z-index: 2;
             transition: width 0.35s ease;
             width: 0%;
@@ -212,12 +212,12 @@
             border-color: var(--ledger);
             color: #FFFFFF;
             transform: scale(1.12);
-            box-shadow: 0 8px 20px rgba(31, 92, 74, 0.35);
+            box-shadow: 0 8px 20px rgba(42, 45, 52, 0.35);
         }
 
         .step-item.completed .step-circle {
-            background: #34C759;
-            border-color: #34C759;
+            background: #15803d;
+            border-color: #15803d;
             color: #FFFFFF;
         }
 
@@ -238,7 +238,7 @@
         /* Main Wizard Content Card */
         .wizard-main-card {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: var(--radius-lg);
             padding: 34px 36px;
@@ -292,7 +292,7 @@
         }
 
         .form-control, .form-select {
-            border: 1.5px solid #E2E8F0;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 10px 14px;
             font-size: 0.92rem;
@@ -302,7 +302,7 @@
         }
         .form-control:focus, .form-select:focus {
             border-color: var(--ledger);
-            box-shadow: 0 0 0 4px rgba(31, 92, 74, 0.12);
+            box-shadow: 0 0 0 4px rgba(42, 45, 52, 0.12);
             outline: none;
         }
 
@@ -322,8 +322,8 @@
         }
 
         .chip-option {
-            background: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
+            background: #f7f8fa;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 10px 12px;
             display: flex;
@@ -343,7 +343,7 @@
             background: var(--ledger-light);
             border-color: var(--ledger);
             color: var(--ledger-dark);
-            box-shadow: 0 4px 12px rgba(31, 92, 74, 0.14);
+            box-shadow: 0 4px 12px rgba(42, 45, 52, 0.14);
         }
         .chip-flag {
             font-size: 1.4rem;
@@ -364,8 +364,8 @@
 
         /* Presets Cards for Policies */
         .policy-preset-card {
-            background: #F8FAFC;
-            border: 1.5px solid #E2E8F0;
+            background: #f7f8fa;
+            border: 1.5px solid #e4e7ec;
             border-radius: var(--radius-md);
             padding: 14px 16px;
             cursor: pointer;
@@ -382,12 +382,12 @@
         .policy-preset-card.active {
             border-color: var(--ledger);
             background: var(--ledger-light);
-            box-shadow: 0 4px 14px rgba(31, 92, 74, 0.15);
+            box-shadow: 0 4px 14px rgba(42, 45, 52, 0.15);
         }
 
         /* GPS Radar Banner */
         .gps-capture-box {
-            background: linear-gradient(135deg, rgba(0, 122, 255, 0.06), rgba(31, 92, 74, 0.06));
+            background: #f7f8fa;
             border: 1.5px dashed rgba(0, 122, 255, 0.35);
             border-radius: var(--radius-md);
             padding: 20px;
@@ -430,7 +430,7 @@
         }
 
         .btn-wizard-prev {
-            background: #F1F5F9;
+            background: #f0f2f5;
             color: var(--ink-muted);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
@@ -444,7 +444,7 @@
             transition: all 0.2s;
         }
         .btn-wizard-prev:hover:not(:disabled) {
-            background: #E2E8F0;
+            background: #e4e7ec;
             color: var(--ink);
         }
         .btn-wizard-prev:disabled {
@@ -463,18 +463,18 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 8px 20px rgba(31, 92, 74, 0.3);
+            box-shadow: 0 8px 20px rgba(42, 45, 52, 0.3);
             cursor: pointer;
             transition: all 0.2s;
         }
         .btn-wizard-next:hover {
             background: var(--ledger-dark);
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(22, 63, 50, 0.35);
+            box-shadow: 0 10px 24px rgba(16, 19, 24, 0.35);
         }
 
         .btn-wizard-finish {
-            background: linear-gradient(135deg, #34C759, #28A745);
+            background: #15803d;
             color: #FFFFFF;
             border: none;
             border-radius: var(--radius-md);
@@ -507,6 +507,8 @@
         }
     </style>
 {% include '_partials/assets.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-ui.css') }}">
 </head>
 
 <body>
@@ -520,13 +522,13 @@
                     <i class="fas fa-sliders"></i>
                 </div>
                 <div>
-                    <h2 class="wizard-title">معالج تهيئة النظام والشركة</h2>
-                    <p class="wizard-subtitle">خطوات سريعة لضبط هوية الشركة، الدوام، لائحة الجزاءات، والعملة</p>
+                    <h2 class="wizard-title">{{ _('gA.wz_title') }}</h2>
+                    <p class="wizard-subtitle">{{ _('gA.wz_subtitle') }}</p>
                 </div>
             </div>
             <div>
-                <a href="{{ url_for('main.setup_wizard', skip='1') }}" class="btn-skip-wizard" onclick="return confirm('هل ترغب بتخطي المعالج والاعتماد على الإعدادات الافتراضية الآن؟ يمكنك دائماً تعديلها لاحقاً.')">
-                    <span>تخطي للرئيسية</span>
+                <a href="{{ url_for('main.setup_wizard', skip='1') }}" class="btn-skip-wizard" onclick="return confirm({{ _('gA.wz_skip_confirm')|tojson|forceescape }})">
+                    <span>{{ _('gA.wz_skip') }}</span>
                     <i class="fas fa-forward me-1"></i>
                 </a>
             </div>
@@ -540,27 +542,27 @@
 
                 <div class="step-item active" id="stepTab-1" onclick="goToStep(1)">
                     <div class="step-circle"><i class="fas fa-building"></i></div>
-                    <span class="step-label">بيانات الشركة</span>
+                    <span class="step-label">{{ _('gA.wz_s_company') }}</span>
                 </div>
                 <div class="step-item" id="stepTab-2" onclick="goToStep(2)">
                     <div class="step-circle"><i class="fas fa-coins"></i></div>
-                    <span class="step-label">العملة والمالية</span>
+                    <span class="step-label">{{ _('gA.wz_s_currency') }}</span>
                 </div>
                 <div class="step-item" id="stepTab-3" onclick="goToStep(3)">
                     <div class="step-circle"><i class="fas fa-clock"></i></div>
-                    <span class="step-label">أوقات الدوام</span>
+                    <span class="step-label">{{ _('gA.wz_s_hours') }}</span>
                 </div>
                 <div class="step-item" id="stepTab-4" onclick="goToStep(4)">
                     <div class="step-circle"><i class="fas fa-gavel"></i></div>
-                    <span class="step-label">لائحة الجزاءات</span>
+                    <span class="step-label">{{ _('gA.wz_s_penalties') }}</span>
                 </div>
                 <div class="step-item" id="stepTab-5" onclick="goToStep(5)">
                     <div class="step-circle"><i class="fas fa-umbrella-beach"></i></div>
-                    <span class="step-label">الإضافي والإجازات</span>
+                    <span class="step-label">{{ _('gA.wz_s_overtime') }}</span>
                 </div>
                 <div class="step-item" id="stepTab-6" onclick="goToStep(6)">
                     <div class="step-circle"><i class="fas fa-shield-halved"></i></div>
-                    <span class="step-label">الموقع والحماية</span>
+                    <span class="step-label">{{ _('gA.wz_s_location') }}</span>
                 </div>
             </div>
         </div>
@@ -576,35 +578,35 @@
                 <div class="step-pane active" id="stepPane-1">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-building text-success"></i> الخطوة الأولى: هوية وبيانات الشركة
+                            <i class="fas fa-building text-success"></i> {{ _('gA.wz_step1') }}
                         </h3>
-                        <p class="step-header-desc">أدخل الاسم الرسمي للشركة وبيانات التواصل التي ستظهر في التقارير ومسيرات الرواتب</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step1_desc') }}</p>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label">اسم المنشأة / الشركة <span class="text-danger">*</span></label>
+                            <label class="form-label">{{ _('gA.wz_company_name') }} <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="company_name" id="company_name" 
-                                   value="{{ settings.company_name or 'شركتي' }}" required placeholder="مثال: شركة الحلول المتقدمة للتجارة">
-                            <div class="form-hint">يظهر اسم الشركة في رأس كافة الكشوفات والمطبوعات الرسمية.</div>
+                                   value="{{ settings.company_name or 'شركتي' }}" required placeholder="{{ _('gA.wz_company_name_ph') }}">
+                            <div class="form-hint">{{ _('gA.wz_company_name_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">رقم الهاتف الرسمي</label>
+                            <label class="form-label">{{ _('gA.wz_phone') }}</label>
                             <input type="text" class="form-control" name="company_phone" 
                                    value="{{ settings.company_phone or '' }}" placeholder="+965 22000000">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">البريد الإلكتروني للإدارة</label>
+                            <label class="form-label">{{ _('gA.wz_email') }}</label>
                             <input type="email" class="form-control" name="company_email" 
                                    value="{{ settings.company_email or '' }}" placeholder="hr@company.com">
                         </div>
 
                         <div class="col-md-12">
-                            <label class="form-label">العنوان الرئيسي للمقر</label>
+                            <label class="form-label">{{ _('gA.wz_address') }}</label>
                             <input type="text" class="form-control" name="company_address" 
-                                   value="{{ settings.company_address or 'العنوان هنا' }}" placeholder="المدينة، المنطقة، الشارع، المبنى">
+                                   value="{{ settings.company_address or 'العنوان هنا' }}" placeholder="{{ _('gA.wz_address_ph') }}">
                         </div>
                     </div>
                 </div>
@@ -615,85 +617,85 @@
                 <div class="step-pane" id="stepPane-2">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-coins text-warning"></i> الخطوة الثانية: العملة والتهيئة المالية
+                            <i class="fas fa-coins text-warning"></i> {{ _('gA.wz_step2') }}
                         </h3>
-                        <p class="step-header-desc">اختر العملة الرسمية لدولة منشأتك لتثبيتها في مسيرات الرواتب والسلفيات والحسابات</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step2_desc') }}</p>
                     </div>
 
-                    <label class="form-label mb-2">اختر الدولة أو العملة بضغطة واحدة:</label>
+                    <label class="form-label mb-2">{{ _('gA.wz_pick_country') }}</label>
                     <div class="quick-chips-grid">
                         <div class="chip-option active" id="chip-kwd" onclick="selectCurrencyPreset('دينار كويتي', 'د.ك', 'KWD', 'chip-kwd')">
                             <div class="chip-flag">🇰🇼</div>
-                            <div class="chip-title">الكويت</div>
-                            <div class="chip-sub">دينار كويتي (د.ك)</div>
+                            <div class="chip-title">{{ _('gA.country_kw') }}</div>
+                            <div class="chip-sub">{{ _('gA.cur_kwd') }}</div>
                         </div>
                         <div class="chip-option" id="chip-sar" onclick="selectCurrencyPreset('ريال سعودي', 'ر.س', 'SAR', 'chip-sar')">
                             <div class="chip-flag">🇸🇦</div>
-                            <div class="chip-title">السعودية</div>
-                            <div class="chip-sub">ريال سعودي (ر.س)</div>
+                            <div class="chip-title">{{ _('gA.country_sa') }}</div>
+                            <div class="chip-sub">{{ _('gA.cur_sar') }}</div>
                         </div>
                         <div class="chip-option" id="chip-aed" onclick="selectCurrencyPreset('درهم إماراتي', 'د.إ', 'AED', 'chip-aed')">
                             <div class="chip-flag">🇦🇪</div>
-                            <div class="chip-title">الإمارات</div>
-                            <div class="chip-sub">درهم إماراتي (د.إ)</div>
+                            <div class="chip-title">{{ _('gA.country_ae') }}</div>
+                            <div class="chip-sub">{{ _('gA.cur_aed') }}</div>
                         </div>
                         <div class="chip-option" id="chip-egp" onclick="selectCurrencyPreset('جنيه مصري', 'ج.م', 'EGP', 'chip-egp')">
                             <div class="chip-flag">🇪🇬</div>
-                            <div class="chip-title">مصر</div>
-                            <div class="chip-sub">جنيه مصري (ج.م)</div>
+                            <div class="chip-title">{{ _('gA.country_eg') }}</div>
+                            <div class="chip-sub">{{ _('gA.cur_egp') }}</div>
                         </div>
                         <div class="chip-option" id="chip-qar" onclick="selectCurrencyPreset('ريال قطري', 'ر.ق', 'QAR', 'chip-qar')">
                             <div class="chip-flag">🇶🇦</div>
-                            <div class="chip-title">قطر</div>
-                            <div class="chip-sub">ريال قطري (ر.ق)</div>
+                            <div class="chip-title">{{ _('gA.country_qa') }}</div>
+                            <div class="chip-sub">{{ _('gA.cur_qar') }}</div>
                         </div>
                         <div class="chip-option" id="chip-usd" onclick="selectCurrencyPreset('دولار أمريكي', '$', 'USD', 'chip-usd')">
                             <div class="chip-flag">🌐</div>
-                            <div class="chip-title">دولار أمريكي</div>
+                            <div class="chip-title">{{ _('gA.cur_usd') }}</div>
                             <div class="chip-sub">US Dollar ($)</div>
                         </div>
                     </div>
 
                     <div class="row g-3 mt-1">
                         <div class="col-md-4">
-                            <label class="form-label">اسم العملة</label>
+                            <label class="form-label">{{ _('label.currency_name') }}</label>
                             <input type="text" class="form-control" name="currency_name" id="inp_currency_name" 
                                    value="{{ settings.currency_name or 'دينار كويتي' }}">
                         </div>
 
                         <div class="col-md-3">
-                            <label class="form-label">رمز العملة</label>
+                            <label class="form-label">{{ _('label.currency_symbol') }}</label>
                             <input type="text" class="form-control" name="currency_symbol" id="inp_currency_symbol" 
                                    value="{{ settings.currency_symbol or 'د.ك' }}">
                         </div>
 
                         <div class="col-md-2">
-                            <label class="form-label">رمز ISO الدولي</label>
+                            <label class="form-label">{{ _('gA.wz_iso') }}</label>
                             <input type="text" class="form-control" name="currency_code" id="inp_currency_code" 
                                    value="{{ settings.currency_code or 'KWD' }}">
                         </div>
 
                         <div class="col-md-3">
-                            <label class="form-label">موضع الرمز</label>
+                            <label class="form-label">{{ _('label.currency_position') }}</label>
                             <select class="form-select" name="currency_position">
-                                <option value="right" {% if settings.currency_position == 'right' or not settings.currency_position %}selected{% endif %}>يمين المبلغ (مثال: 150 د.ك)</option>
-                                <option value="left" {% if settings.currency_position == 'left' %}selected{% endif %}>يسار المبلغ (مثال: $ 150)</option>
+                                <option value="right" {% if settings.currency_position == 'right' or not settings.currency_position %}selected{% endif %}>{{ _('gA.wz_symbol_right') }}</option>
+                                <option value="left" {% if settings.currency_position == 'left' %}selected{% endif %}>{{ _('gA.wz_symbol_left') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">يوم بدء دورة الرواتب الشهرية</label>
+                            <label class="form-label">{{ _('gA.wz_cycle_start') }}</label>
                             <input type="number" class="form-control" min="1" max="28" name="payroll_period_start_day" 
                                    value="{{ settings.payroll_period_start_day or 1 }}">
-                            <div class="form-hint">مثال: (1) يعني الحساب يبدأ من 1 بالشهر، (26) يعني من 26 إلى 25 من الشهر التالي.</div>
+                            <div class="form-hint">{{ _('gA.wz_cycle_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">أساس احتساب أجر اليوم في الراتب</label>
+                            <label class="form-label">{{ _('gA.wz_day_basis') }}</label>
                             <select class="form-select" name="daily_rate_basis">
-                                <option value="30" {% if sal.get('daily_rate_basis','30')=='30' %}selected{% endif %}>ثابت 30 يوماً شهرياً (النظام الشائع)</option>
-                                <option value="26" {% if sal.get('daily_rate_basis')=='26' %}selected{% endif %}>26 يوماً (استبعاد عطلة الجمعة)</option>
-                                <option value="working" {% if sal.get('daily_rate_basis')=='working' %}selected{% endif %}>عدد أيام العمل الفعلية للشهر</option>
+                                <option value="30" {% if sal.get('daily_rate_basis','30')=='30' %}selected{% endif %}>{{ _('gA.wz_basis_30') }}</option>
+                                <option value="26" {% if sal.get('daily_rate_basis')=='26' %}selected{% endif %}>{{ _('gA.wz_basis_26') }}</option>
+                                <option value="working" {% if sal.get('daily_rate_basis')=='working' %}selected{% endif %}>{{ _('gA.wz_basis_actual') }}</option>
                             </select>
                         </div>
                     </div>
@@ -705,61 +707,61 @@
                 <div class="step-pane" id="stepPane-3">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-clock text-primary"></i> الخطوة الثالثة: أوقات الدوام والعطلات الأسبوعية
+                            <i class="fas fa-clock text-primary"></i> {{ _('gA.wz_step3') }}
                         </h3>
-                        <p class="step-header-desc">تحديد ساعات الدوام الرسمي الافتراضية للموظفين وأيام الراحة الأسبوعية</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step3_desc') }}</p>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">ساعات العمل اليومية الرسمية</label>
+                            <label class="form-label">{{ _('gA.wz_daily_hours') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.5" min="4" max="14" class="form-control" 
                                        name="working_hours_per_day" value="{{ settings.working_hours_per_day or 8 }}">
-                                <span class="input-group-text">ساعات / يوم</span>
+                                <span class="input-group-text">{{ _('gA.hours_per_day') }}</span>
                             </div>
-                            <div class="form-hint">المعتمد في احتساب التأخير وساعات الإضافي.</div>
+                            <div class="form-hint">{{ _('gA.wz_daily_hours_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">أيام العطلة الأسبوعية المعتمدة</label>
+                            <label class="form-label">{{ _('gA.wz_weekend') }}</label>
                             <select class="form-select" name="weekend_days" id="weekend_days_select">
-                                <option value="Fri,Sat" {% if settings.weekend_days == 'Fri,Sat' or not settings.weekend_days %}selected{% endif %}>الجمعة والسبت (يومان عطلة)</option>
-                                <option value="Fri" {% if settings.weekend_days == 'Fri' %}selected{% endif %}>الجمعة فقط (يوم واحد عطلة)</option>
-                                <option value="Sat,Sun" {% if settings.weekend_days == 'Sat,Sun' %}selected{% endif %}>السبت والأحد</option>
+                                <option value="Fri,Sat" {% if settings.weekend_days == 'Fri,Sat' or not settings.weekend_days %}selected{% endif %}>{{ _('gA.wz_weekend_fri_sat') }}</option>
+                                <option value="Fri" {% if settings.weekend_days == 'Fri' %}selected{% endif %}>{{ _('gA.wz_weekend_fri') }}</option>
+                                <option value="Sat,Sun" {% if settings.weekend_days == 'Sat,Sun' %}selected{% endif %}>{{ _('days.sat_sun') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">وقت بدء الدوام الصباحي الافتراضي</label>
+                            <label class="form-label">{{ _('gA.wz_start_time') }}</label>
                             <input type="time" class="form-control" name="work_start_time" 
                                    value="{{ settings.work_start_time or '08:00' }}">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">وقت نهاية الدوام الافتراضي</label>
+                            <label class="form-label">{{ _('gA.wz_end_time') }}</label>
                             <input type="time" class="form-control" name="work_end_time" 
                                    value="{{ settings.work_end_time or '16:00' }}">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">فترة السماح للتأخير الصباحي</label>
+                            <label class="form-label">{{ _('gA.wz_late_grace') }}</label>
                             <div class="input-group">
                                 <input type="number" step="1" min="0" max="60" class="form-control" 
                                        name="grace_late_minutes" value="{{ sal.get('grace_late_minutes', '10') }}">
-                                <span class="input-group-text">دقائق</span>
+                                <span class="input-group-text">{{ _('help.early_departure_grace_minutes') }}</span>
                             </div>
-                            <div class="form-hint">التأخير ضمن هذه الدقائق لا يُسجل عليه خصم.</div>
+                            <div class="form-hint">{{ _('gA.wz_late_grace_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">فترة السماح للانصراف المبكر</label>
+                            <label class="form-label">{{ _('gA.wz_early_grace') }}</label>
                             <div class="input-group">
                                 <input type="number" step="1" min="0" max="60" class="form-control" 
                                        name="grace_early_minutes" value="{{ sal.get('grace_early_minutes', '5') }}">
-                                <span class="input-group-text">دقائق</span>
+                                <span class="input-group-text">{{ _('help.early_departure_grace_minutes') }}</span>
                             </div>
-                            <div class="form-hint">الخروج قبل الوقت بهذا القدر لا يوقع خصماً.</div>
+                            <div class="form-hint">{{ _('gA.wz_early_grace_hint') }}</div>
                         </div>
                     </div>
                 </div>
@@ -770,103 +772,103 @@
                 <div class="step-pane" id="stepPane-4">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-gavel text-danger"></i> الخطوة الرابعة: لائحة الجزاءات والسياسات المعتمدة
+                            <i class="fas fa-gavel text-danger"></i> {{ _('gA.wz_step4') }}
                         </h3>
-                        <p class="step-header-desc">اختر نموذج السياسات الجاهز أو خصص احتساب التأخير والبصمة الناقصة والاستئذان</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step4_desc') }}</p>
                     </div>
 
                     <!-- Presets Selector -->
-                    <label class="form-label mb-2">نماذج اللوائح المعتمدة الجاهزة:</label>
+                    <label class="form-label mb-2">{{ _('gA.wz_templates') }}</label>
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <div class="policy-preset-card active" id="preset-standard" onclick="applyPolicyPreset('standard')">
                                 <div>
-                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">⚖️ <strong>اللائحة المتوازنة (موصى بها)</strong></div>
+                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">⚖️ <strong>{{ _('gA.wz_tpl_balanced') }}</strong></div>
                                     <p style="font-size: 0.78rem; color: var(--ink-muted); margin: 0; line-height: 1.5;">
-                                        خصم التأخير دقيقة بدقيقة، البصمة الناقصة بنظام الشرائح، وخصم ربع يوم لعدم التواجد.
+                                        {{ _('gA.wz_tpl_balanced_desc') }}
                                     </p>
                                 </div>
-                                <span class="badge bg-success mt-2" style="font-size: 0.7rem;">الأكثر استخداماً</span>
+                                <span class="badge bg-success mt-2" style="font-size: 0.7rem;">{{ _('gA.wz_most_used') }}</span>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="policy-preset-card" id="preset-flexible" onclick="applyPolicyPreset('flexible')">
                                 <div>
-                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">🕊️ <strong>اللائحة المرنة المخففة</strong></div>
+                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">🕊️ <strong>{{ _('gA.wz_tpl_flexible') }}</strong></div>
                                     <p style="font-size: 0.78rem; color: var(--ink-muted); margin: 0; line-height: 1.5;">
-                                        تنبيه وإنذار قبل الخصم، تسامح أكبر في البصمة الناقصة وبصمة التواجد للشركات الناشئة.
+                                        {{ _('gA.wz_tpl_flexible_desc') }}
                                     </p>
                                 </div>
-                                <span class="badge bg-info text-dark mt-2" style="font-size: 0.7rem;">مرن وسلس</span>
+                                <span class="badge bg-info text-dark mt-2" style="font-size: 0.7rem;">{{ _('gA.wz_flexible_badge') }}</span>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="policy-preset-card" id="preset-strict" onclick="applyPolicyPreset('strict')">
                                 <div>
-                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">🎯 <strong>اللائحة الصارمة الدقيقة</strong></div>
+                                    <div style="font-size: 1.2rem; margin-bottom: 6px;">🎯 <strong>{{ _('gA.wz_tpl_strict') }}</strong></div>
                                     <p style="font-size: 0.78rem; color: var(--ink-muted); margin: 0; line-height: 1.5;">
-                                        خصم ربع يوم مباشرة عند التأخير الصباحي أو الانصراف المبكر، وانضباط حازم في الحضور.
+                                        {{ _('gA.wz_tpl_strict_desc') }}
                                     </p>
                                 </div>
-                                <span class="badge bg-danger mt-2" style="font-size: 0.7rem;">انضباط صارم</span>
+                                <span class="badge bg-danger mt-2" style="font-size: 0.7rem;">{{ _('gA.wz_strict_badge') }}</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">سياسة التأخير الصباحي بعد فترة السماح</label>
+                            <label class="form-label">{{ _('gA.wz_late_policy') }}</label>
                             <select class="form-select" name="late_arrival_policy" id="pol_late_arrival">
-                                <option value="actual_time" {% if sal.get('late_arrival_policy','actual_time')=='actual_time' %}selected{% endif %}>خصم الوقت الفعلي للتأخير (دقيقة بدقيقة)</option>
-                                <option value="warning" {% if sal.get('late_arrival_policy')=='warning' %}selected{% endif %}>إنذار وتنبيه فقط دون خصم مالي</option>
-                                <option value="quarter_day" {% if sal.get('late_arrival_policy')=='quarter_day' %}selected{% endif %}>خصم ربع يوم (0.25 يوم)</option>
-                                <option value="half_day" {% if sal.get('late_arrival_policy')=='half_day' %}selected{% endif %}>خصم نصف يوم (0.50 يوم)</option>
+                                <option value="actual_time" {% if sal.get('late_arrival_policy','actual_time')=='actual_time' %}selected{% endif %}>{{ _('gA.wz_late_actual') }}</option>
+                                <option value="warning" {% if sal.get('late_arrival_policy')=='warning' %}selected{% endif %}>{{ _('gA.wz_warn_only') }}</option>
+                                <option value="quarter_day" {% if sal.get('late_arrival_policy')=='quarter_day' %}selected{% endif %}>{{ _('gA.wz_quarter_day') }}</option>
+                                <option value="half_day" {% if sal.get('late_arrival_policy')=='half_day' %}selected{% endif %}>{{ _('gA.wz_half_day') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">سياسة الانصراف المبكر قبل نهاية الدوام</label>
+                            <label class="form-label">{{ _('gA.wz_early_policy') }}</label>
                             <select class="form-select" name="early_departure_policy" id="pol_early_departure">
-                                <option value="actual_time" {% if sal.get('early_departure_policy','actual_time')=='actual_time' %}selected{% endif %}>خصم الوقت الفعلي المبكر (دقيقة بدقيقة)</option>
-                                <option value="warning" {% if sal.get('early_departure_policy')=='warning' %}selected{% endif %}>تنبيه فقط دون خصم</option>
-                                <option value="quarter_day" {% if sal.get('early_departure_policy')=='quarter_day' %}selected{% endif %}>خصم ربع يوم (0.25 يوم)</option>
-                                <option value="half_day" {% if sal.get('early_departure_policy')=='half_day' %}selected{% endif %}>خصم نصف يوم (0.50 يوم)</option>
+                                <option value="actual_time" {% if sal.get('early_departure_policy','actual_time')=='actual_time' %}selected{% endif %}>{{ _('gA.wz_early_actual') }}</option>
+                                <option value="warning" {% if sal.get('early_departure_policy')=='warning' %}selected{% endif %}>{{ _('gA.wz_notice_only') }}</option>
+                                <option value="quarter_day" {% if sal.get('early_departure_policy')=='quarter_day' %}selected{% endif %}>{{ _('gA.wz_quarter_day') }}</option>
+                                <option value="half_day" {% if sal.get('early_departure_policy')=='half_day' %}selected{% endif %}>{{ _('gA.wz_half_day') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">سياسة البصمة الناقصة (تسجيل دخول بلا خروج أو العكس)</label>
+                            <label class="form-label">{{ _('gA.wz_missing_policy') }}</label>
                             <select class="form-select" name="missing_punch_policy" id="pol_missing_punch">
-                                <option value="penalty_tiered" {% if sal.get('missing_punch_policy','penalty_tiered')=='penalty_tiered' %}selected{% endif %}>نظام الشرائح التصاعدية (إنذار ثم تدرج الخصم)</option>
-                                <option value="invalid" {% if sal.get('missing_punch_policy')=='invalid' %}selected{% endif %}>اعتبار الحركة باطلة (غير محسوبة)</option>
-                                <option value="zero_hours" {% if sal.get('missing_punch_policy')=='zero_hours' %}selected{% endif %}>صفر ساعات عمل (غياب اليوم)</option>
+                                <option value="penalty_tiered" {% if sal.get('missing_punch_policy','penalty_tiered')=='penalty_tiered' %}selected{% endif %}>{{ _('gA.wz_missing_tiers') }}</option>
+                                <option value="invalid" {% if sal.get('missing_punch_policy')=='invalid' %}selected{% endif %}>{{ _('gA.wz_missing_void') }}</option>
+                                <option value="zero_hours" {% if sal.get('missing_punch_policy')=='zero_hours' %}selected{% endif %}>{{ _('gA.wz_missing_zero') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">سياسة عدم إثبات بصمة التواجد</label>
+                            <label class="form-label">{{ _('gA.wz_presence_policy') }}</label>
                             <select class="form-select" name="presence_missing_policy" id="pol_presence">
-                                <option value="deduct_fraction" {% if sal.get('presence_missing_policy','deduct_fraction')=='deduct_fraction' %}selected{% endif %}>خصم جزء من أجر اليوم (ربع يوم)</option>
-                                <option value="warning" {% if sal.get('presence_missing_policy')=='warning' %}selected{% endif %}>تنبيه شفهي فقط دون خصم</option>
-                                <option value="penalty_tiered" {% if sal.get('presence_missing_policy')=='penalty_tiered' %}selected{% endif %}>نظام الشرائح التصاعدي للتكرار</option>
+                                <option value="deduct_fraction" {% if sal.get('presence_missing_policy','deduct_fraction')=='deduct_fraction' %}selected{% endif %}>{{ _('gA.wz_presence_quarter') }}</option>
+                                <option value="warning" {% if sal.get('presence_missing_policy')=='warning' %}selected{% endif %}>{{ _('gA.wz_presence_verbal') }}</option>
+                                <option value="penalty_tiered" {% if sal.get('presence_missing_policy')=='penalty_tiered' %}selected{% endif %}>{{ _('gA.wz_presence_tiers') }}</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">الحد الأقصى لساعات الاستئذان اليومي</label>
+                            <label class="form-label">{{ _('gA.wz_perm_hours') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.5" min="0.5" max="8" class="form-control" 
                                        name="hourly_perm_max_hours_per_day" value="{{ sal.get('hourly_perm_max_hours_per_day', '2') }}">
-                                <span class="input-group-text">ساعات / يوم</span>
+                                <span class="input-group-text">{{ _('gA.hours_per_day') }}</span>
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">الحد الأقصى لمرات الاستئذان شهرياً</label>
+                            <label class="form-label">{{ _('gA.wz_perm_times') }}</label>
                             <div class="input-group">
                                 <input type="number" step="1" min="0" max="31" class="form-control" 
                                        name="hourly_perm_max_days_per_month" value="{{ sal.get('hourly_perm_max_days_per_month', '4') }}">
-                                <span class="input-group-text">مرات / شهر</span>
+                                <span class="input-group-text">{{ _('gA.times_per_month') }}</span>
                             </div>
                         </div>
                     </div>
@@ -878,58 +880,58 @@
                 <div class="step-pane" id="stepPane-5">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-umbrella-beach text-info"></i> الخطوة الخامسة: العمل الإضافي والإجازات السنوية
+                            <i class="fas fa-umbrella-beach text-info"></i> {{ _('gA.wz_step5') }}
                         </h3>
-                        <p class="step-header-desc">محددات احتساب الساعات الإضافية ورصيد الإجازات المكتسب تلقائياً</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step5_desc') }}</p>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label">مضاعف الإضافي في الأيام العادية</label>
+                            <label class="form-label">{{ _('gA.wz_ot_normal') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.05" class="form-control" 
                                        name="weekday_ot_multiplier" value="{{ sal.get('weekday_ot_multiplier', '1.25') }}">
-                                <span class="input-group-text">x أجر الساعة</span>
+                                <span class="input-group-text">{{ _('gA.x_hourly') }}</span>
                             </div>
-                            <div class="form-hint">المعتمد قانونياً هو 1.25 أو 1.50</div>
+                            <div class="form-hint">{{ _('gA.wz_ot_legal') }}</div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">مضاعف الإضافي في العطلات الأسبوعية</label>
+                            <label class="form-label">{{ _('gA.wz_ot_weekend') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.05" class="form-control" 
                                        name="weekend_ot_multiplier" value="{{ sal.get('weekend_ot_multiplier', '1.5') }}">
-                                <span class="input-group-text">x أجر الساعة</span>
+                                <span class="input-group-text">{{ _('gA.x_hourly') }}</span>
                             </div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">مضاعف الإضافي في الأعياد الرسمية</label>
+                            <label class="form-label">{{ _('gA.wz_ot_holiday') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.05" class="form-control" 
                                        name="holiday_ot_multiplier" value="{{ sal.get('holiday_ot_multiplier', '2.0') }}">
-                                <span class="input-group-text">x أجر الساعة</span>
+                                <span class="input-group-text">{{ _('gA.x_hourly') }}</span>
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">سقف الساعات الإضافية الأقصى شهرياً</label>
+                            <label class="form-label">{{ _('gA.wz_ot_cap') }}</label>
                             <div class="input-group">
                                 <input type="number" step="1" class="form-control" 
                                        name="overtime_cap_monthly_hours" value="{{ sal.get('overtime_cap_monthly_hours', '60') }}">
-                                <span class="input-group-text">ساعة / شهر</span>
+                                <span class="input-group-text">{{ _('gA.hours_per_month') }}</span>
                             </div>
-                            <div class="form-hint">أقصى حد للساعات الإضافية التي تصرف للموظف في الشهر.</div>
+                            <div class="form-hint">{{ _('gA.wz_ot_cap_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">رصيد الإجازة السنوية المكتسب شهرياً</label>
+                            <label class="form-label">{{ _('gA.wz_leave_accrual') }}</label>
                             <div class="input-group">
                                 <input type="number" step="0.05" class="form-control" 
                                        name="leave_earned_per_month" value="{{ sal.get('leave_earned_per_month', '2.5') }}">
-                                <span class="input-group-text">يوم / شهر</span>
+                                <span class="input-group-text">{{ _('gA.days_per_month') }}</span>
                             </div>
-                            <div class="form-hint">(2.5 يوم/شهر) تعادل 30 يوماً إجازة سنوية كاملة.</div>
+                            <div class="form-hint">{{ _('gA.wz_leave_accrual_hint') }}</div>
                         </div>
                     </div>
                 </div>
@@ -940,16 +942,16 @@
                 <div class="step-pane" id="stepPane-6">
                     <div class="step-header">
                         <h3 class="step-header-title">
-                            <i class="fas fa-shield-halved text-success"></i> الخطوة السادسة: بصمة الجوال وتأمين الإدارة
+                            <i class="fas fa-shield-halved text-success"></i> {{ _('gA.wz_step6') }}
                         </h3>
-                        <p class="step-header-desc">تفعيل بصمة الجوال الذاتية وتحديد موقع مقر الشركة بالـ GPS وتعيين كلمة مرور للمسؤول</p>
+                        <p class="step-header-desc">{{ _('gA.wz_step6_desc') }}</p>
                     </div>
 
                     <!-- Toggle Mobile Attendance -->
                     <div class="d-flex align-items-center justify-content-between p-3 border rounded mb-3 bg-light">
                         <div>
-                            <h6 class="mb-1 fw-bold">تفعيل بصمة الجوال الذاتية (GPS)</h6>
-                            <p class="small text-muted mb-0">تمكين الموظفين من تسجيل الحضور والانصراف والتواجد من هواتفهم داخل المقر</p>
+                            <h6 class="mb-1 fw-bold">{{ _('gA.wz_mobile_punch') }}</h6>
+                            <p class="small text-muted mb-0">{{ _('gA.wz_mobile_punch_desc') }}</p>
                         </div>
                         <div class="form-check form-switch fs-4">
                             <input class="form-check-input" type="checkbox" name="portal_attendance_enabled" id="portal_attendance_enabled" value="1" 
@@ -960,44 +962,44 @@
                     <!-- GPS Capture Box -->
                     <div class="gps-capture-box">
                         <div>
-                            <h6 class="fw-bold mb-1"><i class="fas fa-location-dot text-danger me-1"></i> موقع مقر الشركة الجغرافي</h6>
-                            <p class="small text-muted mb-0" id="gpsStatusDesc">انقر الزر المقابل لالتقاط إحداثيات موقعك الحالي كمقر معتمد للشركة فورياً</p>
+                            <h6 class="fw-bold mb-1"><i class="fas fa-location-dot text-danger me-1"></i> {{ _('gA.wz_premises_location') }}</h6>
+                            <p class="small text-muted mb-0" id="gpsStatusDesc">{{ _('gA.wz_premises_hint') }}</p>
                         </div>
                         <button type="button" class="btn-capture-gps" onclick="captureCompanyGps()">
                             <i class="fas fa-crosshairs" id="gpsBtnIcon"></i>
-                            <span>التقاط موقعي الحالي كالمقر</span>
+                            <span>{{ _('gA.wz_capture_location') }}</span>
                         </button>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label">خط العرض (Latitude)</label>
+                            <label class="form-label">{{ _('gA.latitude_label') }}</label>
                             <input type="text" class="form-control" name="company_latitude" id="inp_company_latitude" 
-                                   value="{{ sal.get('company_latitude', '') }}" placeholder="مثال: 29.3759">
+                                   value="{{ sal.get('company_latitude', '') }}" placeholder="{{ _('gA.eg_lat') }}">
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">خط الطول (Longitude)</label>
+                            <label class="form-label">{{ _('gA.longitude_label') }}</label>
                             <input type="text" class="form-control" name="company_longitude" id="inp_company_longitude" 
-                                   value="{{ sal.get('company_longitude', '') }}" placeholder="مثال: 47.9774">
+                                   value="{{ sal.get('company_longitude', '') }}" placeholder="{{ _('gA.eg_lon') }}">
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">نطاق السماح الجغرافي</label>
+                            <label class="form-label">{{ _('gA.wz_geofence') }}</label>
                             <div class="input-group">
                                 <input type="number" step="10" min="20" max="1000" class="form-control" 
                                        name="geofence_radius_meters" value="{{ sal.get('geofence_radius_meters', '150') }}">
-                                <span class="input-group-text">متراً</span>
+                                <span class="input-group-text">{{ _('gA.meters') }}</span>
                             </div>
                         </div>
 
                         <div class="col-md-12 mt-4 pt-3 border-top">
                             <label class="form-label text-danger">
-                                <i class="fas fa-key me-1"></i> تأمين حساب المسؤول (اختياري - يوصى به)
+                                <i class="fas fa-key me-1"></i> {{ _('gA.wz_admin_security') }}
                             </label>
                             <input type="password" class="form-control" name="new_admin_password" id="new_admin_password" 
-                                   placeholder="أدخل كلمة مرور جديدة لحسابك الإداري إن أردت تغييرها الآن (أو اتركها فارغة للمحافظة عليها)">
-                            <div class="form-hint">اترك الحقل فارغاً إذا كنت لا ترغب بتغيير كلمة المرور الحالية.</div>
+                                   placeholder="{{ _('gA.wz_admin_pw_ph') }}">
+                            <div class="form-hint">{{ _('gA.wz_admin_pw_hint') }}</div>
                         </div>
                     </div>
                 </div>
@@ -1005,15 +1007,15 @@
                 <!-- Bottom Navigation Buttons -->
                 <div class="wizard-footer-bar">
                     <button type="button" class="btn-wizard-prev" id="btnPrev" onclick="navigateStep(-1)" disabled>
-                        <i class="fas fa-arrow-right"></i> السابق
+                        <i class="fas fa-arrow-right"></i> {{ _('x.previous') }}
                     </button>
                     
                     <button type="button" class="btn-wizard-next" id="btnNext" onclick="navigateStep(1)">
-                        التالي <i class="fas fa-arrow-left"></i>
+                        {{ _('x.next') }} <i class="fas fa-arrow-left"></i>
                     </button>
 
                     <button type="submit" class="btn-wizard-finish" id="btnFinish" style="display: none;">
-                        <i class="fas fa-check-circle"></i> حفظ وبدء استخدام النظام
+                        <i class="fas fa-check-circle"></i> {{ _('gA.wz_finish') }}
                     </button>
                 </div>
 
@@ -1071,7 +1073,7 @@
             if (currentStep === 1 && direction === 1) {
                 const nameInp = document.getElementById('company_name');
                 if (nameInp && !nameInp.value.trim()) {
-                    alert('يرجى إدخال اسم المنشأة أو الشركة للمتابعة.');
+                    alert({{ _('gA.wz_need_name')|tojson }});
                     nameInp.focus();
                     return;
                 }
@@ -1139,12 +1141,12 @@
             const inpLon = document.getElementById('inp_company_longitude');
 
             if (!navigator.geolocation) {
-                alert('متصفحك لا يدعم نظام تحديد المواقع الجغرافية (GPS).');
+                alert({{ _('gA.wz_no_gps')|tojson }});
                 return;
             }
 
             if (icon) icon.className = 'fas fa-spinner fa-spin';
-            if (desc) desc.textContent = 'جاري الاتصال بالأقمار الصناعية لتحديد إحداثيات موقعك بدقة...';
+            if (desc) desc.textContent = {{ _('gA.wz_locating')|tojson }};
 
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
@@ -1155,7 +1157,7 @@
 
                     if (inpLat) inpLat.value = lat;
                     if (inpLon) inpLon.value = lon;
-                    if (desc) desc.textContent = `تم التقاط الإحداثيات بنجاح! (${lat}, ${lon}) بدقة ±${acc} متراً.`;
+                    if (desc) desc.textContent = {{ _('gA.wz_located')|tojson }}.replace('{lat}', lat).replace('{lon}', lon).replace('{acc}', acc);
                     
                     // Enable mobile punch automatically
                     const toggle = document.getElementById('portal_attendance_enabled');
@@ -1163,9 +1165,9 @@
                 },
                 (err) => {
                     if (icon) icon.className = 'fas fa-crosshairs';
-                    let msg = 'تعذر التقاط الموقع. يرجى تفعيل خدمة الموقع في المتصفح.';
-                    if (err.code === 1) msg = 'تم رفض إذن الوصول للموقع في المتصفح.';
-                    else if (err.code === 2) msg = 'إشارة الموقع غير متوفرة حالياً.';
+                    let msg = {{ _('gA.wz_locate_failed')|tojson }};
+                    if (err.code === 1) msg = {{ _('gA.wz_locate_denied')|tojson }};
+                    else if (err.code === 2) msg = {{ _('gA.wz_locate_unavailable')|tojson }};
                     if (desc) desc.textContent = msg;
                     alert(msg);
                 },

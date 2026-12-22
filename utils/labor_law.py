@@ -77,6 +77,19 @@ def is_kuwaiti(nationality):
     return (nationality or '').strip().lower() in KUWAITI
 
 
+# مواطنو دول مجلس التعاون العاملين في الكويت: نظام «مد الحماية التأمينية» — صاحب العمل بيخصم ويورّد
+# للمؤسسة بنسب دولة الموظف (مش النسب الكويتية). النسب دي بتتسجل صناديق أو استثناء على الموظف.
+GCC = {'saudi', 'saudi arabia', 'sa', 'ksa', 'سعودي', 'سعودية', 'السعودية',
+       'bahrain', 'bahraini', 'bh', 'بحريني', 'بحرينية', 'البحرين',
+       'qatar', 'qatari', 'qa', 'قطري', 'قطرية', 'قطر',
+       'uae', 'emirati', 'ae', 'united arab emirates', 'إماراتي', 'اماراتي', 'إماراتية', 'الإمارات',
+       'oman', 'omani', 'om', 'عماني', 'عمانية', 'عُمان', 'عمان'}
+
+
+def is_gcc(nationality):
+    return (nationality or '').strip().lower() in GCC
+
+
 def _norm(v):
     return (v or '').strip().lower()
 
@@ -764,3 +777,22 @@ def apply_fix(conn, code):
                      'ON CONFLICT(setting_name) DO UPDATE SET setting_value = excluded.setting_value',
                      (k, v))
     return True
+
+
+GCC_COUNTRIES = [('KW', 'الكويت'), ('SA', 'السعودية'), ('AE', 'الإمارات'), ('QA', 'قطر'), ('BH', 'البحرين'), ('OM', 'عُمان')]
+_GCC_MAP = {'SA': ('saudi', 'saudi arabia', 'sa', 'ksa', 'سعودي', 'سعودية', 'السعودية'),
+            'AE': ('uae', 'emirati', 'ae', 'united arab emirates', 'إماراتي', 'اماراتي', 'إماراتية', 'الإمارات'),
+            'QA': ('qatar', 'qatari', 'qa', 'قطري', 'قطرية', 'قطر'),
+            'BH': ('bahrain', 'bahraini', 'bh', 'بحريني', 'بحرينية', 'البحرين'),
+            'OM': ('oman', 'omani', 'om', 'عماني', 'عمانية', 'عُمان', 'عمان')}
+
+
+def insurance_country(nationality):
+    """كود دولة نظام التأمينات للموظف: KW للكويتي، كود الدولة لمواطن الخليج، وإلا None."""
+    n = (nationality or '').strip().lower()
+    if n in KUWAITI:
+        return 'KW'
+    for code, names in _GCC_MAP.items():
+        if n in names:
+            return code
+    return None

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+{# صفحة «لا يوجد اتصال» — يحفظها عامل الخدمة (static/app/sw.js) عند التثبيت،
+   ويعرضها حين لا يصل الخادم. مستقلة عمدًا: لا base.html ولا جلسة ولا بيانات،
+   وتنسيقها داخلها فلا تحتاج ملفًا آخر قد لا يكون محفوظًا. #}
+<html lang="{{ get_locale() }}" dir="{{ get_direction() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="robots" content="noindex">
+    <title>{{ _('pwa.offline_title') }}</title>
+    <link rel="icon" type="image/png" href="/static/app/favicon-32.png">
+    <link rel="stylesheet" href="/static/vendor/fonts/fonts.css">
+    <style>
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: grid; place-items: center; padding: 24px;
+            background: #f7f8fa; color: #101318;
+            font-family: Alexandria, Tajawal, "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+        .card {
+            width: 100%; max-width: 420px; padding: 32px 28px; text-align: center;
+            background: #fff; border: 1px solid #e4e7ec; border-radius: 14px;
+            box-shadow: 0 6px 16px rgba(16, 19, 24, .08), 0 1px 3px rgba(16, 19, 24, .05);
+        }
+        .card img { width: 64px; height: 64px; border-radius: 14px; }
+        h1 { font-size: 1.25rem; margin: 18px 0 8px; }
+        p { color: #475467; line-height: 1.8; margin: 0 0 22px; }
+        button {
+            font: inherit; font-weight: 700; cursor: pointer;
+            padding: 10px 22px; border: 0; border-radius: 10px;
+            background: #2a2d34; color: #fff;
+        }
+        button:hover { background: #16181d; }
+        button:focus-visible { outline: 2px solid #2a2d34; outline-offset: 2px; }
+        .hint { margin-top: 14px; font-size: .85rem; color: #667085; }
+    </style>
+</head>
+<body>
+    <main class="card" role="alert">
+        <img src="/static/app/icon-192.png" alt="">
+        <h1>{{ _('pwa.offline_title') }}</h1>
+        <p>{{ _('pwa.offline_body') }}</p>
+        <button type="button" id="retry">{{ _('pwa.retry') }}</button>
+        <div class="hint">{{ _('pwa.offline_hint') }}</div>
+    </main>
+    <script>
+        // الصفحة تُعرض مكان الصفحة المطلوبة نفسها، فإعادة التحميل تطلبها من جديد.
+        document.getElementById('retry').addEventListener('click', function () { location.reload(); });
+        window.addEventListener('online', function () { location.reload(); });
+    </script>
+</body>
+</html>

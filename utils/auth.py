@@ -1,3 +1,4 @@
+from utils.i18n import t as gettext
 from functools import wraps
 from flask import session, flash, redirect, url_for
 from utils.license import get_current_license_info
@@ -6,7 +7,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash('يجب تسجيل الدخول أولاً', 'error')
+            flash(gettext('x.f_login_first'), 'error')
             return redirect(url_for('auth.login'))
 
         # الحساب ما زال قائمًا ونشطًا؟
@@ -19,7 +20,7 @@ def login_required(f):
         # من يُوقَف حسابه وآخر من يُنتبه إليه.
         if not _session_user_is_active():
             session.clear()
-            flash('انتهت صلاحية الجلسة. يرجى تسجيل الدخول من جديد.', 'error')
+            flash(gettext('gD.session_expired'), 'error')
             return redirect(url_for('auth.login'))
 
         # Optional: Check license here too as fallback
@@ -72,7 +73,16 @@ def is_global_admin():
     if not user:
         return False
     # If the user has a specific role like 'department_manager' and a managed_department_id, they are not global admin
-    if user['role'] == 'department_manager' and user['managed_department_id']:
+    is_dm = user['role'] == 'department_manager'
+    if not is_dm and user['managed_department_id']:
+        # الدور الجاهز «مدير قسم» (RBAC) بيقصر الموافقات على قسمه برضه
+        try:
+            is_dm = get_db_connection().execute(
+                "SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id "
+                "WHERE ur.user_id=? AND r.name='مدير قسم'", (user['id'],)).fetchone() is not None
+        except Exception:
+            is_dm = False
+    if is_dm and user['managed_department_id']:
         return False
     return True
 
@@ -82,7 +92,16 @@ def get_allowed_department_name():
     if not user:
         return None
     
-    if user['role'] == 'department_manager' and user['managed_department_id']:
+    is_dm = user['role'] == 'department_manager'
+    if not is_dm and user['managed_department_id']:
+        # الدور الجاهز «مدير قسم» (RBAC) بيقصر الموافقات على قسمه برضه
+        try:
+            is_dm = get_db_connection().execute(
+                "SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id "
+                "WHERE ur.user_id=? AND r.name='مدير قسم'", (user['id'],)).fetchone() is not None
+        except Exception:
+            is_dm = False
+    if is_dm and user['managed_department_id']:
         conn = get_db_connection()
         try:
             dept = conn.execute('SELECT name FROM departments_master WHERE id = ?', (user['managed_department_id'],)).fetchone()

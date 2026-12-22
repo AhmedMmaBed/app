@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('gD.alerts_center') }}{% endblock %}
+{% block content %}
+<div class="container mt-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0"><i class="fas fa-bell"></i> {{ _('gD.alerts_center') }}</h2>
+        <div class="d-flex gap-2 align-items-center">
+            {% if total %}<span class="badge bg-danger fs-6">{{ _('gD.n_alerts', n=total) }}</span>
+            {% else %}<span class="badge bg-success fs-6">{{ _('gD.no_alerts') }}</span>{% endif %}
+            <a href="{{ url_for('main.alerts_center') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-rotate"></i> {{ _('x.refresh') }}</a>
+        </div>
+    </div>
+    <p class="text-muted small">{{ _('gD.alerts_intro') }}</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for s in sections %}
+        <a href="#sec-{{ s.key }}" class="btn btn-sm text-wrap text-start mw-100 {{ 'btn-outline-danger' if s['items']|selectattr('severity','equalto','danger')|list else ('btn-outline-warning' if s['items'] else 'btn-outline-secondary') }}">
+            <i class="fas {{ s.icon }}"></i> {{ s.title }} <span class="badge bg-secondary">{{ s['items']|length }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% for s in sections %}
+    <div class="card mb-3" id="sec-{{ s.key }}">
+        <div class="card-header fw-bold d-flex justify-content-between">
+            <span><i class="fas {{ s.icon }}"></i> {{ s.title }}</span>
+            <span class="badge bg-secondary">{{ s['items']|length }}</span>
+        </div>
+        <div class="list-group list-group-flush">
+            {% if s.error %}<div class="list-group-item text-danger small">{{ _('gD.section_load_failed', e=s.error) }}</div>{% endif %}
+            {% for it in s['items'] %}
+            <div class="list-group-item d-flex gap-3 align-items-start flex-wrap">
+                <span class="badge bg-{{ it.severity }} mt-1">{{ {'danger':_('gD.sev_urgent'),'warning':_('gD.sev_important'),'info':_('gD.sev_info')}[it.severity] }}</span>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">{{ it.title }}</div>
+                    {% if it.text %}<div>{{ it.text }}</div>{% endif %}
+                    {% if it.meta %}<div class="text-muted small"><bdi>{{ it.meta }}</bdi></div>{% endif %}
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if it.stopped %}
+                        {% if it.stopped.can_accept %}
+                        <button class="btn btn-sm btn-success" onclick="acAct({{ it.stopped.id }},'accept')">{{ _('gD.still_working') if it.stopped.kind == 'no_eos' else _('gD.restore_punches') }}</button>
+                        {% endif %}
+                        <button class="btn btn-sm btn-outline-secondary" onclick="acAct({{ it.stopped.id }},'dismiss')">{{ _('gD.reviewed') }}</button>
+                    {% endif %}
+                    {% if it.link %}<a class="btn btn-sm btn-outline-primary" href="{{ it.link }}">{{ _('gD.open') }}</a>{% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="list-group-item text-muted small">{{ _('gD.nothing_here') }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+async function acAct(id, action) {
+    if (action === 'accept' && !confirm({{ _('gD.confirm_restore')|tojson }})) return;
+    try {
+        const r = await fetch(`/api/alerts/stopped_punches/${id}/${action}`, { method: 'POST' });
+        const d = await r.json();
+        if (action === 'accept' && d.success) {
+            let m = {{ _('gD.restored_n')|tojson }}.replace('{n}', d.accepted);
+            if (d.locked) m += {{ _('gD.locked_n')|tojson }}.replace('{n}', d.locked);
+            if (d.reactivated) m += {{ _('gD.reactivated')|tojson }};
+            alert(m);
+        }
+    } catch (e) {}
+    location.reload();
+}
+</script>
+{% endblock %}

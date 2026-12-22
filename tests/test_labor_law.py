@@ -104,6 +104,11 @@ def test_new_installs_pay_overtime_to_the_minute(env):
     assert get_salary_settings_v2(conn)['overtime_round_to_minutes'] == '0'
     day = _workdays(pe, conn)[0]
     _punch(conn, 1, day, '08:00', '16:07')
+    m = pe.compute_month_metrics(conn, MONTH, YEAR)[1]
+    # أقل من حد المراجعة (15): مابيضيعش ومابيتصرفش لوحده — بيستنى تصنيف
+    assert m['ot_weekday_mins'] == 0 and m['ot_pending_review'] == [(day, 7)]
+    from utils.policies import approve_overtime
+    approve_overtime(conn, 1, day, 7, 1, 'تكليف ثابت')
     assert pe.compute_month_metrics(conn, MONTH, YEAR)[1]['ot_weekday_mins'] == 7
 
 
@@ -185,11 +190,14 @@ def test_pifss_is_deducted_for_kuwaitis_only(env):
     _emp(conn, 2, '2020-01-01', nationality='kuwait')
     _set(conn, pifss_enabled=1)
     kw, eg = _row(pe, conn, 2), _row(pe, conn, 1)
-    assert _item(kw['deductions'], 'social_insurance_emp')['amount'] == pytest.approx(27.3)
+    # الموظف ده مالوش حضور: حصته مابتتخصمش من أجر مااستحقهوش — بتبقى رصيد عليه (unexecuted)، والمجموع هو هو.
+    share = lambda r: ((_item(r['deductions'], 'social_insurance_emp') or {}).get('amount', 0)
+                       + sum(u['remaining'] for u in r.get('unexecuted', []) if u['code'] == 'social_insurance_emp'))
+    assert share(kw) == pytest.approx(27.3)
     assert kw['employer_pifss'] == pytest.approx(29.9)
-    assert _item(eg['deductions'], 'social_insurance_emp') is None and eg['employer_pifss'] == 0
+    assert share(eg) == 0 and eg['employer_pifss'] == 0
     _set(conn, pifss_salary_cap=200)
-    assert _item(_row(pe, conn, 2)['deductions'], 'social_insurance_emp')['amount'] == pytest.approx(21.0)
+    assert share(_row(pe, conn, 2)) == pytest.approx(21.0)
 
 
 def test_pifss_is_off_until_enabled(env):
@@ -571,14 +579,18 @@ def test_a_compliant_setup_shows_no_banner(web):
 
 
 def test_the_settings_page_saves_the_law_settings(web):
+    """الإعدادات دي اتنقلت لصفحة «سياسات الحضور والرواتب» (بتاريخ سريان)."""
     c, conn, A = web
     body = c.get('/settings').get_data(as_text=True)
-    assert 'حصة الموظف %' in body and '%%' not in body
+    assert 'اتنقلت' in body and '%%' not in body
+    page = c.get('/payroll/policies').get_data(as_text=True)
     for name in ('penalty_monthly_cap_days', 'pifss_enabled', 'pifss_employee_pct',
                  'pifss_employer_pct', 'pifss_salary_cap'):
-        assert f'name="{name}"' in body, name
+        assert f'value="{name}"' in page, name
     from utils.settings_utils import get_salary_settings_v2
-    c.post('/settings/update', data={'penalty_monthly_cap_days': '3', 'pifss_enabled': '1'})
+    for k, v in (('penalty_monthly_cap_days', '3'), ('pifss_enabled', '1')):
+        c.post('/payroll/policies', data={'key': k, 'value': v, 'effective_from': '2000-01-01',
+                                          'scope': 'company', 'note': 'نقل', 'confirm': '1'})
     s = get_salary_settings_v2(conn)
     assert (s['penalty_monthly_cap_days'], s['pifss_enabled']) == ('3', '1')
 

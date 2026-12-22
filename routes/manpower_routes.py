@@ -15,7 +15,7 @@ from flask_babel import gettext
 
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.manpower_report import build_report, list_contracts, get_contract
 
 manpower_bp = Blueprint('manpower', __name__)
@@ -37,19 +37,19 @@ def index():
 
 @manpower_bp.route('/api/manpower/report')
 @login_required
-@require_permission('report.manpower')
+@require_any_permission('report.manpower', 'page.manpower')
 def report_api():
     try:
         cid = int(request.args.get('contract_id', 0))
         month = int(request.args.get('month'))
         year = int(request.args.get('year'))
     except (TypeError, ValueError):
-        return jsonify({'success': False, 'message': 'معاملات غير صحيحة'}), 400
+        return jsonify({'success': False, 'message': gettext('gD.invalid_params')}), 400
 
     rep = build_report(get_db_connection(), cid, month, year,
                        department=request.args.get('department') or None)
     if not rep:
-        return jsonify({'success': False, 'message': 'العقد غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('gD.contract_not_found')}), 404
     return jsonify({'success': True, 'data': rep})
 
 
@@ -62,13 +62,13 @@ def print_view():
         month = int(request.args.get('month'))
         year = int(request.args.get('year'))
     except (TypeError, ValueError):
-        flash('معاملات غير صحيحة', 'error')
+        flash(gettext('gD.invalid_params'), 'error')
         return redirect(url_for('manpower.index'))
 
     rep = build_report(get_db_connection(), cid, month, year,
                        department=request.args.get('department') or None)
     if not rep:
-        flash('العقد غير موجود', 'error')
+        flash(gettext('gD.contract_not_found'), 'error')
         return redirect(url_for('manpower.index'))
     return render_template('manpower_report_print.html', rep=rep)
 
@@ -90,13 +90,13 @@ def export_excel():
         month = int(request.args.get('month'))
         year = int(request.args.get('year'))
     except (TypeError, ValueError):
-        flash('معاملات غير صحيحة', 'error')
+        flash(gettext('gD.invalid_params'), 'error')
         return redirect(url_for('manpower.index'))
 
     rep = build_report(get_db_connection(), cid, month, year,
                        department=request.args.get('department') or None)
     if not rep:
-        flash('العقد غير موجود', 'error')
+        flash(gettext('gD.contract_not_found'), 'error')
         return redirect(url_for('manpower.index'))
 
     c = rep['contract']
@@ -202,7 +202,7 @@ def export_excel():
 
 @manpower_bp.route('/api/manpower/contracts', methods=['GET'])
 @login_required
-@require_permission('report.manpower')
+@require_any_permission('report.manpower', 'page.manpower')
 def contracts_api():
     return jsonify({'success': True,
                     'contracts': list_contracts(get_db_connection(), active_only=False)})
@@ -218,7 +218,7 @@ def save_contract():
               'work_description', 'payment_ref')
     vals = [(data.get(f) or '').strip() for f in fields]
     if not vals[0]:
-        return jsonify({'success': False, 'message': 'اسم الشركة مطلوب'}), 400
+        return jsonify({'success': False, 'message': gettext('gD.company_name_req')}), 400
 
     def num(key, default):
         try:
@@ -263,11 +263,11 @@ def upload_logo(cid):
     """
     f = request.files.get('logo')
     if not f or not f.filename:
-        return jsonify({'success': False, 'message': 'لم يُرفع ملف'}), 400
+        return jsonify({'success': False, 'message': gettext('gD.no_file_uploaded')}), 400
     ext = os.path.splitext(f.filename)[1].lower()
     if ext not in ALLOWED_LOGO:
         return jsonify({'success': False,
-                        'message': 'صيغة غير مسموحة: ' + ', '.join(sorted(ALLOWED_LOGO))}), 400
+                        'message': gettext('gD.format_not_allowed') + ', '.join(sorted(ALLOWED_LOGO))}), 400
 
     folder = os.path.join('static', 'img', 'logos')
     os.makedirs(folder, exist_ok=True)

@@ -62,8 +62,7 @@
                                     <li>
                                         <span class="badge bg-secondary">{{ detail.leave_type }}</span>
                                         {{ detail.days_count }} {{ _('x.day') }}
-                                        {% if detail.tier_percentage < 1.0 %} <span class="text-danger">({{
-                                            detail.tier_percentage * 100 }}% مدفوع)</span>
+                                        {% if detail.tier_percentage < 1.0 %} <span class="text-danger">({{ _('gC.sdr_pct_paid', p=detail.tier_percentage * 100) }})</span>
                                             {% else %}
                                             <span class="text-success">{{ _('x.paid_paren') }}</span>
                                             {% endif %}

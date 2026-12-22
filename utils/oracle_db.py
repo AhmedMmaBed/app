@@ -34,6 +34,8 @@ import time
 
 import oracledb
 
+from utils.i18n import t as gettext
+
 from utils.db import DATA_DIR, get_db_connection, get_setting
 
 SYNC_SECONDS = 10           # كل قد إيه العامل بيبص على الطابور (وفورًا مع wake)
@@ -615,9 +617,9 @@ def backfill(since=None, conn=None, until=None, resend=False):
     موجودة في الجدول (`oracle_dedupe`) — فاللي موجود بيتعدّى. ولازم تاريخ بداية: من غيره ده كل التاريخ.
     """
     if resend and not since:
-        raise ValueError('اختار تاريخ البداية — «ابعت تاني» من غير تاريخ معناه كل البصمات من أول يوم')
+        raise ValueError(gettext('gC.ora_need_start'))
     if resend and str(get_setting('oracle_dedupe', '') or '1').strip() == '0':
-        raise ValueError('منع التكرار في أوراكل مقفول (oracle_dedupe = 0) — «ابعت تاني» كده ممكن يكرر البصمات')
+        raise ValueError(gettext('gC.ora_dedupe_off'))
     own = conn is None
     c = conn or _local()
     try:
@@ -690,9 +692,9 @@ def _range(since, until):
     a = datetime.datetime.strptime(str(since)[:10], '%Y-%m-%d')
     b = datetime.datetime.strptime(str(until)[:10], '%Y-%m-%d') + datetime.timedelta(days=1)
     if b <= a:
-        raise ValueError('تاريخ النهاية قبل تاريخ البداية')
+        raise ValueError(gettext('portal.end_before_start'))
     if (b - a).days > CHECK_MAX_DAYS:
-        raise ValueError(f'الفترة أطول من {CHECK_MAX_DAYS} يوم — قسّمها')
+        raise ValueError(gettext('gC.ora_period_too_long', n=CHECK_MAX_DAYS))
     return a, b
 
 
@@ -701,7 +703,7 @@ def oracle_table_summary(oracle_conn=None):
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()
-        return {'ok': False, 'error': st.get('last_error') or 'تعذّر الاتصال بأوراكل'}
+        return {'ok': False, 'error': st.get('last_error') or gettext('gC.ora_connect_failed')}
     try:
         cur = ora.cursor()
         cur.execute(f'SELECT MIN(CHECKTIME), MAX(CHECKTIME), COUNT(*) FROM {table_name()}')
@@ -726,7 +728,7 @@ def compare_with_oracle(since, until, oracle_conn=None, conn=None):
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()
-        return {'ok': False, 'error': st.get('last_error') or 'تعذّر الاتصال بأوراكل'}
+        return {'ok': False, 'error': st.get('last_error') or gettext('gC.ora_connect_failed')}
     own = conn is None
     c = conn or _local()
     try:
@@ -737,6 +739,17 @@ def compare_with_oracle(since, until, oracle_conn=None, conn=None):
                                 AND ar.check_time >= ? AND ar.check_time < ?
                               ORDER BY ar.check_time''',
                           (a.strftime('%Y-%m-%d'), b.strftime('%Y-%m-%d'))).fetchall()
+        # البصمات اللي اتمسحت من أوراكل بإيد المسؤول (تسوية البصمة، برقم كتاب): مابتتعدّش ناقصة،
+        # وإلا «ارفع الناقص» كان بيرجّعها ويبوّظ المسح.
+        deleted = set()
+        try:
+            for dr in c.execute("""SELECT e.employee_number, pa.new_time FROM punch_adjustments pa
+                                    JOIN employees e ON e.id = pa.employee_id WHERE pa.field = 'oracle_del'"""):
+                dk = _time_key(dr['new_time'])
+                if dk is not None:
+                    deleted.add((_uid_key(dr['employee_number']), dk))
+        except Exception:
+            pass
         cur = ora.cursor()
         cur.execute(f'SELECT USERID, CHECKTIME FROM {table_name()} WHERE CHECKTIME >= :1 AND CHECKTIME < :2', (a, b))
         remote = set()
@@ -760,6 +773,8 @@ def compare_with_oracle(since, until, oracle_conn=None, conn=None):
             key = (_uid_key(r['employee_number']), tk)
             if key in local_keys:
                 continue                    # نفس الموظف ونفس الثانية مرتين عندنا = بصمة واحدة هناك
+            if key in deleted:
+                continue                    # اتمسحت من أوراكل بقصد (بكتاب) — مش «ناقصة» ومش هترجع
             local_keys.add(key)
             day = days.get(tk.strftime('%Y-%m-%d'))
             if day is None:
@@ -789,11 +804,11 @@ def oracle_punches(user_id, start, end, oracle_conn=None):
     {'ok', 'rows': [{'time', 'type'}]} أو {'ok': False, 'error'}."""
     uid = ''.join(ch for ch in str(user_id or '') if ch.isdigit())
     if not uid:
-        return {'ok': False, 'error': 'رقم الموظف مش أرقام — جدول أوراكل بياخد أرقام بس'}
+        return {'ok': False, 'error': gettext('gC.ora_emp_not_numeric')}
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()
-        return {'ok': False, 'error': st.get('last_error') or 'تعذّر الاتصال بأوراكل'}
+        return {'ok': False, 'error': st.get('last_error') or gettext('gC.ora_connect_failed')}
     try:
         cur = ora.cursor()
         cur.execute(f'SELECT CHECKTIME, CHECKTYPE FROM {table_name()} WHERE USERID = :1 '
@@ -819,11 +834,11 @@ def delete_from_oracle(user_id, check_time, oracle_conn=None, conn=None):
     uid = ''.join(ch for ch in str(user_id or '') if ch.isdigit())
     t = _time_key(check_time)
     if not uid or t is None:
-        return {'ok': False, 'error': 'رقم الموظف أو الوقت غلط'}
+        return {'ok': False, 'error': gettext('gC.ora_bad_emp_time')}
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()
-        return {'ok': False, 'error': st.get('last_error') or 'تعذّر الاتصال بأوراكل'}
+        return {'ok': False, 'error': st.get('last_error') or gettext('gC.ora_connect_failed')}
     try:
         cur = ora.cursor()
         cur.execute(f'DELETE FROM {table_name()} WHERE USERID = :1 AND CHECKTIME = :2', (uid, t))

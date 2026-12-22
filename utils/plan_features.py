@@ -47,8 +47,6 @@ ENDPOINT_FEATURE = {
     'payroll.set_loan_status': 'loans',
     # salary: الرواتبُ وحدها (أنواعُ الورديات حضور).
     'salary.salaries': 'payroll',
-    'salary.add_salary': 'payroll',
-    'salary.add_salary_from_report': 'payroll',
     'salary.salary_settings_v2_route': 'payroll',
     'report.detailed_salary_report': 'payroll',
     'report.salary_reports': 'payroll',
@@ -97,7 +95,9 @@ FREE_MAX_EMPLOYEES = 25
 
 # المجاني = الأجهزة والبصمات والداتا بتاعتها. **قائمة المسموح** (مش المقفول): أي شاشة
 # جديدة بتتعمل بعدين بتبقى مقفولة في المجاني لوحدها لحد ما تتضاف هنا.
-FREE_BLUEPRINTS = frozenset({'auth', 'adms_mgr', 'adms_iclock', 'backup', 'sensitive'})
+FREE_BLUEPRINTS = frozenset({'auth', 'adms_mgr', 'adms_iclock', 'backup', 'sensitive',
+                             # تثبيت لوحة الإدارة كتطبيق: لا شاشة فيها ولا بيانات (routes/pwa_routes.py)
+                             'pwa'})
 FREE_ENDPOINTS = frozenset({
     'index', 'static',
     # الرئيسية والإعدادات والرخصة

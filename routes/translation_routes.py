@@ -1,5 +1,6 @@
+from flask_babel import gettext
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from flask import Blueprint, render_template, request, jsonify, current_app
 import os
 import subprocess
@@ -21,7 +22,7 @@ def index():
 
 @translation_bp.route('/api/list')
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'page.translations')
 def list_translations():
     try:
         # Detect available languages
@@ -104,7 +105,7 @@ def compile_translations():
                               text=True)
         
         if result.returncode == 0:
-            return jsonify({'success': True, 'message': 'تم تجميع الترجمات بنجاح. يرجى إعادة تشغيل التطبيق لتطبيق التغييرات.'})
+            return jsonify({'success': True, 'message': gettext('gD.tr_compiled')})
         else:
             return jsonify({'success': False, 'message': f'Error: {result.stderr}'})
     except Exception as e:

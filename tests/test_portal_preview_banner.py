@@ -132,7 +132,11 @@ def test_the_banner_is_in_the_page_and_names_the_employee():
 
     assert '{% if preview_of %}' in html, 'اللافتة غير مشروطة — ستظهر للجميع'
     assert '{{ preview_of }}' in html, 'اللافتة لا تسمّي الموظف المستعرَض'
-    assert 'ولا يُسجَّل باسمك شيء' in html, 'لا تقول إن الكتابة لا تقع'
+    # النص يمرّ عبر طبقة الترجمة: المفتاح في القالب، والعبارة في ترجمته العربية
+    assert "_('portal.preview_not_yours')" in html, 'لا تقول إن الكتابة لا تقع'
+    po = open(os.path.join(ROOT, 'translations', 'ar', 'LC_MESSAGES', 'messages.po'),
+              encoding='utf-8').read()
+    assert 'ولا يُسجَّل باسمك شيء' in po.split('msgid "portal.preview_not_yours"', 1)[1].split('msgid', 1)[0]
 
 
 def test_the_dashboard_passes_the_preview_to_the_template():
@@ -144,39 +148,44 @@ def test_the_dashboard_passes_the_preview_to_the_template():
 
 # ------------------------------------------------ الشريط الجانبي
 
+def _item(endpoint):
+    from utils import menu
+    for gid, _i, _l, items in menu.GROUPS:
+        for it in items:
+            if it[0] == endpoint:
+                return gid, it
+    raise AssertionError(f'{endpoint} ليس في القائمة')
+
+
+class _C:
+    def __init__(self, admin=False, field=False):
+        self.admin, self.field = admin, field
+        self.can = lambda p: True
+
+
 def test_the_field_module_links_hide_when_the_module_is_off():
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-
-    m = re.search(r"\{% if field_module_on %\}(.*?)\{% endif %\}\s*\{% if has_permission\('page\.settings'\)",
-                  base, re.S)
-    assert m, 'روابط المناديب ليست داخل شرط الوحدة — ستظهر وهي مطفأة'
-    block = m.group(1)
-    assert "url_for('field.monitor')" in block
-    assert "url_for('field.setup')" in block
+    for ep in ('field.monitor', 'field.setup'):
+        cond = _item(ep)[1][3]
+        assert not cond(_C(admin=True, field=False)), f'{ep} سيظهر والوحدة مطفأة'
+        assert cond(_C(admin=True, field=True))
 
 
-def test_the_monitor_link_is_not_buried_in_the_admin_submenu():
+def test_the_monitor_link_is_not_buried_in_the_system_menu():
     """شاشة تشغيلٍ يوميّة لا تُدفن مع الأدوار والنسخ الاحتياطي.
 
-    كانت داخل `#adminSubmenu` المطويّ، فمن فعّل الوحدة لم يجدها —
-    وهو ما وقع فعلًا.
+    كانت داخل قائمة «النظام» المطويّة، فمن فعّل الوحدة لم يجدها —
+    وهو ما وقع فعلًا. مكانها الآن مع شاشات الحضور.
     """
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-
-    start = base.index('id="adminSubmenu"')
-    end = base.index('</ul>', start)
-    submenu = base[start:end]
-
-    assert "url_for('field.monitor')" not in submenu, (
-        'رابط متابعة المناديب ما زال داخل قائمة «النظام» المطويّة')
+    assert _item('field.monitor')[0] == 'menuAtt'
 
 
 def test_setup_stays_for_admins_only():
     """«المحطات وخطة المناديب» تكتب الخطة — فتبقى للمسؤول."""
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-    i = base.index("url_for('field.setup')")
-    before = base[max(0, i - 400):i]
-    assert "session.get('role') == 'admin'" in before
+    cond = _item('field.setup')[1][3]
+    no = _C(admin=True, field=True); no.can = lambda p: p != 'admin.settings'
+    assert not cond(no), 'بصلاحية «إعدادات النظام» من الأدوار'
+    assert cond(_C(admin=False, field=True))
+    assert not cond(_C(admin=True, field=False))
 
 
 if __name__ == '__main__':

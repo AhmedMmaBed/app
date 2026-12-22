@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, request, jsonify
+from flask_babel import gettext
+from flask import Blueprint, render_template, request, jsonify, redirect, url_for, session
 from datetime import date, datetime, timedelta
 import calendar
 import math
@@ -6,7 +7,8 @@ from utils.db import get_db_connection
 from utils.timefmt import hours_hm
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from html import escape as _html_escape
+from utils.rbac import require_permission, require_any_permission, RBACService, can_view_salary
 from utils.fingerprint_utils import get_sync_logs
 from utils.salary_utils import calculate_salary_for_employee, get_late_arrival_alerts
 from smart_reports import SmartFingerprintReport
@@ -21,7 +23,7 @@ def reports():
 
 @report_bp.route('/fingerprint/logs/api')
 @login_required
-@require_permission('report.view')
+@require_any_permission('report.view', 'attendance.view', 'page.attendance')
 def get_logs_api():
     logs = get_sync_logs(limit=200)
     return jsonify({'logs': logs})
@@ -91,9 +93,9 @@ def fingerprint_sync_logs():
         stats_query = """
             SELECT 
                 COUNT(*) as total_logs,
-                SUM(CASE WHEN level = 'INFO' THEN 1 ELSE 0 END) as info_count,
-                SUM(CASE WHEN level = 'WARNING' THEN 1 ELSE 0 END) as warning_count,
-                SUM(CASE WHEN level = 'ERROR' THEN 1 ELSE 0 END) as error_count
+                COALESCE(SUM(CASE WHEN level = 'INFO' THEN 1 ELSE 0 END), 0) as info_count,
+                COALESCE(SUM(CASE WHEN level = 'WARNING' THEN 1 ELSE 0 END), 0) as warning_count,
+                COALESCE(SUM(CASE WHEN level = 'ERROR' THEN 1 ELSE 0 END), 0) as error_count
             FROM sync_logs WHERE 1=1
         """
         stats_params = []
@@ -380,31 +382,31 @@ def fingerprint_attendance_api():
                     status = 'leave'        # إجازة معتمدة — كانت تظهر غيابًا
                 
                 tooltip_html = f"<strong>{record['date']}</strong><br>"
-                tooltip_html += f"<strong>الشفت:</strong> {record['scheduled_start']} - {record['scheduled_end']}<br>"
+                tooltip_html += f"<strong>{gettext('gD.tt_shift')}</strong> {record['scheduled_start']} - {record['scheduled_end']}<br>"
                 
                 if status == 'present':
-                    tooltip_html += f"<strong>دخول:</strong> {record['checkin_time']}<br>"
-                    tooltip_html += f"<strong>خروج:</strong> {record['checkout_time']}<br>"
+                    tooltip_html += f"<strong>{gettext('x.in_colon')}</strong> {record['checkin_time']}<br>"
+                    tooltip_html += f"<strong>{gettext('x.out_colon')}</strong> {record['checkout_time']}<br>"
                     if not record.get('is_flexible'):
-                        tooltip_html += f"<strong>ساعات:</strong> {hours_hm(record['work_hours'])}<br>"
+                        tooltip_html += f"<strong>{gettext('gD.tt_hours')}</strong> {hours_hm(record['work_hours'])}<br>"
                     
                     if record.get('is_flexible'):
-                         tooltip_html += f"<span class='text-success'><strong>شفت حر/مرن</strong></span><br>"
+                         tooltip_html += f"<span class='text-success'><strong>{gettext('gD.flex_shift')}</strong></span><br>"
                     elif record.get('raw_late_minutes', 0) > 0:
                         tooltip_html += f"<div class='mt-1 border-top pt-1'>"
-                        tooltip_html += f"<strong>تأخير البصمة:</strong> {record['raw_late_minutes']}د<br>"
-                        tooltip_html += f"<strong>فترة السماح:</strong> {record['grace_minutes']}د<br>"
+                        tooltip_html += f"<strong>{gettext('gD.tt_raw_late')}</strong> {record['raw_late_minutes']}{gettext('x.minute_abbr')}<br>"
+                        tooltip_html += f"<strong>{gettext('gD.tt_grace')}</strong> {record['grace_minutes']}{gettext('x.minute_abbr')}<br>"
                         if record['late_minutes'] > 0:
-                            tooltip_html += f"<span class='text-danger'><strong>صافي التأخير:</strong> {record['late_minutes']}د</span>"
+                            tooltip_html += f"<span class='text-danger'><strong>{gettext('gD.tt_net_late')}</strong> {record['late_minutes']}{gettext('x.minute_abbr')}</span>"
                         else:
-                            tooltip_html += f"<span class='text-success'><strong>صافي التأخير:</strong> 0د (ضمن السماح)</span>"
+                            tooltip_html += f"<span class='text-success'><strong>{gettext('gD.tt_net_late')}</strong> 0{gettext('x.minute_abbr')} ({gettext('gD.within_grace')})</span>"
                         tooltip_html += f"</div>"
                 elif status == 'holiday':
-                    tooltip_html += f"<span class='text-primary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-primary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'weekly_off':
-                    tooltip_html += f"<span class='text-secondary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-secondary'>{_html_escape(str(record['status']))}</span>"
                 else:
-                    tooltip_html += "<span class='text-danger'>غائب</span>"
+                    tooltip_html += f"<span class='text-danger'>{gettext('status.absent')}</span>"
 
                 cell = {
                     'date': date_key,
@@ -428,14 +430,14 @@ def fingerprint_attendance_api():
                 cell = emp_data['cells_map'].get(d)
                 if not cell:
                     day_status = 'absent'
-                    tooltip = f"<strong>{current_date}</strong><br>غائب"
+                    tooltip = f"<strong>{current_date}</strong><br>{gettext('status.absent')}"
                     
                     if current_date_str in holidays_map:
                         day_status = 'holiday'
-                        tooltip = f"<strong>{current_date}</strong><br>عطلة رسمية: {holidays_map[current_date_str]}"
+                        tooltip = f"<strong>{current_date}</strong><br>{gettext('gD.holiday_colon')} {holidays_map[current_date_str]}"
                     elif current_date.weekday() in weekends:
                         day_status = 'weekly_off'
-                        tooltip = f"<strong>{current_date}</strong><br>عطلة أسبوعية"
+                        tooltip = f"<strong>{current_date}</strong><br>{gettext('x.weekly_off')}"
                     
                     cell = {
                         'date': current_date_str,
@@ -493,28 +495,9 @@ def fingerprint_attendance_api():
 
 @report_bp.route('/fingerprint/attendance_new')
 @login_required
-@require_permission('report.view')
 def fingerprint_attendance_new():
-    today = date.today()
-    start_date = request.args.get('start_date', today.replace(day=1).strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
-    try:
-        start_d = datetime.strptime(start_date, '%Y-%m-%d').date()
-        end_d = datetime.strptime(end_date, '%Y-%m-%d').date()
-    except ValueError:
-        start_date = today.replace(day=1).strftime('%Y-%m-%d')
-        end_date = today.strftime('%Y-%m-%d')
-        start_d = today.replace(day=1)
-        end_d = today
-    days_diff = (end_d - start_d).days + 1
-    if days_diff < 1 or days_diff > 365:
-        days_diff = 1
-    days_names = []
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
-    for i in range(days_diff):
-        d_date = start_d + timedelta(days=i)
-        days_names.append((d_date.strftime('%Y-%m-%d'), arabic_days[d_date.weekday()]))
-    return render_template('attendance_new.html', start_date=start_date, end_date=end_date, days_diff=days_diff, days_names=days_names)
+    """قديمة: نُقلت إلى ملخص الحضور لفترة مخصصة."""
+    return redirect(url_for('report.custom_fingerprint_attendance', **request.args))
 
 @report_bp.route('/fingerprint/custom_attendance_summary')
 @login_required
@@ -540,7 +523,7 @@ def custom_fingerprint_attendance():
         
     # Generate days list for header
     days_names = []
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
+    arabic_days = [gettext('gD.d_mon'), gettext('gD.d_tue'), gettext('gD.d_wed'), gettext('gD.d_thu'), gettext('gD.d_fri'), gettext('gD.d_sat'), gettext('gD.d_sun')]
     for i in range(days_diff):
         d_date = start_d + timedelta(days=i)
         days_names.append((d_date.strftime('%Y-%m-%d'), arabic_days[d_date.weekday()]))
@@ -643,27 +626,27 @@ def custom_fingerprint_attendance_api():
 
                 tooltip_html = f"<strong>{date_key}</strong><br>"
                 if status == 'present' or status == 'partial':
-                    tooltip_html += f"<strong>الحالة:</strong> {record['status']}<br>"
-                    tooltip_html += f"<strong>دخول:</strong> {record.get('checkin_time', '--')}<br>"
-                    tooltip_html += f"<strong>خروج:</strong> {record.get('checkout_time', '--')}<br>"
+                    tooltip_html += f"<strong>{gettext('gD.tt_status')}</strong> {_html_escape(str(record['status']))}<br>"
+                    tooltip_html += f"<strong>{gettext('x.in_colon')}</strong> {record.get('checkin_time', '--')}<br>"
+                    tooltip_html += f"<strong>{gettext('x.out_colon')}</strong> {record.get('checkout_time', '--')}<br>"
                     if record.get('late_minutes', 0) > 0 or record.get('raw_late_minutes', 0) > 0:
                         tooltip_html += f"<hr class='my-1'>"
                         tooltip_html += f"<div class='small'>"
-                        tooltip_html += f"<strong>تأخير البصمة:</strong> {record.get('raw_late_minutes', 0)}د<br>"
-                        tooltip_html += f"<strong>فترة السماح:</strong> {record.get('grace_minutes', 0)}د<br>"
+                        tooltip_html += f"<strong>{gettext('gD.tt_raw_late')}</strong> {record.get('raw_late_minutes', 0)}{gettext('x.minute_abbr')}<br>"
+                        tooltip_html += f"<strong>{gettext('gD.tt_grace')}</strong> {record.get('grace_minutes', 0)}{gettext('x.minute_abbr')}<br>"
                         if record.get('late_minutes', 0) > 0:
-                            tooltip_html += f"<span class='text-danger'><strong>صافي التأخير:</strong> {record.get('late_minutes', 0)}د</span>"
+                            tooltip_html += f"<span class='text-danger'><strong>{gettext('gD.tt_net_late')}</strong> {record.get('late_minutes', 0)}{gettext('x.minute_abbr')}</span>"
                         else:
-                            tooltip_html += f"<span class='text-success'><strong>صافي التأخير:</strong> 0د (ضمن السماح)</span>"
+                            tooltip_html += f"<span class='text-success'><strong>{gettext('gD.tt_net_late')}</strong> 0{gettext('x.minute_abbr')} ({gettext('gD.within_grace')})</span>"
                         tooltip_html += f"</div>"
                 elif status == 'holiday':
-                    tooltip_html += f"<span class='text-primary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-primary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'weekly_off':
-                    tooltip_html += f"<span class='text-secondary'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-secondary'>{_html_escape(str(record['status']))}</span>"
                 elif status == 'leave':
-                    tooltip_html += f"<span class='text-info'>{record['status']}</span>"
+                    tooltip_html += f"<span class='text-info'>{_html_escape(str(record['status']))}</span>"
                 else:
-                    tooltip_html += "<span class='text-danger'>غائب</span>"
+                    tooltip_html += f"<span class='text-danger'>{gettext('status.absent')}</span>"
 
                 cell = {
                     'date': date_key,
@@ -691,14 +674,14 @@ def custom_fingerprint_attendance_api():
                 cell = emp_data['cells_map'].get(current_date_str)
                 if not cell:
                     day_status = 'absent'
-                    tooltip = f"<strong>{current_date_str}</strong><br>غائب"
+                    tooltip = f"<strong>{current_date_str}</strong><br>{gettext('status.absent')}"
                     
                     if current_date_str in holidays_map:
                         day_status = 'holiday'
-                        tooltip = f"<strong>{current_date_str}</strong><br>عطلة رسمية: {holidays_map.get(current_date_str, '')}"
+                        tooltip = f"<strong>{current_date_str}</strong><br>{gettext('gD.holiday_colon')} {holidays_map.get(current_date_str, '')}"
                     elif current_date.weekday() in weekends:
                         day_status = 'weekly_off'
-                        tooltip = f"<strong>{current_date_str}</strong><br>عطلة أسبوعية"
+                        tooltip = f"<strong>{current_date_str}</strong><br>{gettext('x.weekly_off')}"
                     
                     cell = {
                         'date': current_date_str,
@@ -736,52 +719,9 @@ def custom_fingerprint_attendance_api():
 
 @report_bp.route('/fingerprint/monthly_employees_report_new')
 @login_required
-@require_permission('report.view')
 def monthly_employees_report_new_page():
-    today = date.today()
-    start_date = request.args.get('start_date', today.replace(day=1).strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
-    try:
-        start_d = datetime.strptime(start_date, '%Y-%m-%d').date()
-        end_d = datetime.strptime(end_date, '%Y-%m-%d').date()
-    except ValueError:
-        start_date = today.replace(day=1).strftime('%Y-%m-%d')
-        end_date = today.strftime('%Y-%m-%d')
-        start_d = today.replace(day=1)
-        end_d = today
-    days_diff = (end_d - start_d).days + 1
-    if days_diff < 1 or days_diff > 365:
-        days_diff = 1
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
-    days_names = []
-    for i in range(days_diff):
-        d_date = start_d + timedelta(days=i)
-        days_names.append(arabic_days[d_date.weekday()])
-    conn = get_db_connection()
-    try:
-        allowed_dept = get_allowed_department_name()
-        if allowed_dept:
-            departments = [allowed_dept]
-        else:
-            depts_rows = conn.execute("SELECT DISTINCT department FROM employees WHERE department IS NOT NULL AND department != '' ORDER BY department").fetchall()
-            departments = [r['department'] for r in depts_rows]
-            
-        pos_query = "SELECT DISTINCT position FROM employees WHERE position IS NOT NULL AND position != ''"
-        pos_params = []
-        if allowed_dept:
-            pos_query += " AND department = ?"
-            pos_params.append(allowed_dept)
-        pos_query += " ORDER BY position"
-        
-        pos_rows = conn.execute(pos_query, pos_params).fetchall()
-        positions = [r['position'] for r in pos_rows]
-        
-        leave_types = conn.execute("SELECT id, name FROM leave_types ORDER BY name").fetchall()
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
-        
-    selected_dept = allowed_dept if allowed_dept else request.args.get('dept', '')
-    return render_template('monthly_employees_report_new.html', start_date=start_date, end_date=end_date, days_diff=days_diff, days_names=days_names, departments=departments, positions=positions, leave_types=leave_types, selected_dept=selected_dept, selected_pos=request.args.get('pos', ''))
+    """قديمة: نُقلت إلى التقرير الشامل للموظفين."""
+    return redirect(url_for('report.custom_employees_report_page', **request.args))
 
 @report_bp.route('/fingerprint/custom_employees_report')
 @login_required
@@ -806,7 +746,7 @@ def custom_employees_report_page():
         days_diff = 1
 
     # أسماء الأيام بالعربي
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
+    arabic_days = [gettext('gD.d_mon'), gettext('gD.d_tue'), gettext('gD.d_wed'), gettext('gD.d_thu'), gettext('gD.d_fri'), gettext('gD.d_sat'), gettext('gD.d_sun')]
     days_names = []
     for i in range(days_diff):
         d_date = start_d + timedelta(days=i)
@@ -848,6 +788,48 @@ def custom_employees_report_page():
                          selected_dept=selected_dept,
                          selected_pos=request.args.get('pos', ''))
 
+_KIND_STATUS = {'rest': 'weekly_off', 'holiday': 'holiday', 'leave_sick': 'leave', 'leave_paid': 'leave',
+                'leave_unpaid': 'leave', 'excused': 'leave', 'absent': 'absent'}
+
+
+def _hm(t):
+    return t.strftime('%H:%M') if hasattr(t, 'strftime') else (str(t)[11:16] if t else '--')
+
+
+def _cells_from_engine(row, days, hire_iso):
+    """خانات الأيام من حساب كشف الرواتب نفسه (day_sink) — الشفت الساري في اليوم، والليلي، وتاريخ أيام
+    الراحة، وسياسة الإجازة. نفس التصنيف اللي اتحسبت بيه الفلوس، بدل تصنيف تقرير البصمات القديم."""
+    if not days:
+        return
+    st = row['stats']
+    counts = {'present': 0, 'absent': 0, 'weekly_off': 0, 'holiday': 0, 'leave': 0}
+    for c in row['daily_cells']:
+        d = days.get(c['date'])
+        if not d:
+            continue
+        dl = d.get('delta') or {}
+        kind = d['kind']
+        if kind == 'outside':
+            status = 'not_hired' if hire_iso and c['date'] < hire_iso else 'terminated'
+        elif kind == 'work':
+            status = 'partial' if dl.get('partial_days') else 'present'
+        else:
+            status = _KIND_STATUS.get(kind, kind)
+        ot = int(dl.get('ot_weekday_mins', 0) + dl.get('ot_weekend_mins', 0) + dl.get('ot_holiday_mins', 0))
+        c.update(status=status, check_in=_hm(d.get('first')) if d.get('first') else '--',
+                 check_out=_hm(d.get('last')) if d.get('last') else '--',
+                 work_hours=round(float(d.get('span_hours') or 0), 4),
+                 late_minutes=int(dl.get('late_mins', 0)), early_leave_minutes=int(dl.get('early_mins', 0)),
+                 overtime_minutes=ot, is_leave=status == 'leave',
+                 in_leave=str(d.get('note') or '').startswith('in_leave'), source='payroll_engine')
+        key = 'present' if status in ('present', 'partial') else status
+        if key in counts:
+            counts[key] += 1
+    st.update(present_days=counts['present'], absent_days=counts['absent'], weekly_off_days=counts['weekly_off'],
+              holiday_days=counts['holiday'], leave_days=counts['leave'],
+              work_days=sum(counts.values()))
+
+
 def _apply_payroll_engine(conn, rows, start_d, end_d):
     """أرقام التقرير الشامل من محرك الرواتب (utils/payroll_engine) — مش حساب تاني.
 
@@ -872,13 +854,19 @@ def _apply_payroll_engine(conn, rows, start_d, end_d):
     emps = [e for e in pe.fetch_payroll_employees(conn, period=(start_d, end_d)) if e['id'] in ids]
     if not emps:
         return
-    metrics = pe.compute_month_metrics(conn, m, y, emps, period=period)
+    sink = []
+    metrics = pe.compute_month_metrics(conn, m, y, emps, period=period, day_sink=sink)
+    by_emp = {}
+    for d in sink:
+        by_emp.setdefault(d['employee_id'], {})[d['date']] = d
+    hires = {e['id']: str(e['hire_date'] or '')[:10] for e in emps}
     pay = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, m, y, period=period)['rows']}
     for row in rows:
         mt, pr = metrics.get(row['id']), pay.get(row['id'])
         if not mt or not pr:
             continue
         st, fi = row['stats'], row['financials']
+        _cells_from_engine(row, by_emp.get(row['id'], {}), hires.get(row['id'], ''))
         ot_m = mt['ot_weekday_mins'] + mt['ot_weekend_mins'] + mt['ot_holiday_mins']
         req, act = float(mt['required_hours']), float(mt['actual_hours'])
         # الفعلية = الإجمالي من غير الإضافي (بحد المطلوب)، فـ المطلوب − الفعلية = الناقص، والإجمالي = الفعلية + الإضافي + أي زيادة.
@@ -901,10 +889,27 @@ def _apply_payroll_engine(conn, rows, start_d, end_d):
         ded = min(ded, basic + allow + ot_val)
         fi.update(overtime_reward=round(ot_val, 3), allowances=round(allow, 3), total_deduction=round(ded, 3),
                   net_salary=round(basic + allow + ot_val - ded, 3),
-                  deductions_detail=[{'name': d.get('name_ar') or d.get('code'), 'amount': d['amount']}
-                                     for d in pr['deductions']],
+                  deductions_detail=[{'name': d.get('name_ar') or d.get('code'), 'amount': d['amount'],
+                                      'explain': d.get('explain') or []} for d in pr['deductions']],
+                  allowances_detail=[{'name': a.get('name_ar') or a.get('code'), 'amount': a['amount'],
+                                      'explain': a.get('explain') or []} for a in pr['allowances']],
                   source='payroll_engine', partial_period=not full)
         row['salary'] = round(basic, 3)
+
+
+@report_bp.route('/api/payroll/explain_day')
+@login_required
+@require_permission('report.view')
+def explain_day_api():
+    """«كيف اتحسبت؟» ليوم (utils/explain)."""
+    from utils.explain import explain_day
+    try:
+        r = explain_day(get_db_connection(), int(request.args['employee_id']), request.args['date'])
+    except (KeyError, ValueError):
+        return jsonify({'success': False, 'message': gettext('x.missing_required_title')}), 400
+    if not r:
+        return jsonify({'success': False, 'message': gettext('gD.no_data_day')}), 404
+    return jsonify({'success': True, **r})
 
 
 @report_bp.route('/fingerprint/custom_employees_report/export')
@@ -924,7 +929,7 @@ def custom_employees_report_export():
         return resp, 400
     labels = {'num': _g('tbl.header.file_number'), 'name': _g('tbl.header.name'),
               'dept': _g('tbl.header.department'), 'pos': _g('tbl.header.position'),
-              'work_days': _g('tbl.header.work_days'), 'sick': _g('tbl.header.sick_emergency'),
+              'work_days': _g('tbl.header.work_days'), 'sick': _g('x.ha_sick_days'), 'emerg': _g('gD.emergency'),
               'req': _g('tbl.header.req_hrs'), 'act': _g('tbl.header.act_basic'),
               'miss': _g('tbl.header.miss_hrs'), 'ot': _g('tbl.header.ot_hrs'),
               'total_h': _g('tbl.header.total_hrs'), 'late': _g('tbl.header.late_hrs'),
@@ -997,7 +1002,7 @@ def custom_employees_report_api():
         # جلب الإجازات خلال الفترة لمعرفة تفاصيلها
         leaves_query = '''
             SELECT lr.employee_id as emp_id, lr.start_date, lr.end_date, COALESCE(lr.is_paid_leave, 0) as is_paid,
-                   COALESCE(lt.name, '') AS type_name
+                   COALESCE(lt.name, '') AS type_name, lt.law_kind AS law_kind
             FROM leave_requests lr LEFT JOIN leave_types lt ON lt.id = lr.leave_type_id
             WHERE lr.status = 'approved' AND lr.start_date <= ? AND lr.end_date >= ?
         '''
@@ -1008,7 +1013,8 @@ def custom_employees_report_api():
         pass # conn.close() removed to prevent leak in Flask g
         
         emp_leaves_map = {}
-        emp_sick_map = {}       # أيام الإجازات المرضية/الطارئة (عمود «مرضي/طارئ»)
+        emp_sick_map = {}       # أيام الإجازات المرضية (عمود «مرضي»)
+        emp_emerg_map = {}      # أيام الإجازات الطارئة (عمود «طارئ») — كانوا عمود واحد
         for r in leaves_rows:
             try:
                 s_d_leave = datetime.strptime(r['start_date'], '%Y-%m-%d').date()
@@ -1023,14 +1029,20 @@ def custom_employees_report_api():
             if emp_id not in emp_leaves_map:
                 emp_leaves_map[emp_id] = {}
             paid = bool(r['is_paid'])
-            _tn = (r['type_name'] or '').lower()
-            is_sick = any(w in _tn for w in ('مرض', 'طار', 'sick', 'emergen'))
+            # التصنيف الصريح (leave_types.law_kind) — نفس كشف الرواتب؛ والاسم بس للأنواع القديمة من غير تصنيف.
+            from utils.payroll_engine import _leave_kind
+            _kind = _leave_kind(r['law_kind'], r['type_name'])
+            if not (r['law_kind'] or '') and any(w in (r['type_name'] or '').lower() for w in ('طار', 'emergen')):
+                _kind = 'emergency'
+            is_sick = _kind == 'sick'
             curr = s_d_leave
             while curr <= e_d_leave:
                 d_key = curr.strftime('%Y-%m-%d')
                 emp_leaves_map[emp_id][d_key] = paid or emp_leaves_map[emp_id].get(d_key, False)
                 if is_sick:
                     emp_sick_map.setdefault(emp_id, set()).add(d_key)
+                elif _kind == 'emergency':
+                    emp_emerg_map.setdefault(emp_id, set()).add(d_key)
                 curr += timedelta(days=1)
 
         # تشغيل تقرير البصمات الذكي للفترة المخصصة
@@ -1201,6 +1213,7 @@ def custom_employees_report_api():
                     'work_days': present_days + absent_days + weekly_off_days + holiday_days + leave_days,
                     'leave_days': leave_days,
                     'sick_days': len(emp_sick_map.get(emp_id, set())),
+                    'emergency_days': len(emp_emerg_map.get(emp_id, set())),
                     'required_hours': round(working_days * hours_per_day, 4),
                     'basic_hours': round(basic_hours, 4),
                     'missing_hours': round(max(0.0, working_days * hours_per_day - basic_hours), 4),
@@ -1224,8 +1237,15 @@ def custom_employees_report_api():
             })
 
         _apply_payroll_engine(conn, rows, start_d, end_d)
+        show_money = can_view_salary()
+        if not show_money:
+            # التقرير بصلاحية التقارير: الحضور والساعات لكل الأدوار، والمال لمن يرى الرواتب.
+            for row in rows:
+                row['salary'] = None
+                row['financials'] = {}
         return jsonify({
             'success': True,
+            'show_money': show_money,
             'rows': rows,
             'days_diff': days_diff,
             'start_date': start_date,
@@ -1265,10 +1285,15 @@ def employee_report_page():
     pass # conn.close() removed to prevent leak in Flask g
     return render_template('employee_detailed_report.html', employees=employees)
 
+_REPORT_EMPLOYEE_FIELDS = {'id', 'name', 'arabic_name', 'employee_number', 'department', 'position',
+                           'shift_type_name', 'start_time', 'end_time', 'hours_per_day'}
+_REPORT_DAY_FIELDS = ('date', 'status', 'leave_type', 'check_in', 'check_out', 'work_hours',
+                      'late_minutes', 'early_minutes')
+
+
 @report_bp.route('/fingerprint/employee_report/api')
-@report_bp.route('/fingerprint/salary_reports/api')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'report.view')
 def salary_report_api():
     try:
         employee_id = request.args.get('employee_id')
@@ -1276,7 +1301,7 @@ def salary_report_api():
         year = request.args.get('year', type=int)
         
         if not all([employee_id, month, year]):
-            return jsonify({'success': False, 'message': 'بيانات غير مكتملة'})
+            return jsonify({'success': False, 'message': gettext('gD.incomplete_data')})
             
         conn = get_db_connection()
         
@@ -1291,12 +1316,12 @@ def salary_report_api():
         
         if not employee:
             pass # conn.close() removed to prevent leak in Flask g
-            return jsonify({'success': False, 'message': 'الموظف غير موجود'})
+            return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')})
             
         allowed_dept = get_allowed_department_name()
         if allowed_dept and employee['department'] != allowed_dept:
             pass # conn.close() removed to prevent leak in Flask g
-            return jsonify({'success': False, 'message': 'ليس لديك صلاحية لعرض بيانات هذا الموظف'})
+            return jsonify({'success': False, 'message': gettext('gD.no_view_emp')})
             
         # Use V3 Strict Calculation
         # V3 handles fetching punches, leaves, holidays, and aggregating stats.
@@ -1350,7 +1375,7 @@ def salary_report_api():
         pass # conn.close() removed to prevent leak in Flask g
         
         if not salary_calculations:
-             return jsonify({'success': False, 'message': 'فشل في حساب الراتب'})
+             return jsonify({'success': False, 'message': gettext('gD.salary_calc_failed')})
 
         # Adapt V3 output to frontend expectation "attendance_data"
         stats = salary_calculations['stats']
@@ -1362,9 +1387,16 @@ def salary_report_api():
         
         total_work_days = calendar.monthrange(year, month)[1] # Simple day count
 
+        emp_out = dict(employee)
+        if not RBACService.has_permission(session.get('user_id'), 'salary.view'):
+            # «تقرير الموظف التفصيلي» بصلاحية التقارير: الحضور يوم بيوم من غير فلوس.
+            emp_out = {k: v for k, v in emp_out.items() if k in _REPORT_EMPLOYEE_FIELDS}
+            salary_calculations = {'details': [
+                {k: d.get(k) for k in _REPORT_DAY_FIELDS}
+                for d in (salary_calculations.get('details') or []) if isinstance(d, dict)]}
         return jsonify({
             'success': True,
-            'employee': dict(employee),
+            'employee': emp_out,
             'attendance_data': attendance_data,
             'leaves': leave_details,
             'total_leave_days': total_leave_days,
@@ -1375,39 +1407,14 @@ def salary_report_api():
         })
         
     except Exception as e:
-        return jsonify({'success': False, 'message': f'خطأ في جلب البيانات: {str(e)}'})
+        return jsonify({'success': False, 'message': gettext('gD.fetch_error', e=str(e))})
 
 @report_bp.route('/fingerprint/salary_reports')
 @login_required
-@require_permission('salary.view')
 def salary_reports():
-    """تقارير الرواتب - نسخة محسنة من تقرير الموظف"""
-    conn = get_db_connection()
-    try:
-        query = 'SELECT id, name, arabic_name, employee_number FROM employees'
-        params = []
-        
-        allowed_dept = get_allowed_department_name()
-        if allowed_dept:
-            query += ' WHERE department = ?'
-            params.append(allowed_dept)
-            
-        query += ' ORDER BY CAST(employee_number AS INTEGER), name'
-        rows = conn.execute(query, params).fetchall()
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
-    
-    employees = []
-    for row in rows:
-        employees.append({
-            'id': row['id'],
-            'name': row['name'],
-            'arabic_name': row['arabic_name'],
-            'employee_number': row['employee_number']
-        })
-    
-    
-    return render_template('salary_reports.html', employees=employees)
+    # اتشالت: زرار الطباعة فيها كان بيفتح صفحة مش موجودة، وبديلها «تقرير الرواتب
+    # والخصومات». الرابط القديم بيحوّل له (والصفحة دي بتتحقّق من صلاحيتها).
+    return redirect(url_for('report.detailed_salary_report'))
 
 @report_bp.route('/api/late_arrival_alerts')
 @login_required
@@ -1509,7 +1516,7 @@ def monthly_employees_report_page():
     days_in_month = calendar.monthrange(year, month)[1]
 
     # أسماء الأيام بالعربي
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
+    arabic_days = [gettext('gD.d_mon'), gettext('gD.d_tue'), gettext('gD.d_wed'), gettext('gD.d_thu'), gettext('gD.d_fri'), gettext('gD.d_sat'), gettext('gD.d_sun')]
     days_names = []
     for d in range(1, days_in_month + 1):
         d_date = date(year, month, d)
@@ -1679,17 +1686,17 @@ def monthly_employees_report_api():
                     if status in ('Weekend Work', 'Holiday Work'):
                         # شغل يوم راحة/عطلة: الرمز والساعات (كلّها أوفرتايم).
                         val = {'code': 'W' if status == 'Weekend Work' else 'H', 'ot_hours': round(work_hours, 4),
-                               'tooltip': 'شغل يوم راحة — أوفرتايم' if status == 'Weekend Work' else 'شغل عطلة رسمية — أوفرتايم'}
+                               'tooltip': gettext('gD.tt_rest_work') if status == 'Weekend Work' else gettext('gD.tt_hol_work')}
                     elif status == 'Weekend':
-                        val = {'code': 'W', 'tooltip': 'إجازة أسبوعية'}
+                        val = {'code': 'W', 'tooltip': gettext('x.ds_weekly_off')}
                     elif status == 'Holiday':
-                        val = {'code': 'H', 'tooltip': 'عطلة رسمية'}
+                        val = {'code': 'H', 'tooltip': gettext('x.official_holiday')}
                     elif status == 'Leave':
-                        val = {'code': 'L', 'tooltip': f"إجازة: {record.get('leave_type','')}"}
+                        val = {'code': 'L', 'tooltip': gettext('gD.leave_colon', t=record.get('leave_type',''))}
                     elif 'Absent' in status:
-                        val = {'code': 'A', 'tooltip': 'غياب'}
+                        val = {'code': 'A', 'tooltip': gettext('tooltip.absent')}
                     elif 'Invalid' in status: # Catch Invalid or similar
-                        val = {'code': 'I', 'tooltip': 'بصمة ناقصة (للمراجعة)'}
+                        val = {'code': 'I', 'tooltip': gettext('gD.missing_punch_rev')}
                     else:
                         # الحالات الطبيعية (حضور، انصراف مبكر، عمل في عطلة، مأمورية)
                         # نعرض عدد الساعات دائماً
@@ -1906,7 +1913,7 @@ def api_monthly_presence_report():
                     cell_data['presence_status'] = p_info.get('status', 'none')
                     cell_data['presence_time'] = p_info.get('time', '')
                     if p_info.get('time'):
-                        cell_data['tooltip'] += f"\nبصمة تواجد: {p_info['time']}"
+                        cell_data['tooltip'] += "\n" + gettext('gD.presence_punch', t=p_info['time'])
                     
                     # Count presence days
                     if cell_data['presence_status'] == 'ok':

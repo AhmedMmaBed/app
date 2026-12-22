@@ -341,3 +341,6980 @@ msgstr ""
 msgid "login.verifying"
 msgstr ""
 
+msgid "dash2.approvals"
+msgstr ""
+
+msgid "dash2.attendance_today"
+msgstr ""
+
+msgid "dash2.company_card"
+msgstr ""
+
+msgid "dash2.documents"
+msgstr ""
+
+msgid "dash2.expired"
+msgstr ""
+
+msgid "dash2.hello"
+msgstr ""
+
+msgid "dash2.leaves"
+msgstr ""
+
+msgid "dash2.new_joiners"
+msgstr ""
+
+msgid "dash2.no_expiring"
+msgstr ""
+
+msgid "dash2.not_punched"
+msgstr ""
+
+msgid "dash2.payroll_stats"
+msgstr ""
+
+msgid "dash2.present"
+msgstr ""
+
+msgid "dash2.requests_status"
+msgstr ""
+
+msgid "dash2.salaries"
+msgstr ""
+
+msgid "dash2.st_approved"
+msgstr ""
+
+msgid "dash2.st_pending"
+msgstr ""
+
+msgid "dash2.st_rejected"
+msgstr ""
+
+msgid "dash2.view_all"
+msgstr ""
+
+msgid "dash2.team_today"
+msgstr ""
+
+msgid "dash2.leaves_this_month"
+msgstr ""
+
+msgid "portal.payslip_withdrawn"
+msgstr ""
+
+msgid "portal.payslip_approved_pending"
+msgstr ""
+
+msgid "portal.payslip_not_approved"
+msgstr ""
+
+msgid "portal.no_linked_employee"
+msgstr ""
+
+msgid "portal.no_employee"
+msgstr ""
+
+msgid "portal.late_n_min"
+msgstr ""
+
+msgid "portal.early_leave_n_min"
+msgstr ""
+
+msgid "portal.employee_account_unset"
+msgstr ""
+
+msgid "portal.fill_required"
+msgstr ""
+
+msgid "portal.bad_date_format"
+msgstr ""
+
+msgid "portal.end_before_start"
+msgstr ""
+
+msgid "portal.leave_type_not_found"
+msgstr ""
+
+msgid "portal.leave_overlap"
+msgstr ""
+
+msgid "portal.leave_submitted"
+msgstr ""
+
+msgid "portal.excuse_submitted"
+msgstr ""
+
+msgid "portal.excuse_exists"
+msgstr ""
+
+msgid "portal.err_x"
+msgstr ""
+
+msgid "portal.general_dept"
+msgstr ""
+
+msgid "portal.bad_action_data"
+msgstr ""
+
+msgid "portal.cannot_approve_unlinked"
+msgstr ""
+
+msgid "portal.no_manager_admin_approves"
+msgstr ""
+
+msgid "portal.no_approve_permission"
+msgstr ""
+
+msgid "portal.req_approved"
+msgstr ""
+
+msgid "portal.req_rejected"
+msgstr ""
+
+msgid "portal.mobile_punch_disabled"
+msgstr ""
+
+msgid "portal.wifi_required"
+msgstr ""
+
+msgid "portal.gps_permission"
+msgstr ""
+
+msgid "portal.gps_stale"
+msgstr ""
+
+msgid "portal.hq"
+msgstr ""
+
+msgid "portal.out_of_range"
+msgstr ""
+
+msgid "portal.punch_cooldown"
+msgstr ""
+
+msgid "portal.check_out_lbl"
+msgstr ""
+
+msgid "portal.punch_ok"
+msgstr ""
+
+msgid "field.module_disabled"
+msgstr ""
+
+msgid "field.not_linked"
+msgstr ""
+
+msgid "field.unknown_trip"
+msgstr ""
+
+msgid "field.trip_ended"
+msgstr ""
+
+msgid "field.trip_stale"
+msgstr ""
+
+msgid "field.bad_step"
+msgstr ""
+
+msgid "field.unknown_station"
+msgstr ""
+
+msgid "field.photo_required"
+msgstr ""
+
+msgid "field.photo_empty"
+msgstr ""
+
+msgid "field.photo_too_big"
+msgstr ""
+
+msgid "field.not_image"
+msgstr ""
+
+msgid "field.station_not_in_plan"
+msgstr ""
+
+msgid "field.already_visited"
+msgstr ""
+
+msgid "field.gps_required"
+msgstr ""
+
+msgid "field.unknown_visit"
+msgstr ""
+
+msgid "field.visit_closed"
+msgstr ""
+
+msgid "field.territory_name_required"
+msgstr ""
+
+msgid "field.employee_required"
+msgstr ""
+
+msgid "field.cannot_follow"
+msgstr ""
+
+msgid "field.unknown_schedule"
+msgstr ""
+
+msgid "field.emp_start_required"
+msgstr ""
+
+msgid "field.bad_days"
+msgstr ""
+
+msgid "field.schedule_past"
+msgstr ""
+
+msgid "field.not_found"
+msgstr ""
+
+msgid "field.no_photo_access"
+msgstr ""
+
+msgid "field.file_missing"
+msgstr ""
+
+msgid "field.admin_only"
+msgstr ""
+
+msgid "field.no_territory"
+msgstr ""
+
+msgid "field.name_coords_required"
+msgstr ""
+
+msgid "field.coords_out_of_range"
+msgstr ""
+
+msgid "field.emp_stations_required"
+msgstr ""
+
+msgid "field.past_plan"
+msgstr ""
+
+msgid "field.unknown_employee"
+msgstr ""
+
+msgid "field.stopped"
+msgstr ""
+
+msgid "field.no_territories"
+msgstr ""
+
+msgid "field.cache_empty"
+msgstr ""
+
+msgid "field.choose_bundle"
+msgstr ""
+
+msgid "field.tile_bounds_required"
+msgstr ""
+
+msgid "field.coords_required"
+msgstr ""
+
+msgid "field.open_visit_on_end"
+msgstr ""
+
+msgid "field.photo_not_fresh"
+msgstr ""
+
+msgid "field.checkout_first"
+msgstr ""
+
+msgid "field.out_of_station"
+msgstr ""
+
+msgid "field.photo_save_failed"
+msgstr ""
+
+msgid "field.checked_in"
+msgstr ""
+
+msgid "field.min_stay"
+msgstr ""
+
+msgid "field.checkout_at_station"
+msgstr ""
+
+msgid "field.checked_out"
+msgstr ""
+
+msgid "field.stray_stations"
+msgstr ""
+
+msgid "portal.check_in_lbl"
+msgstr ""
+
+msgid "portal.employee"
+msgstr ""
+
+msgid "portal.days_unit"
+msgstr ""
+
+msgid "portal.app_title"
+msgstr ""
+
+msgid "portal.n_moves"
+msgstr ""
+
+msgid "portal.absent_today"
+msgstr ""
+
+msgid "portal.presence_window"
+msgstr ""
+
+msgid "portal.presence_done"
+msgstr ""
+
+msgid "portal.presence_due"
+msgstr ""
+
+msgid "portal.presence_missed"
+msgstr ""
+
+msgid "portal.self_service"
+msgstr ""
+
+msgid "portal.regular"
+msgstr ""
+
+msgid "portal.distance_info"
+msgstr ""
+
+msgid "portal.punch_recorded_title"
+msgstr ""
+
+msgid "portal.punch_recorded_msg"
+msgstr ""
+
+msgid "portal.punch_recorded_toast"
+msgstr ""
+
+msgid "portal.check_in_punch"
+msgstr ""
+
+msgid "portal.check_out_punch"
+msgstr ""
+
+msgid "portal.the_employee"
+msgstr ""
+
+msgid "portal.hr_dept"
+msgstr ""
+
+msgid "portal.preview_only"
+msgstr ""
+
+msgid "portal.preview_showing"
+msgstr ""
+
+msgid "portal.preview_not_yours"
+msgstr ""
+
+msgid "portal.preview_link_hint"
+msgstr ""
+
+msgid "portal.today"
+msgstr ""
+
+msgid "portal.notifications"
+msgstr ""
+
+msgid "portal.my_account"
+msgstr ""
+
+msgid "portal.mark_all"
+msgstr ""
+
+msgid "portal.work_status_now"
+msgstr ""
+
+msgid "portal.time_now"
+msgstr ""
+
+msgid "portal.presence_lbl"
+msgstr ""
+
+msgid "portal.moves_today"
+msgstr ""
+
+msgid "portal.punch_now"
+msgstr ""
+
+msgid "portal.my_services"
+msgstr ""
+
+msgid "portal.request_leave"
+msgstr ""
+
+msgid "portal.permission"
+msgstr ""
+
+msgid "portal.punch"
+msgstr ""
+
+msgid "portal.todays_trip"
+msgstr ""
+
+msgid "portal.attendance_log"
+msgstr ""
+
+msgid "portal.my_leaves"
+msgstr ""
+
+msgid "portal.my_team"
+msgstr ""
+
+msgid "portal.leave_balance_to_date"
+msgstr ""
+
+msgid "portal.outstanding_loans"
+msgstr ""
+
+msgid "portal.latest_requests"
+msgstr ""
+
+msgid "portal.loading_requests"
+msgstr ""
+
+msgid "portal.you_are_field_rep"
+msgstr ""
+
+msgid "portal.field_rep_note"
+msgstr ""
+
+msgid "portal.self_punch_disabled"
+msgstr ""
+
+msgid "portal.self_punch_disabled_desc"
+msgstr ""
+
+msgid "portal.contact_hr"
+msgstr ""
+
+msgid "portal.official_time"
+msgstr ""
+
+msgid "portal.gps_checking"
+msgstr ""
+
+msgid "portal.gps_wait"
+msgstr ""
+
+msgid "portal.refresh_coords"
+msgstr ""
+
+msgid "portal.do_check_in"
+msgstr ""
+
+msgid "portal.tap_to_punch"
+msgstr ""
+
+msgid "portal.official_punch_note"
+msgstr ""
+
+msgid "portal.todays_punches"
+msgstr ""
+
+msgid "portal.no_punches_today"
+msgstr ""
+
+msgid "portal.direct_team_mgmt"
+msgstr ""
+
+msgid "portal.manager_board"
+msgstr ""
+
+msgid "portal.direct_manager_badge"
+msgstr ""
+
+msgid "portal.team_total"
+msgstr ""
+
+msgid "portal.present_today"
+msgstr ""
+
+msgid "portal.pending_requests"
+msgstr ""
+
+msgid "portal.awaiting_your_approval"
+msgstr ""
+
+msgid "portal.checking_requests"
+msgstr ""
+
+msgid "portal.team_attendance_today"
+msgstr ""
+
+msgid "portal.loading_team"
+msgstr ""
+
+msgid "portal.attendance_history"
+msgstr ""
+
+msgid "portal.this_month"
+msgstr ""
+
+msgid "portal.loading_log"
+msgstr ""
+
+msgid "portal.annual_leave_balance"
+msgstr ""
+
+msgid "portal.days_remaining"
+msgstr ""
+
+msgid "portal.new_request"
+msgstr ""
+
+msgid "portal.taken"
+msgstr ""
+
+msgid "portal.all_requests_history"
+msgstr ""
+
+msgid "portal.employee_no"
+msgstr ""
+
+msgid "portal.job_financial_data"
+msgstr ""
+
+msgid "portal.per_contract"
+msgstr ""
+
+msgid "portal.approver"
+msgstr ""
+
+msgid "portal.service_start"
+msgstr ""
+
+msgid "portal.install_on_phone"
+msgstr ""
+
+msgid "portal.install_desc"
+msgstr ""
+
+msgid "portal.install_title"
+msgstr ""
+
+msgid "portal.install_lede"
+msgstr ""
+
+msgid "portal.install_now"
+msgstr ""
+
+msgid "portal.ios_tap_button"
+msgstr ""
+
+msgid "portal.share"
+msgstr ""
+
+msgid "portal.bottom_of_screen"
+msgstr ""
+
+msgid "portal.choose"
+msgstr ""
+
+msgid "portal.add_to_home"
+msgstr ""
+
+msgid "portal.tap"
+msgstr ""
+
+msgid "portal.add_q"
+msgstr ""
+
+msgid "portal.icon_on_screen"
+msgstr ""
+
+msgid "portal.open_browser_menu"
+msgstr ""
+
+msgid "portal.top_of_screen"
+msgstr ""
+
+msgid "portal.install_app_q"
+msgstr ""
+
+msgid "portal.or"
+msgstr ""
+
+msgid "portal.install_q"
+msgstr ""
+
+msgid "portal.later"
+msgstr ""
+
+msgid "portal.new_leave_title"
+msgstr ""
+
+msgid "portal.reason_optional"
+msgstr ""
+
+msgid "portal.leave_reason_ph"
+msgstr ""
+
+msgid "portal.excuse_title"
+msgstr ""
+
+msgid "portal.request_type"
+msgstr ""
+
+msgid "portal.excuse_mission"
+msgstr ""
+
+msgid "portal.excuse_personal"
+msgstr ""
+
+msgid "portal.excuse_reason_ph"
+msgstr ""
+
+msgid "portal.done_ok"
+msgstr ""
+
+msgid "portal.msg_details"
+msgstr ""
+
+msgid "portal.trip"
+msgstr ""
+
+msgid "portal.team"
+msgstr ""
+
+msgid "portal.self_punch"
+msgstr ""
+
+msgid "portal.work_team"
+msgstr ""
+
+msgid "portal.good_morning"
+msgstr ""
+
+msgid "portal.good_evening"
+msgstr ""
+
+msgid "portal.portal"
+msgstr ""
+
+msgid "portal.loading2"
+msgstr ""
+
+msgid "portal.no_notifications"
+msgstr ""
+
+msgid "portal.notifications_failed"
+msgstr ""
+
+msgid "portal.not_checked_in_yet"
+msgstr ""
+
+msgid "portal.no_recent_leaves"
+msgstr ""
+
+msgid "portal.st_pending"
+msgstr ""
+
+msgid "portal.st_approved"
+msgstr ""
+
+msgid "portal.st_rejected"
+msgstr ""
+
+msgid "portal.no_days_in_cycle"
+msgstr ""
+
+msgid "portal.log_failed"
+msgstr ""
+
+msgid "portal.no_subordinates"
+msgstr ""
+
+msgid "portal.approve"
+msgstr ""
+
+msgid "portal.no_pending_approvals"
+msgstr ""
+
+msgid "portal.request_approval"
+msgstr ""
+
+msgid "portal.action_failed"
+msgstr ""
+
+msgid "portal.action_failed_desc"
+msgstr ""
+
+msgid "portal.conn_error"
+msgstr ""
+
+msgid "portal.conn_error_desc"
+msgstr ""
+
+msgid "portal.sending"
+msgstr ""
+
+msgid "portal.request_submitted"
+msgstr ""
+
+msgid "portal.request_failed"
+msgstr ""
+
+msgid "portal.leave_submit_error"
+msgstr ""
+
+msgid "portal.request_send_failed"
+msgstr ""
+
+msgid "portal.excuse_ok"
+msgstr ""
+
+msgid "portal.excuse_error"
+msgstr ""
+
+msgid "portal.excuse_send_failed"
+msgstr ""
+
+msgid "portal.presence_sub"
+msgstr ""
+
+msgid "portal.do_check_out"
+msgstr ""
+
+msgid "portal.end_of_day"
+msgstr ""
+
+msgid "portal.start_of_day"
+msgstr ""
+
+msgid "portal.recorded"
+msgstr ""
+
+msgid "portal.punch_ready"
+msgstr ""
+
+msgid "portal.punch_ready_desc"
+msgstr ""
+
+msgid "portal.geo_unsupported_browser"
+msgstr ""
+
+msgid "portal.geo_unsupported_desc"
+msgstr ""
+
+msgid "portal.geo_allow_distance"
+msgstr ""
+
+msgid "portal.in_range"
+msgstr ""
+
+msgid "portal.out_range"
+msgstr ""
+
+msgid "portal.geo_failed"
+msgstr ""
+
+msgid "portal.geo_denied"
+msgstr ""
+
+msgid "portal.geo_no_signal"
+msgstr ""
+
+msgid "portal.geo_timeout_refresh"
+msgstr ""
+
+msgid "portal.geo_locate_failed"
+msgstr ""
+
+msgid "portal.verifying"
+msgstr ""
+
+msgid "portal.punch_failed"
+msgstr ""
+
+msgid "portal.punch_error"
+msgstr ""
+
+msgid "portal.punch_server_failed"
+msgstr ""
+
+msgid "portal.self_punch_off"
+msgstr ""
+
+msgid "portal.self_punch_off_desc"
+msgstr ""
+
+msgid "portal.geo_unsupported"
+msgstr ""
+
+msgid "portal.geo_unsupported_desc2"
+msgstr ""
+
+msgid "portal.gps_live_check"
+msgstr ""
+
+msgid "portal.geo_allow_punch"
+msgstr ""
+
+msgid "portal.geo_denied2"
+msgstr ""
+
+msgid "portal.geo_timeout_retry"
+msgstr ""
+
+msgid "portal.geo_required"
+msgstr ""
+
+msgid "portal.recording_punch"
+msgstr ""
+
+msgid "portal.installed_desc"
+msgstr ""
+
+msgid "portal.installed"
+msgstr ""
+
+msgid "trip.keep_open_1"
+msgstr ""
+
+msgid "trip.keep_open_gap"
+msgstr ""
+
+msgid "trip.keep_open_2"
+msgstr ""
+
+msgid "trip.location_off_desc"
+msgstr ""
+
+msgid "trip.location_read_failed"
+msgstr ""
+
+msgid "trip.camera_failed"
+msgstr ""
+
+msgid "trip.min_stay"
+msgstr ""
+
+msgid "trip.photo_in"
+msgstr ""
+
+msgid "trip.photo_out"
+msgstr ""
+
+msgid "trip.stay_n_min"
+msgstr ""
+
+msgid "trip.end_anyway"
+msgstr ""
+
+msgid "trip.not_visited"
+msgstr ""
+
+msgid "trip.not_started"
+msgstr ""
+
+msgid "trip.stations_done"
+msgstr ""
+
+msgid "trip.in_plan"
+msgstr ""
+
+msgid "trip.track_points"
+msgstr ""
+
+msgid "trip.location_off"
+msgstr ""
+
+msgid "trip.start"
+msgstr ""
+
+msgid "trip.end"
+msgstr ""
+
+msgid "trip.todays_stations"
+msgstr ""
+
+msgid "trip.take_photo_at_station"
+msgstr ""
+
+msgid "trip.capture"
+msgstr ""
+
+msgid "trip.paused_location_off"
+msgstr ""
+
+msgid "trip.no_geolocation"
+msgstr ""
+
+msgid "trip.capture_cancelled"
+msgstr ""
+
+msgid "trip.no_location_service"
+msgstr ""
+
+msgid "trip.location_blocked"
+msgstr ""
+
+msgid "trip.locate_failed"
+msgstr ""
+
+msgid "trip.step_failed"
+msgstr ""
+
+msgid "trip.no_stations"
+msgstr ""
+
+msgid "trip.no_checkout"
+msgstr ""
+
+msgid "trip.resumed"
+msgstr ""
+
+msgid "trip.running"
+msgstr ""
+
+msgid "trip.started"
+msgstr ""
+
+msgid "trip.offline_retry"
+msgstr ""
+
+msgid "trip.end_failed"
+msgstr ""
+
+msgid "trip.ended"
+msgstr ""
+
+msgid "trip.offline_still_running"
+msgstr ""
+
+msgid "portal.st_present"
+msgstr ""
+
+msgid "portal.st_partial"
+msgstr ""
+
+msgid "portal.st_absent"
+msgstr ""
+
+msgid "portal.st_weekly_off"
+msgstr ""
+
+msgid "portal.st_holiday"
+msgstr ""
+
+msgid "portal.st_leave_sick"
+msgstr ""
+
+msgid "portal.st_leave_paid"
+msgstr ""
+
+msgid "portal.st_leave_unpaid"
+msgstr ""
+
+msgid "portal.st_excused"
+msgstr ""
+
+msgid "portal.st_not_hired"
+msgstr ""
+
+msgid "portal.st_ended"
+msgstr ""
+
+msgid "gA.mode_office"
+msgstr ""
+
+msgid "gA.mode_field"
+msgstr ""
+
+msgid "gA.mode_both"
+msgstr ""
+
+msgid "gA.unknown_work_mode"
+msgstr ""
+
+msgid "gA.no_photo"
+msgstr ""
+
+msgid "gA.photo_too_large"
+msgstr ""
+
+msgid "gA.token_missing"
+msgstr ""
+
+msgid "gA.token_unknown"
+msgstr ""
+
+msgid "gA.token_used"
+msgstr ""
+
+msgid "gA.token_other"
+msgstr ""
+
+msgid "gA.token_other_step"
+msgstr ""
+
+msgid "gA.token_expired"
+msgstr ""
+
+msgid "gA.invalid_start_date"
+msgstr ""
+
+msgid "gA.no_checkout_suffix"
+msgstr ""
+
+msgid "gA.poly_bad_format"
+msgstr ""
+
+msgid "gA.poly_not_list"
+msgstr ""
+
+msgid "gA.poly_bad_point"
+msgstr ""
+
+msgid "gA.coords_not_numbers"
+msgstr ""
+
+msgid "gA.coords_out_of_range"
+msgstr ""
+
+msgid "gA.poly_min_vertices"
+msgstr ""
+
+msgid "gA.poly_max_vertices"
+msgstr ""
+
+msgid "gA.tiles_custom_source"
+msgstr ""
+
+msgid "gA.tiles_download_running"
+msgstr ""
+
+msgid "gA.tiles_all_saved"
+msgstr ""
+
+msgid "gA.tiles_cache_off"
+msgstr ""
+
+msgid "gA.tiles_osm_cap"
+msgstr ""
+
+msgid "gA.tiles_cap"
+msgstr ""
+
+msgid "gA.tiles_download_started"
+msgstr ""
+
+msgid "gA.tiles_bad_pack"
+msgstr ""
+
+msgid "gA.tiles_read_failed"
+msgstr ""
+
+msgid "gA.tiles_imported"
+msgstr ""
+
+msgid "gA.fm_title"
+msgstr ""
+
+msgid "gA.legend_moving"
+msgstr ""
+
+msgid "gA.legend_gap"
+msgstr ""
+
+msgid "gA.legend_jump"
+msgstr ""
+
+msgid "gA.legend_zone"
+msgstr ""
+
+msgid "gA.ago_minutes"
+msgstr ""
+
+msgid "gA.ago_hours_minutes"
+msgstr ""
+
+msgid "gA.ago_hours"
+msgstr ""
+
+msgid "gA.stations_word"
+msgstr ""
+
+msgid "gA.no_reps_today"
+msgstr ""
+
+msgid "gA.basemap_unavailable"
+msgstr ""
+
+msgid "gA.basemap_unavailable_body"
+msgstr ""
+
+msgid "gA.n_reps"
+msgstr ""
+
+msgid "gA.n_moving"
+msgstr ""
+
+msgid "gA.n_idle"
+msgstr ""
+
+msgid "gA.n_no_signal"
+msgstr ""
+
+msgid "gA.state_live"
+msgstr ""
+
+msgid "gA.state_idle"
+msgstr ""
+
+msgid "gA.state_lost"
+msgstr ""
+
+msgid "gA.state_ended"
+msgstr ""
+
+msgid "gA.not_started"
+msgstr ""
+
+msgid "gA.stations"
+msgstr ""
+
+msgid "gA.x_of_y"
+msgstr ""
+
+msgid "gA.distance_today"
+msgstr ""
+
+msgid "gA.unit_km"
+msgstr ""
+
+msgid "gA.started_ended"
+msgstr ""
+
+msgid "gA.ongoing"
+msgstr ""
+
+msgid "gA.last_fix_accuracy"
+msgstr ""
+
+msgid "gA.unit_m"
+msgstr ""
+
+msgid "gA.inside_station_now"
+msgstr ""
+
+msgid "gA.station_since"
+msgstr ""
+
+msgid "gA.track_gaps"
+msgstr ""
+
+msgid "gA.impossible_jumps"
+msgstr ""
+
+msgid "gA.not_visited"
+msgstr ""
+
+msgid "gA.show_route_visits"
+msgstr ""
+
+msgid "gA.gap_minutes"
+msgstr ""
+
+msgid "gA.jump_speed"
+msgstr ""
+
+msgid "gA.no_visits"
+msgstr ""
+
+msgid "gA.visits"
+msgstr ""
+
+msgid "gA.non_camera_source"
+msgstr ""
+
+msgid "gA.open_visit"
+msgstr ""
+
+msgid "gA.n_minutes"
+msgstr ""
+
+msgid "gA.auto_refresh"
+msgstr ""
+
+msgid "gA.refresh_now"
+msgstr ""
+
+msgid "gA.map_load_failed"
+msgstr ""
+
+msgid "gA.map_needs_internet"
+msgstr ""
+
+msgid "gA.reps_data_safe"
+msgstr ""
+
+msgid "gA.fit_all"
+msgstr ""
+
+msgid "gA.legend_buildings"
+msgstr ""
+
+msgid "gA.now"
+msgstr ""
+
+msgid "gA.n_stations"
+msgstr ""
+
+msgid "gA.no_stations_yet"
+msgstr ""
+
+msgid "gA.radius_m"
+msgstr ""
+
+msgid "gA.min_stop"
+msgstr ""
+
+msgid "gA.disabled_f"
+msgstr ""
+
+msgid "gA.edit_x"
+msgstr ""
+
+msgid "gA.confirm_disable_station"
+msgstr ""
+
+msgid "gA.confirm_disable"
+msgstr ""
+
+msgid "gA.pick_rep_first"
+msgstr ""
+
+msgid "gA.n_stations_picked"
+msgstr ""
+
+msgid "gA.no_stations_in_rep_zones"
+msgstr ""
+
+msgid "gA.assign_zone_from_tab"
+msgstr ""
+
+msgid "gA.plan_saved"
+msgstr ""
+
+msgid "gA.no_plan_on"
+msgstr ""
+
+msgid "gA.plan_copied"
+msgstr ""
+
+msgid "gA.n_points_need3"
+msgstr ""
+
+msgid "gA.n_points"
+msgstr ""
+
+msgid "gA.zone_inferred"
+msgstr ""
+
+msgid "gA.n_zones"
+msgstr ""
+
+msgid "gA.no_zones_yet"
+msgstr ""
+
+msgid "gA.area_km2"
+msgstr ""
+
+msgid "gA.no_rep_assigned"
+msgstr ""
+
+msgid "gA.zone_saved"
+msgstr ""
+
+msgid "gA.pick_a_rep"
+msgstr ""
+
+msgid "gA.stations_dropped"
+msgstr ""
+
+msgid "gA.no_stations_assign_zone"
+msgstr ""
+
+msgid "gA.no_prev_versions"
+msgstr ""
+
+msgid "gA.current_version"
+msgstr ""
+
+msgid "gA.version"
+msgstr ""
+
+msgid "gA.from_x"
+msgstr ""
+
+msgid "gA.to_x"
+msgstr ""
+
+msgid "gA.no_end"
+msgstr ""
+
+msgid "gA.n_tasks"
+msgstr ""
+
+msgid "gA.schedule_saved"
+msgstr ""
+
+msgid "gA.off_no_plan"
+msgstr ""
+
+msgid "gA.no_stations"
+msgstr ""
+
+msgid "gA.reps_of_employees"
+msgstr ""
+
+msgid "gA.unit_kb"
+msgstr ""
+
+msgid "gA.unit_mb"
+msgstr ""
+
+msgid "gA.n_tiles"
+msgstr ""
+
+msgid "gA.tiles_saved_of"
+msgstr ""
+
+msgid "gA.tiles_saved"
+msgstr ""
+
+msgid "gA.fs_title"
+msgstr ""
+
+msgid "gA.tab_who"
+msgstr ""
+
+msgid "gA.tab_zones"
+msgstr ""
+
+msgid "gA.tab_weekly"
+msgstr ""
+
+msgid "gA.tab_one_day"
+msgstr ""
+
+msgid "gA.tab_offline_maps"
+msgstr ""
+
+msgid "gA.search_emp"
+msgstr ""
+
+msgid "gA.new_zone"
+msgstr ""
+
+msgid "gA.zone_name_ph"
+msgstr ""
+
+msgid "gA.color"
+msgstr ""
+
+msgid "gA.draw_zone_hint"
+msgstr ""
+
+msgid "gA.min_3_points"
+msgstr ""
+
+msgid "gA.draw_zone_hint2"
+msgstr ""
+
+msgid "gA.new_station"
+msgstr ""
+
+msgid "gA.customer"
+msgstr ""
+
+msgid "gA.zone"
+msgstr ""
+
+msgid "gA.rep"
+msgstr ""
+
+msgid "gA.preview_two_weeks"
+msgstr ""
+
+msgid "gA.cache_store"
+msgstr ""
+
+msgid "gA.saved_now"
+msgstr ""
+
+msgid "gA.map_source"
+msgstr ""
+
+msgid "gA.your_zones_area"
+msgstr ""
+
+msgid "gA.kuwait_z14"
+msgstr ""
+
+msgid "gA.max_zoom"
+msgstr ""
+
+msgid "gA.stop"
+msgstr ""
+
+msgid "gA.import"
+msgstr ""
+
+msgid "gA.osm_policy_body"
+msgstr ""
+
+msgid "gA.cache_off_body2"
+msgstr ""
+
+msgid "gA.save_plan"
+msgstr ""
+
+msgid "gA.plan_hint"
+msgstr ""
+
+msgid "gA.station_disabled"
+msgstr ""
+
+msgid "gA.zone_disabled"
+msgstr ""
+
+msgid "gA.name_coords_required"
+msgstr ""
+
+msgid "gA.station_saved"
+msgstr ""
+
+msgid "gA.save_failed"
+msgstr ""
+
+msgid "gA.failed"
+msgstr ""
+
+msgid "gA.pick_rep"
+msgstr ""
+
+msgid "gA.draw_3_points"
+msgstr ""
+
+msgid "gA.osm_default_free"
+msgstr ""
+
+msgid "gA.no_zones_drawn"
+msgstr ""
+
+msgid "gA.cache_off_source"
+msgstr ""
+
+msgid "gA.importing"
+msgstr ""
+
+msgid "gA.admin_only_page"
+msgstr ""
+
+msgid "gA.who_info_title"
+msgstr ""
+
+msgid "gA.who_info_body"
+msgstr ""
+
+msgid "gA.zone_name_req"
+msgstr ""
+
+msgid "gA.assigned_reps"
+msgstr ""
+
+msgid "gA.no_reps_defined"
+msgstr ""
+
+msgid "gA.save_zone"
+msgstr ""
+
+msgid "gA.undo_point"
+msgstr ""
+
+msgid "gA.defined_zones"
+msgstr ""
+
+msgid "gA.station_name_req"
+msgstr ""
+
+msgid "gA.latitude_req"
+msgstr ""
+
+msgid "gA.longitude_req"
+msgstr ""
+
+msgid "gA.zone_override_hint"
+msgstr ""
+
+msgid "gA.accept_radius_m"
+msgstr ""
+
+msgid "gA.accept_radius_hint"
+msgstr ""
+
+msgid "gA.min_stop_minutes"
+msgstr ""
+
+msgid "gA.zero_no_min"
+msgstr ""
+
+msgid "gA.place_pin_hint"
+msgstr ""
+
+msgid "gA.defined_stations"
+msgstr ""
+
+msgid "gA.effective_from"
+msgstr ""
+
+msgid "gA.save_schedule_version"
+msgstr ""
+
+msgid "gA.sched_info_title"
+msgstr ""
+
+msgid "gA.sched_info_body"
+msgstr ""
+
+msgid "gA.prev_versions"
+msgstr ""
+
+msgid "gA.upcoming_preview"
+msgstr ""
+
+msgid "gA.click_preview"
+msgstr ""
+
+msgid "gA.maps_info_title"
+msgstr ""
+
+msgid "gA.maps_info_body"
+msgstr ""
+
+msgid "gA.zoom13"
+msgstr ""
+
+msgid "gA.zoom14"
+msgstr ""
+
+msgid "gA.zoom15"
+msgstr ""
+
+msgid "gA.zoom16"
+msgstr ""
+
+msgid "gA.zoom_hint"
+msgstr ""
+
+msgid "gA.download_my_zones"
+msgstr ""
+
+msgid "gA.download_kuwait"
+msgstr ""
+
+msgid "gA.transfer_offline"
+msgstr ""
+
+msgid "gA.transfer_offline_body"
+msgstr ""
+
+msgid "gA.export_tiles_pack"
+msgstr ""
+
+msgid "gA.import_pack"
+msgstr ""
+
+msgid "gA.about_default_source"
+msgstr ""
+
+msgid "gA.cache_off_title"
+msgstr ""
+
+msgid "gA.cache_off_body"
+msgstr ""
+
+msgid "gA.copy_yesterday_plan"
+msgstr ""
+
+msgid "gA.fix_punch_times"
+msgstr ""
+
+msgid "gA.measure_help"
+msgstr ""
+
+msgid "gA.offset_help"
+msgstr ""
+
+msgid "gA.device_time_offset_colon"
+msgstr ""
+
+msgid "gA.cancel_compensation"
+msgstr ""
+
+msgid "gA.auto_from_server"
+msgstr ""
+
+msgid "gA.set_to_measured"
+msgstr ""
+
+msgid "gA.device_time_offset"
+msgstr ""
+
+msgid "gA.looks_plus8"
+msgstr ""
+
+msgid "gA.plus8_desc2"
+msgstr ""
+
+msgid "gA.plus8_desc1"
+msgstr ""
+
+msgid "gA.time_set_method"
+msgstr ""
+
+msgid "gA.still_skewed"
+msgstr ""
+
+msgid "gA.last_measure"
+msgstr ""
+
+msgid "gA.method_compensation"
+msgstr ""
+
+msgid "gA.device_clock"
+msgstr ""
+
+msgid "gA.send_time_now"
+msgstr ""
+
+msgid "gA.clock_desc3"
+msgstr ""
+
+msgid "gA.this_device_only"
+msgstr ""
+
+msgid "gA.clock_desc2"
+msgstr ""
+
+msgid "gA.kuwait_paren"
+msgstr ""
+
+msgid "gA.company_time"
+msgstr ""
+
+msgid "gA.clock_desc1"
+msgstr ""
+
+msgid "gA.device_clock_title"
+msgstr ""
+
+msgid "gA.all_saved"
+msgstr ""
+
+msgid "gA.allowed_ips_hint"
+msgstr ""
+
+msgid "gA.eg_ips"
+msgstr ""
+
+msgid "gA.allowed_ips"
+msgstr ""
+
+msgid "gA.min_between_punches_hint"
+msgstr ""
+
+msgid "gA.min_between_punches"
+msgstr ""
+
+msgid "gA.allowed_radius_m"
+msgstr ""
+
+msgid "gA.eg_lon"
+msgstr ""
+
+msgid "gA.longitude_label"
+msgstr ""
+
+msgid "gA.eg_lat"
+msgstr ""
+
+msgid "gA.latitude_label"
+msgstr ""
+
+msgid "gA.capture_my_location"
+msgstr ""
+
+msgid "gA.workplace_coords"
+msgstr ""
+
+msgid "gA.geofence_desc"
+msgstr ""
+
+msgid "gA.geofence_enable"
+msgstr ""
+
+msgid "gA.portal_punch_off_desc"
+msgstr ""
+
+msgid "gA.portal_punch_enable"
+msgstr ""
+
+msgid "gA.new_protection"
+msgstr ""
+
+msgid "gA.portal_punch_title"
+msgstr ""
+
+msgid "gA.off_is_hide"
+msgstr ""
+
+msgid "gA.cache_on_desc"
+msgstr ""
+
+msgid "gA.explicitly"
+msgstr ""
+
+msgid "gA.cache_off_desc"
+msgstr ""
+
+msgid "gA.provider_allows_cache"
+msgstr ""
+
+msgid "gA.no_google_maps_desc"
+msgstr ""
+
+msgid "gA.no_google_maps"
+msgstr ""
+
+msgid "gA.map_referer_desc2"
+msgstr ""
+
+msgid "gA.map_referer_desc"
+msgstr ""
+
+msgid "gA.server"
+msgstr ""
+
+msgid "gA.map_requests_from"
+msgstr ""
+
+msgid "gA.osm_default_desc"
+msgstr ""
+
+msgid "gA.leave_empty_to_use"
+msgstr ""
+
+msgid "gA.map_attr_ph"
+msgstr ""
+
+msgid "gA.alt_map_source"
+msgstr ""
+
+msgid "gA.field_module_desc"
+msgstr ""
+
+msgid "gA.field_module_enable"
+msgstr ""
+
+msgid "gA.optional_module"
+msgstr ""
+
+msgid "gA.field_module_title"
+msgstr ""
+
+msgid "gA.send_now_hint"
+msgstr ""
+
+msgid "gA.send_now"
+msgstr ""
+
+msgid "gA.events_word"
+msgstr ""
+
+msgid "gA.pending_send"
+msgstr ""
+
+msgid "gA.last_refusal"
+msgstr ""
+
+msgid "gA.no_send_yet"
+msgstr ""
+
+msgid "gA.last_send_ok"
+msgstr ""
+
+msgid "gA.gateway_url_hint"
+msgstr ""
+
+msgid "gA.gateway_url_ph"
+msgstr ""
+
+msgid "gA.gateway_url"
+msgstr ""
+
+msgid "gA.wa_only3"
+msgstr ""
+
+msgid "gA.wa_only2"
+msgstr ""
+
+msgid "gA.wa_only1"
+msgstr ""
+
+msgid "gA.wa_no_text"
+msgstr ""
+
+msgid "gA.wa_desc"
+msgstr ""
+
+msgid "gA.wa_enable"
+msgstr ""
+
+msgid "gA.optional"
+msgstr ""
+
+msgid "gA.wa_title"
+msgstr ""
+
+msgid "gA.not_uploaded_items"
+msgstr ""
+
+msgid "gA.not_uploaded"
+msgstr ""
+
+msgid "gA.uploaded_items"
+msgstr ""
+
+msgid "gA.upload_now_hint"
+msgstr ""
+
+msgid "gA.upload_now"
+msgstr ""
+
+msgid "gA.changes_word"
+msgstr ""
+
+msgid "gA.pending_upload"
+msgstr ""
+
+msgid "gA.no_upload_yet"
+msgstr ""
+
+msgid "gA.last_upload_ok"
+msgstr ""
+
+msgid "gA.then_every_2min"
+msgstr ""
+
+msgid "gA.last_auto_attempt"
+msgstr ""
+
+msgid "gA.auto_upload_running"
+msgstr ""
+
+msgid "gA.restart_program"
+msgstr ""
+
+msgid "gA.auto_upload_stalled"
+msgstr ""
+
+msgid "gA.auto_upload_on_hint"
+msgstr ""
+
+msgid "gA.auto_upload_on"
+msgstr ""
+
+msgid "gA.auto_upload_off_hint"
+msgstr ""
+
+msgid "gA.auto_upload_off"
+msgstr ""
+
+msgid "gA.in_progress"
+msgstr ""
+
+msgid "gA.portal_payroll_desc2"
+msgstr ""
+
+msgid "gA.portal_payroll_desc1"
+msgstr ""
+
+msgid "gA.allow_portal_payroll"
+msgstr ""
+
+msgid "gA.cloud_find_in"
+msgstr ""
+
+msgid "gA.cloud_key"
+msgstr ""
+
+msgid "gA.client_id"
+msgstr ""
+
+msgid "gA.cloud_url"
+msgstr ""
+
+msgid "gA.cloud_desc2"
+msgstr ""
+
+msgid "gA.cloud_desc1"
+msgstr ""
+
+msgid "gA.cloud_enable"
+msgstr ""
+
+msgid "gA.cloud_title"
+msgstr ""
+
+msgid "gA.open_grace"
+msgstr ""
+
+msgid "gA.grace_body2"
+msgstr ""
+
+msgid "gA.policies"
+msgstr ""
+
+msgid "gA.grace_body1"
+msgstr ""
+
+msgid "gA.grace_title"
+msgstr ""
+
+msgid "gA.open_policies"
+msgstr ""
+
+msgid "gA.payroll_moved_body2"
+msgstr ""
+
+msgid "gA.payroll_moved_body1"
+msgstr ""
+
+msgid "gA.payroll_moved_title"
+msgstr ""
+
+msgid "gA.stg_no_match"
+msgstr ""
+
+msgid "gA.setup_wizard"
+msgstr ""
+
+msgid "gA.branches_gps"
+msgstr ""
+
+msgid "gA.stg_services_sub"
+msgstr ""
+
+msgid "gA.stg_services"
+msgstr ""
+
+msgid "gA.stg_payroll_sub"
+msgstr ""
+
+msgid "gA.stg_payroll"
+msgstr ""
+
+msgid "gA.stg_attendance_sub"
+msgstr ""
+
+msgid "gA.stg_attendance"
+msgstr ""
+
+msgid "gA.stg_general_sub"
+msgstr ""
+
+msgid "gA.stg_search"
+msgstr ""
+
+msgid "gA.stg_search_ph"
+msgstr ""
+
+msgid "gA.stg_sections"
+msgstr ""
+
+msgid "gA.key_saved_ph"
+msgstr ""
+
+msgid "gA.cmd_approve_payroll"
+msgstr ""
+
+msgid "gA.cmd_prepare_payroll"
+msgstr ""
+
+msgid "gA.cmd_device_sync"
+msgstr ""
+
+msgid "gA.footprint"
+msgstr ""
+
+msgid "gA.confirm_plus8"
+msgstr ""
+
+msgid "gA.confirm_set_measured"
+msgstr ""
+
+msgid "gA.confirm_cancel_comp"
+msgstr ""
+
+msgid "gA.location_captured"
+msgstr ""
+
+msgid "gA.geolocation_failed"
+msgstr ""
+
+msgid "gA.no_geolocation"
+msgstr ""
+
+msgid "gA.unsaved_changes"
+msgstr ""
+
+msgid "gA.wz_finish"
+msgstr ""
+
+msgid "gA.wz_admin_pw_hint"
+msgstr ""
+
+msgid "gA.wz_admin_pw_ph"
+msgstr ""
+
+msgid "gA.wz_admin_security"
+msgstr ""
+
+msgid "gA.meters"
+msgstr ""
+
+msgid "gA.wz_geofence"
+msgstr ""
+
+msgid "gA.wz_capture_location"
+msgstr ""
+
+msgid "gA.wz_premises_hint"
+msgstr ""
+
+msgid "gA.wz_premises_location"
+msgstr ""
+
+msgid "gA.wz_mobile_punch_desc"
+msgstr ""
+
+msgid "gA.wz_mobile_punch"
+msgstr ""
+
+msgid "gA.wz_step6_desc"
+msgstr ""
+
+msgid "gA.wz_step6"
+msgstr ""
+
+msgid "gA.wz_leave_accrual_hint"
+msgstr ""
+
+msgid "gA.days_per_month"
+msgstr ""
+
+msgid "gA.wz_leave_accrual"
+msgstr ""
+
+msgid "gA.wz_ot_cap_hint"
+msgstr ""
+
+msgid "gA.hours_per_month"
+msgstr ""
+
+msgid "gA.wz_ot_cap"
+msgstr ""
+
+msgid "gA.x_hourly"
+msgstr ""
+
+msgid "gA.wz_ot_holiday"
+msgstr ""
+
+msgid "gA.wz_ot_weekend"
+msgstr ""
+
+msgid "gA.wz_ot_legal"
+msgstr ""
+
+msgid "gA.wz_ot_normal"
+msgstr ""
+
+msgid "gA.wz_step5_desc"
+msgstr ""
+
+msgid "gA.wz_step5"
+msgstr ""
+
+msgid "gA.times_per_month"
+msgstr ""
+
+msgid "gA.wz_perm_times"
+msgstr ""
+
+msgid "gA.hours_per_day"
+msgstr ""
+
+msgid "gA.wz_perm_hours"
+msgstr ""
+
+msgid "gA.wz_presence_tiers"
+msgstr ""
+
+msgid "gA.wz_presence_verbal"
+msgstr ""
+
+msgid "gA.wz_presence_quarter"
+msgstr ""
+
+msgid "gA.wz_presence_policy"
+msgstr ""
+
+msgid "gA.wz_missing_zero"
+msgstr ""
+
+msgid "gA.wz_missing_void"
+msgstr ""
+
+msgid "gA.wz_missing_tiers"
+msgstr ""
+
+msgid "gA.wz_missing_policy"
+msgstr ""
+
+msgid "gA.wz_half_day"
+msgstr ""
+
+msgid "gA.wz_quarter_day"
+msgstr ""
+
+msgid "gA.wz_notice_only"
+msgstr ""
+
+msgid "gA.wz_early_actual"
+msgstr ""
+
+msgid "gA.wz_early_policy"
+msgstr ""
+
+msgid "gA.wz_warn_only"
+msgstr ""
+
+msgid "gA.wz_late_actual"
+msgstr ""
+
+msgid "gA.wz_late_policy"
+msgstr ""
+
+msgid "gA.wz_strict_badge"
+msgstr ""
+
+msgid "gA.wz_tpl_strict_desc"
+msgstr ""
+
+msgid "gA.wz_tpl_strict"
+msgstr ""
+
+msgid "gA.wz_flexible_badge"
+msgstr ""
+
+msgid "gA.wz_tpl_flexible_desc"
+msgstr ""
+
+msgid "gA.wz_tpl_flexible"
+msgstr ""
+
+msgid "gA.wz_most_used"
+msgstr ""
+
+msgid "gA.wz_tpl_balanced_desc"
+msgstr ""
+
+msgid "gA.wz_tpl_balanced"
+msgstr ""
+
+msgid "gA.wz_templates"
+msgstr ""
+
+msgid "gA.wz_step4_desc"
+msgstr ""
+
+msgid "gA.wz_step4"
+msgstr ""
+
+msgid "gA.wz_early_grace_hint"
+msgstr ""
+
+msgid "gA.wz_late_grace_hint"
+msgstr ""
+
+msgid "gA.wz_late_grace"
+msgstr ""
+
+msgid "gA.wz_end_time"
+msgstr ""
+
+msgid "gA.wz_start_time"
+msgstr ""
+
+msgid "gA.wz_weekend_fri"
+msgstr ""
+
+msgid "gA.wz_weekend_fri_sat"
+msgstr ""
+
+msgid "gA.wz_weekend"
+msgstr ""
+
+msgid "gA.wz_daily_hours_hint"
+msgstr ""
+
+msgid "gA.wz_daily_hours"
+msgstr ""
+
+msgid "gA.wz_step3_desc"
+msgstr ""
+
+msgid "gA.wz_step3"
+msgstr ""
+
+msgid "gA.wz_basis_actual"
+msgstr ""
+
+msgid "gA.wz_basis_26"
+msgstr ""
+
+msgid "gA.wz_basis_30"
+msgstr ""
+
+msgid "gA.wz_day_basis"
+msgstr ""
+
+msgid "gA.wz_cycle_hint"
+msgstr ""
+
+msgid "gA.wz_cycle_start"
+msgstr ""
+
+msgid "gA.wz_symbol_left"
+msgstr ""
+
+msgid "gA.wz_symbol_right"
+msgstr ""
+
+msgid "gA.wz_iso"
+msgstr ""
+
+msgid "gA.cur_usd"
+msgstr ""
+
+msgid "gA.cur_qar"
+msgstr ""
+
+msgid "gA.country_qa"
+msgstr ""
+
+msgid "gA.cur_egp"
+msgstr ""
+
+msgid "gA.country_eg"
+msgstr ""
+
+msgid "gA.cur_aed"
+msgstr ""
+
+msgid "gA.country_ae"
+msgstr ""
+
+msgid "gA.cur_sar"
+msgstr ""
+
+msgid "gA.country_sa"
+msgstr ""
+
+msgid "gA.cur_kwd"
+msgstr ""
+
+msgid "gA.country_kw"
+msgstr ""
+
+msgid "gA.wz_pick_country"
+msgstr ""
+
+msgid "gA.wz_step2_desc"
+msgstr ""
+
+msgid "gA.wz_step2"
+msgstr ""
+
+msgid "gA.wz_address_ph"
+msgstr ""
+
+msgid "gA.wz_address"
+msgstr ""
+
+msgid "gA.wz_email"
+msgstr ""
+
+msgid "gA.wz_phone"
+msgstr ""
+
+msgid "gA.wz_company_name_hint"
+msgstr ""
+
+msgid "gA.wz_company_name_ph"
+msgstr ""
+
+msgid "gA.wz_company_name"
+msgstr ""
+
+msgid "gA.wz_step1_desc"
+msgstr ""
+
+msgid "gA.wz_step1"
+msgstr ""
+
+msgid "gA.wz_s_location"
+msgstr ""
+
+msgid "gA.wz_s_overtime"
+msgstr ""
+
+msgid "gA.wz_s_penalties"
+msgstr ""
+
+msgid "gA.wz_s_hours"
+msgstr ""
+
+msgid "gA.wz_s_currency"
+msgstr ""
+
+msgid "gA.wz_s_company"
+msgstr ""
+
+msgid "gA.wz_skip"
+msgstr ""
+
+msgid "gA.wz_subtitle"
+msgstr ""
+
+msgid "gA.wz_title"
+msgstr ""
+
+msgid "gA.wz_page_title"
+msgstr ""
+
+msgid "gA.wz_located"
+msgstr ""
+
+msgid "gA.wz_need_name"
+msgstr ""
+
+msgid "gA.wz_no_gps"
+msgstr ""
+
+msgid "gA.wz_locating"
+msgstr ""
+
+msgid "gA.wz_locate_failed"
+msgstr ""
+
+msgid "gA.wz_locate_denied"
+msgstr ""
+
+msgid "gA.wz_locate_unavailable"
+msgstr ""
+
+msgid "gA.wz_skip_confirm"
+msgstr ""
+
+msgid "gA.wz_early_grace"
+msgstr ""
+
+msgid "gA.stg_general"
+msgstr ""
+
+msgid "gB.da_title"
+msgstr ""
+
+msgid "gB.da_desc"
+msgstr ""
+
+msgid "gB.da_same_filters"
+msgstr ""
+
+msgid "gB.da_print_pdf"
+msgstr ""
+
+msgid "gB.da_no_devices"
+msgstr ""
+
+msgid "gB.da_before_select"
+msgstr ""
+
+msgid "gB.da_version_note"
+msgstr ""
+
+msgid "gB.da_fp_valid"
+msgstr ""
+
+msgid "gB.da_fp_none_hint"
+msgstr ""
+
+msgid "gB.da_ver_unknown_hint"
+msgstr ""
+
+msgid "gB.da_no_saved_fp"
+msgstr ""
+
+msgid "gB.da_warn_before_save"
+msgstr ""
+
+msgid "gB.da_stopped_note"
+msgstr ""
+
+msgid "gB.da_remove_stopped"
+msgstr ""
+
+msgid "gB.da_no_branch_note"
+msgstr ""
+
+msgid "gB.da_devices_no_branch"
+msgstr ""
+
+msgid "gB.da_set_device_branch"
+msgstr ""
+
+msgid "gB.name_or_number"
+msgstr ""
+
+msgid "gB.da_branch_place"
+msgstr ""
+
+msgid "gB.all"
+msgstr ""
+
+msgid "gB.no_branch"
+msgstr ""
+
+msgid "gB.da_on_all_devices"
+msgstr ""
+
+msgid "gB.da_limited"
+msgstr ""
+
+msgid "gB.da_for_selected"
+msgstr ""
+
+msgid "gB.da_select_hint"
+msgstr ""
+
+msgid "gB.da_move_to_branch"
+msgstr ""
+
+msgid "gB.da_choose_branch_opt"
+msgstr ""
+
+msgid "gB.n_devices"
+msgstr ""
+
+msgid "gB.da_no_devices_paren"
+msgstr ""
+
+msgid "gB.da_only_branch_devices"
+msgstr ""
+
+msgid "gB.da_move_btn"
+msgstr ""
+
+msgid "gB.da_or_choose"
+msgstr ""
+
+msgid "gB.da_device_no_branch"
+msgstr ""
+
+msgid "gB.da_all_branches"
+msgstr ""
+
+msgid "gB.da_branch_in_data"
+msgstr ""
+
+msgid "gB.da_each_own_branch"
+msgstr ""
+
+msgid "gB.version_unknown"
+msgstr ""
+
+msgid "gB.da_t_ok"
+msgstr ""
+
+msgid "gB.da_t_none"
+msgstr ""
+
+msgid "gB.da_t_empty"
+msgstr ""
+
+msgid "gB.da_t_unknown"
+msgstr ""
+
+msgid "gB.da_ignored_title"
+msgstr ""
+
+msgid "gB.da_allow_future"
+msgstr ""
+
+msgid "gB.da_accept_selected"
+msgstr ""
+
+msgid "gB.da_accept_note"
+msgstr ""
+
+msgid "gB.da_count_it"
+msgstr ""
+
+msgid "gB.all_devices"
+msgstr ""
+
+msgid "gB.da_no_device"
+msgstr ""
+
+msgid "gB.da_cant_punch_t"
+msgstr ""
+
+msgid "gB.da_cant_punch"
+msgstr ""
+
+msgid "gB.da_assigned"
+msgstr ""
+
+msgid "gB.da_saved_n"
+msgstr ""
+
+msgid "gB.da_cmds_sent"
+msgstr ""
+
+msgid "gB.da_unchanged"
+msgstr ""
+
+msgid "gB.da_saved_warn"
+msgstr ""
+
+msgid "gB.da_stuck"
+msgstr ""
+
+msgid "gB.and_n_others"
+msgstr ""
+
+msgid "gB.continue_anyway"
+msgstr ""
+
+msgid "gB.da_empty_devices"
+msgstr ""
+
+msgid "gB.select_employees_first"
+msgstr ""
+
+msgid "gB.da_choose_one_branch"
+msgstr ""
+
+msgid "gB.da_choose_branch"
+msgstr ""
+
+msgid "gB.da_branch_no_dev"
+msgstr ""
+
+msgid "gB.da_confirm_move"
+msgstr ""
+
+msgid "gB.da_confirm_restrict"
+msgstr ""
+
+msgid "gB.dot_continue"
+msgstr ""
+
+msgid "gB.da_moved"
+msgstr ""
+
+msgid "gB.da_moved_restrict"
+msgstr ""
+
+msgid "gB.da_cmds_paren"
+msgstr ""
+
+msgid "gB.da_confirm_remove"
+msgstr ""
+
+msgid "gB.da_removed"
+msgstr ""
+
+msgid "gB.da_backup"
+msgstr ""
+
+msgid "gB.da_select_punches"
+msgstr ""
+
+msgid "gB.da_accept_confirm"
+msgstr ""
+
+msgid "gB.da_accept_allow"
+msgstr ""
+
+msgid "gB.da_accepted"
+msgstr ""
+
+msgid "gB.da_locked"
+msgstr ""
+
+msgid "gB.da_allowed"
+msgstr ""
+
+msgid "gB.da_confirm_own"
+msgstr ""
+
+msgid "gB.pr_title"
+msgstr ""
+
+msgid "gB.pr_desc"
+msgstr ""
+
+msgid "gB.pr_holed_day"
+msgstr ""
+
+msgid "gB.pr_lock_page"
+msgstr ""
+
+msgid "gB.pr_has_password"
+msgstr ""
+
+msgid "gB.pr_password_ph"
+msgstr ""
+
+msgid "gB.open"
+msgstr ""
+
+msgid "gB.pr_open_half_hour"
+msgstr ""
+
+msgid "gB.pr_cfg_error"
+msgstr ""
+
+msgid "gB.pr_show_month"
+msgstr ""
+
+msgid "gB.pr_windows_summary"
+msgstr ""
+
+msgid "gB.pr_windows_hint"
+msgstr ""
+
+msgid "gB.pr_codes_hint"
+msgstr ""
+
+msgid "gB.pr_suggest_hint"
+msgstr ""
+
+msgid "gB.pr_orphans"
+msgstr ""
+
+msgid "gB.pr_type"
+msgstr ""
+
+msgid "gB.pr_enter_emp"
+msgstr ""
+
+msgid "gB.pr_all_missing"
+msgstr ""
+
+msgid "gB.pr_day_missing"
+msgstr ""
+
+msgid "gB.pr_fix_cell"
+msgstr ""
+
+msgid "gB.pr_prev_adj"
+msgstr ""
+
+msgid "gB.pr_book_no_approved"
+msgstr ""
+
+msgid "gB.required"
+msgstr ""
+
+msgid "gB.pr_save_selected"
+msgstr ""
+
+msgid "gB.pr_save_note"
+msgstr ""
+
+msgid "gB.pr_empty_note"
+msgstr ""
+
+msgid "gB.pr_oracle_title"
+msgstr ""
+
+msgid "gB.pr_book_no"
+msgstr ""
+
+msgid "gB.pr_required_delete"
+msgstr ""
+
+msgid "gB.pr_oracle_read_fail"
+msgstr ""
+
+msgid "gB.pr_oracle_none"
+msgstr ""
+
+msgid "gB.pr_time_oracle"
+msgstr ""
+
+msgid "gB.pr_in_system"
+msgstr ""
+
+msgid "gB.pr_exists"
+msgstr ""
+
+msgid "gB.pr_oracle_only"
+msgstr ""
+
+msgid "gB.pr_delete_oracle"
+msgstr ""
+
+msgid "gB.pr_delete_day"
+msgstr ""
+
+msgid "gB.pr_delete_day_btn"
+msgstr ""
+
+msgid "gB.pr_delete_note"
+msgstr ""
+
+msgid "gB.when"
+msgstr ""
+
+msgid "gB.by_whom"
+msgstr ""
+
+msgid "gB.pr_window"
+msgstr ""
+
+msgid "gB.old"
+msgstr ""
+
+msgid "gB.new"
+msgstr ""
+
+msgid "gB.pr_letter"
+msgstr ""
+
+msgid "gB.pr_oracle_del"
+msgstr ""
+
+msgid "gB.pr_no_adj"
+msgstr ""
+
+msgid "gB.pr_change_pw"
+msgstr ""
+
+msgid "gB.current"
+msgstr ""
+
+msgid "gB.pr_new_pw"
+msgstr ""
+
+msgid "gB.change"
+msgstr ""
+
+msgid "gB.pr_enter_book"
+msgstr ""
+
+msgid "gB.pr_choose_day"
+msgstr ""
+
+msgid "gB.pr_confirm_del_day"
+msgstr ""
+
+msgid "gB.pr_confirm_del_one"
+msgstr ""
+
+msgid "gB.pr_check_one"
+msgstr ""
+
+msgid "gB.pr_confirm_n"
+msgstr ""
+
+msgid "gB.pr_confirm_empty"
+msgstr ""
+
+msgid "gB.sp_continue"
+msgstr ""
+
+msgid "gB.dl_title"
+msgstr ""
+
+msgid "gB.dl_desc"
+msgstr ""
+
+msgid "gB.dl_eg"
+msgstr ""
+
+msgid "gB.dl_query"
+msgstr ""
+
+msgid "gB.dl_refresh_t"
+msgstr ""
+
+msgid "gB.dl_refresh"
+msgstr ""
+
+msgid "gB.dl_hint_adms"
+msgstr ""
+
+msgid "gB.dl_hint_ip"
+msgstr ""
+
+msgid "gB.dl_enter_pin"
+msgstr ""
+
+msgid "gB.dl_querying"
+msgstr ""
+
+msgid "gB.dl_in_dev_data"
+msgstr ""
+
+msgid "gB.dl_queued"
+msgstr ""
+
+msgid "gB.dl_not_reported"
+msgstr ""
+
+msgid "gB.card"
+msgstr ""
+
+msgid "gB.dl_last_report"
+msgstr ""
+
+msgid "gB.dl_not_on_dev"
+msgstr ""
+
+msgid "gB.dl_uid"
+msgstr ""
+
+msgid "gB.dl_disabled_q"
+msgstr ""
+
+msgid "gB.dl_disabled"
+msgstr ""
+
+msgid "gB.works"
+msgstr ""
+
+msgid "gB.dl_group"
+msgstr ""
+
+msgid "gB.device_colon"
+msgstr ""
+
+msgid "gB.dl_fp_version"
+msgstr ""
+
+msgid "gB.dl_in_dev_fp"
+msgstr ""
+
+msgid "gB.dl_no_fp_adms"
+msgstr ""
+
+msgid "gB.dl_no_fp_ip"
+msgstr ""
+
+msgid "gB.version"
+msgstr ""
+
+msgid "gB.size"
+msgstr ""
+
+msgid "gB.received"
+msgstr ""
+
+msgid "gB.finger"
+msgstr ""
+
+msgid "gB.valid"
+msgstr ""
+
+msgid "gB.bytes"
+msgstr ""
+
+msgid "gB.dl_saved_sys"
+msgstr ""
+
+msgid "gB.dl_not_emp"
+msgstr ""
+
+msgid "gB.dl_open_emp"
+msgstr ""
+
+msgid "gB.dl_name_diff"
+msgstr ""
+
+msgid "gB.dl_stored_fingers"
+msgstr ""
+
+msgid "gB.face"
+msgstr ""
+
+msgid "gB.palm"
+msgstr ""
+
+msgid "gB.dl_on_this_dev"
+msgstr ""
+
+msgid "gB.dl_denied"
+msgstr ""
+
+msgid "gB.dl_allowed"
+msgstr ""
+
+msgid "gB.dl_off_marker"
+msgstr ""
+
+msgid "gB.ps_title"
+msgstr ""
+
+msgid "gB.ps_desc"
+msgstr ""
+
+msgid "gB.ps_devices"
+msgstr ""
+
+msgid "gB.ps_from"
+msgstr ""
+
+msgid "gB.ps_shift"
+msgstr ""
+
+msgid "gB.ps_back"
+msgstr ""
+
+msgid "gB.ps_fwd"
+msgstr ""
+
+msgid "gB.minutes"
+msgstr ""
+
+msgid "gB.ps_example"
+msgstr ""
+
+msgid "gB.ps_apply"
+msgstr ""
+
+msgid "gB.ps_done"
+msgstr ""
+
+msgid "gB.devices"
+msgstr ""
+
+msgid "gB.period"
+msgstr ""
+
+msgid "gB.ps_exec_date"
+msgstr ""
+
+msgid "gB.ps_undone"
+msgstr ""
+
+msgid "gB.undo"
+msgstr ""
+
+msgid "gB.none_yet"
+msgstr ""
+
+msgid "gB.ps_preview_first"
+msgstr ""
+
+msgid "gB.ps_confirm"
+msgstr ""
+
+msgid "gB.ps_moved"
+msgstr ""
+
+msgid "gB.ps_will"
+msgstr ""
+
+msgid "gB.ps_locked"
+msgstr ""
+
+msgid "gB.ps_dups"
+msgstr ""
+
+msgid "gB.ps_recorded"
+msgstr ""
+
+msgid "gB.ps_becomes"
+msgstr ""
+
+msgid "gB.ps_undo_q"
+msgstr ""
+
+msgid "gB.ps_restored"
+msgstr ""
+
+msgid "gB.dap_title"
+msgstr ""
+
+msgid "gB.print_save_pdf"
+msgstr ""
+
+msgid "gB.save_pdf_hint"
+msgstr ""
+
+msgid "gB.dap_in_report"
+msgstr ""
+
+msgid "gB.dap_all_dev"
+msgstr ""
+
+msgid "gB.dap_limited"
+msgstr ""
+
+msgid "gB.dap_stuck"
+msgstr ""
+
+msgid "gB.dap_allowed_n"
+msgstr ""
+
+msgid "gB.dap_punches_on"
+msgstr ""
+
+msgid "gB.dap_blocked_on"
+msgstr ""
+
+msgid "gB.dap_stuck_row"
+msgstr ""
+
+msgid "gB.dap_no_bio"
+msgstr ""
+
+msgid "gB.no_emp_filter"
+msgstr ""
+
+msgid "gB.dap_legend"
+msgstr ""
+
+msgid "gB.prepared_by"
+msgstr ""
+
+msgid "gB.hr_manager"
+msgstr ""
+
+msgid "gB.fs_title"
+msgstr ""
+
+msgid "gB.fs_desc"
+msgstr ""
+
+msgid "gB.fs_disable"
+msgstr ""
+
+msgid "gB.fs_d1"
+msgstr ""
+
+msgid "gB.fs_d2"
+msgstr ""
+
+msgid "gB.fs_d3"
+msgstr ""
+
+msgid "gB.fs_wipe"
+msgstr ""
+
+msgid "gB.fs_w1"
+msgstr ""
+
+msgid "gB.fs_w2"
+msgstr ""
+
+msgid "gB.fs_w3"
+msgstr ""
+
+msgid "gB.fs_mode_per_dev"
+msgstr ""
+
+msgid "gB.fs_denied_emp"
+msgstr ""
+
+msgid "gB.default"
+msgstr ""
+
+msgid "gB.fs_wipe_opt"
+msgstr ""
+
+msgid "gB.fs_warn"
+msgstr ""
+
+msgid "gB.no_active_devices"
+msgstr ""
+
+msgid "gB.fs_footer"
+msgstr ""
+
+msgid "gB.no_change"
+msgstr ""
+
+msgid "gB.fs_saved"
+msgstr ""
+
+msgid "gB.fs_cmds"
+msgstr ""
+
+msgid "gB.fl_h1"
+msgstr ""
+
+msgid "gB.fl_present_days"
+msgstr ""
+
+msgid "gB.fl_multi_dev"
+msgstr ""
+
+msgid "gB.grand_total"
+msgstr ""
+
+msgid "gB.fl_missing_out_s"
+msgstr ""
+
+msgid "gB.fl_red"
+msgstr ""
+
+msgid "gB.fl_yellow"
+msgstr ""
+
+msgid "gB.fl_grey"
+msgstr ""
+
+msgid "gB.dne_title"
+msgstr ""
+
+msgid "gB.dne_desc"
+msgstr ""
+
+msgid "gB.dne_lookup"
+msgstr ""
+
+msgid "gB.dne_incomplete"
+msgstr ""
+
+msgid "gB.dne_all_new"
+msgstr ""
+
+msgid "gB.dne_all_missing"
+msgstr ""
+
+msgid "gB.dne_essential"
+msgstr ""
+
+msgid "gB.dne_essential_hint"
+msgstr ""
+
+msgid "gB.dne_extra"
+msgstr ""
+
+msgid "gB.dne_extra_hint"
+msgstr ""
+
+msgid "gB.dne_added_from"
+msgstr ""
+
+msgid "gB.dne_miss_ess"
+msgstr ""
+
+msgid "gB.dne_miss_extra"
+msgstr ""
+
+msgid "gB.dne_done"
+msgstr ""
+
+msgid "gB.dne_complete"
+msgstr ""
+
+msgid "gB.dne_complete_btn"
+msgstr ""
+
+msgid "gB.done"
+msgstr ""
+
+msgid "gB.dne_none"
+msgstr ""
+
+msgid "gB.pl_title"
+msgstr ""
+
+msgid "gB.pl_desc"
+msgstr ""
+
+msgid "gB.export_excel"
+msgstr ""
+
+msgid "gB.pl_emp_q"
+msgstr ""
+
+msgid "gB.pl_n"
+msgstr ""
+
+msgid "gB.pl_latest"
+msgstr ""
+
+msgid "gB.time"
+msgstr ""
+
+msgid "gB.source"
+msgstr ""
+
+msgid "gB.pl_none"
+msgstr ""
+
+msgid "gB.optional"
+msgstr ""
+
+msgid "gB.ms_desc_ph"
+msgstr ""
+
+msgid "gB.ms_auto_break"
+msgstr ""
+
+msgid "gB.ms_auto_break_hint"
+msgstr ""
+
+msgid "gB.fdu_move_title"
+msgstr ""
+
+msgid "gB.fdu_move_text"
+msgstr ""
+
+msgid "gB.fp_version_v"
+msgstr ""
+
+msgid "gB.face_version_v"
+msgstr ""
+
+msgid "gB.fdu_dev_fpv"
+msgstr ""
+
+msgid "gB.fdu_fp_v"
+msgstr ""
+
+msgid "gB.m_early"
+msgstr ""
+
+msgid "gB.m_late"
+msgstr ""
+
+msgid "gB.m_late_dep"
+msgstr ""
+
+msgid "gB.normal"
+msgstr ""
+
+msgid "gB.early_arrival"
+msgstr ""
+
+msgid "gB.fd_autosync"
+msgstr ""
+
+msgid "gB.enabled_f"
+msgstr ""
+
+msgid "gB.stopped_f"
+msgstr ""
+
+msgid "gB.fd_running"
+msgstr ""
+
+msgid "gB.fd_note"
+msgstr ""
+
+msgid "gB.fd_last_run"
+msgstr ""
+
+msgid "gB.fd_next"
+msgstr ""
+
+msgid "gB.fd_first_run"
+msgstr ""
+
+msgid "gB.fd_tpl_t"
+msgstr ""
+
+msgid "gB.fd_daily_tpl"
+msgstr ""
+
+msgid "gB.enabled"
+msgstr ""
+
+msgid "gB.stopped"
+msgstr ""
+
+msgid "gB.stop"
+msgstr ""
+
+msgid "gB.fd_history"
+msgstr ""
+
+msgid "gB.fd_new_punches"
+msgstr ""
+
+msgid "gB.fd_users_added"
+msgstr ""
+
+msgid "gB.result"
+msgstr ""
+
+msgid "gB.fd_ok"
+msgstr ""
+
+msgid "gB.failed"
+msgstr ""
+
+msgid "gB.fd_view_only"
+msgstr ""
+
+msgid "gB.main_branch"
+msgstr ""
+
+msgid "gB.fdv_branch"
+msgstr ""
+
+msgid "gB.add_new_branch"
+msgstr ""
+
+msgid "gB.new_branch"
+msgstr ""
+
+msgid "gB.fdv_branch_hint"
+msgstr ""
+
+msgid "gB.fdv_branch_hint_edit"
+msgstr ""
+
+msgid "gB.fdv_testing"
+msgstr ""
+
+msgid "gB.fdv_testing_conn"
+msgstr ""
+
+msgid "gB.fdv_conn_ok"
+msgstr ""
+
+msgid "gB.fdv_dev_ok"
+msgstr ""
+
+msgid "gB.fdv_dev_info"
+msgstr ""
+
+msgid "gB.fdv_os"
+msgstr ""
+
+msgid "gB.fdv_fw"
+msgstr ""
+
+msgid "gB.fdv_stored"
+msgstr ""
+
+msgid "gB.fdv_users"
+msgstr ""
+
+msgid "gB.fdv_can_sync"
+msgstr ""
+
+msgid "gB.fdv_reload"
+msgstr ""
+
+msgid "gB.fdv_tips"
+msgstr ""
+
+msgid "gB.fdv_tip1"
+msgstr ""
+
+msgid "gB.fdv_tip2"
+msgstr ""
+
+msgid "gB.fdv_tip3"
+msgstr ""
+
+msgid "gB.fdv_err_details"
+msgstr ""
+
+msgid "gB.fdv_enter_branch"
+msgstr ""
+
+msgid "gB.fdv_branch_added"
+msgstr ""
+
+msgid "gB.fdv_add_branch_fail"
+msgstr ""
+
+msgid "gB.ar_choose_dev_pin"
+msgstr ""
+
+msgid "gB.ar_conn_fail"
+msgstr ""
+
+msgid "gB.verify_mode"
+msgstr ""
+
+msgid "gB.note"
+msgstr ""
+
+msgid "gB.ar_choose_shift"
+msgstr ""
+
+msgid "gB.ar_max_year"
+msgstr ""
+
+msgid "gB.invalid_date"
+msgstr ""
+
+msgid "gB.ar_branch_required"
+msgstr ""
+
+msgid "gB.ar_dup_serial"
+msgstr ""
+
+msgid "gB.ar_dup_ip"
+msgstr ""
+
+msgid "gB.device_not_found"
+msgstr ""
+
+msgid "gB.ar_conn_ok"
+msgstr ""
+
+msgid "gB.ar_sync_busy"
+msgstr ""
+
+msgid "gB.error_colon"
+msgstr ""
+
+msgid "gB.ar_user_sync_started"
+msgstr ""
+
+msgid "gB.ar_daily_tpl"
+msgstr ""
+
+msgid "gB.ar_sync_started"
+msgstr ""
+
+msgid "gB.ar_sync_busy2"
+msgstr ""
+
+msgid "gB.ar_need_user_dev"
+msgstr ""
+
+msgid "gB.ar_queued_n"
+msgstr ""
+
+msgid "gB.ar_queued_none"
+msgstr ""
+
+msgid "gB.ar_queued_nosaved"
+msgstr ""
+
+msgid "gB.ar_skipped_ver"
+msgstr ""
+
+msgid "gB.ar_conn_err"
+msgstr ""
+
+msgid "gB.no_devices_selected"
+msgstr ""
+
+msgid "gB.ar_pulled"
+msgstr ""
+
+msgid "gB.ar_fpv_paren"
+msgstr ""
+
+msgid "gB.ar_unknown_users"
+msgstr ""
+
+msgid "gB.ar_missing_on_dev"
+msgstr ""
+
+msgid "gB.ar_sched_n"
+msgstr ""
+
+msgid "gB.ar_sched_all"
+msgstr ""
+
+msgid "gB.ar_sched_err"
+msgstr ""
+
+msgid "gB.no_device_selected"
+msgstr ""
+
+msgid "gB.ar_max_dev"
+msgstr ""
+
+msgid "gB.ar_max_reached"
+msgstr ""
+
+msgid "gB.already_exists"
+msgstr ""
+
+msgid "gB.ar_added_n"
+msgstr ""
+
+msgid "gB.incomplete_data"
+msgstr ""
+
+msgid "gB.ar_min_1"
+msgstr ""
+
+msgid "gB.ar_limit_updated"
+msgstr ""
+
+msgid "gB.invalid_value"
+msgstr ""
+
+msgid "gB.ar_day_deleted"
+msgstr ""
+
+msgid "gB.ar_not_deleted"
+msgstr ""
+
+msgid "gB.ar_deleted_before"
+msgstr ""
+
+msgid "gB.ar_punch_deleted"
+msgstr ""
+
+msgid "gB.ar_saved_rec"
+msgstr ""
+
+msgid "gB.ar_cleared"
+msgstr ""
+
+msgid "gB.no_changes_save"
+msgstr ""
+
+msgid "gB.ar_locked_days"
+msgstr ""
+
+msgid "gB.ar_instant"
+msgstr ""
+
+msgid "gB.ar_bad_date"
+msgstr ""
+
+msgid "gB.ar_rng_from"
+msgstr ""
+
+msgid "gB.ar_rng_until"
+msgstr ""
+
+msgid "gB.ar_resent"
+msgstr ""
+
+msgid "gB.ar_backfilled"
+msgstr ""
+
+msgid "gB.ar_queued_missing"
+msgstr ""
+
+msgid "gB.ar_upload_missing_fail"
+msgstr ""
+
+msgid "gB.ar_retry_now"
+msgstr ""
+
+msgid "gB.ar_no_active_sync"
+msgstr ""
+
+msgid "gB.ar_cmds_queued"
+msgstr ""
+
+msgid "gB.sh_name_req"
+msgstr ""
+
+msgid "gB.sh_dup"
+msgstr ""
+
+msgid "gB.sh_added"
+msgstr ""
+
+msgid "gB.sh_not_found"
+msgstr ""
+
+msgid "gB.sh_updated"
+msgstr ""
+
+msgid "gB.sh_in_use"
+msgstr ""
+
+msgid "gB.sh_deleted"
+msgstr ""
+
+msgid "gB.invalid_date_range"
+msgstr ""
+
+msgid "gB.adm_cleared"
+msgstr ""
+
+msgid "gB.adm_none"
+msgstr ""
+
+msgid "gB.adm_not_found"
+msgstr ""
+
+msgid "gB.adm_no_active"
+msgstr ""
+
+msgid "gB.adm_scheduled"
+msgstr ""
+
+msgid "gB.dc_no_adj"
+msgstr ""
+
+msgid "gB.dc_span_hm"
+msgstr ""
+
+msgid "gB.dc_span_h"
+msgstr ""
+
+msgid "gB.dc_span_m"
+msgstr ""
+
+msgid "gB.dc_ok"
+msgstr ""
+
+msgid "gB.dc_ahead"
+msgstr ""
+
+msgid "gB.dc_behind"
+msgstr ""
+
+msgid "gB.dc_sent"
+msgstr ""
+
+msgid "gB.dc_self"
+msgstr ""
+
+msgid "gB.dc_header"
+msgstr ""
+
+msgid "gB.dc_none"
+msgstr ""
+
+msgid "gB.dc_no_devices"
+msgstr ""
+
+msgid "gB.pr_cur_pw_wrong"
+msgstr ""
+
+msgid "gB.pr_pw_short"
+msgstr ""
+
+msgid "gB.pr_pw_changed"
+msgstr ""
+
+msgid "gB.pr_win_bad"
+msgstr ""
+
+msgid "gB.pr_win_num"
+msgstr ""
+
+msgid "gB.pr_win_order"
+msgstr ""
+
+msgid "gB.pr_no_emp"
+msgstr ""
+
+msgid "gB.pr_book_req"
+msgstr ""
+
+msgid "gB.pr_not_in_win"
+msgstr ""
+
+msgid "gB.pr_oracle_read_err"
+msgstr ""
+
+msgid "gB.pr_deleted_but"
+msgstr ""
+
+msgid "gB.pr_not_in_oracle"
+msgstr ""
+
+msgid "gB.pr_no_oracle_day"
+msgstr ""
+
+msgid "gB.fdu_arp"
+msgstr ""
+
+msgid "gB.fdu_udp"
+msgstr ""
+
+msgid "gB.fdu_prep"
+msgstr ""
+
+msgid "gB.fdu_done"
+msgstr ""
+
+msgid "gB.fu_no_hb"
+msgstr ""
+
+msgid "gB.fu_conn_failed"
+msgstr ""
+
+msgid "gB.fu_no_emp_test"
+msgstr ""
+
+msgid "gB.fu_test_done"
+msgstr ""
+
+msgid "gB.fu_test_err"
+msgstr ""
+
+msgid "gB.fu_user_up"
+msgstr ""
+
+msgid "gB.fu_user_up_fail"
+msgstr ""
+
+msgid "gB.fu_restart_sched"
+msgstr ""
+
+msgid "gB.fu_restarted"
+msgstr ""
+
+msgid "gB.fu_restart_fail"
+msgstr ""
+
+msgid "gB.fu_wipe_sched"
+msgstr ""
+
+msgid "gB.fu_factory_ok"
+msgstr ""
+
+msgid "gB.fu_factory_fail"
+msgstr ""
+
+msgid "gB.fu_clear_sched"
+msgstr ""
+
+msgid "gB.fu_cleared"
+msgstr ""
+
+msgid "gB.fu_clear_fail"
+msgstr ""
+
+msgid "gB.fu_count_last"
+msgstr ""
+
+msgid "gB.fu_count_live"
+msgstr ""
+
+msgid "gB.fu_conn_fail2"
+msgstr ""
+
+msgid "gB.fu_logs_err"
+msgstr ""
+
+msgid "gB.dac_updated"
+msgstr ""
+
+msgid "gB.dac_uploaded"
+msgstr ""
+
+msgid "gB.dac_with_n"
+msgstr ""
+
+msgid "gB.dac_rejected"
+msgstr ""
+
+msgid "gB.dac_none_saved"
+msgstr ""
+
+msgid "gB.dac_skipped"
+msgstr ""
+
+msgid "gB.dac_up_fail"
+msgstr ""
+
+msgid "gB.das_auto"
+msgstr ""
+
+msgid "gB.das_manual"
+msgstr ""
+
+msgid "gB.das_portal"
+msgstr ""
+
+msgid "gC.pol_title"
+msgstr ""
+
+msgid "gC.pol_src_legacy"
+msgstr ""
+
+msgid "gC.pol_src_system"
+msgstr ""
+
+msgid "gC.pol_src_company"
+msgstr ""
+
+msgid "gC.pol_group"
+msgstr ""
+
+msgid "gC.pol_src_employee"
+msgstr ""
+
+msgid "gC.pol_user_guide"
+msgstr ""
+
+msgid "gC.pol_the_group"
+msgstr ""
+
+msgid "gC.pol_open_months_change"
+msgstr ""
+
+msgid "gC.pol_recalc_approve"
+msgstr ""
+
+msgid "gC.pol_saved"
+msgstr ""
+
+msgid "gC.pol_approved_months"
+msgstr ""
+
+msgid "gC.pol_wont_change"
+msgstr ""
+
+msgid "gC.pol_approved_months_tail"
+msgstr ""
+
+msgid "gC.pol_no_months_affected"
+msgstr ""
+
+msgid "gC.pol_confirm_save"
+msgstr ""
+
+msgid "gC.pol_effective_date"
+msgstr ""
+
+msgid "gC.pol_from_start"
+msgstr ""
+
+msgid "gC.pol_apply"
+msgstr ""
+
+msgid "gC.pol_for_emp_or_branch"
+msgstr ""
+
+msgid "gC.pol_scope"
+msgstr ""
+
+msgid "gC.pol_whole_company"
+msgstr ""
+
+msgid "gC.pol_branch"
+msgstr ""
+
+msgid "gC.pol_emp_internal"
+msgstr ""
+
+msgid "gC.pol_branch_or_empno"
+msgstr ""
+
+msgid "gC.pol_branch_or_emp"
+msgstr ""
+
+msgid "gC.pol_insurance"
+msgstr ""
+
+msgid "gC.pol_loan_limit"
+msgstr ""
+
+msgid "gC.pol_no_fixed_allowances"
+msgstr ""
+
+msgid "gC.pol_calculation"
+msgstr ""
+
+msgid "gC.pol_apply_item"
+msgstr ""
+
+msgid "gC.pol_stop_date"
+msgstr ""
+
+msgid "gC.pol_stop_from_date"
+msgstr ""
+
+msgid "gC.pol_no_funds"
+msgstr ""
+
+msgid "gC.pol_country"
+msgstr ""
+
+msgid "gC.pol_fund"
+msgstr ""
+
+msgid "gC.pol_employee_pct"
+msgstr ""
+
+msgid "gC.pol_company_pct"
+msgstr ""
+
+msgid "gC.pol_cap"
+msgstr ""
+
+msgid "gC.pol_valid_from"
+msgstr ""
+
+msgid "gC.pol_until"
+msgstr ""
+
+msgid "gC.pol_fund_name"
+msgstr ""
+
+msgid "gC.pol_ref_note"
+msgstr ""
+
+msgid "gC.pol_add_fund"
+msgstr ""
+
+msgid "gC.pol_setting"
+msgstr ""
+
+msgid "gC.pol_apply_type"
+msgstr ""
+
+msgid "gC.pol_policy"
+msgstr ""
+
+msgid "gC.pol_company"
+msgstr ""
+
+msgid "gC.pol_leave_type_scope"
+msgstr ""
+
+msgid "gC.pol_item_scope"
+msgstr ""
+
+msgid "gC.pol_revoked"
+msgstr ""
+
+msgid "gC.pol_revoke_reason"
+msgstr ""
+
+msgid "gC.pol_confirm_revoke"
+msgstr ""
+
+msgid "gC.pol_no_changes"
+msgstr ""
+
+msgid "gC.pol_faq"
+msgstr ""
+
+msgid "gC.pol_matches_pifss"
+msgstr ""
+
+msgid "gC.br_enabled_radius"
+msgstr ""
+
+msgid "gC.br_n_employees"
+msgstr ""
+
+msgid "gC.br_n_devices"
+msgstr ""
+
+msgid "gC.br_n_branches"
+msgstr ""
+
+msgid "gC.br_add_new"
+msgstr ""
+
+msgid "gC.br_gps_help"
+msgstr ""
+
+msgid "gC.br_edit_branch_colon"
+msgstr ""
+
+msgid "gC.br_no_geolocation"
+msgstr ""
+
+msgid "gC.br_locating"
+msgstr ""
+
+msgid "gC.br_gps_captured"
+msgstr ""
+
+msgid "gC.br_gps_failed"
+msgstr ""
+
+msgid "gC.br_gps_denied"
+msgstr ""
+
+msgid "gC.br_disabled"
+msgstr ""
+
+msgid "gC.br_status_update_failed"
+msgstr ""
+
+msgid "gC.br_server_error"
+msgstr ""
+
+msgid "gC.br_cannot_delete"
+msgstr ""
+
+msgid "gC.br_confirm_delete"
+msgstr ""
+
+msgid "gC.br_page_title"
+msgstr ""
+
+msgid "gC.br_heading"
+msgstr ""
+
+msgid "gC.br_subtitle"
+msgstr ""
+
+msgid "gC.br_total"
+msgstr ""
+
+msgid "gC.br_active_branches"
+msgstr ""
+
+msgid "gC.br_with_gps"
+msgstr ""
+
+msgid "gC.br_linked_devices"
+msgstr ""
+
+msgid "gC.br_list"
+msgstr ""
+
+msgid "gC.br_col_name"
+msgstr ""
+
+msgid "gC.br_col_area"
+msgstr ""
+
+msgid "gC.br_col_gps"
+msgstr ""
+
+msgid "gC.br_col_network"
+msgstr ""
+
+msgid "gC.br_col_employees"
+msgstr ""
+
+msgid "gC.br_id_label"
+msgstr ""
+
+msgid "gC.br_open_maps"
+msgstr ""
+
+msgid "gC.br_gps_unset"
+msgstr ""
+
+msgid "gC.br_no_net_restrict"
+msgstr ""
+
+msgid "gC.br_edit_branch"
+msgstr ""
+
+msgid "gC.br_delete_branch"
+msgstr ""
+
+msgid "gC.br_none_yet"
+msgstr ""
+
+msgid "gC.br_none_hint"
+msgstr ""
+
+msgid "gC.br_add_first"
+msgstr ""
+
+msgid "gC.br_name"
+msgstr ""
+
+msgid "gC.br_name_ph"
+msgstr ""
+
+msgid "gC.br_city"
+msgstr ""
+
+msgid "gC.br_city_ph"
+msgstr ""
+
+msgid "gC.br_address"
+msgstr ""
+
+msgid "gC.br_address_ph"
+msgstr ""
+
+msgid "gC.br_gps_coords"
+msgstr ""
+
+msgid "gC.br_capture_location"
+msgstr ""
+
+msgid "gC.br_lat"
+msgstr ""
+
+msgid "gC.br_lon"
+msgstr ""
+
+msgid "gC.br_radius"
+msgstr ""
+
+msgid "gC.br_meters"
+msgstr ""
+
+msgid "gC.br_wifi"
+msgstr ""
+
+msgid "gC.br_wifi_ph"
+msgstr ""
+
+msgid "gC.br_wifi_hint"
+msgstr ""
+
+msgid "gC.br_ips"
+msgstr ""
+
+msgid "gC.br_ips_ph"
+msgstr ""
+
+msgid "gC.br_ips_hint"
+msgstr ""
+
+msgid "gC.br_save"
+msgstr ""
+
+msgid "gC.bk_db_summary"
+msgstr ""
+
+msgid "gC.bk_full_desc"
+msgstr ""
+
+msgid "gC.bk_att_warning"
+msgstr ""
+
+msgid "gC.bk_sql_desc"
+msgstr ""
+
+msgid "gC.bk_restore_desc"
+msgstr ""
+
+msgid "gC.bk_sql_statements"
+msgstr ""
+
+msgid "gC.bk_n_tables"
+msgstr ""
+
+msgid "gC.so_intro"
+msgstr ""
+
+msgid "gC.so_confirm_emp_sys_dev"
+msgstr ""
+
+msgid "gC.so_confirm_emp_sys"
+msgstr ""
+
+msgid "gC.bk_title"
+msgstr ""
+
+msgid "gC.bk_s1_title"
+msgstr ""
+
+msgid "gC.bk_download_db"
+msgstr ""
+
+msgid "gC.bk_download_zip"
+msgstr ""
+
+msgid "gC.bk_db_not_enough"
+msgstr ""
+
+msgid "gC.bk_store_offsite"
+msgstr ""
+
+msgid "gC.bk_s2_title"
+msgstr ""
+
+msgid "gC.deselect_all"
+msgstr ""
+
+msgid "gC.bk_non_empty"
+msgstr ""
+
+msgid "gC.bk_table"
+msgstr ""
+
+msgid "gC.bk_rows"
+msgstr ""
+
+msgid "gC.bk_sensitive"
+msgstr ""
+
+msgid "gC.bk_bound"
+msgstr ""
+
+msgid "gC.bk_schema_data"
+msgstr ""
+
+msgid "gC.bk_schema_only"
+msgstr ""
+
+msgid "gC.bk_download_sql"
+msgstr ""
+
+msgid "gC.bk_sensitive_legend"
+msgstr ""
+
+msgid "gC.bk_auto"
+msgstr ""
+
+msgid "gC.bk_auto_desc"
+msgstr ""
+
+msgid "gC.bk_enabled"
+msgstr ""
+
+msgid "gC.bk_every"
+msgstr ""
+
+msgid "gC.bk_keep_last"
+msgstr ""
+
+msgid "gC.bk_copies"
+msgstr ""
+
+msgid "gC.bk_run_now"
+msgstr ""
+
+msgid "gC.bk_run_now_hint"
+msgstr ""
+
+msgid "gC.bk_backup"
+msgstr ""
+
+msgid "gC.bk_size"
+msgstr ""
+
+msgid "gC.bk_same_disk"
+msgstr ""
+
+msgid "gC.bk_no_auto"
+msgstr ""
+
+msgid "gC.bk_s3_title"
+msgstr ""
+
+msgid "gC.bk_inspect"
+msgstr ""
+
+msgid "gC.bk_full_db_file"
+msgstr ""
+
+msgid "gC.bk_table_in_file"
+msgstr ""
+
+msgid "gC.bk_rows_in_file"
+msgstr ""
+
+msgid "gC.bk_what_happens"
+msgstr ""
+
+msgid "gC.bk_replaced"
+msgstr ""
+
+msgid "gC.bk_restore_replaces"
+msgstr ""
+
+msgid "gC.bk_pre_restore"
+msgstr ""
+
+msgid "gC.bk_skip_license"
+msgstr ""
+
+msgid "gC.bk_type_confirm"
+msgstr ""
+
+msgid "gC.bk_do_restore"
+msgstr ""
+
+msgid "gC.bk_discard"
+msgstr ""
+
+msgid "gC.so_tab_emps"
+msgstr ""
+
+msgid "gC.so_tab_devs"
+msgstr ""
+
+msgid "gC.so_bin"
+msgstr ""
+
+msgid "gC.so_log"
+msgstr ""
+
+msgid "gC.so_no_devices_short"
+msgstr ""
+
+msgid "gC.so_nothing_selected"
+msgstr ""
+
+msgid "gC.so_confirm_devs"
+msgstr ""
+
+msgid "gC.so_title"
+msgstr ""
+
+msgid "gC.so_no_emps"
+msgstr ""
+
+msgid "gC.so_selected"
+msgstr ""
+
+msgid "gC.so_delete_where"
+msgstr ""
+
+msgid "gC.so_sys_only"
+msgstr ""
+
+msgid "gC.so_sys_only_hint"
+msgstr ""
+
+msgid "gC.so_sys_and_devs"
+msgstr ""
+
+msgid "gC.so_sys_devs_hint"
+msgstr ""
+
+msgid "gC.so_devices_colon"
+msgstr ""
+
+msgid "gC.so_no_active_devs"
+msgstr ""
+
+msgid "gC.so_reason_logged"
+msgstr ""
+
+msgid "gC.so_delete_emps"
+msgstr ""
+
+msgid "gC.so_direct_ip"
+msgstr ""
+
+msgid "gC.stopped"
+msgstr ""
+
+msgid "gC.so_dev_delete_hint"
+msgstr ""
+
+msgid "gC.so_reason_opt"
+msgstr ""
+
+msgid "gC.so_delete_devs"
+msgstr ""
+
+msgid "gC.so_show_bin_only"
+msgstr ""
+
+msgid "gC.so_show_restored"
+msgstr ""
+
+msgid "gC.so_deleted_from"
+msgstr ""
+
+msgid "gC.so_deleted_by"
+msgstr ""
+
+msgid "gC.so_when"
+msgstr ""
+
+msgid "gC.so_sys_plus"
+msgstr ""
+
+msgid "gC.so_sys_only_short"
+msgstr ""
+
+msgid "gC.so_restored"
+msgstr ""
+
+msgid "gC.so_reupload"
+msgstr ""
+
+msgid "gC.restore"
+msgstr ""
+
+msgid "gC.so_bin_empty"
+msgstr ""
+
+msgid "gC.so_operation"
+msgstr ""
+
+msgid "gC.so_target"
+msgstr ""
+
+msgid "gC.so_from_device"
+msgstr ""
+
+msgid "gC.so_no_ops"
+msgstr ""
+
+msgid "gC.pm_balanced"
+msgstr ""
+
+msgid "gC.pm_unbalanced"
+msgstr ""
+
+msgid "gC.pm_orig_deferred"
+msgstr ""
+
+msgid "gC.pm_how_calc"
+msgstr ""
+
+msgid "gC.pm_full_basic_hint"
+msgstr ""
+
+msgid "gC.pm_from_amount"
+msgstr ""
+
+msgid "gC.pm_min_chars"
+msgstr ""
+
+msgid "gC.oc_failed"
+msgstr ""
+
+msgid "gC.oc_confirm_upload"
+msgstr ""
+
+msgid "gC.oc_upload_missing"
+msgstr ""
+
+msgid "gC.oc_first_of"
+msgstr ""
+
+msgid "gC.oc_max_days"
+msgstr ""
+
+msgid "gC.oc_all_present"
+msgstr ""
+
+msgid "gC.earned_basic"
+msgstr ""
+
+msgid "gC.pr_ot_summary"
+msgstr ""
+
+msgid "gC.pr_ot_detail"
+msgstr ""
+
+msgid "gC.pr_ded_summary"
+msgstr ""
+
+msgid "gC.pr_ded_detail"
+msgstr ""
+
+msgid "gC.pr_desc"
+msgstr ""
+
+msgid "gC.pr_locked"
+msgstr ""
+
+msgid "gC.period"
+msgstr ""
+
+msgid "gC.pr_excel_all"
+msgstr ""
+
+msgid "gC.pr_by_dept"
+msgstr ""
+
+msgid "gC.pr_per_employee"
+msgstr ""
+
+msgid "gC.pr_no_emps"
+msgstr ""
+
+msgid "gC.pr_net_formula"
+msgstr ""
+
+msgid "gC.pr_normal_day"
+msgstr ""
+
+msgid "gC.amount_short"
+msgstr ""
+
+msgid "gC.pr_no_ot"
+msgstr ""
+
+msgid "gC.pr_ot_formula"
+msgstr ""
+
+msgid "gC.minutes"
+msgstr ""
+
+msgid "gC.pr_no_ot_days"
+msgstr ""
+
+msgid "gC.pr_day_amount_hint"
+msgstr ""
+
+msgid "gC.pr_no_deds"
+msgstr ""
+
+msgid "gC.deducted"
+msgstr ""
+
+msgid "gC.deferred"
+msgstr ""
+
+msgid "gC.pr_deferred_hint"
+msgstr ""
+
+msgid "gC.oc_last_punch"
+msgstr ""
+
+msgid "gC.oc_table_reached"
+msgstr ""
+
+msgid "gC.oc_first_punch"
+msgstr ""
+
+msgid "gC.oc_punch_count"
+msgstr ""
+
+msgid "gC.oc_pending_queue"
+msgstr ""
+
+msgid "gC.oc_sent_every"
+msgstr ""
+
+msgid "gC.oc_src_portal"
+msgstr ""
+
+msgid "gC.oc_src_errand"
+msgstr ""
+
+msgid "gC.oc_src_station"
+msgstr ""
+
+msgid "gC.oc_title"
+msgstr ""
+
+msgid "gC.oc_desc"
+msgstr ""
+
+msgid "gC.oc_unreachable"
+msgstr ""
+
+msgid "gC.to"
+msgstr ""
+
+msgid "gC.oc_check"
+msgstr ""
+
+msgid "gC.oc_in_system"
+msgstr ""
+
+msgid "gC.oc_in_oracle"
+msgstr ""
+
+msgid "gC.oc_missing_in_oracle"
+msgstr ""
+
+msgid "gC.oc_oracle_not_system"
+msgstr ""
+
+msgid "gC.oc_other_source"
+msgstr ""
+
+msgid "gC.oc_only_missing"
+msgstr ""
+
+msgid "gC.oc_day_by_day"
+msgstr ""
+
+msgid "gC.oc_the_missing"
+msgstr ""
+
+msgid "gC.time"
+msgstr ""
+
+msgid "gC.source"
+msgstr ""
+
+msgid "gC.pm_pifss_skipped_zero"
+msgstr ""
+
+msgid "gC.pm_pifss_no_rates"
+msgstr ""
+
+msgid "gC.pm_locked_save"
+msgstr ""
+
+msgid "gC.pm_publish_q"
+msgstr ""
+
+msgid "gC.pm_publish_text"
+msgstr ""
+
+msgid "gC.pm_published"
+msgstr ""
+
+msgid "gC.pm_publish_btn"
+msgstr ""
+
+msgid "gC.pm_cost_hint"
+msgstr ""
+
+msgid "gC.pm_company_cost"
+msgstr ""
+
+msgid "gC.pm_earned_basic_hint"
+msgstr ""
+
+msgid "gC.pm_not_deducted_emp"
+msgstr ""
+
+msgid "gC.pm_company_share"
+msgstr ""
+
+msgid "gC.pm_journal"
+msgstr ""
+
+msgid "gC.pm_journal_hint"
+msgstr ""
+
+msgid "gC.account"
+msgstr ""
+
+msgid "gC.debit"
+msgstr ""
+
+msgid "gC.credit"
+msgstr ""
+
+msgid "gC.db_open"
+msgstr ""
+
+msgid "gC.db_not_executed"
+msgstr ""
+
+msgid "gC.db_in_loan"
+msgstr ""
+
+msgid "gC.db_scheduled"
+msgstr ""
+
+msgid "gC.db_waived"
+msgstr ""
+
+msgid "gC.db_reversed"
+msgstr ""
+
+msgid "gC.all"
+msgstr ""
+
+msgid "gC.db_reason_req"
+msgstr ""
+
+msgid "gC.db_title"
+msgstr ""
+
+msgid "gC.db_desc"
+msgstr ""
+
+msgid "gC.db_sheet"
+msgstr ""
+
+msgid "gC.original"
+msgstr ""
+
+msgid "gC.remaining"
+msgstr ""
+
+msgid "gC.db_amount_hint"
+msgstr ""
+
+msgid "gC.db_schedule"
+msgstr ""
+
+msgid "gC.db_waive_reason"
+msgstr ""
+
+msgid "gC.db_waive_confirm"
+msgstr ""
+
+msgid "gC.db_waive"
+msgstr ""
+
+msgid "gC.db_none"
+msgstr ""
+
+msgid "gC.ota_title"
+msgstr ""
+
+msgid "gC.ota_policy_auto"
+msgstr ""
+
+msgid "gC.ota_pending_days"
+msgstr ""
+
+msgid "gC.cr_balance_title"
+msgstr ""
+
+msgid "gC.holiday_short"
+msgstr ""
+
+msgid "gC.pf_balance"
+msgstr ""
+
+msgid "gC.pf_reversed"
+msgstr ""
+
+msgid "gC.ln_document"
+msgstr ""
+
+msgid "gC.sdr_pct_paid"
+msgstr ""
+
+msgid "gC.ocl_resend_all"
+msgstr ""
+
+msgid "gC.ocl_until"
+msgstr ""
+
+msgid "gC.ocl_resend_tail"
+msgstr ""
+
+msgid "gC.ocl_no_dup_desc"
+msgstr ""
+
+msgid "gC.ocl_realtime"
+msgstr ""
+
+msgid "gC.ocl_retrying"
+msgstr ""
+
+msgid "gC.ocl_pick_start"
+msgstr ""
+
+msgid "gC.ocl_enabled_not_set"
+msgstr ""
+
+msgid "gC.ocl_sync_from"
+msgstr ""
+
+msgid "gC.ocl_until_opt"
+msgstr ""
+
+msgid "gC.send"
+msgstr ""
+
+msgid "gC.ocl_resend_opt"
+msgstr ""
+
+msgid "gC.ocl_last_ok"
+msgstr ""
+
+msgid "gC.ocl_last_error_open"
+msgstr ""
+
+msgid "gC.ocl_queue_kept"
+msgstr ""
+
+msgid "gC.ota_desc"
+msgstr ""
+
+msgid "gC.ota_policy_req"
+msgstr ""
+
+msgid "gC.ota_policy_req_tail"
+msgstr ""
+
+msgid "gC.ota_on_punch"
+msgstr ""
+
+msgid "gC.ota_approved_h"
+msgstr ""
+
+msgid "gC.ota_needs_review"
+msgstr ""
+
+msgid "gC.ota_none"
+msgstr ""
+
+msgid "gC.note_opt"
+msgstr ""
+
+msgid "gC.ota_save"
+msgstr ""
+
+msgid "gC.ota_legend"
+msgstr ""
+
+msgid "gC.cr_title"
+msgstr ""
+
+msgid "gC.cr_desc"
+msgstr ""
+
+msgid "gC.cr_tracking_off"
+msgstr ""
+
+msgid "gC.cr_info_only"
+msgstr ""
+
+msgid "gC.cr_rule_review"
+msgstr ""
+
+msgid "gC.cr_earned"
+msgstr ""
+
+msgid "gC.cr_used"
+msgstr ""
+
+msgid "gC.cr_none"
+msgstr ""
+
+msgid "gC.pf_recorded"
+msgstr ""
+
+msgid "gC.pf_title"
+msgstr ""
+
+msgid "gC.pf_desc"
+msgstr ""
+
+msgid "gC.pf_reason_ref"
+msgstr ""
+
+msgid "gC.pf_none"
+msgstr ""
+
+msgid "gC.ln_overpayment"
+msgstr ""
+
+msgid "gC.ln_loan"
+msgstr ""
+
+msgid "gC.ln_overpay_recovery"
+msgstr ""
+
+msgid "gC.ln_doc_ref"
+msgstr ""
+
+msgid "gC.ln_doc_hint"
+msgstr ""
+
+msgid "gC.oh_cancelled"
+msgstr ""
+
+msgid "gC.oh_left"
+msgstr ""
+
+msgid "gC.oh_op_reason"
+msgstr ""
+
+msgid "gC.oh_delete_oracle"
+msgstr ""
+
+msgid "gC.lic_refresh"
+msgstr ""
+
+msgid "gC.lic_auto_hint"
+msgstr ""
+
+msgid "gC.bk_admin_only"
+msgstr ""
+
+msgid "gC.bk_no_space"
+msgstr ""
+
+msgid "gC.bk_archive_failed"
+msgstr ""
+
+msgid "gC.bk_choose_file"
+msgstr ""
+
+msgid "gC.bk_file_read"
+msgstr ""
+
+msgid "gC.bk_read_failed"
+msgstr ""
+
+msgid "gC.bk_no_inspected"
+msgstr ""
+
+msgid "gC.bk_type_word"
+msgstr ""
+
+msgid "gC.bk_choose_table"
+msgstr ""
+
+msgid "gC.bk_restored"
+msgstr ""
+
+msgid "gC.bk_restored_errors"
+msgstr ""
+
+msgid "gC.bk_restore_failed"
+msgstr ""
+
+msgid "gC.bk_upload_deleted"
+msgstr ""
+
+msgid "gC.bk_auto_saved"
+msgstr ""
+
+msgid "gC.bk_invalid"
+msgstr ""
+
+msgid "gC.bk_taken"
+msgstr ""
+
+msgid "gC.bk_take_failed"
+msgstr ""
+
+msgid "gC.bk_not_found"
+msgstr ""
+
+msgid "gC.bk_deleted"
+msgstr ""
+
+msgid "gC.so_choose_emp"
+msgstr ""
+
+msgid "gC.so_no_dev_chosen"
+msgstr ""
+
+msgid "gC.so_emps_deleted_devs"
+msgstr ""
+
+msgid "gC.so_emps_deleted_sys"
+msgstr ""
+
+msgid "gC.so_choose_dev"
+msgstr ""
+
+msgid "gC.so_devs_deleted"
+msgstr ""
+
+msgid "gC.pr_overpay_needs_doc"
+msgstr ""
+
+msgid "gC.pr_ot_cap_block"
+msgstr ""
+
+msgid "gC.pr_scheduled"
+msgstr ""
+
+msgid "gC.pr_waived"
+msgstr ""
+
+msgid "gC.pr_fund_added"
+msgstr ""
+
+msgid "gC.pr_fund_closed"
+msgstr ""
+
+msgid "gC.pr_policy_revoked"
+msgstr ""
+
+msgid "gC.pr_policy_saved"
+msgstr ""
+
+msgid "gC.pr_n_approvals"
+msgstr ""
+
+msgid "gC.so_kind_device"
+msgstr ""
+
+msgid "gC.so_act_emp_delete"
+msgstr ""
+
+msgid "gC.so_act_emp_delete_all"
+msgstr ""
+
+msgid "gC.so_act_emp_restore"
+msgstr ""
+
+msgid "gC.so_act_dev_delete"
+msgstr ""
+
+msgid "gC.so_act_dev_restore"
+msgstr ""
+
+msgid "gC.so_not_in_bin"
+msgstr ""
+
+msgid "gC.so_already_restored"
+msgstr ""
+
+msgid "gC.so_emp_id_used"
+msgstr ""
+
+msgid "gC.so_empno_used"
+msgstr ""
+
+msgid "gC.so_restored_x"
+msgstr ""
+
+msgid "gC.so_dev_id_used"
+msgstr ""
+
+msgid "gC.so_dev_ip_used"
+msgstr ""
+
+msgid "gC.so_unknown_kind"
+msgstr ""
+
+msgid "gC.db_pending_review"
+msgstr ""
+
+msgid "gC.db_court_review"
+msgstr ""
+
+msgid "gC.db_review_only"
+msgstr ""
+
+msgid "gC.db_reversed_reopen"
+msgstr ""
+
+msgid "gC.db_settled_eos"
+msgstr ""
+
+msgid "gC.db_r_net_floor"
+msgstr ""
+
+msgid "gC.db_r_penalty_cap"
+msgstr ""
+
+msgid "gC.db_r_loan_cap"
+msgstr ""
+
+msgid "gC.db_r_debt_cap"
+msgstr ""
+
+msgid "gC.db_cannot_schedule"
+msgstr ""
+
+msgid "gC.db_admin_penalty_reason"
+msgstr ""
+
+msgid "gC.db_month_locked"
+msgstr ""
+
+msgid "gC.db_amount_range"
+msgstr ""
+
+msgid "gC.db_enter_waive_reason"
+msgstr ""
+
+msgid "gC.db_not_open"
+msgstr ""
+
+msgid "gC.pol_lk_unpaid"
+msgstr ""
+
+msgid "gC.pol_lk_hajj"
+msgstr ""
+
+msgid "gC.pol_lk_maternity"
+msgstr ""
+
+msgid "gC.pol_lk_iddah"
+msgstr ""
+
+msgid "gC.pol_lk_comp_rest"
+msgstr ""
+
+msgid "gC.pol_sec_wage"
+msgstr ""
+
+msgid "gC.pol_sec_attendance"
+msgstr ""
+
+msgid "gC.pol_sec_late"
+msgstr ""
+
+msgid "gC.pol_sec_deductions"
+msgstr ""
+
+msgid "gC.pol_sec_insurance"
+msgstr ""
+
+msgid "gC.pol_sec_accounting"
+msgstr ""
+
+msgid "gC.pol_unexec_pending_review"
+msgstr ""
+
+msgid "gC.pol_unexec_court_review"
+msgstr ""
+
+msgid "gC.pol_unexec_review_only"
+msgstr ""
+
+msgid "gC.pol_unexec_not_executed"
+msgstr ""
+
+msgid "gC.pol_itemin_follow"
+msgstr ""
+
+msgid "gC.pol_itemin_1"
+msgstr ""
+
+msgid "gC.pol_itemin_0"
+msgstr ""
+
+msgid "gC.pol_r_daily_rate_basis"
+msgstr ""
+
+msgid "gC.pol_c_daily_rate_basis_26"
+msgstr ""
+
+msgid "gC.pol_c_daily_rate_basis_30"
+msgstr ""
+
+msgid "gC.pol_c_daily_rate_basis_working"
+msgstr ""
+
+msgid "gC.pol_c_daily_rate_basis_custom"
+msgstr ""
+
+msgid "gC.pol_r_proration_basis"
+msgstr ""
+
+msgid "gC.pol_c_proration_basis_daily_rate"
+msgstr ""
+
+msgid "gC.pol_c_proration_basis_calendar"
+msgstr ""
+
+msgid "gC.pol_c_proration_basis_schedule"
+msgstr ""
+
+msgid "gC.pol_r_daily_rate_custom_divisor"
+msgstr ""
+
+msgid "gC.pol_r_hourly_rate_basis"
+msgstr ""
+
+msgid "gC.pol_c_hourly_rate_basis_shift"
+msgstr ""
+
+msgid "gC.pol_c_hourly_rate_basis_fixed"
+msgstr ""
+
+msgid "gC.pol_r_hourly_rate_fixed_hours"
+msgstr ""
+
+msgid "gC.pol_r_salary_day_basis"
+msgstr ""
+
+msgid "gC.pol_c_salary_day_basis_period_average"
+msgstr ""
+
+msgid "gC.pol_c_salary_day_basis_day"
+msgstr ""
+
+msgid "gC.pol_r_late_wage_base"
+msgstr ""
+
+msgid "gC.pol_c_late_wage_base_wage"
+msgstr ""
+
+msgid "gC.pol_c_late_wage_base_basic"
+msgstr ""
+
+msgid "gC.pol_r_overtime_wage_base"
+msgstr ""
+
+msgid "gC.pol_r_penalty_wage_base"
+msgstr ""
+
+msgid "gC.pol_r_loan_cap_wage_base"
+msgstr ""
+
+msgid "gC.pol_r_pifss_wage_base"
+msgstr ""
+
+msgid "gC.pol_r_absence_deduction_base"
+msgstr ""
+
+msgid "gC.pol_r_rounding_display_decimals"
+msgstr ""
+
+msgid "gC.pol_r_default_hours_per_day"
+msgstr ""
+
+msgid "gC.pol_r_default_weekly_off"
+msgstr ""
+
+msgid "gC.pol_c_default_weekly_off_0"
+msgstr ""
+
+msgid "gC.pol_c_default_weekly_off_4_5"
+msgstr ""
+
+msgid "gC.pol_c_missing_punch_policy_invalid"
+msgstr ""
+
+msgid "gC.pol_c_missing_punch_policy_penalty_tiered"
+msgstr ""
+
+msgid "gC.pol_r_missing_punch_penalty_1"
+msgstr ""
+
+msgid "gC.pol_r_missing_punch_penalty_2"
+msgstr ""
+
+msgid "gC.pol_r_missing_punch_penalty_3"
+msgstr ""
+
+msgid "gC.pol_r_presence_missing_policy"
+msgstr ""
+
+msgid "gC.pol_c_presence_missing_policy_warning"
+msgstr ""
+
+msgid "gC.pol_c_presence_missing_policy_deduct_fraction"
+msgstr ""
+
+msgid "gC.pol_c_presence_missing_policy_penalty_tiered"
+msgstr ""
+
+msgid "gC.pol_r_presence_penalty_day_fraction"
+msgstr ""
+
+msgid "gC.pol_r_presence_penalty_1"
+msgstr ""
+
+msgid "gC.pol_r_presence_penalty_2"
+msgstr ""
+
+msgid "gC.pol_r_presence_penalty_3"
+msgstr ""
+
+msgid "gC.pol_r_presence_penalty_monthly_cap_days"
+msgstr ""
+
+msgid "gC.pol_r_grace_late_minutes"
+msgstr ""
+
+msgid "gC.pol_c_late_arrival_policy_actual_time"
+msgstr ""
+
+msgid "gC.pol_r_grace_early_minutes"
+msgstr ""
+
+msgid "gC.pol_r_early_departure_grace_minutes"
+msgstr ""
+
+msgid "gC.pol_r_late_count_from"
+msgstr ""
+
+msgid "gC.pol_c_late_count_from_shift_start"
+msgstr ""
+
+msgid "gC.pol_c_late_count_from_grace_end"
+msgstr ""
+
+msgid "gC.pol_r_early_count_from"
+msgstr ""
+
+msgid "gC.pol_c_early_count_from_shift_end"
+msgstr ""
+
+msgid "gC.pol_r_hourly_perm_effect"
+msgstr ""
+
+msgid "gC.pol_c_hourly_perm_effect_cancel"
+msgstr ""
+
+msgid "gC.pol_c_hourly_perm_effect_reduce"
+msgstr ""
+
+msgid "gC.pol_r_penalty_monthly_cap_days"
+msgstr ""
+
+msgid "gC.pol_r_overtime_net_of_late"
+msgstr ""
+
+msgid "gC.pol_r_overtime_round_to_minutes"
+msgstr ""
+
+msgid "gC.pol_r_overtime_review_minutes"
+msgstr ""
+
+msgid "gC.pol_r_overtime_min_minutes"
+msgstr ""
+
+msgid "gC.pol_r_overtime_requires_approval"
+msgstr ""
+
+msgid "gC.pol_c_overtime_requires_approval_0"
+msgstr ""
+
+msgid "gC.pol_c_overtime_requires_approval_1"
+msgstr ""
+
+msgid "gC.pol_r_overtime_cap_action"
+msgstr ""
+
+msgid "gC.pol_c_overtime_cap_action_warn"
+msgstr ""
+
+msgid "gC.pol_c_overtime_cap_action_block"
+msgstr ""
+
+msgid "gC.pol_r_comp_rest_policy"
+msgstr ""
+
+msgid "gC.pol_c_comp_rest_policy_none"
+msgstr ""
+
+msgid "gC.pol_c_comp_rest_policy_track"
+msgstr ""
+
+msgid "gC.pol_r_comp_rest_min_hours"
+msgstr ""
+
+msgid "gC.pol_r_weekday_ot_multiplier"
+msgstr ""
+
+msgid "gC.pol_r_weekend_ot_multiplier"
+msgstr ""
+
+msgid "gC.pol_r_holiday_ot_multiplier"
+msgstr ""
+
+msgid "gC.pol_r_overtime_cap_monthly_hours"
+msgstr ""
+
+msgid "gC.pol_r_leave_day_basis"
+msgstr ""
+
+msgid "gC.pol_c_leave_day_basis_working"
+msgstr ""
+
+msgid "gC.pol_c_leave_day_basis_calendar"
+msgstr ""
+
+msgid "gC.pol_r_leave_excludes_rest"
+msgstr ""
+
+msgid "gC.pol_c_leave_excludes_rest_1"
+msgstr ""
+
+msgid "gC.pol_c_leave_excludes_rest_0"
+msgstr ""
+
+msgid "gC.pol_r_leave_excludes_holidays"
+msgstr ""
+
+msgid "gC.pol_c_leave_excludes_holidays_1"
+msgstr ""
+
+msgid "gC.pol_r_leave_punch_policy"
+msgstr ""
+
+msgid "gC.pol_c_leave_punch_policy_keep_leave"
+msgstr ""
+
+msgid "gC.pol_c_leave_punch_policy_count_as_work"
+msgstr ""
+
+msgid "gC.pol_r_sick_chronic_case"
+msgstr ""
+
+msgid "gC.pol_c_sick_chronic_case_none"
+msgstr ""
+
+msgid "gC.pol_c_sick_chronic_case_no_deduction"
+msgstr ""
+
+msgid "gC.pol_r_sick_tier_count_basis"
+msgstr ""
+
+msgid "gC.pol_c_sick_tier_count_basis_working"
+msgstr ""
+
+msgid "gC.pol_c_sick_tier_count_basis_calendar"
+msgstr ""
+
+msgid "gC.pol_r_sick_tier_year_basis"
+msgstr ""
+
+msgid "gC.pol_c_sick_tier_year_basis_calendar"
+msgstr ""
+
+msgid "gC.pol_c_sick_tier_year_basis_hire"
+msgstr ""
+
+msgid "gC.pol_r_leave_earned_per_month"
+msgstr ""
+
+msgid "gC.pol_r_leave_migration_cutoff_date"
+msgstr ""
+
+msgid "gC.pol_r_hourly_perm_max_hours_per_day"
+msgstr ""
+
+msgid "gC.pol_r_hourly_perm_max_days_per_month"
+msgstr ""
+
+msgid "gC.pol_r_net_floor_order"
+msgstr ""
+
+msgid "gC.pol_c_net_floor_order_loans_tx_penalties"
+msgstr ""
+
+msgid "gC.pol_c_net_floor_order_penalties_tx_loans"
+msgstr ""
+
+msgid "gC.pol_c_net_floor_order_tx_loans_penalties"
+msgstr ""
+
+msgid "gC.pol_r_unexecuted_overpayment_recovery"
+msgstr ""
+
+msgid "gC.pol_r_unexecuted_court_garnishment"
+msgstr ""
+
+msgid "gC.pol_r_unexecuted_admin_penalty"
+msgstr ""
+
+msgid "gC.pol_r_unexecuted_attendance"
+msgstr ""
+
+msgid "gC.pol_r_unexecuted_other"
+msgstr ""
+
+msgid "gC.pol_r_item_in_absence"
+msgstr ""
+
+msgid "gC.pol_r_item_in_late"
+msgstr ""
+
+msgid "gC.pol_r_item_in_overtime"
+msgstr ""
+
+msgid "gC.pol_r_item_in_pifss"
+msgstr ""
+
+msgid "gC.pol_r_item_in_loan_cap"
+msgstr ""
+
+msgid "gC.pol_r_admin_penalty_in_cap"
+msgstr ""
+
+msgid "gC.pol_c_admin_penalty_in_cap_1"
+msgstr ""
+
+msgid "gC.pol_c_admin_penalty_in_cap_0"
+msgstr ""
+
+msgid "gC.pol_r_payslip_publish"
+msgstr ""
+
+msgid "gC.pol_c_payslip_publish_on_lock"
+msgstr ""
+
+msgid "gC.pol_c_payslip_publish_manual"
+msgstr ""
+
+msgid "gC.pol_r_unlock_reason_min_chars"
+msgstr ""
+
+msgid "gC.pol_r_debt_cap_includes_overpayment"
+msgstr ""
+
+msgid "gC.pol_c_debt_cap_includes_overpayment_1"
+msgstr ""
+
+msgid "gC.pol_c_debt_cap_includes_overpayment_0"
+msgstr ""
+
+msgid "gC.pol_r_loan_deduction_cap_pct"
+msgstr ""
+
+msgid "gC.pol_r_gl_salaries_expense"
+msgstr ""
+
+msgid "gC.pol_r_gl_pifss_expense"
+msgstr ""
+
+msgid "gC.pol_r_gl_salaries_payable"
+msgstr ""
+
+msgid "gC.pol_r_gl_pifss_payable"
+msgstr ""
+
+msgid "gC.pol_r_gl_employee_loans"
+msgstr ""
+
+msgid "gC.pol_r_gl_penalties_income"
+msgstr ""
+
+msgid "gC.pol_r_gl_employee_receivables"
+msgstr ""
+
+msgid "gC.pol_r_gl_other_deductions"
+msgstr ""
+
+msgid "gC.pol_r_pifss_enabled"
+msgstr ""
+
+msgid "gC.pol_c_pifss_enabled_0"
+msgstr ""
+
+msgid "gC.pol_c_pifss_enabled_1"
+msgstr ""
+
+msgid "gC.pol_r_pifss_subject"
+msgstr ""
+
+msgid "gC.pol_c_pifss_subject_kuwaiti"
+msgstr ""
+
+msgid "gC.pol_c_pifss_subject_kuwaiti_gcc"
+msgstr ""
+
+msgid "gC.pol_c_pifss_subject_all"
+msgstr ""
+
+msgid "gC.pol_r_pifss_zero_earned"
+msgstr ""
+
+msgid "gC.pol_c_pifss_zero_earned_charge"
+msgstr ""
+
+msgid "gC.pol_c_pifss_zero_earned_skip"
+msgstr ""
+
+msgid "gC.pol_r_pifss_employee_pct"
+msgstr ""
+
+msgid "gC.pol_r_pifss_employer_pct"
+msgstr ""
+
+msgid "gC.pol_r_pifss_salary_cap"
+msgstr ""
+
+msgid "gC.pol_err_unknown"
+msgstr ""
+
+msgid "gC.pol_err_date"
+msgstr ""
+
+msgid "gC.pol_err_text"
+msgstr ""
+
+msgid "gC.pol_err_choice"
+msgstr ""
+
+msgid "gC.pol_err_number"
+msgstr ""
+
+msgid "gC.pol_err_negative"
+msgstr ""
+
+msgid "gC.pol_err_scope"
+msgstr ""
+
+msgid "gC.pol_err_scope_id"
+msgstr ""
+
+msgid "gC.pol_err_eff"
+msgstr ""
+
+msgid "gC.pol_err_note"
+msgstr ""
+
+msgid "gC.pol_err_revoke_reason"
+msgstr ""
+
+msgid "gC.pol_err_not_found"
+msgstr ""
+
+msgid "gC.pol_err_country"
+msgstr ""
+
+msgid "gC.pol_err_fund_name"
+msgstr ""
+
+msgid "gC.pol_err_fund_nums"
+msgstr ""
+
+msgid "gC.pol_err_pct"
+msgstr ""
+
+msgid "gC.lic_activated"
+msgstr ""
+
+msgid "gC.lic_key_invalid"
+msgstr ""
+
+msgid "gC.lic_no_key"
+msgstr ""
+
+msgid "gC.lic_login_failed"
+msgstr ""
+
+msgid "gC.lic_endpoint_404"
+msgstr ""
+
+msgid "gC.lic_server_500"
+msgstr ""
+
+msgid "gC.lic_none_active"
+msgstr ""
+
+msgid "gC.lic_device_limit"
+msgstr ""
+
+msgid "gC.bku_b"
+msgstr ""
+
+msgid "gC.bku_kb"
+msgstr ""
+
+msgid "gC.bku_mb"
+msgstr ""
+
+msgid "gC.bku_gb"
+msgstr ""
+
+msgid "gC.bku_no_table"
+msgstr ""
+
+msgid "gC.bku_file_missing"
+msgstr ""
+
+msgid "gC.bku_db_no_tables"
+msgstr ""
+
+msgid "gC.bku_no_tables_found"
+msgstr ""
+
+msgid "gC.bku_no_restore_table"
+msgstr ""
+
+msgid "gC.bku_bad_table"
+msgstr ""
+
+msgid "gC.bku_none_left"
+msgstr ""
+
+msgid "gC.bku_more_errors"
+msgstr ""
+
+msgid "gC.bku_migrate_failed"
+msgstr ""
+
+msgid "gC.bku_cloud_reset_failed"
+msgstr ""
+
+msgid "gC.ora_need_start"
+msgstr ""
+
+msgid "gC.ora_dedupe_off"
+msgstr ""
+
+msgid "gC.ora_period_too_long"
+msgstr ""
+
+msgid "gC.ora_connect_failed"
+msgstr ""
+
+msgid "gC.ora_emp_not_numeric"
+msgstr ""
+
+msgid "gC.ora_bad_emp_time"
+msgstr ""
+
+msgid "gD.new_dev_emps_title"
+msgstr ""
+
+msgid "gD.new_dev_emps_head"
+msgstr ""
+
+msgid "gD.all_and_missing"
+msgstr ""
+
+msgid "gD.alerts_center"
+msgstr ""
+
+msgid "gD.stopped_punching"
+msgstr ""
+
+msgid "gD.stopped_punching_head"
+msgstr ""
+
+msgid "gD.all_notifications"
+msgstr ""
+
+msgid "gD.ess_portal"
+msgstr ""
+
+msgid "gD.trial_banner"
+msgstr ""
+
+msgid "gD.buy_full"
+msgstr ""
+
+msgid "gD.free_banner"
+msgstr ""
+
+msgid "gD.unlock_all"
+msgstr ""
+
+msgid "gD.device_named"
+msgstr ""
+
+msgid "gD.in_location"
+msgstr ""
+
+msgid "gD.complete_data"
+msgstr ""
+
+msgid "gD.done"
+msgstr ""
+
+msgid "gD.n_new_dev_emps"
+msgstr ""
+
+msgid "gD.one_new_dev_emp"
+msgstr ""
+
+msgid "gD.complete_rest"
+msgstr ""
+
+msgid "gD.punches_in_days"
+msgstr ""
+
+msgid "gD.until"
+msgstr ""
+
+msgid "gD.last_service_day"
+msgstr ""
+
+msgid "gD.still_working"
+msgstr ""
+
+msgid "gD.restore_punches"
+msgstr ""
+
+msgid "gD.reviewed"
+msgstr ""
+
+msgid "gD.n_stopped"
+msgstr ""
+
+msgid "gD.one_stopped"
+msgstr ""
+
+msgid "gD.restored_n"
+msgstr ""
+
+msgid "gD.locked_n"
+msgstr ""
+
+msgid "gD.not_in_free"
+msgstr ""
+
+msgid "gD.choose_branch2"
+msgstr ""
+
+msgid "gD.work_mode"
+msgstr ""
+
+msgid "gD.wm_office"
+msgstr ""
+
+msgid "gD.wm_field"
+msgstr ""
+
+msgid "gD.wm_both"
+msgstr ""
+
+msgid "gD.wm_hint_add"
+msgstr ""
+
+msgid "gD.ess_account_head"
+msgstr ""
+
+msgid "gD.auto_portal_account"
+msgstr ""
+
+msgid "gD.auto_portal_hint"
+msgstr ""
+
+msgid "gD.portal_account_perms"
+msgstr ""
+
+msgid "gD.version"
+msgstr ""
+
+msgid "gD.palm"
+msgstr ""
+
+msgid "gD.confirm_deactivate"
+msgstr ""
+
+msgid "gD.weekly_off_history"
+msgstr ""
+
+msgid "gD.weekly_off_hint"
+msgstr ""
+
+msgid "gD.no_changes"
+msgstr ""
+
+msgid "gD.acc_intro"
+msgstr ""
+
+msgid "gD.acc_username"
+msgstr ""
+
+msgid "gD.example_n"
+msgstr ""
+
+msgid "gD.acc_username_default"
+msgstr ""
+
+msgid "gD.acc_role"
+msgstr ""
+
+msgid "gD.role_employee"
+msgstr ""
+
+msgid "gD.role_admin"
+msgstr ""
+
+msgid "gD.acc_roles"
+msgstr ""
+
+msgid "gD.loading_roles"
+msgstr ""
+
+msgid "gD.acc_active"
+msgstr ""
+
+msgid "gD.acc_save"
+msgstr ""
+
+msgid "gD.pw_link_head"
+msgstr ""
+
+msgid "gD.pw_link_hint"
+msgstr ""
+
+msgid "gD.gen_pw_link"
+msgstr ""
+
+msgid "gD.gen_link_label"
+msgstr ""
+
+msgid "gD.send_whatsapp"
+msgstr ""
+
+msgid "gD.link_copied"
+msgstr ""
+
+msgid "gD.copy_link"
+msgstr ""
+
+msgid "gD.no_extra_roles"
+msgstr ""
+
+msgid "gD.enter_username"
+msgstr ""
+
+msgid "gD.save_error"
+msgstr ""
+
+msgid "gD.generating"
+msgstr ""
+
+msgid "gD.regen_link"
+msgstr ""
+
+msgid "gD.gen_link_failed"
+msgstr ""
+
+msgid "gD.choose_branch"
+msgstr ""
+
+msgid "gD.wm_hint_edit"
+msgstr ""
+
+msgid "gD.contracts_system"
+msgstr ""
+
+msgid "gD.upload_cols_hint"
+msgstr ""
+
+msgid "gD.upload_excel"
+msgstr ""
+
+msgid "gD.add_contract"
+msgstr ""
+
+msgid "gD.profession"
+msgstr ""
+
+msgid "gD.start_date"
+msgstr ""
+
+msgid "gD.download_word"
+msgstr ""
+
+msgid "gD.print_pdf"
+msgstr ""
+
+msgid "gD.upload_emps_excel"
+msgstr ""
+
+msgid "gD.upload_process"
+msgstr ""
+
+msgid "gD.emp_name_ar"
+msgstr ""
+
+msgid "gD.emp_name_en"
+msgstr ""
+
+msgid "gD.nat_ar"
+msgstr ""
+
+msgid "gD.nat_en"
+msgstr ""
+
+msgid "gD.prof_ar"
+msgstr ""
+
+msgid "gD.prof_en"
+msgstr ""
+
+msgid "gD.edit_contract"
+msgstr ""
+
+msgid "gD.confirm_delete_data"
+msgstr ""
+
+msgid "gD.pdf_via_word"
+msgstr ""
+
+msgid "gD.link_copied_ok"
+msgstr ""
+
+msgid "gD.copy"
+msgstr ""
+
+msgid "gD.send_link_wa"
+msgstr ""
+
+msgid "gD.server_conn_failed"
+msgstr ""
+
+msgid "gD.emp_portal_account"
+msgstr ""
+
+msgid "gD.username_colon"
+msgstr ""
+
+msgid "gD.portal_link_label"
+msgstr ""
+
+msgid "gD.toggle_account"
+msgstr ""
+
+msgid "gD.edit_adv_perms"
+msgstr ""
+
+msgid "gD.portal_active_tip"
+msgstr ""
+
+msgid "gD.portal_disabled_tip"
+msgstr ""
+
+msgid "gD.portal_activate_tip"
+msgstr ""
+
+msgid "gD.disabled"
+msgstr ""
+
+msgid "gD.delete_from_sensitive"
+msgstr ""
+
+msgid "gD.acc_active_badge"
+msgstr ""
+
+msgid "gD.disable_account"
+msgstr ""
+
+msgid "gD.acc_disabled_badge"
+msgstr ""
+
+msgid "gD.enable_account"
+msgstr ""
+
+msgid "gD.acc_will_create"
+msgstr ""
+
+msgid "gD.acc_created"
+msgstr ""
+
+msgid "gD.gen_failed"
+msgstr ""
+
+msgid "gD.portal_link_head"
+msgstr ""
+
+msgid "gD.login_username_colon"
+msgstr ""
+
+msgid "gD.link_hint"
+msgstr ""
+
+msgid "gD.login_link_label"
+msgstr ""
+
+msgid "gD.perms_and_link"
+msgstr ""
+
+msgid "gD.ess_account_head2"
+msgstr ""
+
+msgid "gD.acc_active_badge2"
+msgstr ""
+
+msgid "gD.not_activated"
+msgstr ""
+
+msgid "gD.login_name_colon"
+msgstr ""
+
+msgid "gD.role_colon"
+msgstr ""
+
+msgid "gD.role_portal_emp"
+msgstr ""
+
+msgid "gD.roles_colon"
+msgstr ""
+
+msgid "gD.default"
+msgstr ""
+
+msgid "gD.no_account_hint"
+msgstr ""
+
+msgid "gD.gen_pw_wa"
+msgstr ""
+
+msgid "gD.activate_now"
+msgstr ""
+
+msgid "gD.custom_perms"
+msgstr ""
+
+msgid "gD.confirm_toggle"
+msgstr ""
+
+msgid "gD.n_alerts"
+msgstr ""
+
+msgid "gD.no_alerts"
+msgstr ""
+
+msgid "gD.alerts_intro"
+msgstr ""
+
+msgid "gD.section_load_failed"
+msgstr ""
+
+msgid "gD.sev_urgent"
+msgstr ""
+
+msgid "gD.sev_important"
+msgstr ""
+
+msgid "gD.sev_info"
+msgstr ""
+
+msgid "gD.open"
+msgstr ""
+
+msgid "gD.nothing_here"
+msgstr ""
+
+msgid "gD.perms"
+msgstr ""
+
+msgid "gD.emergency"
+msgstr ""
+
+msgid "gD.in_leave_tip"
+msgstr ""
+
+msgid "gD.leave_letter"
+msgstr ""
+
+msgid "gD.partial_tip"
+msgstr ""
+
+msgid "gD.edit_attendance"
+msgstr ""
+
+msgid "gD.additions"
+msgstr ""
+
+msgid "gD.partial_note"
+msgstr ""
+
+msgid "gD.how_calc"
+msgstr ""
+
+msgid "gD.role_perms"
+msgstr ""
+
+msgid "gD.search_perm"
+msgstr ""
+
+msgid "gD.admin_role_note"
+msgstr ""
+
+msgid "gD.perm_grid_help"
+msgstr ""
+
+msgid "gD.select_section"
+msgstr ""
+
+msgid "gD.page"
+msgstr ""
+
+msgid "gD.a_of_b"
+msgstr ""
+
+msgid "gD.n_perms"
+msgstr ""
+
+msgid "gD.set_password"
+msgstr ""
+
+msgid "gD.reset_sub"
+msgstr ""
+
+msgid "gD.back_to_login"
+msgstr ""
+
+msgid "gD.new_password"
+msgstr ""
+
+msgid "gD.confirm_password"
+msgstr ""
+
+msgid "gD.save_pw_login"
+msgstr ""
+
+msgid "gD.until_date"
+msgstr ""
+
+msgid "gD.earned_minus_used"
+msgstr ""
+
+msgid "gD.loan_debt"
+msgstr ""
+
+msgid "gD.scheduled_inst"
+msgstr ""
+
+msgid "gD.deducted"
+msgstr ""
+
+msgid "gD.carried"
+msgstr ""
+
+msgid "gD.bal_after"
+msgstr ""
+
+msgid "gD.principal"
+msgstr ""
+
+msgid "gD.bal_note"
+msgstr ""
+
+msgid "gD.calc_not_deducted"
+msgstr ""
+
+msgid "gD.carried_note"
+msgstr ""
+
+msgid "gD.field_unit"
+msgstr ""
+
+msgid "gD.field_unit_off"
+msgstr ""
+
+msgid "gD.field_unit_hint"
+msgstr ""
+
+msgid "gD.enable_in_settings"
+msgstr ""
+
+msgid "gD.ask_admin"
+msgstr ""
+
+msgid "gD.not_rep"
+msgstr ""
+
+msgid "gD.not_rep_hint"
+msgstr ""
+
+msgid "gD.locked_title"
+msgstr ""
+
+msgid "gD.locked_free"
+msgstr ""
+
+msgid "gD.locked_full"
+msgstr ""
+
+msgid "gD.confirm_cancel_eos"
+msgstr ""
+
+msgid "gD.cancel_record"
+msgstr ""
+
+msgid "gD.emp_balances_due"
+msgstr ""
+
+msgid "gD.needs_decision"
+msgstr ""
+
+msgid "gD.loans_to_deduct"
+msgstr ""
+
+msgid "gD.balances_to_deduct"
+msgstr ""
+
+msgid "gD.needs_decision_long"
+msgstr ""
+
+msgid "gD.net_after"
+msgstr ""
+
+msgid "gD.category_hint"
+msgstr ""
+
+msgid "gD.no_category"
+msgstr ""
+
+msgid "gD.category"
+msgstr ""
+
+msgid "gD.raw_punch_note"
+msgstr ""
+
+msgid "gD.system_admin"
+msgstr ""
+
+msgid "gD.your_pw_confirm"
+msgstr ""
+
+msgid "gD.emp_self_portal"
+msgstr ""
+
+msgid "gD.emp_ess_only"
+msgstr ""
+
+msgid "gD.weekend_work"
+msgstr ""
+
+msgid "gD.imp_missing_cols"
+msgstr ""
+
+msgid "gD.imp_row_blank"
+msgstr ""
+
+msgid "gD.imp_row_salary_pos"
+msgstr ""
+
+msgid "gD.imp_row_salary_num"
+msgstr ""
+
+msgid "gD.imp_row_wm"
+msgstr ""
+
+msgid "gD.imp_row_prefix"
+msgstr ""
+
+msgid "gD.g_col"
+msgstr ""
+
+msgid "gD.g_req"
+msgstr ""
+
+msgid "gD.g_n1"
+msgstr ""
+
+msgid "gD.g_n2"
+msgstr ""
+
+msgid "gD.g_n3"
+msgstr ""
+
+msgid "gD.g_n4"
+msgstr ""
+
+msgid "gD.g_n5"
+msgstr ""
+
+msgid "gD.g_n6"
+msgstr ""
+
+msgid "gD.g_rest"
+msgstr ""
+
+msgid "gD.g_n7"
+msgstr ""
+
+msgid "gD.g_sheet"
+msgstr ""
+
+msgid "gD.pick_rest_day"
+msgstr ""
+
+msgid "gD.dept_name_req"
+msgstr ""
+
+msgid "gD.dept_exists"
+msgstr ""
+
+msgid "gD.dept_added"
+msgstr ""
+
+msgid "gD.pos_name_req"
+msgstr ""
+
+msgid "gD.pos_exists"
+msgstr ""
+
+msgid "gD.pos_added"
+msgstr ""
+
+msgid "gD.username_taken"
+msgstr ""
+
+msgid "gD.acc_saved"
+msgstr ""
+
+msgid "gD.no_linked_acc"
+msgstr ""
+
+msgid "gD.acc_enabled"
+msgstr ""
+
+msgid "gD.acc_disabled"
+msgstr ""
+
+msgid "gD.wa_msg"
+msgstr ""
+
+msgid "gD.invalid_value"
+msgstr ""
+
+msgid "gD.clock_mode_saved"
+msgstr ""
+
+msgid "gD.clock_manual_saved"
+msgstr ""
+
+msgid "gD.clock_reset"
+msgstr ""
+
+msgid "gD.tz_saved"
+msgstr ""
+
+msgid "gD.upload_failed"
+msgstr ""
+
+msgid "gD.upload_target"
+msgstr ""
+
+msgid "gD.client_id"
+msgstr ""
+
+msgid "gD.upload_key"
+msgstr ""
+
+msgid "gD.missing_upload"
+msgstr ""
+
+msgid "gD.unknown_reason"
+msgstr ""
+
+msgid "gD.conn_ok_no_changes"
+msgstr ""
+
+msgid "gD.upload_result"
+msgstr ""
+
+msgid "gD.auto_upload_off"
+msgstr ""
+
+msgid "gD.portal_reqs"
+msgstr ""
+
+msgid "gD.send_failed"
+msgstr ""
+
+msgid "gD.finish_cloud_first"
+msgstr ""
+
+msgid "gD.conn_ok_no_events"
+msgstr ""
+
+msgid "gD.events_sent"
+msgstr ""
+
+msgid "gD.events_expired"
+msgstr ""
+
+msgid "gD.events_refused"
+msgstr ""
+
+msgid "gD.wizard_skipped"
+msgstr ""
+
+msgid "gD.wizard_done"
+msgstr ""
+
+msgid "gD.license_refreshed"
+msgstr ""
+
+msgid "gD.license_refresh_failed"
+msgstr ""
+
+msgid "gD.invalid_params"
+msgstr ""
+
+msgid "gD.contract_not_found"
+msgstr ""
+
+msgid "gD.company_name_req"
+msgstr ""
+
+msgid "gD.no_file_uploaded"
+msgstr ""
+
+msgid "gD.format_not_allowed"
+msgstr ""
+
+msgid "gD.no_file_selected"
+msgstr ""
+
+msgid "gD.data_uploaded"
+msgstr ""
+
+msgid "gD.file_process_error"
+msgstr ""
+
+msgid "gD.upload_valid_excel"
+msgstr ""
+
+msgid "gD.data_saved"
+msgstr ""
+
+msgid "gD.contract_not_found2"
+msgstr ""
+
+msgid "gD.contract_tpl_missing"
+msgstr ""
+
+msgid "gD.contract_gen_error"
+msgstr ""
+
+msgid "gD.pick_cleanup"
+msgstr ""
+
+msgid "gD.enter_role_name"
+msgstr ""
+
+msgid "gD.role_exists"
+msgstr ""
+
+msgid "gD.admin_role_nodel"
+msgstr ""
+
+msgid "gD.role_not_found"
+msgstr ""
+
+msgid "gD.admin_role_all"
+msgstr ""
+
+msgid "gD.roles_lockout"
+msgstr ""
+
+msgid "gD.no_edit_others"
+msgstr ""
+
+msgid "gD.dept_req_mgr"
+msgstr ""
+
+msgid "gD.branches_load_err"
+msgstr ""
+
+msgid "gD.branch_name_req"
+msgstr ""
+
+msgid "gD.branch_edit_nf"
+msgstr ""
+
+msgid "gD.branch_dup_other"
+msgstr ""
+
+msgid "gD.branch_updated"
+msgstr ""
+
+msgid "gD.branch_dup"
+msgstr ""
+
+msgid "gD.branch_added"
+msgstr ""
+
+msgid "gD.branch_save_err"
+msgstr ""
+
+msgid "gD.branch_nf"
+msgstr ""
+
+msgid "gD.branch_enabled"
+msgstr ""
+
+msgid "gD.branch_disabled"
+msgstr ""
+
+msgid "gD.branch_in_use"
+msgstr ""
+
+msgid "gD.branch_deleted"
+msgstr ""
+
+msgid "gD.branch_del_err"
+msgstr ""
+
+msgid "gD.link_invalid"
+msgstr ""
+
+msgid "gD.link_expired"
+msgstr ""
+
+msgid "gD.pw_min4"
+msgstr ""
+
+msgid "gD.pw_mismatch"
+msgstr ""
+
+msgid "gD.pw_set_ok"
+msgstr ""
+
+msgid "gD.tt_shift"
+msgstr ""
+
+msgid "gD.tt_hours"
+msgstr ""
+
+msgid "gD.tt_raw_late"
+msgstr ""
+
+msgid "gD.tt_grace"
+msgstr ""
+
+msgid "gD.tt_net_late"
+msgstr ""
+
+msgid "gD.tt_status"
+msgstr ""
+
+msgid "gD.flex_shift"
+msgstr ""
+
+msgid "gD.within_grace"
+msgstr ""
+
+msgid "gD.holiday_colon"
+msgstr ""
+
+msgid "gD.d_mon"
+msgstr ""
+
+msgid "gD.d_tue"
+msgstr ""
+
+msgid "gD.d_wed"
+msgstr ""
+
+msgid "gD.d_thu"
+msgstr ""
+
+msgid "gD.d_fri"
+msgstr ""
+
+msgid "gD.d_sat"
+msgstr ""
+
+msgid "gD.d_sun"
+msgstr ""
+
+msgid "gD.no_data_day"
+msgstr ""
+
+msgid "gD.incomplete_data"
+msgstr ""
+
+msgid "gD.no_view_emp"
+msgstr ""
+
+msgid "gD.salary_calc_failed"
+msgstr ""
+
+msgid "gD.fetch_error"
+msgstr ""
+
+msgid "gD.tt_rest_work"
+msgstr ""
+
+msgid "gD.tt_hol_work"
+msgstr ""
+
+msgid "gD.leave_colon"
+msgstr ""
+
+msgid "gD.missing_punch_rev"
+msgstr ""
+
+msgid "gD.presence_punch"
+msgstr ""
+
+msgid "gD.emp_id_req"
+msgstr ""
+
+msgid "gD.leave_bal_nf"
+msgstr ""
+
+msgid "gD.eos_exists"
+msgstr ""
+
+msgid "gD.record_nf"
+msgstr ""
+
+msgid "gD.eos_cancelled"
+msgstr ""
+
+msgid "gD.eos_reactivated"
+msgstr ""
+
+msgid "gD.eos_loans_note"
+msgstr ""
+
+msgid "gD.file_nf"
+msgstr ""
+
+msgid "gD.tr_compiled"
+msgstr ""
+
+msgid "gD.meta_punches"
+msgstr ""
+
+msgid "gD.meta_last_day"
+msgstr ""
+
+msgid "gD.dup_eos"
+msgstr ""
+
+msgid "gD.eos_before_hire"
+msgstr ""
+
+msgid "gD.meta_hire_eos"
+msgstr ""
+
+msgid "gD.inactive_no_eos"
+msgstr ""
+
+msgid "gD.clock_skew"
+msgstr ""
+
+msgid "gD.last_measure"
+msgstr ""
+
+msgid "gD.new_dev_emp_item"
+msgstr ""
+
+msgid "gD.late_today"
+msgstr ""
+
+msgid "gD.meta_arrived"
+msgstr ""
+
+msgid "gD.new"
+msgstr ""
+
+msgid "gD.sec_data_issues"
+msgstr ""
+
+msgid "gD.sec_clock"
+msgstr ""
+
+msgid "gD.sec_docs"
+msgstr ""
+
+msgid "gD.sec_late"
+msgstr ""
+
+msgid "gD.my_notifications"
+msgstr ""
+
+msgid "gD.doc_expired"
+msgstr ""
+
+msgid "gD.doc_expiring"
+msgstr ""
+
+msgid "gD.page_nf"
+msgstr ""
+
+msgid "gD.month_locked"
+msgstr ""
+
+msgid "gD.hire_future"
+msgstr ""
+
+msgid "gD.invalid_number"
+msgstr ""
+
+msgid "gD.salary_gt0"
+msgstr ""
+
+msgid "gD.unknown_payment"
+msgstr ""
+
+msgid "gD.unknown_contract"
+msgstr ""
+
+msgid "gD.not_gaps_file"
+msgstr ""
+
+msgid "gD.emp_nf2"
+msgstr ""
+
+msgid "gD.salary_exists"
+msgstr ""
+
+msgid "gD.gi_title"
+msgstr ""
+
+msgid "gD.gi_1"
+msgstr ""
+
+msgid "gD.gi_2"
+msgstr ""
+
+msgid "gD.gi_3"
+msgstr ""
+
+msgid "gD.gi_4"
+msgstr ""
+
+msgid "gD.gi_5"
+msgstr ""
+
+msgid "gD.gi_6"
+msgstr ""
+
+msgid "gD.gi_7"
+msgstr ""
+
+msgid "gD.gi_sheet"
+msgstr ""
+
+msgid "gD.contract_type_colon"
+msgstr ""
+
+msgid "gD.shared_hire_comment"
+msgstr ""
+
+msgid "gD.cut_approved_only"
+msgstr ""
+
+msgid "gD.cut_ended"
+msgstr ""
+
+msgid "gD.cut_already"
+msgstr ""
+
+msgid "gD.leave_nf_unapproved"
+msgstr ""
+
+msgid "gD.cut_before_end"
+msgstr ""
+
+msgid "gD.cut_bad_date"
+msgstr ""
+
+msgid "gD.verify_error"
+msgstr ""
+
+msgid "gD.cut_ok"
+msgstr ""
+
+msgid "gD.cut_error"
+msgstr ""
+
+msgid "gD.feat_full_edition"
+msgstr ""
+
+msgid "gD.feat_loans"
+msgstr ""
+
+msgid "gD.feat_excuses"
+msgstr ""
+
+msgid "gD.feat_field_app"
+msgstr ""
+
+msgid "gD.feat_portal"
+msgstr ""
+
+msgid "gD.feat_whatsapp"
+msgstr ""
+
+msgid "gD.session_expired"
+msgstr ""
+
+msgid "gD.feat_payroll"
+msgstr ""
+
+msgid "gD.feat_leaves"
+msgstr ""
+
+msgid "gD.feat_eos"
+msgstr ""
+
+msgid "gD.confirm_restore"
+msgstr ""
+
+msgid "gD.reactivated"
+msgstr ""
+
+msgid "menu.contracts"
+msgstr ""
+
+msgid "menu.punches_log"
+msgstr ""
+
+msgid "menu.devices"
+msgstr ""
+
+msgid "menu.field_monitor"
+msgstr ""
+
+msgid "menu.field_setup"
+msgstr ""
+
+msgid "menu.overtime_approvals"
+msgstr ""
+
+msgid "menu.comp_rest"
+msgstr ""
+
+msgid "menu.deduction_balances"
+msgstr ""
+
+msgid "menu.penalty_fund"
+msgstr ""
+
+msgid "menu.policies"
+msgstr ""
+
+msgid "menu.payroll_reports"
+msgstr ""
+
+msgid "menu.alerts"
+msgstr ""
+
+msgid "menu.branches"
+msgstr ""
+
+msgid "menu.cleanup"
+msgstr ""
+
+msgid "menu.backup"
+msgstr ""
+
+msgid "menu.sensitive"
+msgstr ""
+
+msgid "menu.tab_devices"
+msgstr ""
+
+msgid "menu.device_access"
+msgstr ""
+
+msgid "menu.fp_settings"
+msgstr ""
+
+msgid "menu.device_users"
+msgstr ""
+
+msgid "menu.device_lookup"
+msgstr ""
+
+msgid "menu.punch_shift"
+msgstr ""
+
+msgid "menu.adms"
+msgstr ""
+
+msgid "menu.oracle_center"
+msgstr ""
+
+msgid "menu.punch_reconcile"
+msgstr ""
+
+msgid "menu.oracle_check"
+msgstr ""
+
+msgid "menu.sync_log"
+msgstr ""
+
+msgid "menu.sync_queue"
+msgstr ""
+
+msgid "menu.smart_reports"
+msgstr ""
+
+msgid "gD.ledger_emp_count"
+msgstr ""
+
+msgid "gD.ps_no_bank"
+msgstr ""

@@ -16,7 +16,7 @@
 
             <form id="cleanupForm">
                 <div class="mb-4">
-                    <label class="form-label fw-bold">{{ _('label.admin_password') }}</label>
+                    <label class="form-label fw-bold">{{ _('gD.your_pw_confirm') }}</label>
                     <input type="password" class="form-control" id="adminPassword"
                         placeholder="{{ _('placeholder.enter_password') }}" required>
                 </div>
@@ -84,7 +84,7 @@
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#1F5C4A',
+            cancelButtonColor: '#2a2d34',
             confirmButtonText: '{{ _("btn.yes_delete") }}',
             cancelButtonText: '{{ _("btn.cancel") }}'
         }).then((result) => {

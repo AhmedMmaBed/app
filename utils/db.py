@@ -149,6 +149,41 @@ def get_schema_version(conn):
         return 0
 
 
+def relax_device_ip_unique(cursor):
+    """أجهزة ADMS بتتعرّف برقمها التسلسلي، وكذا جهاز بيوصل بنفس العنوان خلف وسيط (Apache/Traefik) أو NAT —
+    فشرط «device_ip فريد» كان بيمنع إضافة الجهاز التاني («UNIQUE constraint failed»). الجدول بيتبني من
+    جديد بنفس أعمدته وبياناته وتريجراته من غير الشرط ده (مرة واحدة). منع تكرار العنوان للأجهزة اللي
+    البرنامج بيتصل بيها بالـ IP بقى في الشاشة (routes/attendance_routes._device_conflict)."""
+    import re as _re
+    row = cursor.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fingerprint_devices'").fetchone()
+    if not row or not row[0]:
+        return False
+    sql = row[0]
+    new_sql, n = _re.subn(r'(device_ip\s+TEXT)\s+UNIQUE', r'\1', sql, flags=_re.I)
+    if not n:
+        return False
+    extras = [r[0] for r in cursor.execute(
+        "SELECT sql FROM sqlite_master WHERE tbl_name = 'fingerprint_devices' AND type IN ('trigger', 'index') "
+        "AND sql IS NOT NULL").fetchall()]
+    cols = [r[1] for r in cursor.execute('PRAGMA table_info(fingerprint_devices)').fetchall()]
+    col_list = ', '.join(f'"{c}"' for c in cols)
+    tmp_sql = _re.sub(r'CREATE TABLE\s+("?)fingerprint_devices\1', 'CREATE TABLE fingerprint_devices__new', new_sql, count=1, flags=_re.I)
+    cursor.execute('PRAGMA foreign_keys = OFF')
+    cursor.execute(tmp_sql)
+    cursor.execute(f'INSERT INTO fingerprint_devices__new ({col_list}) SELECT {col_list} FROM fingerprint_devices')
+    cursor.execute('DROP TABLE fingerprint_devices')
+    cursor.execute('ALTER TABLE fingerprint_devices__new RENAME TO fingerprint_devices')
+    for x in extras:
+        cursor.execute(x)
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_fingerprint_devices_ip ON fingerprint_devices (device_ip)')
+    try:
+        cursor.connection.commit()
+    except Exception:
+        pass
+    print('fingerprint_devices: device_ip is no longer UNIQUE (ADMS devices share the proxy address)')
+    return True
+
+
 def init_db():
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -1615,6 +1650,22 @@ def init_db():
             ('payroll_runs', 'unlocked_by', 'INTEGER'),
             ('payroll_runs', 'unlocked_at', 'DATETIME'),
             ('payroll_runs', 'unlock_reason', 'TEXT'),
+            # نسخة السياسات اللي اتبنى عليها الكشف المعتمد (utils/policies) — الشهر المقفول مايتغيّرش بتعديل لاحق.
+            ('payroll_runs', 'policy_snapshot', 'TEXT'),
+            ('payroll_runs', 'frozen_json', 'TEXT'),
+            ('payroll_runs', 'needs_resave', 'INTEGER DEFAULT 0'),
+            ('leave_requests', 'created_source', 'TEXT'),
+            ('shift_types', 'auto_break', 'INTEGER DEFAULT 0'),
+            ('payroll_runs', 'published_at', 'DATETIME'),
+            ('payroll_runs', 'published_by', 'INTEGER'),
+            ('payroll_ledger_postings', 'reverses_id', 'INTEGER'),
+            ('payroll_ledger_postings', 'journal_json', 'TEXT'),
+            # الراتب الساري وأساس أجر الساعة لكل يوم في الكشف المعتمد (الإضافي بيتحسب بيهم).
+            ('payroll_run_days', 'salary_on_day', 'REAL'),
+            ('payroll_run_days', 'hour_basis', 'REAL'),
+            # نوع الدين (سلفة/استرداد صرف زائد) ومستنده — المادة 59 (utils/payroll_engine).
+            ('employee_loans', 'kind', "TEXT DEFAULT 'loan'"),
+            ('employee_loans', 'document_ref', 'TEXT'),
             ('branches', 'location', 'TEXT'),
             ('branches', 'latitude', 'REAL'),
             ('branches', 'longitude', 'REAL'),
@@ -1740,6 +1791,20 @@ def init_db():
     except Exception as e:
         print(f"Payroll foundation seeding error: {e}")
 
+    # سياسات الحضور والرواتب، وتاريخ أيام الراحة، وأرصدة الخصومات (utils/policies، utils/deduction_balances).
+    try:
+        from utils import policies as _pol, deduction_balances as _dbal
+        _pol.ensure_schema(cursor)
+        _pol.ensure_weekly_off_schema(cursor)
+        _dbal.ensure_schema(cursor)
+        from utils import penalty_fund as _pf
+        _pf.ensure_schema(cursor)
+        from utils import period_lock as _pl
+        _pl.ensure_triggers(cursor)
+        relax_device_ip_unique(cursor)
+    except Exception as e:
+        print(f"Payroll policies schema error: {e}")
+
     # --- RBAC Seeding ---
     try:
         # 1. Define Default Permissions
@@ -1755,7 +1820,6 @@ def init_db():
             ('employee.view', 'View Employees', 'Employees', 'View employee list and details'),
             ('employee.create', 'Create Employee', 'Employees', 'Add new employees'),
             ('employee.edit', 'Edit Employee', 'Employees', 'Edit employee details'),
-            ('employee.delete', 'Delete Employee', 'Employees', 'Delete employees'),
             ('employee.documents', 'Manage Documents', 'Employees', 'Add/Edit documents'),
             ('document.manage', 'Manage Documents Module', 'Documents', 'Access and manage the documents module'),
             
@@ -1787,7 +1851,6 @@ def init_db():
             ('admin.roles', 'Manage Roles', 'Administration', 'Create/Edit roles and permissions'),
             
             # Pages
-            ('page.dashboard', 'الرئيسية (Dashboard)', 'Pages', 'Access Dashboard page'),
             ('page.employees', 'قائمة الموظفين (Employees)', 'Pages', 'Access Employees List page'),
             ('page.employee_profile', 'ملف الموظف (Profile)', 'Pages', 'Access Employee Profile page'),
             ('page.contract', 'العقود (Contracts)', 'Pages', 'Access Contracts page'),
@@ -1800,8 +1863,6 @@ def init_db():
             ('page.attendance', 'الحضور والانصراف (Attendance)', 'Pages', 'Access Fingerprint Dashboard page'),
             ('page.oracle_control', 'أوراكل كنترول (Oracle)', 'Pages', 'Access Oracle Control page'),
             ('page.leaves', 'طلبات الإجازة (Leave Requests)', 'Pages', 'Access Leaves page'),
-            ('page.my_approvals', 'موافقاتي (My Approvals)', 'Pages', 'Access My Approvals page'),
-            ('page.leave_settings', 'إعدادات الإجازات (Leave Settings)', 'Pages', 'Access Leave Settings page'),
             ('page.leave_balance', 'رصيد الإجازات (Leave Balance)', 'Pages', 'Access Leave Balance page'),
             ('page.hourly_perms', 'الأذونات بالساعة (Hourly Perms)', 'Pages', 'Access Hourly Permissions page'),
             ('page.hours_approval', 'اعتماد الساعات (Hours Approval)', 'Pages', 'Access Hours Approval page'),
@@ -1810,13 +1871,12 @@ def init_db():
             ('page.employee_history', 'سجل الراتب (Employee History)', 'Pages', 'Access Employee History page'),
             ('page.payroll_transactions', 'الحركات المالية (Transactions)', 'Pages', 'Access Transactions page'),
             ('page.loans', 'السلف (Loans)', 'Pages', 'Access Loans page'),
-            ('page.salaries', 'الرواتب (Salaries)', 'Pages', 'Access Salaries page'),
             ('page.reports', 'التقارير العامة (General Reports)', 'Pages', 'Access Reports page'),
-            ('page.custom_reports', 'التقارير المخصصة (Custom Reports)', 'Pages', 'Access Custom Reports page'),
             ('page.documents', 'المستندات (Documents)', 'Pages', 'Access Documents page'),
             ('page.roles', 'الصلاحيات (Roles)', 'Pages', 'Access Roles page'),
             ('page.users', 'المستخدمين (Users)', 'Pages', 'Access Users page'),
             ('page.settings', 'الإعدادات (Settings)', 'Pages', 'Access Settings page'),
+            ('payroll.policies', 'سياسات الحضور والرواتب', 'Payroll', 'View and change payroll calculation policies'),
             ('page.branches', 'إدارة الفروع (Branches)', 'Pages', 'Access Branches page'),
             ('page.translations', 'الترجمات (Translations)', 'Pages', 'Access Translations page'),
         ]
@@ -1825,7 +1885,11 @@ def init_db():
             INSERT OR IGNORE INTO permissions (code, name, group_name, description)
             VALUES (?, ?, ?, ?)
         ''', default_permissions)
-        
+
+        # صلاحيات ملهاش استخدام تتشال (وتتنقل لبديلها)، والأدوار الجاهزة مرّة واحدة.
+        from utils import permissions_catalog as _pcat
+        _pcat.seed(cursor)
+
         # 2. Create 'Super Admin' Role
         cursor.execute("DELETE FROM permissions WHERE code = 'dashboard.view'")
         cursor.execute("UPDATE permissions SET description = 'Manual adjustments + add tasks/excuses from inside reports (requires report pages access)' WHERE code = 'attendance.edit'")

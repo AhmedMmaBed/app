@@ -153,34 +153,34 @@
 
   /* ألوان نصوص الحالات لتحسين الوضوح */
   .attendance-grid td.status-present {
-    color: #1F5C4A;
+    color: #2a2d34;
   }
 
   .attendance-grid td.status-absent {
-    color: #A8402F;
+    color: #b91c1c;
   }
 
   .attendance-grid td.status-leave {
-    color: #1F5C4A;
+    color: #2a2d34;
   }
 
   .attendance-grid td.status-weekly_off {
-    color: #5F6B62;
+    color: #475467;
   }
 
   .attendance-grid td.status-holiday {
-    color: #8A6420;
+    color: #b45309;
   }
 
   /* تأثير خفيف عند المرور */
   .attendance-grid td.status-cell:hover {
-    background: #FAFAF7;
+    background: #f7f8fa;
   }
 
   /* Shimmer Effect CSS */
   .shimmer-line {
     height: 16px;
-    background: linear-gradient(90deg, #F1EFE8 25%, #DAD7CB 50%, #F1EFE8 75%);
+    background: linear-gradient(90deg, #f0f2f5 25%, #e4e7ec 50%, #f0f2f5 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
     border-radius: 4px;
@@ -190,7 +190,7 @@
   .shimmer-circle {
     width: 48px;
     height: 48px;
-    background: linear-gradient(90deg, #F1EFE8 25%, #DAD7CB 50%, #F1EFE8 75%);
+    background: linear-gradient(90deg, #f0f2f5 25%, #e4e7ec 50%, #f0f2f5 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
     border-radius: 50%;
@@ -208,6 +208,9 @@
 </style>
 <script src="/static/vendor/libs/xlsx.full.min.js"></script>
 <script>
+const TT_IN={{ _('x.in_colon')|tojson }}, TT_OUT={{ _('x.out_colon')|tojson }}, TT_NET={{ _('gD.tt_net_late')|tojson }}, TT_MIN={{ _('x.minute_abbr')|tojson }};
+function _reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
   document.addEventListener('DOMContentLoaded', function () {
     loadAttendanceData();
   });
@@ -266,11 +269,11 @@
                 <td class="text-center status-cell day-col ${colorClass}" 
                     title="" 
                     data-tooltip-html="${(c.tooltip_html || '').replace(/"/g, '&quot;')}"
-                    data-emp-id="${r.employee_id}" 
-                    data-emp-name="${r.name}"
-                    data-emp-number="${r.employee_number}"
-                    data-dept="${r.department}"
-                    data-date="${c.date}">
+                    data-emp-id="${escHtml(r.employee_id)}" 
+                    data-emp-name="${escHtml(r.name)}"
+                    data-emp-number="${escHtml(r.employee_number)}"
+                    data-dept="${escHtml(r.department)}"
+                    data-date="${escHtml(c.date)}">
                     ${symbol}
                 </td>
             `;
@@ -285,9 +288,9 @@
                         <i class="fas fa-user text-muted"></i>
                     </div>
                     <div>
-                        <div class="fw-bold">${r.name}</div>
-                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${r.arabic_name}</div>` : ''}
-                        <small class="text-muted">${r.position} - ${r.department}</small>
+                        <div class="fw-bold">${escHtml(r.name)}</div>
+                        ${r.arabic_name ? `<div class="text-dark fw-bold small">${escHtml(r.arabic_name)}</div>` : ''}
+                        <small class="text-muted">${escHtml(r.position)} - ${escHtml(r.department)}</small>
                     </div>
                 </div>
             </td>
@@ -387,11 +390,11 @@
               const tipHtml = td.getAttribute('data-tooltip-html') || '';
 
               // Regex matching for tooltip content
-              const ciMatch = tipHtml.match(/<strong>دخول:<\/strong>\s*([^<]+)/);
-              const coMatch = tipHtml.match(/<strong>خروج:<\/strong>\s*([^<]+)/);
+              const ciMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_IN)+'</strong>\\s*([^<]+)'));
+              const coMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_OUT)+'</strong>\\s*([^<]+)'));
 
-              const rawLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)د/); // risky
-              const netLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)د/); // risky
+              const rawLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)(?:د|m)/); // risky
+              const netLateMatch = tipHtml.match(/<strong>.*?:\s*<\/strong>\s*(\d+)(?:د|m)/); // risky
 
               const singlePunch = !!td.querySelector('.text-danger') && (td.textContent.includes('❓') || td.innerHTML.includes('&#10068;'));
               const hasDeduction = tipHtml.includes({{ _('x.deduction_notice')|tojson }}) || tipHtml.includes('Deduction Notice');
@@ -455,8 +458,8 @@
             tr.querySelectorAll('td.status-cell').forEach(td => {
               const tipHtml = td.getAttribute('data-tooltip-html') || '';
               // دخول/خروج
-              const ciMatch = tipHtml.match(/<strong>دخول:<\/strong>\s*([^<]+)/);
-              const coMatch = tipHtml.match(/<strong>خروج:<\/strong>\s*([^<]+)/);
+              const ciMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_IN)+'</strong>\\s*([^<]+)'));
+              const coMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_OUT)+'</strong>\\s*([^<]+)'));
               const ci = ciMatch ? ciMatch[1].trim() : '';
               const co = coMatch ? coMatch[1].trim() : '';
               let hours = 0;
@@ -473,7 +476,7 @@
               totalHours += hours;
 
               // تأخير بعد السماح بالدقائق
-              const netLateMatch = tipHtml.match(/<strong>صافي التأخير:<\/strong>\s*(\d+)د/);
+              const netLateMatch = tipHtml.match(new RegExp('<strong>'+_reEsc(TT_NET)+'</strong>\\s*(\\d+)'+_reEsc(TT_MIN)));
               const lateAfterMin = netLateMatch ? parseInt(netLateMatch[1], 10) : 0;
               totalLateHours += (lateAfterMin / 60);
 
@@ -685,10 +688,10 @@
             <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
             </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
             <div class='title'>{{ _("print.leave_receipt") }}</div>
-            <div class='row'><strong>{{ _("print.employee") }}:</strong> ${empName} (${empNumber})</div>
-            <div class='row'><strong>{{ _("print.date") }}:</strong> ${dateStr}</div>
-            <div class='row'><strong>{{ _("print.leave_type") }}:</strong> ${type}</div>
-            <div class='row'><strong>{{ _("print.note") }}:</strong> ${note || '-'}</div>
+            <div class='row'><strong>{{ _("print.employee") }}:</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+            <div class='row'><strong>{{ _("print.date") }}:</strong> ${escHtml(dateStr)}</div>
+            <div class='row'><strong>{{ _("print.leave_type") }}:</strong> ${escHtml(type)}</div>
+            <div class='row'><strong>{{ _("print.note") }}:</strong> ${escHtml(note || '-')}</div>
             <hr><div class='row'>{{ _("print.print_date") }}: ${new Date().toLocaleString()}</div>
             </body></html>
           `);
@@ -720,7 +723,7 @@
           const cell = document.querySelector(`td.status-cell[data-emp-id="${empId}"][data-date="${dateStr}"]`);
           if (cell) {
             let html = cell.getAttribute('data-tooltip-html') || '';
-            const noteHtml = "<div dir='rtl' style='color:#A8402F'><strong>{{ _('attendance.deduction_notice') }}:</strong> {{ _('attendance.created') }}</div>";
+            const noteHtml = "<div dir='rtl' style='color:#b91c1c'><strong>{{ _('attendance.deduction_notice') }}:</strong> {{ _('attendance.created') }}</div>";
             if (!html.includes('{{ _("attendance.deduction_notice") }}')) {
               html = html + noteHtml;
               cell.setAttribute('data-tooltip-html', html);
@@ -739,10 +742,10 @@
               <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
               </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
               <div class='title'>{{ _("print.deduction_receipt") }}</div>
-              <div class='row'><strong>{{ _("print.employee") }}:</strong> ${empName} (${empNumber})</div>
-              <div class='row'><strong>{{ _("print.date") }}:</strong> ${dateStr}</div>
-              <div class='row'><strong>{{ _("print.amount_minutes") }}:</strong> ${amount}</div>
-              <div class='row'><strong>{{ _("print.reason") }}:</strong> ${reason || '-'}</div>
+              <div class='row'><strong>{{ _("print.employee") }}:</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+              <div class='row'><strong>{{ _("print.date") }}:</strong> ${escHtml(dateStr)}</div>
+              <div class='row'><strong>{{ _("print.amount_minutes") }}:</strong> ${escHtml(amount)}</div>
+              <div class='row'><strong>{{ _("print.reason") }}:</strong> ${escHtml(reason || '-')}</div>
               <hr><div class='row'>{{ _("print.print_date") }}: ${new Date().toLocaleString()}</div>
               </body></html>
             `);
@@ -807,10 +810,10 @@
               <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
               </head><body dir='{{ get_locale().text_direction or "rtl" }}'>
               <div class='title'>{{ _("print.leave_receipt") }}</div>
-              <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${empName} (${empNumber})</div>
-              <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${dateStr}</div>
-              <div class='row'><strong>{{ _('x.leave_type') }}:</strong> ${type}</div>
-              <div class='row'><strong>{{ _('x.note_colon') }}</strong> ${note || '-'}</div>
+              <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+              <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${escHtml(dateStr)}</div>
+              <div class='row'><strong>{{ _('x.leave_type') }}:</strong> ${escHtml(type)}</div>
+              <div class='row'><strong>{{ _('x.note_colon') }}</strong> ${escHtml(note || '-')}</div>
               <hr><div class='row'>{{ _('x.print_date_colon') }} ${new Date().toLocaleString({{ ("ar-EG" if get_locale()|string == "ar" else "en-GB")|tojson }})}</div>
               </body></html>
             `);
@@ -854,10 +857,10 @@
                 <style>body{font-family:Tahoma,Arial} .title{font-size:18px;margin-bottom:10px} .row{margin:6px 0}</style>
                 </head><body dir='{{ get_direction() }}'>
                 <div class='title'>{{ _('x.deduction_voucher') }}</div>
-                <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${empName} (${empNumber})</div>
-                <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${dateStr}</div>
-                <div class='row'><strong>{{ _('x.amount_minutes_colon') }}</strong> ${amount}</div>
-                <div class='row'><strong>{{ _('x.reason') }}:</strong> ${reason || '-'}</div>
+                <div class='row'><strong>{{ _('x.employee_colon') }}</strong> ${escHtml(empName)} (${escHtml(empNumber)})</div>
+                <div class='row'><strong>{{ _('x.date_colon') }}</strong> ${escHtml(dateStr)}</div>
+                <div class='row'><strong>{{ _('x.amount_minutes_colon') }}</strong> ${escHtml(amount)}</div>
+                <div class='row'><strong>{{ _('x.reason') }}:</strong> ${escHtml(reason || '-')}</div>
                 <hr><div class='row'>{{ _('x.print_date_colon') }} ${new Date().toLocaleString({{ ("ar-EG" if get_locale()|string == "ar" else "en-GB")|tojson }})}</div>
                 </body></html>
               `);

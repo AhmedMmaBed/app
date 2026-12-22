@@ -21,6 +21,8 @@
 أو IBAN ناقصٌ، وكذلك موظّفٌ بلا طريقة دفعٍ ولا حساب.
 """
 import io
+
+from utils.i18n import t as gettext
 from datetime import date, datetime
 
 PAYMENT_METHODS = {'bank': 'Bank Transfer', 'cash': 'Cash', 'check': 'Check'}
@@ -166,8 +168,7 @@ def export_workbook(conn):
                 cell.fill = red
             elif state == 'review':
                 cell.fill = yellow
-                cell.comment = Comment('تاريخ تعيين مشترك بين عدة موظفين — غالبًا تاريخ الاستيراد. '
-                                       'صحّحه إن كان غير صحيح.', 'onz.one')
+                cell.comment = Comment(gettext('gD.shared_hire_comment'), 'onz.one')
     last = max(ws.max_row, 2)
     col_of = {key: j for j, (key, *_r) in enumerate(FIELDS, start=3)}
     from openpyxl.utils import get_column_letter as L
@@ -184,19 +185,19 @@ def export_workbook(conn):
     ws.freeze_panes = 'C2'
     ws.row_dimensions[1].height = 32
 
-    info = wb.create_sheet('طريقة الاستخدام')
+    info = wb.create_sheet(gettext('gD.gi_sheet'))
     info.sheet_view.rightToLeft = True
     for line in (
-        'استكمال بيانات الموظفين — onz.one',
+        gettext('gD.gi_title'),
         '',
-        'الأحمر: خانة غير مسجلة في النظام. الأصفر: قيمة تحتاج مراجعة (تاريخ تعيين مشترك بين عدة موظفين).',
-        'اكتب القيمة في خانتها ثم ارفع الملف من شاشة «استكمال البيانات». الخانة الفارغة لا تغيّر شيئًا.',
-        'لا تغيّر عمود «رقم الملف»: به يُعرف الموظف.',
-        'تاريخ التعيين بصيغة 2024-01-31.',
-        'طريقة الدفع: Bank Transfer أو Cash أو Check. التحويل البنكي يحتاج رقم الحساب أو IBAN.',
-        'نوع العقد: ' + '، '.join(CONTRACT_TYPES) + '.',
-        'الراتب الأساسي يُملأ هنا للموظف الذي راتبه صفر فقط. تغيير راتب قائم يكون من شاشة الموظف بتاريخ سريان.',
-        'كل تغيير يُسجَّل في سجل تغييرات الموظف.',
+        gettext('gD.gi_1'),
+        gettext('gD.gi_2'),
+        gettext('gD.gi_3'),
+        gettext('gD.gi_4'),
+        gettext('gD.gi_5'),
+        gettext('gD.contract_type_colon') + '، '.join(CONTRACT_TYPES) + '.',
+        gettext('gD.gi_6'),
+        gettext('gD.gi_7'),
     ):
         info.append([line])
     info['A1'].font = Font(bold=True, size=14)
@@ -234,26 +235,26 @@ def _parse(kind, raw):
                 except ValueError:
                     continue
             if d is None:
-                return None, 'تاريخ غير صالح'
+                return None, gettext('error.cut_date_invalid')
         if d > date.today():
-            return None, 'تاريخ تعيين في المستقبل'
+            return None, gettext('gD.hire_future')
         if d.year < 1950:
-            return None, 'تاريخ غير صالح'
+            return None, gettext('error.cut_date_invalid')
         return d.isoformat(), None
     if kind == 'salary':
         try:
             v = float(raw)
         except (TypeError, ValueError):
-            return None, 'رقم غير صالح'
+            return None, gettext('gD.invalid_number')
         if v <= 0:
-            return None, 'الراتب يجب أن يكون أكبر من صفر'
+            return None, gettext('gD.salary_gt0')
         return round(v, 3), None
     if kind == 'payment':
         m = PAYMENT_BY_LABEL.get(_clean(raw).lower())
-        return (m, None) if m else (None, 'طريقة دفع غير معروفة')
+        return (m, None) if m else (None, gettext('gD.unknown_payment'))
     if kind == 'contract':
         v = _clean(raw)
-        return (v, None) if v in CONTRACT_TYPES else (None, 'نوع عقد غير معروف')
+        return (v, None) if v in CONTRACT_TYPES else (None, gettext('gD.unknown_contract'))
     return _clean(raw), None
 
 
@@ -266,7 +267,7 @@ def import_workbook(conn, fileobj, user_id=None):
     ws = wb.worksheets[0]
     head = [_clean(c.value) for c in ws[1]]
     if HEAD_NUM not in head:
-        raise ValueError('الملف ليس ملف استكمال البيانات: لا يوجد عمود «رقم الملف».')
+        raise ValueError(gettext('gD.not_gaps_file'))
     idx = {h: i for i, h in enumerate(head)}
     cols = [(key, col, kind, idx[h]) for key, col, h, kind in FIELDS if h in idx]
     res = {'employees': 0, 'fields': 0, 'errors': [], 'skipped': []}
@@ -276,7 +277,7 @@ def import_workbook(conn, fileobj, user_id=None):
             continue
         emp = conn.execute('SELECT * FROM employees WHERE employee_number = ?', (num,)).fetchone()
         if emp is None:
-            res['errors'].append((r, num, HEAD_NUM, 'موظف غير موجود'))
+            res['errors'].append((r, num, HEAD_NUM, gettext('gD.emp_nf2')))
             continue
         changes = {}
         for key, col, kind, i in cols:
@@ -292,7 +293,7 @@ def import_workbook(conn, fileobj, user_id=None):
                 if float(cur or 0) > 0:
                     if abs(float(cur) - val) > 0.0005:
                         res['skipped'].append((r, num, 'الراتب الأساسي',
-                                               'الراتب مسجّل — التغيير من شاشة الموظف بتاريخ سريان'))
+                                               gettext('gD.salary_exists')))
                     continue
             elif _clean(cur) == _clean(val):
                 continue

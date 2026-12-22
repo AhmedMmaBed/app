@@ -7,6 +7,7 @@ import requests
 import time
 import hmac
 import json
+from utils.i18n import t as gettext
 from utils.db import get_db_connection
 from utils.system_id import get_system_hwid
 
@@ -171,16 +172,16 @@ def activate_license_by_login(username, password):
                     # Verify immediately
                     ok, msg = verify_license_full_flow(key)
                     if ok:
-                        return True, "تم التفعيل بنجاح"
+                        return True, gettext('gC.lic_activated')
                     else:
-                        return False, f"تم جلب المفتاح ولكنه غير صالح: {msg}"
-                return False, "لم يتم العثور على مفتاح مرتبط بالحساب"
+                        return False, gettext('gC.lic_key_invalid', msg=msg)
+                return False, gettext('gC.lic_no_key')
             else:
-                return False, res.get('message', 'فشل تسجيل الدخول')
+                return False, res.get('message', gettext('gC.lic_login_failed'))
         elif response.status_code == 404:
-             return False, f"لم يتم العثور على ملف الربط على السيرفر ({CLIENT_LOGIN_URL}). تأكد من رفع الملف للمسار الصحيح."
+             return False, gettext('gC.lic_endpoint_404', url=CLIENT_LOGIN_URL)
         elif response.status_code == 500:
-             return False, f"خطأ داخلي في السيرفر (500). راجع سجلات السيرفر أو تأكد من إعدادات قاعدة البيانات."
+             return False, gettext('gC.lic_server_500')
         else:
             return False, f"Server Error: {response.status_code} - {response.text[:50]}"
             
@@ -434,7 +435,7 @@ def refresh_license_now():
     """
     key = get_saved_license_key()
     if not key:
-        return False, 'مفيش ترخيص متفعّل'
+        return False, gettext('gC.lic_none_active')
     conn = get_db_connection()
     init_license_table(conn)
     conn.execute('UPDATE license_settings SET last_check = NULL WHERE id=1')
@@ -445,7 +446,7 @@ def refresh_license_now():
         invalidate_license_cache()
     if ok:
         try:
-            msg = f"حد الأجهزة {get_effective_max_devices()}"
+            msg = gettext('gC.lic_device_limit', n=get_effective_max_devices())
         except Exception:
             pass
     return ok, msg

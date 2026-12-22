@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, jsonify, session, flash, 
 from flask_babel import gettext, get_locale
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from datetime import datetime
 
 payroll_bp = Blueprint('payroll', __name__)
@@ -134,14 +134,20 @@ def add_loan():
         start_month = int(request.form['start_month'])
         start_year = int(request.form['start_year'])
         reason = request.form.get('reason', '').strip()
+        kind = 'overpayment' if request.form.get('kind') == 'overpayment' else 'loan'
+        document_ref = request.form.get('document_ref', '').strip()
+        if kind == 'overpayment' and not (reason and document_ref):
+            flash(gettext('gC.pr_overpay_needs_doc'), 'error')
+            return redirect(url_for('payroll.loans'))
         if principal <= 0 or installment <= 0 or installment > principal:
             flash(gettext('x.f_loan_amounts_invalid'), 'error')
             return redirect(url_for('payroll.loans'))
         conn = get_db_connection()
         conn.execute('''
-            INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, reason, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        ''', (employee_id, principal, installment, start_month, start_year, reason, _uid()))
+            INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, reason,
+                                        created_by, kind, document_ref)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (employee_id, principal, installment, start_month, start_year, reason, _uid(), kind, document_ref))
         conn.commit()
         flash(gettext('x.f_loan_added'), 'success')
         # المادة 60: لا يُقتطع أكثرُ من 10% من الأجر — القسطُ الأكبر يُقسَّط
@@ -209,7 +215,7 @@ def set_loan_status(loan_id):
 # ================= Employee Salary Structure APIs =================
 @payroll_bp.route('/api/employees/salary_items')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('salary.view', 'employee.edit')
 def get_salary_items():
     employee_id = request.args.get('employee_id')
     conn = get_db_connection()
@@ -360,13 +366,17 @@ def monthly_sheet():
     except Exception as _e:
         print(f'labor law checks failed: {_e}')
         law_issues = 0
+    from utils.payroll_engine import publish_mode as _pm
+    from utils.policies import load as _pl
     return render_template('payroll_monthly.html', month=month, year=year,
+                           publish_manual=_pm(get_db_connection()) == "manual",
+                           unlock_min=int(float(_pl(get_db_connection()).get("unlock_reason_min_chars") or 10)),
                            law_issues=law_issues)
 
 
 @payroll_bp.route('/api/payroll/monthly')
 @login_required
-@require_permission('salary.calculate')
+@require_any_permission('salary.calculate', 'page.payroll_monthly')
 def api_monthly_payroll():
     from utils.payroll_engine import compute_monthly_payroll
     try:
@@ -377,6 +387,8 @@ def api_monthly_payroll():
             return jsonify({'success': False, 'message': 'bad period'}), 400
         conn = get_db_connection()
         data = compute_monthly_payroll(conn, month, year)
+        from utils.payroll_journal import build as _journal
+        data['journal'] = _journal(conn, data['rows'], data['period']['end'])
         saved = conn.execute('''
             SELECT r.id, r.status, r.created_at, r.employees_count, r.total_net,
                    r.period_start, r.period_end, r.approved_at,
@@ -396,7 +408,7 @@ def api_monthly_payroll():
 @login_required
 @require_permission('salary.calculate')
 def api_monthly_payroll_save():
-    from utils.payroll_engine import save_monthly_payroll, HoursNotApprovedError, RunLockedError
+    from utils.payroll_engine import save_monthly_payroll, HoursNotApprovedError, RunLockedError, OvertimeCapError
     conn = get_db_connection()
     try:
         payload = request.get_json(silent=True) or {}
@@ -420,6 +432,14 @@ def api_monthly_payroll_save():
             pass
         return jsonify({'success': False, 'code': 'hours_not_approved',
                         'missing': e.missing}), 409
+    except OvertimeCapError as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return jsonify({'success': False, 'code': 'overtime_cap',
+                        'message': gettext('gC.pr_ot_cap_block') + ' '
+                                   + '، '.join(map(str, e.args[0]))}), 409
     except Exception as e:
         try:
             conn.rollback()
@@ -447,7 +467,7 @@ def hours_approval():
 
 @payroll_bp.route('/api/payroll/hours_approval')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hours_approval')
 def api_hours_approval():
     from utils.payroll_engine import compute_month_metrics, get_hours_approvals, approval_state, resolve_period
     try:
@@ -557,7 +577,7 @@ def api_hours_unapprove():
 
 @payroll_bp.route('/api/payroll/hours_approval/employee_days')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hours_approval')
 def api_hours_employee_days():
     """Day-by-day breakdown for ONE employee — the audit drill-down."""
     from utils.payroll_engine import compute_employee_days
@@ -652,31 +672,56 @@ def day_action_leave():
                                (emp_id, d, d)).fetchone()
         if overlap:
             return jsonify({'success': False, 'code': 'leave_exists'}), 400
+        # النوع بتصنيفه (law_kind) مش باسمه، وبعدين نفس تحقق شاشة الإجازات الأساسية (utils/labor_law).
         if kind == 'sick':
-            lt = conn.execute("SELECT id FROM leave_types WHERE name = 'إجازة مرضية'").fetchone() \
-                 or conn.execute("SELECT id FROM leave_types WHERE name LIKE '%مرض%' OR LOWER(name) LIKE '%sick%'").fetchone()
-            is_paid = 1
+            lt = conn.execute("SELECT * FROM leave_types WHERE law_kind = 'sick' AND COALESCE(is_deleted,0) = 0 "
+                              "ORDER BY id LIMIT 1").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE name = 'إجازة مرضية'").fetchone()
         else:
-            lt = conn.execute("SELECT id FROM leave_types WHERE name = 'إجازة بدون راتب'").fetchone() \
-                 or conn.execute("SELECT id FROM leave_types WHERE COALESCE(is_paid,1) = 0").fetchone()
-            is_paid = 0
+            lt = conn.execute("SELECT * FROM leave_types WHERE law_kind = 'unpaid' AND COALESCE(is_deleted,0) = 0 "
+                              "ORDER BY id LIMIT 1").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE name = 'إجازة بدون راتب'").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE COALESCE(is_paid,1) = 0").fetchone()
         if not lt:
             return jsonify({'success': False, 'code': 'leave_type_missing'}), 400
+        from utils.labor_law import leave_decision, decision_message
+        dec = leave_decision(conn, emp_id, lt, d, d, 1)
+        if dec['error']:
+            return jsonify({'success': False, 'code': 'leave_rule', 'message': decision_message(dec['error'])}), 400
+        is_paid = 1 if dec['paid'] else 0
         conn.execute('''INSERT INTO leave_requests
                         (employee_id, leave_type_id, start_date, end_date, days_count,
                          leave_duration_type, reason, status, current_step,
-                         is_paid_leave, is_deleted, updated_at)
-                        VALUES (?, ?, ?, ?, 1, 'full_day', ?, 'approved', 1, ?, 0,
+                         is_paid_leave, is_deleted, created_by, created_source, updated_at)
+                        VALUES (?, ?, ?, ?, 1, 'full_day', ?, 'approved', 1, ?, 0, ?, 'hours_approval',
                                 CURRENT_TIMESTAMP)''',
-                     (emp_id, lt['id'], d, d, reason, is_paid))
+                     (emp_id, lt['id'], d, d, reason, is_paid, session.get('user_id')))
         conn.commit()
-        return jsonify({'success': True})
+        return jsonify({'success': True, 'paid': bool(is_paid),
+                        'warning': decision_message(dec['warning']) if dec['warning'] else None})
     except Exception as e:
         try:
             conn.rollback()
         except Exception:
             pass
         return jsonify({'success': False, 'message': str(e)}), 500
+
+
+@payroll_bp.route('/api/payroll/monthly/publish', methods=['POST'])
+@login_required
+@require_permission('salary.approve_run')
+def api_run_publish():
+    """نشر القسائم للموظفين بعد الاعتماد (سياسة «بزرار نشر»)."""
+    from utils.payroll_engine import publish_run
+    conn = get_db_connection()
+    try:
+        p = request.get_json(silent=True) or {}
+        publish_run(conn, int(p.get('month')), int(p.get('year')), _uid())
+        conn.commit()
+        return jsonify({'success': True})
+    except (ValueError, TypeError) as e:
+        conn.rollback()
+        return jsonify({'success': False, 'code': str(e)}), 400
 
 
 # ================= Final Run Approval (lock) =================
@@ -905,7 +950,7 @@ def day_action_hourly_perm():
                          leave_duration_type, start_time, end_time, reason, status,
                          current_step, is_paid_leave, is_deleted, created_by, updated_at)
                         VALUES (?, ?, ?, ?, 0, 'hourly', ?, ?, ?, 'approved', 1, 1, 0, ?,
-                                CURRENT_TIMESTAMP)''',
+                                CURRENT_TIMESTAMP)''',  # created_source تحت
                      (emp_id, lt['id'], d, d, f_t, t_t, reason, session.get('user_id')))
         conn.commit()
         return jsonify({'success': True, 'hours': round(hours, 2)})
@@ -942,7 +987,7 @@ def hourly_perms_page():
 
 @payroll_bp.route('/api/payroll/hourly_perms')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hourly_perms')
 def api_hourly_perms_list():
     from utils.payroll_engine import resolve_period, _t2m
     conn = get_db_connection()
@@ -1019,7 +1064,7 @@ def ledger_page():
 
 @payroll_bp.route('/api/payroll/ledger')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.payroll_ledger')
 def api_ledger_list():
     conn = get_db_connection()
     out = []
@@ -1048,7 +1093,7 @@ def api_ledger_list():
 
 @payroll_bp.route('/api/payroll/ledger/verify')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.payroll_ledger')
 def api_ledger_verify():
     from utils.payroll_engine import verify_ledger
     ok, broken = verify_ledger(get_db_connection())
@@ -1136,7 +1181,7 @@ def employee_history_page():
 
 @payroll_bp.route('/api/payroll/employee_history')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.employee_history')
 def api_employee_history():
     conn = get_db_connection()
     emp_id = request.args.get('employee_id', type=int)
@@ -1339,6 +1384,174 @@ def bank_export():
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
 
+@payroll_bp.route('/payroll/deduction-balances', methods=['GET', 'POST'])
+@login_required
+@require_permission('salary.calculate')
+def deduction_balances():
+    """الخصومات اللي ماتنفّذتش (utils/deduction_balances): المراجعة، والجدولة، والإسقاط."""
+    from utils import deduction_balances as DB_
+    conn = get_db_connection()
+    if request.method == 'POST':
+        try:
+            bid = int(request.form['balance_id'])
+            if request.form.get('action') == 'schedule':
+                DB_.schedule(conn, bid, request.form.get('month'), request.form.get('year'), _uid(),
+                             amount=request.form.get('amount'), note=request.form.get('note', ''))
+                flash(gettext('gC.pr_scheduled'), 'success')
+            elif request.form.get('action') == 'waive':
+                DB_.waive(conn, bid, _uid(), request.form.get('note', ''))
+                flash(gettext('gC.pr_waived'), 'success')
+            conn.commit()
+        except (ValueError, KeyError, TypeError) as e:
+            conn.rollback()
+            flash(str(e) or gettext('x.missing_required_title'), 'error')
+        return redirect(url_for('payroll.deduction_balances', status=request.args.get('status', 'open')))
+    status = request.args.get('status', 'open')
+    return render_template('payroll_deduction_balances.html', rows=DB_.listing(conn, status or None),
+                           status=status, S=DB_.STATUS_LABELS, R=DB_.REASON_LABELS,
+                           schedulable=DB_.SCHEDULABLE, open_states=DB_.OPEN + ('not_executed',),
+                           now=datetime.now())
+
+
+@payroll_bp.route('/payroll/policies', methods=['GET', 'POST'])
+@login_required
+@require_permission('payroll.policies')
+def policies_page():
+    """سياسات الحضور والرواتب بتاريخ سريان (utils/policies)."""
+    from utils import policies as PO
+    conn = get_db_connection()
+    PO.ensure_schema(conn)
+    preview = None
+    if request.method == 'POST':
+        f = request.form
+        try:
+            if f.get('action') == 'fund_add':
+                PO.add_pifss_fund(conn, f.get('name'), f.get('employee_pct'), f.get('employer_pct'), f.get('salary_cap'),
+                                  f.get('effective_from'), _uid(), f.get('note', ''), country=f.get('country', 'KW'))
+                conn.commit()
+                flash(gettext('gC.pr_fund_added'), 'success')
+                return redirect(url_for('payroll.policies_page') + '#insurance')
+            if f.get('action') == 'fund_end':
+                PO.end_pifss_fund(conn, f.get('fund_id'), f.get('effective_to'))
+                conn.commit()
+                flash(gettext('gC.pr_fund_closed'), 'success')
+                return redirect(url_for('payroll.policies_page') + '#insurance')
+            if f.get('action') == 'revoke':
+                PO.revoke(conn, f.get('policy_id'), _uid(), f.get('reason', ''))
+                conn.commit()
+                flash(gettext('gC.pr_policy_revoked'), 'success')
+                return redirect(url_for('payroll.policies_page'))
+            key, value = f.get('key'), PO.validate(f.get('key'), f.get('value'))
+            if f.get('confirm') != '1':
+                # خطوة تأكيد: الأشهر المتأثرة قبل الحفظ
+                preview = {'key': key, 'value': value, 'effective_from': f.get('effective_from'),
+                           'scope': f.get('scope', 'company'), 'scope_id': f.get('scope_id', ''),
+                           'note': f.get('note', ''), 'label': PO.REGISTRY[key]['label'],
+                           'impact': PO.impact(conn, f.get('effective_from'))}
+            else:
+                PO.add(conn, key, value, f.get('effective_from'), _uid(), scope=f.get('scope', 'company'),
+                       scope_id=f.get('scope_id'), note=f.get('note', ''))
+                conn.commit()
+                flash(gettext('gC.pr_policy_saved'), 'success')
+                return redirect(url_for('payroll.policies_page'))
+        except ValueError as e:
+            conn.rollback()
+            flash(str(e), 'error')
+            return redirect(url_for('payroll.policies_page'))
+    P = PO.load(conn)
+    today = datetime.now().date()
+    items = []
+    for k, meta in PO.REGISTRY.items():
+        v, src, row = P.resolve(k, day=today)
+        label = dict(meta['choices']).get(v, v) if meta['choices'] else v
+        items.append(dict(meta, value=v, value_label=label, source=src, row=row,
+                          overrides=[r for r in P.rows.get(k, []) if r['scope'] != 'company']))
+    groups = [r[0] for r in conn.execute("SELECT DISTINCT branch_location FROM employees WHERE COALESCE(branch_location, '') != '' ORDER BY 1")]
+    item_matrix = []
+    for it in conn.execute("SELECT code, name_ar FROM payroll_item_types WHERE kind = 'earning' AND species = 'fixed' "
+                           "AND COALESCE(is_active, 1) = 1 ORDER BY sort_order").fetchall():
+        cells = []
+        for calc in PO.ITEM_CALCS:
+            v, src, _ = P.resolve('item_in_' + calc, day=today, item=it['code'])
+            cells.append({'value': v, 'label': dict(PO._ITEM_IN).get(v, v), 'own': src == 'item'})
+        item_matrix.append({'code': it['code'], 'name': it['name_ar'], 'cells': cells})
+    leave_keys = ('leave_day_basis', 'leave_excludes_rest', 'leave_excludes_holidays', 'leave_punch_policy')
+    leave_matrix = []
+    for kcode, klabel in PO.LEAVE_KINDS:
+        cells = []
+        for k in leave_keys:
+            v, src, _ = P.resolve(k, day=today, leave_kind=kcode)
+            cells.append({'key': k, 'value': v, 'label': dict(PO.REGISTRY[k]['choices']).get(v, v), 'own': src == 'leave_kind'})
+        leave_matrix.append({'kind': kcode, 'label': klabel, 'cells': cells})
+    return render_template('payroll_policies.html', sections=PO.SECTIONS, items=items, preview=preview,
+                           history=PO.history(conn), registry=PO.REGISTRY, groups=groups,
+                           leave_matrix=leave_matrix, leave_keys=leave_keys, leave_kinds=PO.LEAVE_KINDS,
+                           item_matrix=item_matrix, item_calcs=PO.ITEM_CALCS, item_choices=PO._ITEM_IN,
+                           countries=__import__('utils.labor_law', fromlist=['GCC_COUNTRIES']).GCC_COUNTRIES,
+                           funds=PO.pifss_funds(conn, today), all_funds=[dict(r) for r in conn.execute(
+                               'SELECT * FROM pifss_funds ORDER BY id DESC').fetchall()],
+                           today=today.isoformat(),
+                           help=__import__('utils.policy_help', fromlist=['HELP']))
+
+
+@payroll_bp.route('/payroll/overtime-approvals', methods=['GET', 'POST'])
+@login_required
+@require_permission('salary.calculate')
+def overtime_approvals():
+    """موافقات الإضافي على اليوم (سياسة «الإضافي محتاج موافقة؟») — الإضافي اللي على البصمة، والمعتمد."""
+    from utils import policies as PO
+    from utils.payroll_engine import compute_employee_days, fetch_payroll_employees, resolve_period
+    conn = get_db_connection()
+    per = _sheet_period()
+    if not per:
+        return jsonify({'success': False, 'message': 'bad period'}), 400
+    month, year = per
+    if request.method == 'POST':
+        n = 0
+        for k, v in request.form.items():
+            if k.startswith('ot_') and v.strip() != '':
+                _, eid, day = k.split('_', 2)
+                PO.approve_overtime(conn, int(eid), day, float(v) * 60, _uid(), request.form.get('note', ''))
+                n += 1
+        conn.commit()
+        flash(gettext('gC.pr_n_approvals', n=n), 'success')
+        return redirect(url_for('payroll.overtime_approvals', month=month, year=year))
+    ps, pe_ = resolve_period(conn, month, year)
+    appr = PO.approved_overtime(conn, ps.isoformat(), pe_.isoformat())
+    rows = []
+    for e in fetch_payroll_employees(conn, period=(ps, pe_)):
+        for d in compute_employee_days(conn, e['id'], month, year, raw_ot=True)['days']:
+            if (d.get('ot_mins') or 0) > 0:
+                rows.append({'employee_id': e['id'], 'employee_number': e['employee_number'],
+                             'name': e['arabic_name'] or e['name'], 'date': d['date'], 'kind': d.get('ot_kind'),
+                             'ot_mins': d['ot_mins'], 'approved': appr.get((e['id'], d['date']))})
+    _P = PO.load(conn)
+    required = str(_P.get('overtime_requires_approval', day=pe_)) == '1'
+    review = float(_P.get('overtime_review_minutes', day=pe_) or 0)
+    for r in rows:
+        r['needs_review'] = r['approved'] is None and (required or r['ot_mins'] < review)
+    rows.sort(key=lambda r: (not r['needs_review'], r['date']))
+    return render_template('payroll_overtime_approvals.html', rows=rows, month=month, year=year, required=required,
+                           review=review, pending=sum(1 for r in rows if r['needs_review']))
+
+
+@payroll_bp.route('/payroll/comp-rest')
+@login_required
+@require_permission('salary.calculate')
+def comp_rest():
+    """رصيد الراحة البديلة من الأشهر المعتمدة (utils/policies.comp_rest_balance)."""
+    from utils import policies as PO
+    conn = get_db_connection()
+    year = int(request.args.get('year') or datetime.now().year)
+    rows = PO.comp_rest_balance(conn, year)
+    emps = {r['id']: r for r in conn.execute('SELECT id, employee_number, COALESCE(arabic_name, name) AS name FROM employees')}
+    for r in rows:
+        e = emps.get(r['employee_id'])
+        r['employee_number'], r['name'] = (e['employee_number'], e['name']) if e else ('', '')
+    on = str(PO.load(conn).get('comp_rest_policy')) == 'track'
+    return render_template('payroll_comp_rest.html', rows=rows, year=year, on=on)
+
+
 @payroll_bp.route('/payroll/provisions/export')
 @login_required
 @require_permission('salary.calculate')
@@ -1464,4 +1677,53 @@ def monthly_export():
     out.seek(0)
     fname = f'payroll_{year}_{month:02d}' + (f'_{dept}' if dept else '') + '.xlsx'
     return send_file(out, as_attachment=True, download_name=fname,
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+
+
+@payroll_bp.route('/payroll/penalty-fund')
+@login_required
+@require_permission('salary.calculate')
+def penalty_fund_register():
+    """سجل صندوق حصيلة الجزاءات (م 40): الجزاءات التأديبية اللي اتخصمت في كشوف معتمدة."""
+    from utils import penalty_fund as PF
+    conn = get_db_connection()
+    rows = PF.listing(conn)
+    names = {r['id']: r['name'] for r in conn.execute('SELECT id, name FROM employees').fetchall()}
+    for r in rows:
+        r['employee'] = names.get(r['employee_id'], r['employee_id'])
+    return render_template('payroll_penalty_fund.html', rows=rows, balance=PF.balance(conn))
+
+
+@payroll_bp.route('/payroll/reports')
+@login_required
+@require_permission('salary.calculate')
+def payroll_reports():
+    """تقارير الرواتب: إجمالي وتفصيلي للرواتب والإضافي والخصومات (utils/payroll_reports)."""
+    from utils import payroll_reports as PR
+    per = _sheet_period()
+    if not per:
+        return jsonify({'success': False, 'message': 'bad period'}), 400
+    month, year = per
+    rep = PR.build(get_db_connection(), month, year, dept=request.args.get('dept') or None)
+    return render_template('payroll_reports.html', rep=rep, tab=request.args.get('tab', 'salaries'))
+
+
+@payroll_bp.route('/payroll/reports/export')
+@login_required
+@require_permission('salary.calculate')
+def payroll_reports_export():
+    import io
+    from flask import send_file
+    from utils import payroll_reports as PR
+    from utils.settings_utils import get_system_settings
+    per = _sheet_period()
+    if not per:
+        return jsonify({'success': False, 'message': 'bad period'}), 400
+    month, year = per
+    rep = PR.build(get_db_connection(), month, year, dept=request.args.get('dept') or None)
+    wb = PR.workbook(rep, (get_system_settings() or {}).get('company_name', ''))
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True, download_name=f'payroll_reports_{year}_{month:02d}.xlsx',
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')

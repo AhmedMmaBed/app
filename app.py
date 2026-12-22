@@ -1,3 +1,4 @@
+import sqlite3
 from flask import Flask, render_template
 import os
 from datetime import datetime, timedelta
@@ -251,8 +252,12 @@ app.register_blueprint(field_bp)
 from routes.labor_law_routes import labor_law_bp
 app.register_blueprint(labor_law_bp)
 
+# لوحة الإدارة كتطبيق قابل للتثبيت: manifest وعامل الخدمة وصفحة «لا يوجد اتصال».
+from routes.pwa_routes import pwa_bp, PUBLIC_ENDPOINTS as PWA_PUBLIC_ENDPOINTS
+app.register_blueprint(pwa_bp)
+
 # --- Internationalization (i18n) Setup ---
-from flask_babel import Babel
+from flask_babel import Babel, gettext
 
 def get_locale():
     from flask import session, request
@@ -326,6 +331,10 @@ def check_license_globally():
     # خدمةٍ يصل بتحويلة، فلو مرّ بفحص الترخيص لسقط التثبيتُ بصمتٍ يومَ يتأخّر.
     if request.endpoint == 'portal.service_worker':
         return
+    # وكذلك عاملُ خدمة لوحة الإدارة وملفُّ تعريفها وصفحةُ «لا يوجد اتصال»
+    # (routes/pwa_routes.py): لا بيانات فيها، والتحويلةُ تُسقط التثبيت.
+    if request.endpoint in PWA_PUBLIC_ENDPOINTS:
+        return
     # بروتوكولُ جهاز البصمة: الجهازُ لا يتبع تحويلةً إلى صفحة الترخيص، فتضيع
     # بصماتُه. وخادمُ البصمة المستقلّ (adms_server) لا يفحص الترخيص أصلًا —
     # فالمسارُ نفسُه عبر الويب لا يُعامَل بغير ما يُعامَل به هناك. شاشاتُ
@@ -355,6 +364,8 @@ def enforce_plan_features():
     if feature is None:
         return None
     label = LABELS.get(feature, feature)
+    if feature in LABELS:
+        label = gettext('gD.feat_' + feature)
     wants_json = (request.path.startswith('/api/') or '/api/' in request.path
                   or request.is_json or request.accept_mimetypes.best == 'application/json')
     if wants_json:
@@ -384,17 +395,12 @@ def sign_response(resp):
     المنفذ هو لا برنامجٌ آخر حجزه قبله (انظر utils/port_check.py)."""
     from utils.version_info import CURRENT_VERSION
     resp.headers['X-HR-System'] = CURRENT_VERSION
+    # المتصفح يأخذ نوع الملف كما يقوله الرد ولا يخمّنه من المحتوى: ملف
+    # (صورة جهاز بصمة، مرفق) فيه HTML لا يتحوّل صفحةً تعمل على عنوان النظام.
+    resp.headers.setdefault('X-Content-Type-Options', 'nosniff')
     return resp
 
 
-@app.route('/')
-def index():
-    return redirect(url_for('main.index'))
-
-@app.route('/test-trans')
-def test_trans():
-    from flask_babel import gettext
-    return f"Key: placeholder.arabic_name <br> Trans: {gettext('placeholder.arabic_name')} <br> Locale: {get_locale()}"
 
 
 # Register Template Filters
@@ -454,10 +460,38 @@ def inject_settings():
             return False
         return RBACService.has_permission(session['user_id'], code)
 
+    def side_menu():
+        """القائمة ومسار الصفحة (utils/menu.py) — تُحسب عند عرض base.html فقط."""
+        from utils import menu as _menu
+        if not session.get('user_id'):
+            return {'groups': [], 'crumbs': [], 'tabs': []}
+        try:
+            from utils import field as _field
+            field_on = _field.module_enabled()
+        except Exception:
+            field_on = False
+        return _menu.for_request(has_permission, field_on)
+
+    def can_open(endpoint):
+        """هل يفتح المستخدم هذا المسار؟ — بصلاحية المسار نفسه (utils/menu.allowed).
+
+        للأزرار والروابط داخل الصفحات: {% if can_open('payroll.api_run_lock') %}
+        فلا يظهر زرٌّ يرفضه مساره.
+        """
+        if not session.get('user_id'):
+            return False
+        from utils import menu as _menu
+        try:
+            return _menu.allowed(endpoint, has_permission)
+        except Exception:
+            return False
+
     return dict(
         settings=settings,
         format_currency=lambda amount: format_currency(amount, settings),
-        has_permission=has_permission
+        has_permission=has_permission,
+        side_menu=side_menu,
+        can_open=can_open,
     )
 
 @app.template_filter('format_currency')
@@ -468,14 +502,27 @@ def format_currency_filter(amount):
 # Error Handlers
 @app.errorhandler(404)
 def page_not_found(e):
-    return "الصفحة غير موجودة", 404
+    return gettext('gD.page_nf'), 404
+
+@app.errorhandler(sqlite3.IntegrityError)
+def period_locked_error(e):
+    """تعديل جوه شهر معتمد اترفض من القاعدة (utils/period_lock) — رسالة واضحة بدل خطأ 500."""
+    from utils.period_lock import is_lock_error
+    if not is_lock_error(e):
+        return internal_server_error(e)
+    from flask import request, flash, redirect, jsonify
+    msg = gettext('gD.month_locked')
+    if request.is_json or request.accept_mimetypes.best == 'application/json' or request.path.startswith('/api'):
+        return jsonify({'success': False, 'message': msg, 'code': 'period_locked'}), 409
+    flash(msg, 'error')
+    return redirect(request.referrer or '/')
 
 @app.errorhandler(500)
 def internal_server_error(e):
     import traceback
     logging.error(f"Internal Server Error: {e}\n{traceback.format_exc()}")
     # Show a clean Arabic error message for production
-    return render_template('errors/500.html', error=str(e)), 500
+    return render_template('errors/500.html', error=(str(e) if app.debug else None)), 500
 
 def main():
     """تشغيل التطبيق مع تهيئة القاعدة وقراءة الإعدادات."""

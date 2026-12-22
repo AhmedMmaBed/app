@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('gC.db_title') }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="fas fa-balance-scale me-2"></i>{{ _('gC.db_title') }}</h1>
+        <div class="report-desc">{{ _('gC.db_desc') }}</div>
+    </div>
+
+    <div class="btn-group mb-3">
+        {% for k, label in [('open', _('gC.db_open')), ('not_executed', _('gC.db_not_executed')), ('in_loan_balance', _('gC.db_in_loan')),
+                            ('scheduled', _('gC.db_scheduled')), ('waived', _('gC.db_waived')), ('reversed', _('gC.db_reversed')), ('', _('gC.all'))] %}
+        <a class="btn btn-sm {{ 'btn-primary' if status == k else 'btn-outline-primary' }}"
+           href="{{ url_for('payroll.deduction_balances', status=k) }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>{{ _('label.employee') }}</th><th>{{ _('gC.db_sheet') }}</th><th>{{ _('x.p_item') }}</th><th>{{ _('gC.original') }}</th><th>{{ _('gC.deducted') }}</th><th>{{ _('gC.remaining') }}</th>
+                    <th>{{ _('print.reason') }}</th><th>{{ _('tbl.header.status') }}</th><th>{{ _('print.note') }}</th><th style="min-width:330px"></th></tr></thead>
+                <tbody>
+                {% for b in rows %}
+                <tr>
+                    <td>{{ b.employee_number }} — {{ b.emp_name }}</td>
+                    <td>{{ b.month }}/{{ b.year }}</td>
+                    <td>{{ b.name }}</td>
+                    <td dir="ltr">{{ '%.3f'|format(b.original) }}</td>
+                    <td dir="ltr">{{ '%.3f'|format(b.deducted) }}</td>
+                    <td dir="ltr" class="fw-bold text-danger">{{ '%.3f'|format(b.remaining) }}</td>
+                    <td>{{ R.get(b.reason, b.reason) }}</td>
+                    <td><span class="badge bg-secondary">{{ S.get(b.status, b.status) }}</span></td>
+                    <td class="small text-muted">{{ b.note or '' }}</td>
+                    <td>
+                        {% if b.status in schedulable %}
+                        <form method="POST" class="d-flex gap-1 mb-1">
+                            <input type="hidden" name="balance_id" value="{{ b.id }}">
+                            <input type="number" name="month" min="1" max="12" value="{{ now.month }}" class="form-control form-control-sm" style="width:60px" title="{{ _('label.salary_month') }}">
+                            <input type="number" name="year" value="{{ now.year }}" class="form-control form-control-sm" style="width:72px" title="{{ _('label.salary_year') }}">
+                            <input type="number" step="0.001" name="amount" placeholder="{{ b.remaining }}" class="form-control form-control-sm" style="width:80px" title="{{ _('gC.db_amount_hint') }}">
+                            <input name="note" class="form-control form-control-sm" placeholder="{{ _('gC.db_reason_req') if b.status == 'review_only' else _('print.note') }}">
+                            <button name="action" value="schedule" class="btn btn-sm btn-outline-primary">{{ _('gC.db_schedule') }}</button>
+                        </form>
+                        {% endif %}
+                        {% if b.status in open_states %}
+                        <form method="POST" class="d-flex gap-1">
+                            <input type="hidden" name="balance_id" value="{{ b.id }}">
+                            <input name="note" class="form-control form-control-sm" placeholder="{{ _('gC.db_waive_reason') }}" required>
+                            <button name="action" value="waive" class="btn btn-sm btn-outline-secondary"
+                                    onclick="return confirm({{ _('gC.db_waive_confirm')|tojson|forceescape }})">{{ _('gC.db_waive') }}</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="10" class="text-muted">{{ _('gC.db_none') }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

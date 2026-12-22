@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
+from flask_babel import gettext
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 
 shift_bp = Blueprint('shift', __name__)
 
@@ -60,7 +61,7 @@ def _apply_split(conn, shift_id, is_split, periods):
 
 @shift_bp.route('/api/shifts')
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'page.shift')
 def get_shifts_api():
     try:
         conn = get_db_connection()
@@ -85,7 +86,7 @@ def get_shifts_api():
 
 @shift_bp.route('/api/shifts/add', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def add_shift_api():
     try:
         data = request.json
@@ -105,22 +106,28 @@ def add_shift_api():
         if flex_mode not in ('none', 'any_time', 'fixed_hours'):
             flex_mode = 'none'
         
+        name = (name or '').strip()
+        description = (data.get('description') or '').strip()
         if not name:
-            return jsonify({'success': False, 'message': 'اسم الشفت مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gB.sh_name_req')})
             
         conn = get_db_connection()
         try:
+            if conn.execute('SELECT 1 FROM shift_types WHERE name = ?', (name,)).fetchone():
+                return jsonify({'success': False, 'message': gettext('gB.sh_dup')})
             cur = conn.execute('''
-                INSERT INTO shift_types (name, start_time, end_time, hours_per_day, presence_start_time, presence_end_time, flex_mode, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode))
+                INSERT INTO shift_types (name, start_time, end_time, hours_per_day, presence_start_time, presence_end_time, flex_mode, description, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, description))
             _apply_split(conn, cur.lastrowid,
                          bool(data.get('is_split')), data.get('periods'))
+            conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
+                         (1 if data.get('auto_break') else 0, cur.lastrowid))
             from utils.labor_law import save_shift_break
             warns = save_shift_break(conn, cur.lastrowid, data.get('break_minutes'))
             conn.commit()
             return jsonify({'success': True, 'warnings': warns,
-                            'message': ' '.join(['تم إضافة الشفت بنجاح'] + warns)})
+                            'message': ' '.join([gettext('gB.sh_added')] + warns)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -131,7 +138,7 @@ def add_shift_api():
 
 @shift_bp.route('/api/shifts/update', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def update_shift_api():
     try:
         data = request.json
@@ -150,23 +157,38 @@ def update_shift_api():
         if flex_mode not in ('none', 'any_time', 'fixed_hours'):
             flex_mode = 'none'
         
+        name = (name or '').strip()
+        description = (data.get('description') or '').strip()
         if not shift_id or not name:
-            return jsonify({'success': False, 'message': 'بيانات غير مكتملة'})
+            return jsonify({'success': False, 'message': gettext('gB.incomplete_data')})
             
         conn = get_db_connection()
         try:
+            old = conn.execute('SELECT name FROM shift_types WHERE id = ?', (shift_id,)).fetchone()
+            if not old:
+                return jsonify({'success': False, 'message': gettext('gB.sh_not_found')})
+            if conn.execute('SELECT 1 FROM shift_types WHERE name = ? AND id != ?', (name, shift_id)).fetchone():
+                return jsonify({'success': False, 'message': gettext('gB.sh_dup')})
             conn.execute('''
                 UPDATE shift_types
-                SET name=?, start_time=?, end_time=?, hours_per_day=?, presence_start_time=?, presence_end_time=?, flex_mode=?
+                SET name=?, start_time=?, end_time=?, hours_per_day=?, presence_start_time=?, presence_end_time=?, flex_mode=?, description=?
                 WHERE id=?
-            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, shift_id))
+            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, description, shift_id))
+            if old['name'] != name:
+                # الموظفون وتاريخ ورديّاتهم مربوطين بالاسم: تغيير الاسم من غير
+                # ما يتنقل معاه بيفصلهم عن ورديّتهم.
+                conn.execute('UPDATE employees SET shift_type = ? WHERE shift_type = ?', (name, old['name']))
+                conn.execute('UPDATE employee_shift_history SET shift_type = ? WHERE shift_type = ?',
+                             (name, old['name']))
             _apply_split(conn, shift_id,
                          bool(data.get('is_split')), data.get('periods'))
+            conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
+                         (1 if data.get('auto_break') else 0, shift_id))
             from utils.labor_law import save_shift_break
             warns = save_shift_break(conn, shift_id, data.get('break_minutes'))
             conn.commit()
             return jsonify({'success': True, 'warnings': warns,
-                            'message': ' '.join(['تم تحديث الشفت بنجاح'] + warns)})
+                            'message': ' '.join([gettext('gB.sh_updated')] + warns)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -177,7 +199,7 @@ def update_shift_api():
 
 @shift_bp.route('/api/shifts/delete/<int:id>', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def delete_shift_api(id):
     try:
         conn = get_db_connection()
@@ -185,11 +207,11 @@ def delete_shift_api(id):
             # Check usage in employees table
             count = conn.execute('SELECT COUNT(*) FROM employees WHERE shift_type = (SELECT name FROM shift_types WHERE id = ?)', (id,)).fetchone()[0]
             if count > 0:
-                 return jsonify({'success': False, 'message': f'لا يمكن حذف هذا الشفت لأنه مستخدم من قبل {count} موظف'})
+                 return jsonify({'success': False, 'message': gettext('gB.sh_in_use', n=count)})
             
             conn.execute('DELETE FROM shift_types WHERE id = ?', (id,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم حذف الشفت بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gB.sh_deleted')})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)})
         finally:

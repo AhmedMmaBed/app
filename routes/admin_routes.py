@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, session
-from flask_babel import _
+from flask_babel import _, gettext
 from werkzeug.security import generate_password_hash
 from utils.db import get_db_connection
 from utils.auth import login_required
@@ -18,19 +18,27 @@ def system_restart():
 
 @admin_bp.route('/admin/cleanup', methods=['GET', 'POST'])
 @login_required
-@require_permission('admin.settings')
+@require_permission('admin.danger')
 def admin_cleanup():
-    # Only allow if user logic permits, or just rely on the hardcoded password as requested
-    
+    # مسحٌ نهائي لبيانات كاملة: للسوبر أدمن بس، وبكلمة سرّ حسابه هو (كانت كلمة
+    # سرّ ثابتة في الكود، واحدة عند كل العملاء)، ويتسجّل في سجلّ العمليات الحساسة.
     if request.method == 'POST':
-        data = request.get_json()
-        password = data.get('password')
-        actions = data.get('actions', [])
-        
-        if password != '11225588':
-            return jsonify({'success': False, 'message': _('error.incorrect_password')}), 403
-            
+        data = request.get_json(silent=True) or {}
+        password = data.get('password') or ''
+        actions = [a for a in (data.get('actions') or []) if a in CLEANUP_ACTIONS]
+
         conn = get_db_connection()
+        from utils.passwords import verify_password
+        me = conn.execute('SELECT password FROM users WHERE id = ?', (session.get('user_id'),)).fetchone()
+        try:
+            ok = bool(me and me['password'] and verify_password(me['password'], password))
+        except Exception:
+            ok = False
+        if not ok:
+            return jsonify({'success': False, 'message': _('error.incorrect_password')}), 403
+        if not actions:
+            return jsonify({'success': False, 'message': gettext('gD.pick_cleanup')}), 400
+
         try:
             msgs = []
             if 'clear_attendance' in actions:
@@ -51,6 +59,13 @@ def admin_cleanup():
                 conn.execute('DELETE FROM employees')
                 msgs.append(_('msg.employees_cleared'))
                 
+            try:
+                from utils import sensitive_ops
+                sensitive_ops.ensure_schema(conn)
+                sensitive_ops.log(conn, 'admin.cleanup', 'cleanup', None, 'تنظيف السجلات',
+                                  details=', '.join(actions))
+            except Exception:
+                pass
             conn.commit()
             return jsonify({'success': True, 'message': ' '.join(msgs)})
             
@@ -60,6 +75,8 @@ def admin_cleanup():
             pass # conn.close() removed to prevent leak in Flask g
             
     return render_template('admin_cleanup.html')
+
+CLEANUP_ACTIONS = ('clear_attendance', 'clear_logs', 'clear_fingerprint_users', 'clear_employees')
 
 # --- Role Management Routes ---
 
@@ -91,10 +108,14 @@ def roles_list():
 @require_permission('admin.roles')
 def create_role():
     try:
-        name = request.form['name']
-        description = request.form.get('description', '')
-        
+        name = (request.form.get('name') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if not name:
+            return jsonify({'success': False, 'message': gettext('gD.enter_role_name')}), 400
+
         conn = get_db_connection()
+        if conn.execute('SELECT 1 FROM roles WHERE name = ?', (name,)).fetchone():
+            return jsonify({'success': False, 'message': gettext('gD.role_exists')}), 400
         conn.execute('INSERT INTO roles (name, description) VALUES (?, ?)', (name, description))
         conn.commit()
         pass # conn.close() removed to prevent leak in Flask g
@@ -108,59 +129,80 @@ def create_role():
 def delete_role(role_id):
     try:
         conn = get_db_connection()
-        # Prevent deleting Super Admin or self role?
-        # Check if role has users? or just cascade delete (handled by DB FK)
+        role = conn.execute('SELECT name FROM roles WHERE id = ?', (role_id,)).fetchone()
+        if role and role['name'] == SUPER_ADMIN:
+            return jsonify({'success': False, 'message': gettext('gD.admin_role_nodel')}), 400
+        conn.execute('DELETE FROM user_roles WHERE role_id = ?', (role_id,))
+        conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
         conn.execute('DELETE FROM roles WHERE id = ?', (role_id,))
         conn.commit()
-        pass # conn.close() removed to prevent leak in Flask g
         return jsonify({'success': True})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
+
+
+SUPER_ADMIN = 'Super Admin'
+
+
+def _role_codes_after(conn, user_id, role_id, new_ids):
+    """صلاحيات المستخدم الحالي لو اتحفظ الدور ده بالصلاحيات الجديدة."""
+    codes = {r[0] for r in conn.execute(
+        """SELECT DISTINCT p.code FROM permissions p
+           JOIN role_permissions rp ON rp.permission_id = p.id
+           JOIN user_roles ur ON ur.role_id = rp.role_id
+           WHERE ur.user_id = ? AND ur.role_id != ?""", (user_id, role_id))}
+    has_role = conn.execute('SELECT 1 FROM user_roles WHERE user_id = ? AND role_id = ?',
+                            (user_id, role_id)).fetchone()
+    if has_role and new_ids:
+        marks = ','.join('?' * len(new_ids))
+        codes |= {r[0] for r in conn.execute(
+            f'SELECT code FROM permissions WHERE id IN ({marks})', list(new_ids))}
+    return codes
+
 
 @admin_bp.route('/admin/roles/<int:role_id>/permissions', methods=['GET', 'POST'])
 @login_required
 @require_permission('admin.roles')
 def role_permissions(role_id):
+    from utils import permissions_catalog
     conn = get_db_connection()
-    
+    role = conn.execute('SELECT * FROM roles WHERE id = ?', (role_id,)).fetchone()
+    if not role:
+        if request.method == 'POST':
+            return jsonify({'success': False, 'message': gettext('gD.role_not_found')}), 404
+        from flask import redirect, url_for
+        return redirect(url_for('admin.roles_list'))
+    locked = role['name'] == SUPER_ADMIN
+
     if request.method == 'POST':
+        if locked:
+            return jsonify({'success': False,
+                            'message': gettext('gD.admin_role_all')}), 400
         try:
-            perms = request.get_json().get('permissions', [])
-            
-            # Wipe and Insert
+            raw = (request.get_json(silent=True) or {}).get('permissions', [])
+            wanted = {int(x) for x in raw if str(x).strip().isdigit()}
+            valid = {r[0] for r in conn.execute('SELECT id FROM permissions')}
+            ids = sorted(wanted & valid)
+            # ما يقفلش على نفسه: لو الدور ده بتاعه وهيشيل منه «إدارة الأدوار»
+            if 'admin.roles' not in _role_codes_after(conn, session.get('user_id'), role_id, ids):
+                return jsonify({'success': False, 'message':
+                                gettext('gD.roles_lockout')}), 400
             conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
-            for p_id in perms:
-                conn.execute('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)', (role_id, p_id))
-                
+            conn.executemany('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)',
+                             [(role_id, i) for i in ids])
             conn.commit()
-            return jsonify({'success': True})
+            return jsonify({'success': True, 'count': len(ids)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)}), 500
-        finally:
-            pass # conn.close() removed to prevent leak in Flask g
-    
-    # GET
-    role = conn.execute('SELECT * FROM roles WHERE id = ?', (role_id,)).fetchone()
-    permissions = conn.execute('SELECT * FROM permissions ORDER BY group_name, name').fetchall()
-    
-    # Group permissions
-    grouped_perms = {}
-    for p in permissions:
-        g = p['group_name'] or 'Other'
-        if g not in grouped_perms:
-            grouped_perms[g] = []
-        grouped_perms[g].append(p)
-        
-    # Get current role permissions
-    current_perms = conn.execute('SELECT permission_id FROM role_permissions WHERE role_id = ?', (role_id,)).fetchall()
-    current_ids = {row[0] for row in current_perms}
-    
-    pass # conn.close() removed to prevent leak in Flask g
-    
-    return render_template('admin_role_permissions.html', 
-                         role=role, 
-                         grouped_perms=grouped_perms, 
-                         current_ids=current_ids)
+
+    permissions = conn.execute('SELECT id, code, name, description FROM permissions ORDER BY code').fetchall()
+    current_ids = {row[0] for row in conn.execute(
+        'SELECT permission_id FROM role_permissions WHERE role_id = ?', (role_id,))}
+    sections = permissions_catalog.build(permissions)
+    return render_template('admin_role_permissions.html',
+                           role=role, sections=sections, columns=permissions_catalog.COLUMNS,
+                           current_ids=current_ids, locked=locked,
+                           role_label=(gettext('gD.system_admin') if locked else role['name']))
 
 # --- User Management Routes ---
 
@@ -212,7 +254,7 @@ def save_user():
         from utils.rbac import RBACService
         if str(user_id) != str(current_user_id):
             if not RBACService.has_permission(current_user_id, 'admin.users'):
-                return jsonify({'success': False, 'message': 'لا تملك صلاحية تعديل حسابات الآخرين (IDOR Protected)'}), 403
+                return jsonify({'success': False, 'message': gettext('gD.no_edit_others')}), 403
                 
         username = request.form['username']
         password = request.form.get('password')
@@ -224,7 +266,7 @@ def save_user():
         
         # Validate department manager
         if role == 'department_manager' and not managed_department_id:
-            return jsonify({'success': False, 'message': 'يجب اختيار القسم لمدير القسم'}), 400
+            return jsonify({'success': False, 'message': gettext('gD.dept_req_mgr')}), 400
             
         if role == 'admin':
             managed_department_id = None

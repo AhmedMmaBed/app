@@ -132,7 +132,7 @@ def download_document(filename):
         else:
             return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename)
     
-    return "الملف غير موجود", 404
+    return gettext('gD.file_nf'), 404
 
 @document_bp.route('/documents/edit/<int:document_id>', methods=['GET', 'POST'])
 @login_required

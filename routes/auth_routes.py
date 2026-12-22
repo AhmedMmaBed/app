@@ -57,7 +57,10 @@ def login():
                 return redirect(url_for('portal.dashboard'))
                 
             from utils.db import get_setting
-            if get_setting('setup_wizard_completed', '0') != '1':
+            # معالج الإعداد لمن يقدر يفتحه بس؛ غيره يدخل الرئيسية بدل ما يترفض ويرجع للدخول.
+            from utils.rbac import RBACService
+            if get_setting('setup_wizard_completed', '0') != '1' \
+                    and RBACService.has_permission(user['id'], 'admin.settings'):
                 return redirect(url_for('main.setup_wizard'))
 
             return redirect(url_for('main.index'))
@@ -70,14 +73,18 @@ def login():
 def logout():
     session.clear()
     flash(gettext('x.f_logged_out'), 'success')
-    return redirect(url_for('auth.login'))
+    resp = redirect(url_for('auth.login'))
+    # نسخ الصفحات في ذاكرة المتصفح (زر الرجوع، bfcache) لا تبقى بعد الخروج.
+    # وصفحات البوابة المحفوظة للعمل بلا شبكة تمسحها صفحة الدخول (static/app/pwa.js).
+    resp.headers['Clear-Site-Data'] = '"cache"'
+    return resp
 
 @auth_bp.route('/reset-password', methods=['GET', 'POST'])
 def reset_password():
     from datetime import datetime
     token = request.args.get('token') or request.form.get('token')
     if not token:
-        return render_template('reset_password.html', error='الرابط غير صالح أو ناقص.')
+        return render_template('reset_password.html', error=gettext('gD.link_invalid'))
     
     conn = get_db_connection()
     now_iso = datetime.now().isoformat()
@@ -91,16 +98,16 @@ def reset_password():
     ''', (token, now_iso)).fetchone()
     
     if not reset_row:
-        return render_template('reset_password.html', error='رابط تعيين كلمة المرور منتهي الصلاحية أو تم استخدامه مسبقاً. يرجى طلب رابط جديد من المسؤول.')
+        return render_template('reset_password.html', error=gettext('gD.link_expired'))
     
     if request.method == 'POST':
         new_pw = (request.form.get('password') or '').strip()
         confirm_pw = (request.form.get('confirm_password') or '').strip()
         
         if len(new_pw) < 4:
-            return render_template('reset_password.html', token=token, user=reset_row, error='كلمة المرور يجب ألا تقل عن 4 خانات.')
+            return render_template('reset_password.html', token=token, user=reset_row, error=gettext('gD.pw_min4'))
         if new_pw != confirm_pw:
-            return render_template('reset_password.html', token=token, user=reset_row, error='كلمتا المرور غير متطابقتين.')
+            return render_template('reset_password.html', token=token, user=reset_row, error=gettext('gD.pw_mismatch'))
             
         hashed = generate_password_hash(new_pw)
         conn.execute('UPDATE users SET password = ?, is_active = 1 WHERE id = ?', (hashed, reset_row['user_id']))
@@ -114,7 +121,7 @@ def reset_password():
         session['role'] = reset_row['role']
         session['employee_id'] = reset_row['employee_id']
         
-        flash('تم تعيين كلمة المرور بنجاح مرحباً بك!', 'success')
+        flash(gettext('gD.pw_set_ok'), 'success')
         if reset_row['role'] in ('employee', 'user') or (reset_row['role'] != 'admin' and reset_row['employee_id'] and reset_row['role'] != 'department_manager'):
             return redirect(url_for('portal.dashboard'))
         return redirect(url_for('main.index'))

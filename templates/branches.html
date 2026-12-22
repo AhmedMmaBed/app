@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}إدارة الفروع والمواقع الجغرافية | نظام الموارد البشرية{% endblock %}
+{% block title %}{{ _('gC.br_page_title') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid px-4 py-3">
@@ -9,19 +9,23 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h1 class="h3 mb-1 text-gray-800 fw-bold">
-                <i class="fas fa-code-branch text-primary me-2"></i> إدارة الفروع والمواقع الجغرافية
+                <i class="fas fa-code-branch text-primary me-2"></i> {{ _('gC.br_heading') }}
             </h1>
             <p class="text-muted small mb-0">
-                إدارة كافة فروع ومقرات الشركة، وتحديد إحداثيات الـ GPS ونطاقات السماح وعناوين IP وشبكات الواي فاي المعتمدة لكل فرع.
+                {{ _('gC.br_subtitle') }}
             </p>
         </div>
         <div class="d-flex gap-2">
+            {% if can_open('attendance.devices') %}
             <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-fingerprint me-1"></i> أجهزة البصمة
+                <i class="fas fa-fingerprint me-1"></i> {{ _('fingerprint.manage_devices_title') }}
             </a>
+            {% endif %}
+            {% if can_open('branch.save_branch') %}
             <button class="btn btn-primary fw-bold shadow-sm" onclick="openBranchModal()">
-                <i class="fas fa-plus-circle me-1"></i> إضافة فرع جديد
+                <i class="fas fa-plus-circle me-1"></i> {{ _('gC.br_add_new') }}
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -31,7 +35,7 @@
             <div class="card border-0 shadow-sm border-start border-primary border-4 rounded-3 h-100">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">إجمالي الفروع</div>
+                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">{{ _('gC.br_total') }}</div>
                         <div class="h4 mb-0 fw-bold text-gray-800">{{ stats.total }}</div>
                     </div>
                     <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary">
@@ -45,7 +49,7 @@
             <div class="card border-0 shadow-sm border-start border-success border-4 rounded-3 h-100">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-xs fw-bold text-success text-uppercase mb-1">الفروع النشطة</div>
+                        <div class="text-xs fw-bold text-success text-uppercase mb-1">{{ _('gC.br_active_branches') }}</div>
                         <div class="h4 mb-0 fw-bold text-gray-800">{{ stats.active }}</div>
                     </div>
                     <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success">
@@ -59,7 +63,7 @@
             <div class="card border-0 shadow-sm border-start border-info border-4 rounded-3 h-100">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-xs fw-bold text-info text-uppercase mb-1">فروع بإحداثيات GPS</div>
+                        <div class="text-xs fw-bold text-info text-uppercase mb-1">{{ _('gC.br_with_gps') }}</div>
                         <div class="h4 mb-0 fw-bold text-gray-800">{{ stats.with_gps }}</div>
                     </div>
                     <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info">
@@ -73,7 +77,7 @@
             <div class="card border-0 shadow-sm border-start border-warning border-4 rounded-3 h-100">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">أجهزة البصمة المربوطة</div>
+                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">{{ _('gC.br_linked_devices') }}</div>
                         <div class="h4 mb-0 fw-bold text-gray-800">{{ stats.total_devices }}</div>
                     </div>
                     <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning">
@@ -88,9 +92,9 @@
     <div class="card shadow-sm border-0 rounded-3 mb-4">
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <h6 class="m-0 fw-bold text-primary">
-                <i class="fas fa-list-ul me-2"></i> قائمة الفروع والمقرات المسجلة
+                <i class="fas fa-list-ul me-2"></i> {{ _('gC.br_list') }}
             </h6>
-            <span class="badge bg-light text-dark border">{{ branches|length }} فرع</span>
+            <span class="badge bg-light text-dark border">{{ _('gC.br_n_branches', n=branches|length) }}</span>
         </div>
         <div class="card-body p-0">
             {% if branches %}
@@ -98,14 +102,14 @@
                 <table class="table table-hover align-middle mb-0" id="branchesTable">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">اسم الفرع / المنشأة</th>
-                            <th>المنطقة / الموقع</th>
-                            <th>نظام الـ GPS الجغرافي</th>
-                            <th>شبكة الفرع (IP / Wi-Fi)</th>
-                            <th>الموظفين</th>
-                            <th>أجهزة البصمة</th>
-                            <th>الحالة</th>
-                            <th class="text-center pe-4">الإجراءات</th>
+                            <th class="ps-4">{{ _('gC.br_col_name') }}</th>
+                            <th>{{ _('gC.br_col_area') }}</th>
+                            <th>{{ _('gC.br_col_gps') }}</th>
+                            <th>{{ _('gC.br_col_network') }}</th>
+                            <th>{{ _('gC.br_col_employees') }}</th>
+                            <th>{{ _('fingerprint.manage_devices_title') }}</th>
+                            <th>{{ _('tbl.header.status') }}</th>
+                            <th class="text-center pe-4">{{ _('x.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -118,13 +122,13 @@
                                     </div>
                                     <div>
                                         <div class="fw-bold text-dark fs-6">{{ b.name }}</div>
-                                        <small class="text-muted">معرّف الفرع: #{{ b.id }}</small>
+                                        <small class="text-muted">{{ _('gC.br_id_label') }}{{ b.id }}</small>
                                     </div>
                                 </div>
                             </td>
 
                             <td>
-                                <div>{{ b.location or 'غير محدد' }}</div>
+                                <div>{{ b.location or _('attendance.undefined_type') }}</div>
                                 {% if b.address_details %}
                                 <small class="text-muted text-truncate d-inline-block" style="max-width: 220px;" title="{{ b.address_details }}">
                                     <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ b.address_details }}
@@ -136,9 +140,9 @@
                                 {% if b.latitude and b.longitude %}
                                 <div class="d-flex align-items-center gap-1">
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                                        <i class="fas fa-check-circle me-1"></i> مفعل ({{ b.geofence_radius or 150 }}م)
+                                        <i class="fas fa-check-circle me-1"></i> {{ _('gC.br_enabled_radius', m=(b.geofence_radius or 150)) }}
                                     </span>
-                                    <a href="https://www.google.com/maps?q={{ b.latitude }},{{ b.longitude }}" target="_blank" class="btn btn-sm btn-link text-primary p-0" title="فتح الموقع على خرائط Google">
+                                    <a href="https://www.google.com/maps?q={{ b.latitude }},{{ b.longitude }}" target="_blank" class="btn btn-sm btn-link text-primary p-0" title="{{ _('gC.br_open_maps') }}">
                                         <i class="fas fa-external-link-alt"></i>
                                     </a>
                                 </div>
@@ -147,7 +151,7 @@
                                 </small>
                                 {% else %}
                                 <span class="badge bg-secondary bg-opacity-10 text-secondary border">
-                                    <i class="fas fa-times-circle me-1"></i> غير محدد (يتبع العام)
+                                    <i class="fas fa-times-circle me-1"></i> {{ _('gC.br_gps_unset') }}
                                 </span>
                                 {% endif %}
                             </td>
@@ -164,34 +168,35 @@
                                 </div>
                                 {% endif %}
                                 {% if not b.wifi_name and not b.allowed_ips %}
-                                <span class="text-muted small">دون قيود شبكية</span>
+                                <span class="text-muted small">{{ _('gC.br_no_net_restrict') }}</span>
                                 {% endif %}
                             </td>
 
                             <td>
                                 <span class="badge bg-light text-dark border px-2 py-1">
-                                    <i class="fas fa-users text-primary me-1"></i> {{ b.employees_count }} موظف
+                                    <i class="fas fa-users text-primary me-1"></i> {{ _('gC.br_n_employees', n=b.employees_count) }}
                                 </span>
                             </td>
 
                             <td>
                                 <span class="badge bg-light text-dark border px-2 py-1">
-                                    <i class="fas fa-tablet-alt text-warning me-1"></i> {{ b.devices_count }} أجهزة
+                                    <i class="fas fa-tablet-alt text-warning me-1"></i> {{ _('gC.br_n_devices', n=b.devices_count) }}
                                 </span>
                             </td>
 
                             <td>
                                 <div class="form-check form-switch mb-0">
                                     <input class="form-check-input" type="checkbox" role="switch" id="switch-{{ b.id }}" 
-                                           data-id="{{ b.id }}" {% if b.is_active %}checked{% endif %} onchange="toggleBranchStatus(this.dataset.id)">
+                                           data-id="{{ b.id }}" {% if b.is_active %}checked{% endif %}{% if not can_open('branch.toggle_branch') %} disabled{% endif %} onchange="toggleBranchStatus(this.dataset.id)">
                                     <label class="form-check-label small" id="status-label-{{ b.id }}" for="switch-{{ b.id }}">
-                                        {% if b.is_active %}<span class="text-success fw-bold">نشط</span>{% else %}<span class="text-secondary">معطل</span>{% endif %}
+                                        {% if b.is_active %}<span class="text-success fw-bold">{{ _('status.active') }}</span>{% else %}<span class="text-secondary">{{ _('gC.br_disabled') }}</span>{% endif %}
                                     </label>
                                 </div>
                             </td>
 
                             <td class="text-center pe-4">
                                 <div class="btn-group btn-group-sm">
+                                    {% if can_open('branch.save_branch') %}
                                     <button class="btn btn-outline-primary btn-edit-branch" 
                                             data-id="{{ b.id }}"
                                             data-name="{{ b.name }}"
@@ -202,17 +207,20 @@
                                             data-radius="{{ b.geofence_radius or 150 }}"
                                             data-wifi="{{ b.wifi_name or '' }}"
                                             data-ips="{{ b.allowed_ips or '' }}"
-                                            onclick="editBranchFromEl(this)" title="تعديل بيانات الفرع">
+                                            onclick="editBranchFromEl(this)" title="{{ _('gC.br_edit_branch') }}">
                                         <i class="fas fa-edit"></i>
                                     </button>
+                                    {% endif %}
+                                    {% if can_open('branch.delete_branch') %}
                                     <button class="btn btn-outline-danger" 
                                             data-id="{{ b.id }}"
                                             data-name="{{ b.name }}"
                                             data-emps="{{ b.employees_count }}"
                                             data-devs="{{ b.devices_count }}"
-                                            onclick="confirmDeleteBranchEl(this)" title="حذف الفرع">
+                                            onclick="confirmDeleteBranchEl(this)" title="{{ _('gC.br_delete_branch') }}">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
+                                    {% endif %}
                                 </div>
                             </td>
                         </tr>
@@ -225,11 +233,13 @@
                 <div class="text-muted mb-3">
                     <i class="fas fa-code-branch fa-3x text-gray-300"></i>
                 </div>
-                <h5 class="fw-bold text-gray-700">لا توجد فروع مسجلة حتى الآن</h5>
-                <p class="text-muted small mb-3">يمكنك إضافة فروع شركتك وضبط إحداثيات الـ GPS ونطاق الحضور الجغرافي الآن.</p>
+                <h5 class="fw-bold text-gray-700">{{ _('gC.br_none_yet') }}</h5>
+                <p class="text-muted small mb-3">{{ _('gC.br_none_hint') }}</p>
+                {% if can_open('branch.save_branch') %}
                 <button class="btn btn-primary" onclick="openBranchModal()">
-                    <i class="fas fa-plus me-1"></i> إضافة أول فرع الآن
+                    <i class="fas fa-plus me-1"></i> {{ _('gC.br_add_first') }}
                 </button>
+                {% endif %}
             </div>
             {% endif %}
         </div>
@@ -238,12 +248,13 @@
 </div>
 
 <!-- Modal: Add / Edit Branch -->
+{% if can_open('branch.save_branch') %}
 <div class="modal fade" id="branchModal" tabindex="-1" aria-labelledby="branchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title fw-bold" id="branchModalLabel">
-                    <i class="fas fa-building me-2"></i> إضافة فرع جديد
+                    <i class="fas fa-building me-2"></i> {{ _('gC.br_add_new') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -253,18 +264,18 @@
                     <div class="row g-3">
                         <!-- Basic Info -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">اسم الفرع <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="name" id="branch_name" required placeholder="مثال: فرع حولي / فرع الأحمدي">
+                            <label class="form-label fw-bold">{{ _('gC.br_name') }} <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" id="branch_name" required placeholder="{{ _('gC.br_name_ph') }}">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">المدينة / المنطقة</label>
-                            <input type="text" class="form-control" name="location" id="branch_location" placeholder="مثال: محافظة العاصمة - الشرق">
+                            <label class="form-label fw-bold">{{ _('gC.br_city') }}</label>
+                            <input type="text" class="form-control" name="location" id="branch_location" placeholder="{{ _('gC.br_city_ph') }}">
                         </div>
 
                         <div class="col-md-12">
-                            <label class="form-label fw-bold">العنوان التفصيلي</label>
-                            <input type="text" class="form-control" name="address_details" id="branch_address_details" placeholder="القطعة، الشارع، المبنى، الدور">
+                            <label class="form-label fw-bold">{{ _('gC.br_address') }}</label>
+                            <input type="text" class="form-control" name="address_details" id="branch_address_details" placeholder="{{ _('gC.br_address_ph') }}">
                         </div>
 
                         <!-- GPS Geofence Box -->
@@ -272,30 +283,30 @@
                             <div class="card border border-primary border-opacity-25 bg-light rounded-3 p-3">
                                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                                     <h6 class="fw-bold mb-0 text-primary">
-                                        <i class="fas fa-location-crosshairs me-1"></i> إحداثيات الموقع الجغرافي للفرع (GPS)
+                                        <i class="fas fa-location-crosshairs me-1"></i> {{ _('gC.br_gps_coords') }}
                                     </h6>
                                     <button type="button" class="btn btn-sm btn-primary" onclick="captureBranchGps()">
-                                        <i class="fas fa-crosshairs me-1" id="gpsBtnIcon"></i> التقاط موقعي الحالي كالمقر
+                                        <i class="fas fa-crosshairs me-1" id="gpsBtnIcon"></i> {{ _('gC.br_capture_location') }}
                                     </button>
                                 </div>
                                 <p class="small text-muted mb-3" id="gpsHelpText">
-                                    يمكنك الضغط على الزر أعلاه لالتقاط موقع الفرع الحالي بدقة، أو كتابة إحداثيات خط العرض والطول يدوياً.
+                                    {{ _('gC.br_gps_help') }}
                                 </p>
 
                                 <div class="row g-2">
                                     <div class="col-md-4">
-                                        <label class="form-label small fw-bold">خط العرض (Latitude)</label>
+                                        <label class="form-label small fw-bold">{{ _('gC.br_lat') }}</label>
                                         <input type="number" step="any" class="form-control form-control-sm" name="latitude" id="branch_latitude" placeholder="29.3759">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label small fw-bold">خط الطول (Longitude)</label>
+                                        <label class="form-label small fw-bold">{{ _('gC.br_lon') }}</label>
                                         <input type="number" step="any" class="form-control form-control-sm" name="longitude" id="branch_longitude" placeholder="47.9774">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label small fw-bold">نطاق السماح الجغرافي</label>
+                                        <label class="form-label small fw-bold">{{ _('gC.br_radius') }}</label>
                                         <div class="input-group input-group-sm">
                                             <input type="number" min="20" max="5000" class="form-control" name="geofence_radius" id="branch_geofence_radius" value="150">
-                                            <span class="input-group-text">متراً</span>
+                                            <span class="input-group-text">{{ _('gC.br_meters') }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -305,31 +316,32 @@
                         <!-- Network & IP Restriction -->
                         <div class="col-md-6">
                             <label class="form-label fw-bold">
-                                <i class="fas fa-wifi text-info me-1"></i> اسم شبكة الواي فاي للفرع (اختياري)
+                                <i class="fas fa-wifi text-info me-1"></i> {{ _('gC.br_wifi') }}
                             </label>
-                            <input type="text" class="form-control" name="wifi_name" id="branch_wifi_name" placeholder="مثال: Company_Branch_5G">
-                            <div class="form-text small">لأغراض التوثيق والتأكيد عند بصمة الموظف.</div>
+                            <input type="text" class="form-control" name="wifi_name" id="branch_wifi_name" placeholder="{{ _('gC.br_wifi_ph') }}">
+                            <div class="form-text small">{{ _('gC.br_wifi_hint') }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label fw-bold">
-                                <i class="fas fa-network-wired text-secondary me-1"></i> عناوين IP المعتمدة للفرع
+                                <i class="fas fa-network-wired text-secondary me-1"></i> {{ _('gC.br_ips') }}
                             </label>
-                            <input type="text" class="form-control" name="allowed_ips" id="branch_allowed_ips" placeholder="مثال: 192.168.2.* أو 45.32.11.22">
-                            <div class="form-text small">مفصولة بفواصل في حال وجود أكثر من راوتر بالفرع.</div>
+                            <input type="text" class="form-control" name="allowed_ips" id="branch_allowed_ips" placeholder="{{ _('gC.br_ips_ph') }}">
+                            <div class="form-text small">{{ _('gC.br_ips_hint') }}</div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('btn.cancel') }}</button>
                     <button type="submit" class="btn btn-primary fw-bold px-4">
-                        <i class="fas fa-save me-1"></i> حفظ بيانات الفرع
+                        <i class="fas fa-save me-1"></i> {{ _('gC.br_save') }}
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Modal Delete Form Hidden -->
 <form id="deleteBranchForm" method="POST" style="display: none;"></form>
@@ -348,8 +360,8 @@
         document.getElementById('branchForm').reset();
         document.getElementById('branch_id').value = '';
         document.getElementById('branch_geofence_radius').value = '150';
-        document.getElementById('branchModalLabel').innerHTML = '<i class="fas fa-building me-2"></i> إضافة فرع جديد';
-        document.getElementById('gpsHelpText').textContent = 'يمكنك الضغط على الزر أعلاه لالتقاط موقع الفرع الحالي بدقة، أو كتابة إحداثيات خط العرض والطول يدوياً.';
+        document.getElementById('branchModalLabel').innerHTML = '<i class="fas fa-building me-2">' + '</i>' + ' ' + {{ _('gC.br_add_new')|tojson }};
+        document.getElementById('gpsHelpText').textContent = {{ _('gC.br_gps_help')|tojson }};
         if (branchModalInstance) branchModalInstance.show();
     }
 
@@ -385,7 +397,7 @@
         document.getElementById('branch_wifi_name').value = branch.wifi_name || '';
         document.getElementById('branch_allowed_ips').value = branch.allowed_ips || '';
 
-        document.getElementById('branchModalLabel').innerHTML = '<i class="fas fa-edit me-2"></i> تعديل بيانات الفرع: ' + (branch.name || '');
+        document.getElementById('branchModalLabel').innerHTML = '<i class="fas fa-edit me-2">' + '</i>' + ' ' + {{ _('gC.br_edit_branch_colon')|tojson }} + ' ' + (branch.name || '');
         if (branchModalInstance) branchModalInstance.show();
     }
 
@@ -396,12 +408,12 @@
         const lonInp = document.getElementById('branch_longitude');
 
         if (!navigator.geolocation) {
-            alert('المتصفح لا يدعم خدمة تحديد المواقع الجغرافية (GPS).');
+            alert({{ _('gC.br_no_geolocation')|tojson }});
             return;
         }
 
         icon.className = 'fas fa-spinner fa-spin me-1';
-        helpText.textContent = 'جاري الاتصال بالأقمار الصناعية لتحديد الموقع الدقيق...';
+        helpText.textContent = {{ _('gC.br_locating')|tojson }};
 
         navigator.geolocation.getCurrentPosition(
             function(pos) {
@@ -412,12 +424,12 @@
 
                 latInp.value = lat;
                 lonInp.value = lon;
-                helpText.innerHTML = `<span class="text-success fw-bold">✓ تم التقاط الإحداثيات بنجاح! (${lat}, ${lon}) بدقة ±${acc} متراً.</span>`;
+                helpText.innerHTML = (`<span class="text-success fw-bold">` + {{ _('gC.br_gps_captured')|tojson }} + `</span>`).replace('{lat}', lat).replace('{lon}', lon).replace('{acc}', acc);
             },
             function(err) {
                 icon.className = 'fas fa-crosshairs me-1';
-                let msg = 'تعذر التقاط الموقع. يرجى تفعيل إذن الموقع الجغرافي في المتصفح.';
-                if (err.code === 1) msg = 'تم رفض إذن الوصول للموقع الجغرافي.';
+                let msg = {{ _('gC.br_gps_failed')|tojson }};
+                if (err.code === 1) msg = {{ _('gC.br_gps_denied')|tojson }};
                 helpText.innerHTML = `<span class="text-danger fw-bold">✗ ${msg}</span>`;
                 alert(msg);
             },
@@ -438,28 +450,28 @@
                 const label = document.getElementById('status-label-' + branchId);
                 const row = document.getElementById('branch-row-' + branchId);
                 if (data.is_active) {
-                    if (label) label.innerHTML = '<span class="text-success fw-bold">نشط</span>';
+                    if (label) label.innerHTML = '<span class="text-success fw-bold">' + {{ _('status.active')|tojson }} + '</span>';
                     if (row) row.classList.remove('table-light', 'opacity-75');
                 } else {
-                    if (label) label.innerHTML = '<span class="text-secondary">معطل</span>';
+                    if (label) label.innerHTML = '<span class="text-secondary">' + {{ _('gC.br_disabled')|tojson }} + '</span>';
                     if (row) row.classList.add('table-light', 'opacity-75');
                 }
             } else {
-                alert(data.message || 'فشل تحديث حالة الفرع');
+                alert(data.message || {{ _('gC.br_status_update_failed')|tojson }});
             }
         })
         .catch(err => {
-            alert('حدث خطأ في الاتصال بالسيرفر');
+            alert({{ _('gC.br_server_error')|tojson }});
         });
     }
 
     function confirmDeleteBranch(id, name, empCount, devCount) {
         if (empCount > 0 || devCount > 0) {
-            alert(`لا يمكن حذف الفرع (${name}) لوجود ${empCount} موظف و ${devCount} أجهزة بصمة مسجلين عليه.\nيمكنك تعطيل الفرع من خلال زر الحالة.`);
+            alert({{ _('gC.br_cannot_delete')|tojson }}.replace('{name}', name).replace('{empCount}', empCount).replace('{devCount}', devCount));
             return;
         }
 
-        if (confirm(`هل أنت متأكد من حذف الفرع (${name}) نهائياً؟`)) {
+        if (confirm({{ _('gC.br_confirm_delete')|tojson }}.replace('{name}', name))) {
             const form = document.getElementById('deleteBranchForm');
             form.action = '/branches/delete/' + id;
             form.submit();

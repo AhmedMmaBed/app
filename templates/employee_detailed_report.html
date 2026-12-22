@@ -186,6 +186,8 @@
 
 {% block scripts %}
 <script>
+    // الأسماء وسبب الإجازة نص من المستخدمين والأجهزة: يدخل الصفحة نصًّا لا كودًا.
+    function hEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch])); }
     // قائمة الموظفين
     let employees = {{ employees | tojson }};
 
@@ -231,10 +233,10 @@
                 let resultsHtml = '';
                 filteredEmployees.slice(0, 10).forEach(emp => { // أقصى 10 نتائج
                     resultsHtml += `
-                    <a href="#" class="dropdown-item" onclick="selectEmployee(${emp.id}, '${emp.name}', '${emp.employee_number}')">
-                        <strong>${emp.name}</strong><br>
-                        ${emp.arabic_name ? `<small class="text-muted d-block">${emp.arabic_name}</small>` : ''}
-                        <small class="text-muted">{{ _('x.employee_number') }}: ${emp.employee_number}</small>
+                    <a href="#" class="dropdown-item" onclick="selectEmployee(${Number(emp.id)})">
+                        <strong>${hEsc(emp.name)}</strong><br>
+                        ${emp.arabic_name ? `<small class="text-muted d-block">${hEsc(emp.arabic_name)}</small>` : ''}
+                        <small class="text-muted">{{ _('x.employee_number') }}: ${hEsc(emp.employee_number)}</small>
                     </a>
                 `;
                 });
@@ -254,7 +256,9 @@
         });
     }
 
-    function selectEmployee(id, name, employeeNumber) {
+    function selectEmployee(id) {
+        const emp = employees.find(e => e.id === id) || {};
+        const name = emp.name || '', employeeNumber = emp.employee_number || '';
         document.getElementById('employee_search').value = `${name} (${employeeNumber})`;
         document.getElementById('selected_employee_id').value = id;
         document.getElementById('search_results').style.display = 'none';
@@ -307,11 +311,11 @@
     function displayReport(data) {
         // عرض بيانات الموظف
         document.getElementById('employee_info').innerHTML = `
-        <strong>${data.employee.name}</strong><br>
-        ${data.employee.arabic_name ? `<div class="text-white-50 small mb-2">${data.employee.arabic_name}</div>` : ''}
-        {{ _('x.employee_number') }}: ${data.employee.employee_number}<br>
-        {{ _('x.department') }}: ${data.employee.department}<br>
-        {{ _('x.position') }}: ${data.employee.position}
+        <strong>${hEsc(data.employee.name)}</strong><br>
+        ${data.employee.arabic_name ? `<div class="text-white-50 small mb-2">${hEsc(data.employee.arabic_name)}</div>` : ''}
+        {{ _('x.employee_number') }}: ${hEsc(data.employee.employee_number)}<br>
+        {{ _('x.department') }}: ${hEsc(data.employee.department)}<br>
+        {{ _('x.position') }}: ${hEsc(data.employee.position)}
     `;
 
         // عرض معلومات الشفت
@@ -407,7 +411,7 @@
                     'Rest Day': {{ _('x.rest')|tojson }},
                     'Mission': {{ _('x.assignment')|tojson }},
                     'Holiday Work': {{ _('x.work_on_holiday')|tojson }},
-                    'Weekend Work': 'شغل يوم راحة (أوفرتايم)'
+                    'Weekend Work': {{ _('gD.weekend_work')|tojson }}
                 };
                 const label = statusMap[record.status] || record.status;
                 const color = ['Weekend', 'Rest Day'].includes(record.status) ? 'bg-secondary' : 'bg-warning text-dark';
@@ -456,13 +460,13 @@
             leavesHtml += `
             <div class="border rounded p-2 mb-2 bg-light">
                 <div class="d-flex justify-content-between align-items-center">
-                    <strong class="text-primary">${leave.leave_type}</strong>
+                    <strong class="text-primary">${hEsc(leave.leave_type)}</strong>
                     <span class="badge bg-warning">${leave.days_in_month} {{ _('x.day') }}</span>
                 </div>
                 <small class="text-muted">
                     {{ _('x.from') }} ${leave.start_date} {{ _('x.to') }} ${leave.end_date}
                 </small>
-                ${leave.reason ? `<br><small class="text-secondary">${leave.reason}</small>` : ''}
+                ${leave.reason ? `<br><small class="text-secondary">${hEsc(leave.reason)}</small>` : ''}
             </div>
         `;
         });

@@ -7,7 +7,7 @@ import openpyxl
 from datetime import datetime
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission, can_view_salary
 from utils.common import allowed_file
 from utils.fingerprint_utils import queue_adms_user_update, queue_adms_user_delete
 
@@ -22,7 +22,7 @@ def employees():
 
 @employee_bp.route('/api/employees')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees')
 def get_employees_api():
     try:
         conn = get_db_connection()
@@ -41,7 +41,8 @@ def get_employees_api():
         query += ' ORDER BY CAST(e.employee_number AS INTEGER), e.employee_number'
         
         employees = conn.execute(query, params).fetchall()
-        
+        show_pay = can_view_salary()
+
         # Convert rows to dict list
         employees_list = []
         for emp in employees:
@@ -54,7 +55,7 @@ def get_employees_api():
                 'department': emp['department'],
                 'position': emp['position'],
                 'hire_date': emp['hire_date'],
-                'salary': emp['salary'],
+                'salary': emp['salary'] if show_pay else None,
                 'cost_center': emp['cost_center'],
                 'shift_type': emp['shift_type'],
                 'arabic_name': emp['arabic_name'] if 'arabic_name' in emp.keys() else '',
@@ -628,7 +629,15 @@ def edit_employee(id):
             "SELECT DISTINCT branch_location FROM employees WHERE COALESCE(branch_location, '') != '' ORDER BY 1")]
     except Exception:
         branch_names = []
-    return render_template('edit_employee.html', 
+    try:
+        from utils.policies import ensure_weekly_off_schema
+        ensure_weekly_off_schema(conn)
+        weekly_off_hist = [dict(r) for r in conn.execute(
+            'SELECT days, effective_from, note FROM employee_weekly_off_history WHERE employee_id = ? '
+            'ORDER BY effective_from DESC', (id,)).fetchall()]
+    except Exception:
+        weekly_off_hist = []
+    return render_template('edit_employee.html', weekly_off_hist=weekly_off_hist,
                            employee=employee, branch_names=branch_names,
                            shift_hist=shift_hist, salary_hist=salary_hist,
                            today=datetime.now().strftime('%Y-%m-%d'),
@@ -823,7 +832,7 @@ def import_employees():
                 if missing_keys:
                     friendly_names = {'name': 'Name', 'employee_number': 'Employee Number', 'department': 'Department', 'position': 'Position', 'hire_date': 'Hire Date', 'salary': 'Salary'}
                     found_cols = ", ".join(df.columns.tolist())
-                    error_msg = f'الملف يفتقد الأعمدة الأساسية التالية: {", ".join([friendly_names[k] for k in missing_keys])}. الأعمدة المكتشفة: {found_cols}'
+                    error_msg = gettext('gD.imp_missing_cols', missing=", ".join([friendly_names[k] for k in missing_keys]), found=found_cols)
                     print(f"Import aborted: {error_msg}")
                     flash(error_msg, 'error')
                     return redirect(request.url)
@@ -857,28 +866,27 @@ def import_employees():
                         # then flows straight into payroll — so the row is
                         # rejected with a precise reason instead.
                         _blank = []
-                        for _rk, _label in (('employee_number', 'الرقم الوظيفي'),
-                                            ('name', 'الاسم'),
-                                            ('department', 'القسم'),
-                                            ('position', 'المنصب'),
-                                            ('hire_date', 'تاريخ التعيين'),
-                                            ('salary', 'الراتب')):
+                        for _rk, _label in (('employee_number', gettext('label.employee_number')),
+                                            ('name', gettext('th.name')),
+                                            ('department', gettext('label.department')),
+                                            ('position', gettext('x.position')),
+                                            ('hire_date', gettext('label.hire_date')),
+                                            ('salary', gettext('th.salary'))):
                             _val = row.get(column_mapping[_rk])
                             if pd.isnull(_val) or str(_val).strip() in ('', 'nan', 'NaT'):
                                 _blank.append(_label)
                         if _blank:
                             error_count += 1
-                            row_errors.append(f'سطر {index + 2}: حقول إلزامية فارغة — '
-                                              + '، '.join(_blank))
+                            row_errors.append(gettext('gD.imp_row_blank', row=index + 2, fields='، '.join(_blank)))
                             continue
                         try:
                             if float(row[column_mapping['salary']]) <= 0:
                                 error_count += 1
-                                row_errors.append(f'سطر {index + 2}: الراتب يجب أن يكون أكبر من صفر')
+                                row_errors.append(gettext('gD.imp_row_salary_pos', row=index + 2))
                                 continue
                         except (TypeError, ValueError):
                             error_count += 1
-                            row_errors.append(f'سطر {index + 2}: الراتب غير رقمي')
+                            row_errors.append(gettext('gD.imp_row_salary_num', row=index + 2))
                             continue
 
                         # تحويل التاريخ للتنسيق الصحيح (Fix NaTType error)
@@ -1024,8 +1032,7 @@ def import_employees():
                                 _m = normalize_work_mode(_v)
                                 if _m is None:
                                     row_errors.append(
-                                        f'سطر {index + 2}: نمط عمل غير مفهوم «{_v}» — '
-                                        'المقبول: مكتب / مندوب / الاثنان')
+                                        gettext('gD.imp_row_wm', row=index + 2, v=_v))
                                     continue
                                 _v = _m
                             extra[_dbcol] = _v
@@ -1086,7 +1093,7 @@ def import_employees():
                             if not _ok:
                                 error_count += 1
                                 row_errors.append(
-                                    f'سطر {index + 2}: '
+                                    gettext('gD.imp_row_prefix', row=index + 2)
                                     + gettext('x.f_employee_limit_row') % {'cap': _u['cap']})
                                 continue
                             cols = ['employee_number'] + base_cols + list(extra.keys())
@@ -1307,26 +1314,26 @@ def download_template():
     
     # حفظ الملف في الذاكرة
     guide = pd.DataFrame([
-        {'العمود': 'Employee Number (Fingerprint ID)', 'إلزامي؟': 'نعم',
-         'ملاحظة': 'المفتاح الفريد — تكراره في ملف لاحق يعني تحديث الموظف نفسه لا إنشاء نسخة'},
-        {'العمود': 'Name', 'إلزامي؟': 'نعم', 'ملاحظة': ''},
-        {'العمود': 'Department', 'إلزامي؟': 'نعم', 'ملاحظة': 'يُنشأ تلقائيًا إن لم يكن موجودًا'},
-        {'العمود': 'Position', 'إلزامي؟': 'نعم', 'ملاحظة': 'يُنشأ تلقائيًا إن لم يكن موجودًا'},
-        {'العمود': 'Hire Date', 'إلزامي؟': 'نعم', 'ملاحظة': 'YYYY-MM-DD'},
-        {'العمود': 'Salary', 'إلزامي؟': 'نعم', 'ملاحظة': 'الأساسي فقط، أكبر من صفر'},
-        {'العمود': 'Opening Leave Balance', 'إلزامي؟': 'لا',
-         'ملاحظة': 'رصيد الإجازات المعتمد عند تاريخ القطع — مهم للشركات القائمة'},
-        {'العمود': 'Allowances', 'إلزامي؟': 'لا',
-         'ملاحظة': 'يُسجَّل كبند ثابت باسم «بدل مستورد» ويدخل في احتساب الراتب'},
-        {'العمود': 'Allowance Start Date', 'إلزامي؟': 'لا',
-         'ملاحظة': 'تاريخ سريان البدل — الافتراضي تاريخ التعيين'},
-        {'العمود': 'باقي الأعمدة', 'إلزامي؟': 'لا',
-         'ملاحظة': 'اتركها فارغة بلا مشكلة؛ الفارغ لا يمسّ القيمة المحفوظة عند التحديث'},
+        {gettext('gD.g_col'): 'Employee Number (Fingerprint ID)', gettext('gD.g_req'): gettext('x.yes'),
+         gettext('print.note'): gettext('gD.g_n1')},
+        {gettext('gD.g_col'): 'Name', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): ''},
+        {gettext('gD.g_col'): 'Department', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n2')},
+        {gettext('gD.g_col'): 'Position', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n2')},
+        {gettext('gD.g_col'): 'Hire Date', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): 'YYYY-MM-DD'},
+        {gettext('gD.g_col'): 'Salary', gettext('gD.g_req'): gettext('x.yes'), gettext('print.note'): gettext('gD.g_n3')},
+        {gettext('gD.g_col'): 'Opening Leave Balance', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n4')},
+        {gettext('gD.g_col'): 'Allowances', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n5')},
+        {gettext('gD.g_col'): 'Allowance Start Date', gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n6')},
+        {gettext('gD.g_col'): gettext('gD.g_rest'), gettext('gD.g_req'): gettext('x.no'),
+         gettext('print.note'): gettext('gD.g_n7')},
     ])
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
         df.to_excel(writer, index=False, sheet_name='Employees')
-        guide.to_excel(writer, index=False, sheet_name='دليل الأعمدة')
+        guide.to_excel(writer, index=False, sheet_name=gettext('gD.g_sheet'))
     output.seek(0)
     
     return send_file(
@@ -1338,7 +1345,7 @@ def download_template():
 
 @employee_bp.route('/api/search-employees')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'page.documents', 'document.manage')
 def api_search_employees():
     """API للبحث عن الموظفين بالاسم أو رقم الموظف"""
     try:
@@ -1421,7 +1428,7 @@ def api_employees():
 
 @employee_bp.route('/api/departments')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'report.view', 'page.manage_structure')
 def api_departments():
     """API لجلب الأقسام من جدول departments_master"""
     try:
@@ -1460,7 +1467,7 @@ def api_departments():
 
 @employee_bp.route('/api/positions')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'page.manage_structure')
 def api_positions():
     """API لجلب الوظائف من جدول positions_master"""
     try:
@@ -1496,18 +1503,18 @@ def add_department_api():
         data = request.get_json()
         name = data.get('name')
         if not name:
-            return jsonify({'success': False, 'message': 'اسم القسم مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.dept_name_req')})
             
         conn = get_db_connection()
         try:
             # Check if exists
             exists = conn.execute('SELECT 1 FROM departments_master WHERE name = ?', (name,)).fetchone()
             if exists:
-                 return jsonify({'success': False, 'message': 'هذا القسم موجود بالفعل'})
+                 return jsonify({'success': False, 'message': gettext('gD.dept_exists')})
 
             conn.execute('INSERT INTO departments_master (name, is_active, created_at) VALUES (?, 1, CURRENT_TIMESTAMP)', (name,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم إضافة القسم بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gD.dept_added')})
         except Exception as e:
              return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -1523,18 +1530,18 @@ def add_position_api():
         data = request.get_json()
         name = data.get('name')
         if not name:
-            return jsonify({'success': False, 'message': 'اسم المنصب مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.pos_name_req')})
             
         conn = get_db_connection()
         try:
             # Check if exists
             exists = conn.execute('SELECT 1 FROM positions_master WHERE name = ?', (name,)).fetchone()
             if exists:
-                 return jsonify({'success': False, 'message': 'هذا المنصب موجود بالفعل'})
+                 return jsonify({'success': False, 'message': gettext('gD.pos_exists')})
 
             conn.execute('INSERT INTO positions_master (name, is_active, created_at) VALUES (?, 1, CURRENT_TIMESTAMP)', (name,))
             conn.commit()
-            return jsonify({'success': True, 'message': 'تم إضافة المنصب بنجاح'})
+            return jsonify({'success': True, 'message': gettext('gD.pos_added')})
         except Exception as e:
              return jsonify({'success': False, 'message': str(e)})
         finally:
@@ -1688,6 +1695,25 @@ def delete_shift_history(id, hid):
     return redirect(url_for('employee.edit_employee', id=id) + '#history')
 
 
+@employee_bp.route('/employees/<int:id>/weekly_off_history', methods=['POST'])
+@login_required
+@require_permission('employee.edit')
+def add_weekly_off_history(id):
+    """أيام راحة الموظف من تاريخ (utils/policies.record_weekly_off) — الشهر المعتمد مايتلمسش."""
+    from utils.policies import record_weekly_off
+    conn = get_db_connection()
+    eff, err = _effective('effective_from')
+    days = request.form.getlist('days')
+    err = err or (None if days else gettext('gD.pick_rest_day')) or _locked_msg(conn, eff)
+    if err:
+        flash(err, 'error')
+    else:
+        record_weekly_off(conn, id, ','.join(days), eff, session.get('user_id'), request.form.get('note', ''))
+        conn.commit()
+        flash(gettext('x.f_history_saved'), 'success')
+    return redirect(url_for('employee.edit_employee', id=id) + '#history')
+
+
 @employee_bp.route('/employees/<int:id>/salary_history', methods=['POST'])
 @login_required
 @require_permission('employee.edit')
@@ -1777,7 +1803,7 @@ def _validate_manager_chain(conn, employee_id, manager_id):
 
 @employee_bp.route('/api/org-chart-data')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.org_chart')
 def org_chart_data():
     """Hierarchy data, sanitised so the chart can always render.
 
@@ -1854,7 +1880,7 @@ def org_chart_data():
 
 @employee_bp.route('/api/employees/dependents', methods=['GET'])
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'employee.edit')
 def get_dependents():
     employee_id = request.args.get('employee_id')
     if not employee_id:
@@ -1923,7 +1949,7 @@ def delete_dependent(id):
 # ==========================================
 @employee_bp.route('/api/employees/assets', methods=['GET'])
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'employee.edit')
 def get_assets():
     employee_id = request.args.get('employee_id')
     if not employee_id:
@@ -1994,7 +2020,7 @@ def employee_profile():
 
 @employee_bp.route('/api/employees/profile')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employee_profile')
 def api_employee_profile():
     """One comprehensive, reusable employee dossier: master data, salary
     structure, leave balance + full leave history, loans with payment
@@ -2017,6 +2043,11 @@ def api_employee_profile():
     if not rows:
         return jsonify({'success': False, 'code': 'not_found'}), 404
     emp = dict(rows[0])
+    # مدير القسم يرى ملفات قسمه فقط، كما في قائمة الموظفين.
+    allowed_dept = get_allowed_department_name()
+    if allowed_dept and emp.get('department') != allowed_dept:
+        return jsonify({'success': False, 'code': 'not_found'}), 404
+    show_pay = can_view_salary()
     basic = float(emp['salary'] or 0)
 
     now = _dt.now()
@@ -2083,6 +2114,19 @@ def api_employee_profile():
     """, (id,)).fetchone()
     user_account = dict(user_row) if user_row else None
 
+    # من يفتح الملف بلا salary.view (HR بدون رواتب، مدير قسم) يرى
+    # الملف كله إلا أرقام المال: الأساسي والبدلات والسلف ومبالغ
+    # نهاية الخدمة، وسطور سجل التغييرات التي تخص الراتب.
+    if not show_pay:
+        basic = None
+        fixed_earnings = []
+        loans = []
+        if eos:
+            eos = {k: eos.get(k) for k in
+                   ('id', 'employee_id', 'termination_date', 'reason',
+                    'years_of_service', 'created_at')}
+        audit = [a for a in audit if a.get('category') != 'pay']
+
     return jsonify({'success': True,
                     'employee': {'id': emp['id'],
                                 'employee_number': emp['employee_number'],
@@ -2102,8 +2146,9 @@ def api_employee_profile():
                     'salary_structure': {'basic': basic,
                                         'fixed_earnings': fixed_earnings,
                                         'monthly_total':
-                                            round(basic + sum(
-                                                x['amount'] for x in fixed_earnings), 3)},
+                                            (round(basic + sum(
+                                                x['amount'] for x in fixed_earnings), 3)
+                                             if show_pay else None)},
                     'leave_balance': bal,
                     'leaves': leaves,
                     'leave_type_summary': type_summary,
@@ -2118,7 +2163,7 @@ def api_employee_profile():
 
 @employee_bp.route('/api/employees/profile/attendance')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employee_profile')
 def api_employee_profile_attendance():
     from utils.payroll_engine import compute_employee_days
     conn = get_db_connection()
@@ -2126,6 +2171,11 @@ def api_employee_profile_attendance():
         id = int(request.args.get('employee_id'))
         month = int(request.args.get('month'))
         year = int(request.args.get('year'))
+        allowed_dept = get_allowed_department_name()
+        if allowed_dept:
+            row = conn.execute('SELECT department FROM employees WHERE id = ?', (id,)).fetchone()
+            if not row or row['department'] != allowed_dept:
+                return jsonify({'success': False, 'code': 'not_found'}), 404
         data = compute_employee_days(conn, id, month, year)
     except (TypeError, ValueError):
         return jsonify({'success': False, 'message': 'bad params'}), 400
@@ -2341,7 +2391,7 @@ def api_employee_account_info(emp_id):
     conn = get_db_connection()
     emp = conn.execute("SELECT id, name, employee_number, email FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     user = conn.execute("SELECT id, username, full_name, role, is_active FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     
@@ -2370,7 +2420,7 @@ def api_employee_save_account(emp_id):
     
     emp = conn.execute("SELECT id, name, employee_number, email FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     data = request.get_json(silent=True) or request.form
     username = (data.get('username') or emp['employee_number']).strip()
@@ -2386,7 +2436,7 @@ def api_employee_save_account(emp_id):
     existing = conn.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND (employee_id != ? OR employee_id IS NULL)", 
                             (username, emp_id)).fetchone()
     if existing:
-        return jsonify({'success': False, 'message': 'اسم المستخدم مستخدم بالفعل، يرجى اختيار اسم آخر'}), 400
+        return jsonify({'success': False, 'message': gettext('gD.username_taken')}), 400
         
     if user:
         user_id = user['id']
@@ -2409,7 +2459,7 @@ def api_employee_save_account(emp_id):
         conn.execute("INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)", (user_id, r_id))
         
     conn.commit()
-    return jsonify({'success': True, 'message': 'تم حفظ بيانات الحساب والصلاحيات بنجاح ✅', 'user_id': user_id})
+    return jsonify({'success': True, 'message': gettext('gD.acc_saved'), 'user_id': user_id})
 
 @employee_bp.route('/api/employees/<int:emp_id>/generate-reset-link', methods=['POST'])
 @login_required
@@ -2422,7 +2472,7 @@ def api_generate_reset_link(emp_id):
     
     emp = conn.execute("SELECT id, name, employee_number, phone FROM employees WHERE id = ?", (emp_id,)).fetchone()
     if not emp:
-        return jsonify({'success': False, 'message': 'الموظف غير موجود'}), 404
+        return jsonify({'success': False, 'message': gettext('x.f_employee_not_found')}), 404
         
     user = conn.execute("SELECT id, username FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     if not user:
@@ -2457,7 +2507,7 @@ def api_generate_reset_link(emp_id):
     # Construct shareable link
     reset_url = request.host_url.rstrip('/') + url_for('auth.reset_password') + f'?token={token}'
     
-    whatsapp_msg = f"مرحباً {emp['name']}، تم إنشاء حسابك في بوابة الموظف. يرجى الدخول على الرابط التالي لتعيين كلمة المرور الخاصة بك:\n{reset_url}\nاسم المستخدم: {user_username}"
+    whatsapp_msg = gettext('gD.wa_msg', name=emp['name'], url=reset_url, user=user_username)
     
     return jsonify({
         'success': True,
@@ -2478,14 +2528,14 @@ def api_toggle_account_status(emp_id):
     conn = get_db_connection()
     user = conn.execute("SELECT id, is_active FROM users WHERE employee_id = ?", (emp_id,)).fetchone()
     if not user:
-        return jsonify({'success': False, 'message': 'لا يوجد حساب مرتبط بهذا الموظف حتى الآن'}), 404
+        return jsonify({'success': False, 'message': gettext('gD.no_linked_acc')}), 404
     new_status = 0 if user['is_active'] else 1
     conn.execute("UPDATE users SET is_active = ? WHERE id = ?", (new_status, user['id']))
     conn.commit()
     return jsonify({
         'success': True,
         'is_active': new_status,
-        'message': 'تم تفعيل حساب الموظف بنجاح ✅' if new_status else 'تم تعطيل حساب الموظف بنجاح ⛔'
+        'message': gettext('gD.acc_enabled') if new_status else gettext('gD.acc_disabled')
     })
 
 

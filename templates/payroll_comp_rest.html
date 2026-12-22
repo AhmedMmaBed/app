@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ _('gC.cr_title') }}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="pt-3 pb-2 mb-3 border-bottom d-flex justify-content-between flex-wrap">
+        <div>
+            <h1 class="h2"><i class="fas fa-bed me-2"></i>{{ _('gC.cr_balance_title') }} — {{ year }}</h1>
+            <div class="report-desc">{{ _('gC.cr_desc') }}
+                {% if not on %}<b>{{ _('gC.cr_tracking_off') }}</b> {{ _('gC.cr_info_only') }}{% endif %}
+                <span class="badge bg-danger-subtle text-danger border">{{ _('gC.cr_rule_review') }}</span></div>
+        </div>
+        <form class="d-flex gap-2" method="GET">
+            <input type="number" name="year" value="{{ year }}" class="form-control" style="width:100px">
+            <button class="btn btn-outline-primary">{{ _('btn.view') }}</button>
+        </form>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>{{ _('label.employee') }}</th><th>{{ _('gC.cr_earned') }}</th><th>{{ _('gC.cr_used') }}</th><th>{{ _('x.lb_balance') }}</th><th>{{ _('x.ep_col_days') }}</th></tr></thead>
+                <tbody>
+                {% for r in rows %}
+                <tr><td>{{ r.employee_number }} — {{ r.name }}</td><td>{{ r.earned }}</td><td>{{ '%g'|format(r.taken) }}</td>
+                    <td class="fw-bold {{ 'text-success' if r.balance > 0 }}">{{ '%g'|format(r.balance) }}</td>
+                    <td class="small">{% for d in r.days %}<span dir="ltr">{{ d.day }}</span>{{ ' (' ~ _('gC.holiday_short') ~ ')' if d.kind == 'holiday' }}{{ '، ' if not loop.last }}{% endfor %}</td></tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">{{ _('gC.cr_none') }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

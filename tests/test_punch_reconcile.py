@@ -59,7 +59,7 @@ def test_save_marks_logs_replaces_and_reaches_oracle_queue(env):
             'pres_2026-10-04': '12:30:00', 'exit_2026-10-06': '09:00:00'}
     res = pr.save(con, '365', ['2026-10-05', '2026-10-04', '2026-10-06'], vals, W, d['codes'], 'ك-77', by_user=1)
     assert res['saved'] == 4 and res['replaced'] == 2, res
-    assert any('مش جوه نافذة' in e for e in res['errors']), 'خروج ٩ الصبح مرفوض'
+    assert any('ليس داخل نافذة' in e for e in res['errors']), 'خروج ٩ الصبح مرفوض'
     rows = con.execute("SELECT check_time, check_type, source, note FROM attendance_records WHERE source = 'adjustment' ORDER BY check_time").fetchall()
     assert [r['check_time'] for r in rows] == ['2026-10-04 12:30:00', '2026-10-05 08:30:00', '2026-10-05 12:00:00', '2026-10-05 16:00:00']
     assert all('ك-77' in r['note'] for r in rows), 'متعلّم عليها برقم الكتاب'
@@ -86,10 +86,26 @@ def test_page_needs_its_own_password(env):
     with c.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
-    assert 'بباسورد لوحدها' in page and '2026-10-05' not in page
-    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'غلط'})
-    assert 'بباسورد لوحدها' in c.get('/attendance/oracle/reconcile').get_data(as_text=True)
+    # لا باسورد افتراضي: أول زيارة تطلب ضبطه، والباسورد القديم المشترك لا يفتح شيئًا.
+    assert 'name="action" value="setup"' in page and '2026-10-05' not in page
     c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': '11225588'})
+    assert 'name="action" value="setup"' in c.get('/attendance/oracle/reconcile').get_data(as_text=True)
+    # الضبط يحتاج باسورد الحساب نفسه
+    c.post('/attendance/oracle/reconcile', data={'action': 'setup', 'account_password': 'غلط',
+                                                 'new_password': 'rc-pass-1', 'confirm_password': 'rc-pass-1'})
+    assert not pr.is_password_set()
+    c.post('/attendance/oracle/reconcile', data={'action': 'setup', 'account_password': 'admin123',
+                                                 'new_password': '11225588', 'confirm_password': '11225588'})
+    assert not pr.is_password_set()                     # الافتراضي القديم مرفوض كباسورد جديد
+    c.post('/attendance/oracle/reconcile', data={'action': 'setup', 'account_password': 'admin123',
+                                                 'new_password': 'rc-pass-1', 'confirm_password': 'rc-pass-1'})
+    assert pr.is_password_set()
+    c.post('/attendance/oracle/reconcile', data={'action': 'lock'})
+    page = c.get('/attendance/oracle/reconcile').get_data(as_text=True)
+    assert 'كلمة مرور خاصة بها' in page and 'name="action" value="unlock"' in page
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'غلط'})
+    assert 'كلمة مرور خاصة بها' in c.get('/attendance/oracle/reconcile').get_data(as_text=True)
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'rc-pass-1'})
     page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
     assert 'rc-holed' in page and '2026-10-05' in page and 'رقم الكتاب المعتمد' in page
     r = c.post('/attendance/oracle/reconcile', data={
@@ -99,10 +115,10 @@ def test_page_needs_its_own_password(env):
     assert r.status_code == 302
     assert con.execute("SELECT 1 FROM attendance_records WHERE check_time = '2026-10-05 08:20:00' AND source = 'adjustment'").fetchone()
     import json as _j
-    assert _j.dumps('الباسورد الحالي غلط')[1:-1] in c.post('/attendance/oracle/reconcile', data={
+    assert _j.dumps('كلمة المرور الحالية غير صحيحة')[1:-1] in c.post('/attendance/oracle/reconcile', data={
         'action': 'password', 'old_password': 'x', 'new_password': '123456'}, follow_redirects=True).get_data(as_text=True)
-    assert _j.dumps('اتغيّر الباسورد')[1:-1] in c.post('/attendance/oracle/reconcile', data={
-        'action': 'password', 'old_password': '11225588', 'new_password': '999888'}, follow_redirects=True).get_data(as_text=True)
+    assert _j.dumps('تم تغيير كلمة المرور')[1:-1] in c.post('/attendance/oracle/reconcile', data={
+        'action': 'password', 'old_password': 'rc-pass-1', 'new_password': '999888'}, follow_redirects=True).get_data(as_text=True)
     assert '11225588' not in open(os.path.join(ROOT, 'templates', 'punch_reconcile.html'), encoding='utf-8').read()
 
 
@@ -120,7 +136,8 @@ def test_save_only_the_picked_cell(env):
     uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
     with c.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
-    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': '11225588'})
+    assert pr.set_initial_password('rc-pass-1')[0]
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'rc-pass-1'})
     page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
     assert 'name="pick" value="exit_2026-10-06"' in page and 'حفظ الخانات المحددة' in page
     base = {'action': 'save', 'user_id': '365', 'month': '10', 'year': '2026', 'book_no': '77',
@@ -149,6 +166,9 @@ class _OraCur:
         if s.startswith('SELECT CHECKTIME'):
             uid, a, b = params
             self._rows = sorted((t, typ) for u, t, typ in self.db.rows if u == uid and a <= t < b)
+        elif s.startswith('SELECT USERID'):
+            a, b = params
+            self._rows = [(u, t) for u, t, typ in self.db.rows if a <= t < b]
         elif s.startswith('DELETE'):
             uid, t = params
             before = len(self.db.rows)
@@ -205,7 +225,7 @@ def test_delete_one_punch_from_oracle(env, monkeypatch):
     h = pr.history(con, '365')
     assert h[0]['field'] == 'oracle_del' and h[0]['book_no'] == 'ك-5' and h[0]['new_time'] == '2026-10-04 07:55:00'
     r = pr.delete_from_oracle(con, '365', '2026-10-04 07:55:00', 'ك-5', None)
-    assert not r['ok'] and 'مش موجودة' in r['error'], 'تاني مرة: مش موجودة'
+    assert not r['ok'] and 'غير موجودة' in r['error'], 'تاني مرة: مش موجودة'
 
     # الصفحة: بصمات أوراكل للشهر، و«في أوراكل بس»، وزرار المسح، والمسح من الصفحة
     import utils.auth as auth
@@ -220,11 +240,104 @@ def test_delete_one_punch_from_oracle(env, monkeypatch):
     uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
     with c.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
-    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': '11225588'})
+    assert pr.set_initial_password('rc-pass-1')[0]
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'rc-pass-1'})
     page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
-    assert 'بصمات الموظف في أوراكل' in page and '2026-10-09 09:00:00' in page and 'في أوراكل بس' in page
-    assert 'امسح من أوراكل' in page and 'مسح من أوراكل' in page          # الزرار، والسجل
+    assert 'بصمات الموظف في أوراكل' in page and '2026-10-09 09:00:00' in page and 'في أوراكل فقط' in page
+    assert 'احذف من أوراكل' in page and 'حذف من أوراكل' in page          # الزرار، والسجل
     r = c.post('/attendance/oracle/reconcile', data={'action': 'oracle_delete', 'user_id': '365', 'month': '10',
                                                      'year': '2026', 'check_time': '2026-10-09 09:00:00', 'book_no': '9'})
     assert r.status_code == 302 and 'user_id=365' in r.headers['Location']
     assert all(t != D(2026, 10, 9, 9, 0) for _u, t, _ in ora.rows)
+
+
+def test_delete_a_whole_day_from_oracle_and_it_does_not_come_back(env, monkeypatch):
+    """«امسح يوم كامل»: كل بصمات الموظف في اليوم تتشال من أوراكل بكتاب واحد، وكل واحدة متسجّلة.
+    والبصمة اللي اتمسحت بقصد مابتتعدّش «ناقصة» ومابترجعش مع «ارفع الناقص»."""
+    from datetime import datetime as D
+    db, pr, con = env
+    import utils.oracle_db as odb
+    importlib.reload(odb)
+    db.set_setting('oracle_enabled', '1')
+    db.set_setting('oracle_host', '10.0.0.50')
+    odb.refresh_state()
+    ora = _Ora([('365', D(2026, 10, 4, 7, 55), '0'), ('365', D(2026, 10, 4, 12, 10), '0'),
+                ('365', D(2026, 10, 5, 7, 50), '0'), ('999', D(2026, 10, 4, 7, 55), '0')])
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', '', None)
+    assert not r['ok'] and 'الكتاب' in r['error']
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', 'ك-7', None)
+    assert r['ok'] and r['deleted'] == 2, r
+    left = sorted((u, t) for u, t, _ in ora.rows)
+    assert left == [('365', D(2026, 10, 5, 7, 50)), ('999', D(2026, 10, 4, 7, 55))], 'اليوم ده بس، والموظف ده بس'
+    assert [h['field'] for h in pr.history(con, '365')][:2] == ['oracle_del', 'oracle_del']
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', 'ك-7', None)
+    assert not r['ok'] and 'لا توجد بصمات' in r['error']
+    # الحضور عندنا لسه فيه بصمة 07:55 يوم 4 — «فحص أوراكل» مايعتبرهاش ناقصة
+    cmp_ = odb.compare_with_oracle('2026-10-04', '2026-10-04', conn=con)
+    assert cmp_['ok'] and all(m['check_time'] != '2026-10-04 07:55:00' for m in cmp_['missing']), cmp_['missing']
+    # من الصفحة: الفورم بيبعت action مرتين (المخفي + الزرار) — زرار اليوم هو اللي يكسب
+    import utils.auth as auth
+    importlib.reload(auth)
+    auth.get_current_license_info = lambda: {'ok': True}
+    import app as A
+    importlib.reload(A)
+    A.app.before_request_funcs[None] = [f for f in A.app.before_request_funcs.get(None, [])
+                                        if f.__name__ not in ('check_license_globally', 'enforce_plan_features')]
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    c = A.app.test_client()
+    uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
+    with c.session_transaction() as s:
+        s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
+    assert pr.set_initial_password('rc-pass-1')[0]
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': 'rc-pass-1'})
+    page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
+    assert 'احذف كل بصمات هذا اليوم من أوراكل' in page
+    r = c.post('/attendance/oracle/reconcile', data={'action': ['oracle_delete', 'oracle_delete_day'], 'user_id': '365',
+                                                     'month': '10', 'year': '2026', 'day': '2026-10-05', 'book_no': '8'})
+    assert r.status_code == 302
+    assert all(not (u == '365' and t.date() == D(2026, 10, 5).date()) for u, t, _ in ora.rows)
+
+
+def test_clearing_a_ticked_cell_removes_the_punch_here_and_in_oracle(env, monkeypatch):
+    """في التسوية: خانة متعلّم عليها وفاضية = بصمة النافذة دي تتشال عندنا وتتمسح من أوراكل، بالكتاب.
+    والخانة الفاضية من غير علامة (الشكل القديم) مابتمسحش حاجة."""
+    from datetime import datetime as D
+    db, pr, con = env
+    import utils.oracle_db as odb
+    importlib.reload(odb)
+    db.set_setting('oracle_enabled', '1')
+    db.set_setting('oracle_host', '10.0.0.50')
+    odb.refresh_state()
+    ora = _Ora([('365', D(2026, 10, 4, 7, 55), '0'), ('365', D(2026, 10, 4, 12, 10), '0'),
+                ('365', D(2026, 10, 4, 16, 5), '1'), ('999', D(2026, 10, 4, 12, 10), '0')])
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    d = pr.build(con, '365', 10, 2026, W)
+    # الشكل القديم (من غير clear_empty): الفاضي مابيمسحش
+    res = pr.save(con, '365', ['2026-10-04'], {'pres_2026-10-04': ''}, W, d['codes'], 'ك-1')
+    assert res['cleared'] == 0 and res['oracle_deleted'] == 0
+    # الجديد: خانة التواجد متعلّم عليها وفاضية
+    res = pr.save(con, '365', ['2026-10-04'], {'pres_2026-10-04': ''}, W, d['codes'], 'ك-2', by_user=1,
+                  clear_empty=True)
+    assert res['cleared'] == 1 and res['oracle_deleted'] == 1 and not res['errors'], res
+    assert not con.execute("SELECT 1 FROM attendance_records WHERE check_time = '2026-10-04 12:10:00'").fetchone()
+    left = sorted((u, t) for u, t, _ in ora.rows)
+    assert ('365', D(2026, 10, 4, 12, 10)) not in left
+    assert ('365', D(2026, 10, 4, 7, 55)) in left and ('365', D(2026, 10, 4, 16, 5)) in left, 'الدخول والخروج ماتلمسوش'
+    assert ('999', D(2026, 10, 4, 12, 10)) in left, 'موظف تاني ماتلمسش'
+    fields = [h['field'] for h in pr.history(con, '365')]
+    assert 'pres' in fields and 'oracle_del' in fields
+    # ومابترجعش مع «فحص أوراكل»
+    cmp_ = odb.compare_with_oracle('2026-10-04', '2026-10-04', conn=con)
+    assert all(m['check_time'] != '2026-10-04 12:10:00' for m in cmp_['missing'])
+
+
+def test_legacy_default_hash_counts_as_unset(env):
+    """تركيب قديم خزّن hash الباسورد المشترك القديم: يُعامل كأنه غير مضبوط."""
+    db, pr, con = env
+    from werkzeug.security import generate_password_hash
+    db.set_setting(pr.SETTING_PASSWORD, generate_password_hash('11225588'))
+    assert not pr.is_password_set()
+    assert not pr.check_password('11225588')
+    assert pr.set_initial_password('rc-pass-1')[0]
+    assert pr.check_password('rc-pass-1') and not pr.check_password('11225588')

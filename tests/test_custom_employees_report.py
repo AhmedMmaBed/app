@@ -97,7 +97,7 @@ def test_sick_leave_column(client):
     assert s['work_days'] == 7, 'يوم الإجازة من أيام الفترة'
 
 
-@pytest.mark.parametrize('tpl', ['custom_employees_report.html', 'monthly_employees_report_new.html'])
+@pytest.mark.parametrize('tpl', ['custom_employees_report.html'])
 def test_templates_show_hours_as_hh_mm(tpl):
     src = open(os.path.join(ROOT, 'templates', tpl), encoding='utf-8').read()
     assert '? c.work_hours :' not in src, 'خلية اليوم بكسر (9.82)'
@@ -107,7 +107,7 @@ def test_templates_show_hours_as_hh_mm(tpl):
 
 
 def test_broken_symbols_are_gone():
-    for tpl in ('attendance_new.html', 'custom_attendance_summary.html', 'attendance_summary.html'):
+    for tpl in ('custom_attendance_summary.html', 'attendance_summary.html'):
         src = open(os.path.join(ROOT, 'templates', tpl), encoding='utf-8').read()
         assert '&#1F5C4A;' not in src and '&#163F32;' not in src
 
@@ -151,7 +151,7 @@ def test_v3_weekend_comes_from_selected_days():
 def test_old_monthly_report_marks_rest_and_holiday_work(client):
     c, con = client
     r = c.get('/api/fingerprint/monthly_employees_report?year=2026&month=9').get_json()['rows'][0]
-    assert r['daily_hours'][3] == {'code': 'W', 'ot_hours': 4.0, 'tooltip': 'شغل يوم راحة — أوفرتايم'}
+    assert r['daily_hours'][3] == {'code': 'W', 'ot_hours': 4.0, 'tooltip': 'عمل في يوم راحة — عمل إضافي'}
     assert r['daily_hours'][6]['code'] == 'H' and r['daily_hours'][6]['ot_hours'] == 8.0
     assert r['deduction_details']['late'] == 0 and r['deduction_details']['early'] == 0
 
@@ -160,3 +160,11 @@ def test_presence_report_rest_day_is_w_not_leave(client):
     c, con = client
     r = c.get('/api/fingerprint/monthly_presence_report?year=2026&month=9').get_json()['rows'][0]
     assert r['daily_hours'][4]['code'] == 'W'
+
+
+def test_old_duplicate_pages_redirect(client):
+    c, _ = client
+    r = c.get('/fingerprint/attendance_new?start_date=2026-09-01')
+    assert r.status_code == 302 and '/fingerprint/custom_attendance_summary' in r.location and 'start_date=2026-09-01' in r.location
+    r = c.get('/fingerprint/monthly_employees_report_new')
+    assert r.status_code == 302 and '/fingerprint/custom_employees_report' in r.location

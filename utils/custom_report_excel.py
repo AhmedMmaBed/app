@@ -79,7 +79,7 @@ def _head(ws, r, c, text, color, r2=None, c2=None, size=10):
 def build(data, company='', dept='', pos='', labels=None):
     """data: ناتج /api/fingerprint/custom_employees_report. labels: عناوين مترجمة اختيارية."""
     L = {'title': 'التقرير الشامل للموظفين', 'num': 'رقم الملف', 'name': 'الاسم', 'dept': 'القسم',
-         'pos': 'المسمى الوظيفي', 'work_days': 'أيام العمل', 'sick': 'مرضي / طارئ',
+         'pos': 'المسمى الوظيفي', 'work_days': 'أيام العمل', 'sick': 'مرضي', 'emerg': 'طارئ',
          'req': 'الساعات المطلوبة', 'act': 'الساعات الفعلية', 'miss': 'الساعات الناقصة',
          'ot': 'ساعات الإضافي', 'total_h': 'إجمالي الساعات', 'late': 'التأخير',
          'present': 'أيام الحضور', 'absent': 'أيام الغياب', 'basic': 'الراتب الأساسي',
@@ -97,11 +97,13 @@ def build(data, company='', dept='', pos='', labels=None):
     ws.sheet_view.rightToLeft = True
     ws.sheet_view.showGridLines = False
 
-    info = [('num', 9), ('name', 28), ('dept', 16), ('pos', 18), ('work_days', 8), ('sick', 8)]
+    info = [('num', 9), ('name', 28), ('dept', 16), ('pos', 18), ('work_days', 8), ('sick', 8), ('emerg', 8)]
     hours = [('req', 'required_hours'), ('act', 'basic_hours'), ('miss', 'missing_hours'),
              ('ot', 'overtime_hours'), ('total_h', 'total_work_hours'), ('late', None),
              ('present', 'present_days'), ('absent', 'absent_days')]
     money = [('basic', C_MONEY), ('allow', C_MONEY), ('ot_val', C_MONEY), ('ded', C_DED), ('net', C_NET)]
+    if data.get('show_money') is False:
+        money = []          # من يرى التقرير بلا salary.view: الساعات والأيام فقط
     n_info, n_days = len(info), len(dates)
     first_day = n_info + 1
     first_hours = first_day + n_days
@@ -186,7 +188,7 @@ def build(data, company='', dept='', pos='', labels=None):
             name = f"{row['arabic_name']}\n{name}"
         num = row.get('employee_number') or ''
         vals = [int(num) if str(num).isdigit() else num, name, row.get('department') or '',
-                row.get('position') or '', st['work_days'], st['sick_days']]
+                row.get('position') or '', st['work_days'], st['sick_days'], st.get('emergency_days', 0)]
         for i, v in enumerate(vals, start=1):
             c = ws.cell(r, i, v)
             c.font = Font(name=FONT, size=10, bold=i in (1, 2))
@@ -231,7 +233,7 @@ def build(data, company='', dept='', pos='', labels=None):
             c.alignment, c.border = CENTER, BORDER
             if zebra:
                 c.fill = zebra
-        mv = [row['salary'], fi.get('allowances', 0), fi['overtime_reward'], fi['total_deduction'], fi['net_salary']]
+        mv = [row['salary'], fi.get('allowances', 0), fi['overtime_reward'], fi['total_deduction'], fi['net_salary']] if money else []
         for j, v in enumerate(mv):
             c = ws.cell(r, first_money + j, round(float(v or 0), 3))
             c.number_format = MONEY
@@ -300,6 +302,8 @@ def _details(wb, rows, L, company, start, end):
             r += 1
             st = cell.get('status')
             sym, bg, fg, name = STATUS.get(st, ('', 'FFFFFF', '111827', st or ''))
+            if cell.get('in_leave'):
+                name += ' (داخل فترة إجازة)'
             try:
                 dt = datetime.strptime(cell['date'], '%Y-%m-%d')
                 day = AR_DAYS[dt.weekday()]

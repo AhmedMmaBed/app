@@ -1,0 +1,19 @@
+{# لوحة الإدارة كتطبيق قابل للتثبيت (routes/pwa_routes.py).
+   يُضمَّن في <head> لكل صفحة تفتح التطبيق: base.html وlogin.html. #}
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="application-name" content="{{ _('pwa.short_name') }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{ _('pwa.short_name') }}">
+<link rel="apple-touch-icon" href="/static/app/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/app/favicon-32.png">
+<script>
+    window.PWA_I18N = {
+        iosTitle: {{ _('pwa.ios_title')|tojson }},
+        iosSteps: {{ _('pwa.ios_steps')|tojson }},
+        ok: {{ _('btn.close')|tojson }}
+    };
+</script>
+<script src="/static/app/pwa.js" defer></script>

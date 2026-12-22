@@ -47,7 +47,7 @@ def test_skew_is_measured_only_from_future_or_live_events(env):
     assert con.execute('SELECT clock_skew_seconds FROM fingerprint_devices WHERE id = 2').fetchone()[0] == 3600
     # بعد الضبط: حدث لحظي مظبوط ← صفر.
     assert dc.record_skew(con, 2, '101\t2026-10-11 13:02:40\t0\t1\n', now=now) == 0
-    assert dc.skew_label(0) == 'مظبوط'
+    assert dc.skew_label(0) == 'مضبوط'
 
 
 @pytest.fixture
@@ -212,3 +212,75 @@ def test_unknown_device_gets_time_but_is_not_marked(adms):
     r = c.get('/iclock/rtdata?SN=UNKNOWN9&type=time')
     assert r.get_data(as_text=True).startswith('DateTime=')
     assert c.get('/iclock/rtdata?SN=SNADMS1&type=other').get_data(as_text=True) == 'OK'
+
+
+def test_per_device_manual_offset_shifts_only_that_device_in_both_methods(tmp_path, monkeypatch):
+    """جهاز منطقته الداخلية GMT+8 (متقدّم ٥ ساعات): «تعديل الوقت لهذا الجهاز» = −٥ ساعات يُطرح من الوقت
+    المرسَل إليه بالطريقتين (SET OPTIONS والسؤال عن الوقت)، والأجهزة الأخرى كما هي."""
+    import sqlite3
+    from datetime import datetime
+    from utils import device_clock as dc
+    con = sqlite3.connect(str(tmp_path / 'c.db'))
+    con.row_factory = sqlite3.Row
+    con.execute('CREATE TABLE fingerprint_devices (id INTEGER PRIMARY KEY, device_name TEXT)')
+    con.execute("INSERT INTO fingerprint_devices (id, device_name) VALUES (1, 'A'), (2, 'B')")
+    monkeypatch.setattr(dc, 'offset_minutes', lambda conn=None: 180)
+    now = datetime(2026, 12, 9, 14, 0, 0)
+    base_set = dc.device_epoch(now, device_id=1, conn=con)
+    base_rt = dc.server_epoch(now, con, 1)
+    dc.set_manual(con, 1, -300)
+    assert dc.device_epoch(now, device_id=1, conn=con) == base_set - 5 * 3600
+    assert dc.server_epoch(now, con, 1) == base_rt - 5 * 3600
+    assert dc.device_epoch(now, device_id=2, conn=con) == base_set, 'الجهاز التاني ما اتأثرش'
+    assert dc.time_reply(now, con, 2) == f'DateTime={base_rt},ServerTZ=+0300'
+    # الفرق المقاس +٥ ساعات → المقترح −٥ ساعات (فوق التعديل الحالي)
+    con.execute('UPDATE fingerprint_devices SET clock_skew_seconds = ?, clock_manual_offset_minutes = 0 WHERE id = 2', (5 * 3600 + 40,))
+    assert dc.suggested_manual(con, 2) == -300
+    assert dc.manual_label(-300) == '−5 ساعة' and dc.manual_label(0) == 'بدون تعديل'
+
+
+def test_settings_page_sets_a_per_device_offset_and_the_rtdata_reply_uses_it(env, adms):
+    """من الإعدادات: «اضبط على الفرق المقاس» لجهاز متقدّم ٥ ساعات ← −٥ ساعات، والرد على سؤال الجهاز
+    عن الوقت يطلع بالوقت المعدّل."""
+    db, da, con = env
+    c_dev, _ = adms
+    import utils.auth as auth
+    importlib.reload(auth)
+    auth.get_current_license_info = lambda: {'ok': True}
+    import app as A
+    importlib.reload(A)
+    A.app.before_request_funcs[None] = [f for f in A.app.before_request_funcs.get(None, [])
+                                        if f.__name__ not in ('check_license_globally', 'enforce_plan_features')]
+    c = A.app.test_client()
+    uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
+    with c.session_transaction() as s:
+        s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
+    did = 2
+    def rt():
+        body = c_dev.get('/iclock/rtdata?SN=SNADMS1&type=time').get_data(as_text=True)
+        return int(re.search(r'DateTime=(\d+)', body).group(1))
+    before = rt()
+    con.execute('UPDATE fingerprint_devices SET clock_skew_seconds = ? WHERE id = ?', (5 * 3600 + 30, did))
+    con.commit()
+    page = c.get('/settings').get_data(as_text=True)
+    assert 'تعديل الوقت لهذا الجهاز' in page and 'اضبط على الفرق المقاس (−5 ساعة)' in page
+    c.post('/settings/device-clock', data={'suggest_device': str(did)})
+    from utils import device_clock as dc
+    assert dc.manual_minutes(con, did) == -300
+    assert abs(rt() - (before - 5 * 3600)) <= 5, 'الوقت المرسَل للجهاز ده اتأخّر ٥ ساعات'
+    c.post('/settings/device-clock', data={'manual_device': str(did), f'manual_{did}': '0'})
+    assert dc.manual_minutes(con, did) == 0
+
+
+def test_a_self_syncing_device_with_a_manual_offset_does_get_set_time(adms):
+    """BZD: سأل عن الوقت مرّة (9/12) وماسألش تاني حتى بعد إعادة التشغيل — فلو له «تعديل وقت» يدوي،
+    بيتبعتله أمر الضبط بالوقت المعدّل بدل ما يستنّى سؤال مابييجيش."""
+    c, con = adms
+    c.get('/iclock/rtdata?SN=SNADMS1&type=time')
+    from utils import device_clock as dc
+    base = dc.device_epoch(device_id=2, conn=con)
+    dc.set_manual(con, 2, -300)
+    from utils.fingerprint_utils import queue_adms_set_time
+    queue_adms_set_time(2)
+    sent = _sent_epoch(c, con)
+    assert abs(sent - (base - 5 * 3600)) <= 5

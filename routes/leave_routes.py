@@ -6,7 +6,7 @@ from datetime import datetime
 from utils.db import get_db_connection
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.leave_utils import (
     calculate_leave_balance, 
     save_leave_balance, 
@@ -90,7 +90,7 @@ def add_leave_request():
     elif leave_duration_type == 'half_day':
         days_count = 0.5
     else:
-        days_count = calculate_actual_leave_days(conn, start_date, end_date, employee_id)
+        days_count = calculate_actual_leave_days(conn, start_date, end_date, employee_id, leave_type_id)
         
     start = datetime.strptime(start_date, '%Y-%m-%d')
 
@@ -316,7 +316,7 @@ def edit_leave(id):
             return redirect(url_for('leave.leaves'))
         duration_type = (leave['leave_duration_type'] or 'full')
         if duration_type in ('full', 'full_day'):
-            days_count = calculate_actual_leave_days(conn, start_date, end_date, leave['employee_id'])
+            days_count = calculate_actual_leave_days(conn, start_date, end_date, leave['employee_id'], leave_type_id)
         else:
             days_count = leave['days_count']
         lt = conn.execute('SELECT * FROM leave_types WHERE id = ?', (leave_type_id,)).fetchone()
@@ -391,7 +391,7 @@ def add_official_holiday():
         
     return redirect(url_for('leave.official_holidays'))
 
-@leave_bp.route('/official_holidays/delete/<int:id>')
+@leave_bp.route('/official_holidays/delete/<int:id>', methods=['POST'])
 @login_required
 @require_permission('leave.settings')
 def delete_official_holiday(id):
@@ -410,7 +410,7 @@ def delete_official_holiday(id):
 
 @leave_bp.route('/api/leave_balance')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leaves')
 def api_leave_balance():
     """API لجلب رصيد الإجازات للموظف"""
     try:
@@ -419,7 +419,7 @@ def api_leave_balance():
         year = int(request.args.get('year'))
         
         if not employee_id:
-            return jsonify({'success': False, 'message': 'معرف الموظف مطلوب'})
+            return jsonify({'success': False, 'message': gettext('gD.emp_id_req')})
         
         conn = get_db_connection()
         balance = calculate_leave_balance(conn, employee_id, month, year)
@@ -436,7 +436,7 @@ def api_leave_balance():
         else:
             return jsonify({
                 'success': False,
-                'message': 'لم يتم العثور على رصيد الإجازات'
+                'message': gettext('gD.leave_bal_nf')
             })
         
     except Exception as e:
@@ -444,7 +444,7 @@ def api_leave_balance():
 
 @leave_bp.route('/api/leave_balance_alerts')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leaves')
 def api_leave_balance_alerts():
     """API لجلب تنبيهات الرصيد السالب"""
     try:
@@ -630,7 +630,7 @@ def api_leave_balance_adjust():
 
 @leave_bp.route('/api/leaves/balance/adjustments')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leave_balance')
 def api_leave_balance_adjustments():
     conn = get_db_connection()
     emp_id = request.args.get('employee_id', type=int)

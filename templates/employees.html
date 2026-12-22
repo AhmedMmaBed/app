@@ -73,7 +73,7 @@
                         <th>{{ _('th.position') }}</th>
                         <th>{{ _('th.hire_date') }}</th>
                         <th>{{ _('th.salary') }}</th>
-                        <th>بوابة الموظف</th>
+                        <th>{{ _('portal.app_title') }}</th>
                         <th>{{ _('th.actions') }}</th>
                     </tr>
                 </thead>
@@ -112,7 +112,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title fw-bold text-primary">
-                    <i class="fas fa-user-shield me-2 text-warning"></i>حساب بوابة الموظف
+                    <i class="fas fa-user-shield me-2 text-warning"></i>{{ _('gD.emp_portal_account') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -123,34 +123,34 @@
                     </div>
                     <div>
                         <div class="fw-bold fs-6" id="empPortalModalName">—</div>
-                        <small class="text-muted">اسم المستخدم: <code class="fw-bold text-dark" id="empPortalModalUsername">—</code></small>
+                        <small class="text-muted">{{ _('gD.username_colon') }} <code class="fw-bold text-dark" id="empPortalModalUsername">—</code></small>
                         <div id="empPortalModalStatus" class="mt-1"></div>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">رابط تفعيل ودخول البوابة (صالح لمدة 48 ساعة):</label>
+                    <label class="form-label small fw-bold">{{ _('gD.portal_link_label') }}</label>
                     <div class="input-group">
                         <input type="text" class="form-control font-monospace form-control-sm" id="empPortalModalLink" readonly>
                         <button class="btn btn-outline-secondary btn-sm" type="button" onclick="copyPortalLink()">
-                            <i class="fas fa-copy me-1"></i> نسخ
+                            <i class="fas fa-copy me-1"></i> {{ _('gD.copy') }}
                         </button>
                     </div>
                     <div class="text-success small mt-1 fw-bold" id="empPortalModalCopyAlert" style="display:none;">
-                        <i class="fas fa-check-circle me-1"></i> تم نسخ الرابط بنجاح!
+                        <i class="fas fa-check-circle me-1"></i> {{ _('gD.link_copied_ok') }}
                     </div>
                 </div>
 
                 <div class="d-flex flex-column gap-2 mt-3">
                     <a href="#" target="_blank" class="btn btn-success py-2 fw-bold" id="empPortalModalWhatsapp">
-                        <i class="fab fa-whatsapp me-2 fs-5 align-middle"></i> إرسال الرابط عبر واتساب للموظف
+                        <i class="fab fa-whatsapp me-2 fs-5 align-middle"></i> {{ _('gD.send_link_wa') }}
                     </a>
                     <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="empPortalModalToggleBtn" onclick="toggleCurrentModalAccount()">
-                            <i class="fas fa-sync-alt me-1"></i> تبديل حالة الحساب
+                            <i class="fas fa-sync-alt me-1"></i> {{ _('gD.toggle_account') }}
                         </button>
                         <a href="#" class="btn btn-sm btn-link text-decoration-none" id="empPortalModalFullEdit">
-                            <i class="fas fa-sliders-h me-1"></i> تعديل الصلاحيات المتقدمة
+                            <i class="fas fa-sliders-h me-1"></i> {{ _('gD.edit_adv_perms') }}
                         </a>
                     </div>
                 </div>
@@ -211,11 +211,11 @@
             const email = emp.email || {{ _('x.no_email')|tojson }};
             const costCenter = emp.cost_center || '-';
             const phone = emp.phone || {{ _('x.not_specified')|tojson }};
-            const salary = parseFloat(emp.salary).toFixed(2);
+            const salary = emp.salary == null ? '—' : parseFloat(emp.salary).toFixed(2) + ' {{ currency_symbol }}';
 
             tr.innerHTML = `
             <td><span class="badge bg-primary">${orderNumber}</span></td>
-            <td><span class="badge bg-secondary">${emp.employee_number}</span></td>
+            <td><span class="badge bg-secondary">${esc(emp.employee_number)}</span></td>
             <td>
                 <div class="d-flex align-items-center">
                     <div class="avatar me-3">
@@ -224,45 +224,49 @@
                         </div>
                     </div>
                     <div>
-                        <div class="fw-bold">${emp.name}</div>
-                        ${emp.arabic_name ? `<div class="text-dark fw-bold">${emp.arabic_name}</div>` : ''}
-                        <small class="text-muted">${email}</small>
+                        <div class="fw-bold">${esc(emp.name)}</div>
+                        ${emp.arabic_name ? `<div class="text-dark fw-bold">${esc(emp.arabic_name)}</div>` : ''}
+                        <small class="text-muted">${esc(email)}</small>
                     </div>
                 </div>
             </td>
-            <td>${costCenter}</td>
-            <td>${phone}</td>
-            <td><span class="badge bg-secondary">${emp.department}</span></td>
-            <td>${emp.position}</td>
-            <td>${emp.hire_date}</td>
-            <td><strong>${salary} {{ currency_symbol }}</strong></td>
+            <td>${esc(costCenter)}</td>
+            <td>${esc(phone)}</td>
+            <td><span class="badge bg-secondary">${esc(emp.department)}</span></td>
+            <td>${esc(emp.position)}</td>
+            <td>${esc(emp.hire_date)}</td>
+            <td><strong>${esc(salary)}</strong></td>
             <td>
+                {% if can_open('employee.api_generate_reset_link') %}
                 ${emp.has_user ? (
                     emp.user_active ? 
-                        `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.user_username || emp.employee_number)}', true)" title="حساب البوابة نشط - اضغط للمشاركة وتوليد الرابط">
-                            <i class="fas fa-check-circle me-1"></i>نشط
+                        `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, true)" title="${ {{ _('gD.portal_active_tip')|tojson }} }">
+                            <i class="fas fa-check-circle me-1"></i>${ {{ _('status.active')|tojson }} }
                         </button>` :
-                        `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.user_username || emp.employee_number)}', false)" title="حساب البوابة معطّل - اضغط للتفعيل والمشاركة">
-                            <i class="fas fa-ban me-1"></i>معطّل
+                        `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, false)" title="${ {{ _('gD.portal_disabled_tip')|tojson }} }">
+                            <i class="fas fa-ban me-1"></i>${ {{ _('gD.disabled')|tojson }} }
                         </button>`
                 ) : `
-                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.employee_number)}', null)" title="تفعيل حساب البوابة وتوليد الرابط فوراً">
-                        <i class="fas fa-plus me-1"></i>تفعيل
+                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" onclick="quickPortalById(${Number(emp.id)}, null)" title="${ {{ _('gD.portal_activate_tip')|tojson }} }">
+                        <i class="fas fa-plus me-1"></i>${ {{ _('btn.activate')|tojson }} }
                     </button>
                 `}
+                {% endif %}
             </td>
             <td>
                 <div class="btn-group" role="group">
+                    {% if can_open('employee.employee_profile') %}
                     <a href="/employees/profile?employee_id=${emp.id}" class="btn btn-sm btn-outline-secondary" title="{{ _('nav.employee_profile') }}">
                         <i class="fas fa-id-card"></i>
                     </a>
+                    {% endif %}
                     ${hasEditPermission ? `
                     <a href="/employees/edit/${emp.id}" class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-edit"></i> {{ _('x.edit') }}
                     </a>` : ''}
                     ${hasDeletePermission ? `
                     <a href="{{ url_for('sensitive.index') }}?tab=employees&emp=${emp.id}"
-                       class="btn btn-sm btn-outline-danger" title="المسح من صفحة العمليات الحساسة">
+                       class="btn btn-sm btn-outline-danger" title="{{ _('gD.delete_from_sensitive') }}">
                         <i class="fas fa-trash"></i> {{ _('x.delete') }}
                     </a>` : ''}
                 </div>
@@ -353,29 +357,37 @@
     let currentModalEmpId = null;
     let currentModalActive = false;
 
+    // الاسم واسم الدخول لا يدخلان الـ onclick: يُقرآن من بيانات القائمة نفسها.
+    function quickPortalById(empId, isActive) {
+        const emp = allEmployees.find(e => e.id === empId);
+        if (!emp) return;
+        const user = isActive === null ? emp.employee_number : (emp.user_username || emp.employee_number);
+        quickPortalModal(empId, emp.arabic_name || emp.name, user, isActive);
+    }
+
     function quickPortalModal(empId, empName, username, isActive) {
         currentModalEmpId = empId;
         currentModalActive = !!isActive;
 
         document.getElementById('empPortalModalName').textContent = empName || '';
         document.getElementById('empPortalModalUsername').textContent = username || '';
-        document.getElementById('empPortalModalLink').value = 'جاري التوليد...';
+        document.getElementById('empPortalModalLink').value = {{ _('gD.generating')|tojson }};
         document.getElementById('empPortalModalCopyAlert').style.display = 'none';
         document.getElementById('empPortalModalFullEdit').href = `/employees/edit/${empId}#account`;
 
         const stBadge = document.getElementById('empPortalModalStatus');
         if (isActive === true) {
-            stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>الحساب نشط</span>';
-            document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-ban me-1"></i>تعطيل الحساب';
+            stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>' + {{ _('gD.acc_active_badge')|tojson }} + '</span>';
+            document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-ban me-1"></i>' + {{ _('gD.disable_account')|tojson }} + '';
             document.getElementById('empPortalModalToggleBtn').className = 'btn btn-sm btn-outline-danger';
             document.getElementById('empPortalModalToggleBtn').style.display = 'inline-block';
         } else if (isActive === false) {
-            stBadge.innerHTML = '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>الحساب معطّل</span>';
-            document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-check me-1"></i>تفعيل الحساب';
+            stBadge.innerHTML = '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>' + {{ _('gD.acc_disabled_badge')|tojson }} + '</span>';
+            document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-check me-1"></i>' + {{ _('gD.enable_account')|tojson }} + '';
             document.getElementById('empPortalModalToggleBtn').className = 'btn btn-sm btn-outline-success';
             document.getElementById('empPortalModalToggleBtn').style.display = 'inline-block';
         } else {
-            stBadge.innerHTML = '<span class="badge bg-warning text-dark"><i class="fas fa-magic me-1"></i>سيتم إنشاء الحساب فوراً</span>';
+            stBadge.innerHTML = '<span class="badge bg-warning text-dark"><i class="fas fa-magic me-1"></i>' + {{ _('gD.acc_will_create')|tojson }} + '</span>';
             document.getElementById('empPortalModalToggleBtn').style.display = 'none';
         }
 
@@ -395,21 +407,21 @@
                     // If account was created for the first time, refresh table in background
                     if (isActive === null) {
                         currentModalActive = true;
-                        stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>تم إنشاء وتفعيل الحساب بنجاح ✅</span>';
+                        stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>' + {{ _('gD.acc_created')|tojson }} + '</span>';
                         loadEmployees();
                     }
                 } else {
-                    document.getElementById('empPortalModalLink').value = 'خطأ: ' + (res.message || 'فشل التوليد');
+                    document.getElementById('empPortalModalLink').value = {{ _('error.prefix')|tojson }} + (res.message || {{ _('gD.gen_failed')|tojson }});
                 }
             })
             .catch(err => {
-                document.getElementById('empPortalModalLink').value = 'فشل الاتصال بالسيرفر';
+                document.getElementById('empPortalModalLink').value = {{ _('gD.server_conn_failed')|tojson }};
             });
     }
 
     function copyPortalLink() {
         const inp = document.getElementById('empPortalModalLink');
-        if (!inp.value || inp.value.startsWith('جاري') || inp.value.startsWith('خطأ') || inp.value.startsWith('فشل')) return;
+        if (!inp.value || inp.value === {{ _('gD.generating')|tojson }} || inp.value.startsWith({{ _('error.prefix')|tojson }}) || inp.value === {{ _('gD.server_conn_failed')|tojson }}) return;
         navigator.clipboard.writeText(inp.value).then(() => {
             const al = document.getElementById('empPortalModalCopyAlert');
             al.style.display = 'block';
@@ -426,17 +438,17 @@
                     currentModalActive = res.is_active;
                     const stBadge = document.getElementById('empPortalModalStatus');
                     if (res.is_active) {
-                        stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>الحساب نشط</span>';
-                        document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-ban me-1"></i>تعطيل الحساب';
+                        stBadge.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>' + {{ _('gD.acc_active_badge')|tojson }} + '</span>';
+                        document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-ban me-1"></i>' + {{ _('gD.disable_account')|tojson }} + '';
                         document.getElementById('empPortalModalToggleBtn').className = 'btn btn-sm btn-outline-danger';
                     } else {
-                        stBadge.innerHTML = '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>الحساب معطّل</span>';
-                        document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-check me-1"></i>تفعيل الحساب';
+                        stBadge.innerHTML = '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>' + {{ _('gD.acc_disabled_badge')|tojson }} + '</span>';
+                        document.getElementById('empPortalModalToggleBtn').innerHTML = '<i class="fas fa-check me-1"></i>' + {{ _('gD.enable_account')|tojson }} + '';
                         document.getElementById('empPortalModalToggleBtn').className = 'btn btn-sm btn-outline-success';
                     }
                     loadEmployees();
                 } else {
-                    alert(res.message || 'حدث خطأ');
+                    alert(res.message || {{ _('error.generic')|tojson }});
                 }
             });
     }

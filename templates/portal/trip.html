@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ get_locale() }}" dir="{{ get_direction() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>رحلة اليوم | بوابة الموظف</title>
+    <title>{{ _('portal.todays_trip') }} | {{ _('portal.app_title') }}</title>
 
     <link rel="manifest" href="/static/portal/manifest.json">
-    <meta name="theme-color" content="#F3F1EA">
+    <meta name="theme-color" content="#eef0f3">
     <link rel="apple-touch-icon" href="/static/portal/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="رحلة اليوم">
+    <meta name="apple-mobile-web-app-title" content="{{ _('portal.todays_trip') }}">
 
     <style>
       body{font-family:'Tajawal',system-ui,sans-serif;background:#F2F2F7;margin:0;
@@ -17,11 +17,13 @@
     </style>
 {% include '_partials/assets.html' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='portal/glass.css') }}?v=2.26">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='portal/madar-portal.css') }}?v=3.0">
 </head>
 <body>
 <style>
   .trip-wrap{max-width:640px;margin:0 auto;padding:12px}
-  .trip-hero{background:linear-gradient(135deg,#0d6efd,#0a58ca);color:#fff;
+  .trip-hero{background:linear-gradient(135deg,#2a2d34,#0a58ca);color:#fff;
     border-radius:18px;padding:18px;margin-bottom:14px}
   .trip-hero h2{font-size:1.15rem;margin:0 0 4px}
   .trip-stat{display:flex;gap:18px;margin-top:12px;font-size:.85rem;opacity:.95}
@@ -55,44 +57,43 @@
 <div class="trip-wrap">
   {# رجوعٌ إلى البوابة: مثبَّتةً على الشاشة الرئيسيّة لا زرَّ رجوعٍ للمتصفّح،
      فكان المندوبُ يعلق في هذه الصفحة حتى يُغلق التطبيق. #}
-  <a href="/portal/dashboard" class="trip-back"><i class="fas fa-chevron-right"></i> البوابة</a>
+  <a href="/portal/dashboard" class="trip-back"><i class="fas fa-chevron-right"></i> {{ _('portal.portal') }}</a>
   <div class="trip-hero">
-    <h2>رحلة اليوم — {{ today }}</h2>
-    <div id="tripState">لم تبدأ بعد</div>
+    <h2>{{ _('portal.todays_trip') }} — {{ today }}</h2>
+    <div id="tripState">{{ _('trip.not_started') }}</div>
     <div class="trip-stat">
-      <div><b id="sDone">0</b> محطة مُنجزة</div>
-      <div><b id="sTotal">0</b> في الخطة</div>
-      <div><b id="sPoints">0</b> نقطة مسار</div>
+      <div><b id="sDone">0</b> {{ _('trip.stations_done') }}</div>
+      <div><b id="sTotal">0</b> {{ _('trip.in_plan') }}</div>
+      <div><b id="sPoints">0</b> {{ _('trip.track_points') }}</div>
     </div>
   </div>
 
   <div class="warn" id="wakeWarn" style="display:none">
-    أبقِ هذه الشاشة مفتوحة أثناء الرحلة. المتصفح يتوقّف عن قراءة الموقع حين
-    تُقفل الشاشة، وما ينقطع يظهر لمديرك <b>فجوةً معلَّمة</b> في خط السير.
+    {{ _('trip.keep_open_1') }}
+    <b>{{ _('trip.keep_open_gap') }}</b> {{ _('trip.keep_open_2') }}
   </div>
 
   <div class="warn" id="gpsWarn" style="display:none">
-    <b>الموقع مقفول.</b> الرحلة مش بتتسجّل من غير إذن الموقع — افتح إعدادات المتصفّح
-    واسمح لهذا الموقع بالوصول لموقعك، وبعدين ارجع للصفحة.
+    <b>{{ _('trip.location_off') }}</b> {{ _('trip.location_off_desc') }}
   </div>
 
-  <button id="btnStart" class="btn btn-primary w-100 mb-2 py-3">ابدأ الرحلة</button>
+  <button id="btnStart" class="btn btn-primary w-100 mb-2 py-3">{{ _('trip.start') }}</button>
   <button id="btnStop" class="btn btn-outline-danger w-100 mb-3" style="display:none">
-    أنهِ الرحلة
+    {{ _('trip.end') }}
   </button>
 
-  <h5 class="mb-2">محطات اليوم</h5>
+  <h5 class="mb-2">{{ _('trip.todays_stations') }}</h5>
   <div id="stations"><div class="text-muted small">…</div></div>
 </div>
 
 <div id="tripBadge" style="display:none"></div>
 
 <div class="cam-sheet" id="cam">
-  <div class="cam-note" id="camTitle">التقط الصورة من مكان المحطة</div>
+  <div class="cam-note" id="camTitle">{{ _('trip.take_photo_at_station') }}</div>
   <video id="camView" playsinline autoplay muted></video>
   <div class="cam-bar">
-    <button class="btn btn-light" id="camCancel">إلغاء</button>
-    <button class="shutter" id="camShot" aria-label="التقاط"></button>
+    <button class="btn btn-light" id="camCancel">{{ _('btn.cancel') }}</button>
+    <button class="shutter" id="camShot" aria-label="{{ _('trip.capture') }}"></button>
     <span style="width:64px"></span>
   </div>
 </div>
@@ -149,14 +150,14 @@
     if (err && err.code === 1) {
       // الإذنُ مرفوض: تنبيهٌ ثابت لا رسالةٌ تختفي — والرحلةُ لا تُسجّل شيئًا.
       $('gpsWarn').style.display = 'block';
-      $('tripState').textContent = 'الرحلة متوقّفة — الموقع مقفول';
+      $('tripState').textContent = {{ _('trip.paused_location_off')|tojson }};
       return;
     }
-    toast('تعذّرت قراءة الموقع: ' + (err.message || err.code), false);
+    toast({{ _('trip.location_read_failed')|tojson }} + (err.message || err.code), false);
   }
 
   function startWatch() {
-    if (!navigator.geolocation) { toast('هذا الجهاز لا يدعم تحديد الموقع', false); return; }
+    if (!navigator.geolocation) { toast({{ _('trip.no_geolocation')|tojson }}, false); return; }
     if (watchId !== null) { return; }
     watchId = navigator.geolocation.watchPosition(onFix, onFixError, {
       enableHighAccuracy: true, maximumAge: 0, timeout: 20000
@@ -242,7 +243,7 @@
         $('cam').classList.add('on');
         pendingShot = { resolve: resolve, reject: reject };
       }).catch(function (e) {
-        reject(new Error('تعذّر فتح الكاميرا: ' + (e.message || e.name)));
+        reject(new Error({{ _('trip.camera_failed')|tojson }} + (e.message || e.name)));
       });
     });
   }
@@ -253,7 +254,7 @@
   }
 
   $('camCancel').addEventListener('click', function () {
-    if (pendingShot) { pendingShot.reject(new Error('أُلغي الالتقاط')); pendingShot = null; }
+    if (pendingShot) { pendingShot.reject(new Error({{ _('trip.capture_cancelled')|tojson }})); pendingShot = null; }
     closeCamera();
   });
 
@@ -283,14 +284,14 @@
         }, reject, { enableHighAccuracy: high, maximumAge: high ? 0 : 30000, timeout: ms });
       });
     }
-    if (!navigator.geolocation) { return Promise.reject(new Error('لا خدمة موقع')); }
+    if (!navigator.geolocation) { return Promise.reject(new Error({{ _('trip.no_location_service')|tojson }})); }
     return read(true, 15000).catch(function (e) {
-      if (e && e.code === 1) { $('gpsWarn').style.display = 'block'; throw new Error('الموقع مقفول — اسمح للموقع من إعدادات المتصفّح'); }
+      if (e && e.code === 1) { $('gpsWarn').style.display = 'block'; throw new Error({{ _('trip.location_blocked')|tojson }}); }
       if (lastFix && Date.now() - lastFix.t < 60000) {
         return { lat: lastFix.lat, lon: lastFix.lon, accuracy: lastFix.accuracy };
       }
       return read(false, 10000).catch(function () {
-        throw new Error('تعذّر تحديد موقعك — اقترب من باب المحل أو شبّاك وجرّب تاني');
+        throw new Error({{ _('trip.locate_failed')|tojson }});
       });
     });
   }
@@ -302,8 +303,8 @@
       var inAt = new Date(String(station.check_in_at).replace(' ', 'T'));
       var mins = (Date.now() - inAt.getTime()) / 60000;
       if (!isNaN(mins) && mins < station.min_minutes) {
-        toast('أقلّ مدة للوقوف ' + station.min_minutes + ' دقيقة — بقي ' +
-              (Math.floor(station.min_minutes - mins) + 1), false);
+        toast({{ _('trip.min_stay')|tojson }}.replace('{n}', station.min_minutes)
+              .replace('{left}', Math.floor(station.min_minutes - mins) + 1), false);
         return Promise.resolve();
       }
     }
@@ -317,7 +318,7 @@
     }).then(function (j) {
       if (!j.success) { throw new Error(j.message); }
       token = j.token;
-      return openCamera((kind === 'in' ? 'صورة الدخول — ' : 'صورة الخروج — ') + station.name);
+      return openCamera((kind === 'in' ? {{ _('trip.photo_in')|tojson }} : {{ _('trip.photo_out')|tojson }}) + station.name);
     }).then(function (blob) {
       var fd = new FormData();
       fd.append('photo', blob, 'shot.jpg');
@@ -337,7 +338,7 @@
       toast(j.message, j.success);
     }).catch(function (e) {
       closeCamera();
-      toast(e.message || 'تعذّر إتمام الخطوة', false);
+      toast(e.message || {{ _('trip.step_failed')|tojson }}, false);
     }).then(function () {
       // الخطّةُ تُحدَّث بعد كلّ محاولة: لو نجح الدخولُ وضاع ردُّه كان الزرُّ
       // يبقى «دخول» والإعادةُ تُرفض «سُجّلت زيارة» — ولا «خروج» إلّا بإعادة تحميل.
@@ -350,7 +351,7 @@
   function paint() {
     var host = $('stations');
     if (!plan.length) {
-      host.innerHTML = '<div class="text-muted small">لا محطات مسنَدة لك اليوم.</div>';
+      host.innerHTML = '<div class="text-muted small">' + {{ _('trip.no_stations')|tojson }} + '</div>';
       return;
     }
     host.innerHTML = '';
@@ -361,17 +362,17 @@
       var sub = s.customer_name ? s.customer_name : (s.address || '');
       var btn = '';
       if (s.state === 'pending') {
-        btn = '<button class="btn btn-sm btn-primary" data-k="in">دخول</button>';
+        btn = '<button class="btn btn-sm btn-primary" data-k="in">' + {{ _('attendance.check_in')|tojson }} + '</button>';
       } else if (s.state === 'inside') {
-        btn = '<button class="btn btn-sm btn-warning" data-k="out">خروج</button>';
+        btn = '<button class="btn btn-sm btn-warning" data-k="out">' + {{ _('attendance.check_out')|tojson }} + '</button>';
       } else if (s.state === 'unclosed') {
-        btn = '<span class="small text-danger">بلا خروج</span>';
+        btn = '<span class="small text-danger">' + {{ _('trip.no_checkout')|tojson }} + '</span>';
       }
       el.innerHTML = '<div class="st-dot">' + label + '</div>' +
         '<div class="st-body"><h4></h4><small></small></div><div>' + btn + '</div>';
       el.querySelector('h4').textContent = s.name;
       el.querySelector('small').textContent =
-        sub + (s.min_minutes ? ' · وقوف ' + s.min_minutes + ' دقيقة' : '');
+        sub + (s.min_minutes ? ' · ' + {{ _('trip.stay_n_min')|tojson }}.replace('{n}', s.min_minutes) : '');
 
       var b = el.querySelector('button');
       if (b) {
@@ -404,7 +405,7 @@
   function showRunning(resumed) {
     $('btnStart').style.display = 'none';
     $('btnStop').style.display = 'block';
-    $('tripState').textContent = resumed ? 'الرحلة مستأنَفة' : 'الرحلة جارية';
+    $('tripState').textContent = resumed ? {{ _('trip.resumed')|tojson }} : {{ _('trip.running')|tojson }};
   }
 
   function resumeTrip(id) {
@@ -427,8 +428,8 @@
       showRunning(j.resumed);
       startWatch();
       keepAwake();
-      if (!silent) { toast('الرحلة بدأت — أبقِ الشاشة مفتوحة'); }
-    }).catch(function () { toast('مفيش اتصال — حاول تاني', false); });
+      if (!silent) { toast({{ _('trip.started')|tojson }}); }
+    }).catch(function () { toast({{ _('trip.offline_retry')|tojson }}, false); });
   }
 
   $('btnStart').addEventListener('click', function () { startTrip(false); });
@@ -440,25 +441,25 @@
   $('btnStop').addEventListener('click', function () {
     flush().then(function () { return endTrip(false); }).then(function (j) {
       if (j && j.code === 'open_visit') {
-        if (!window.confirm(j.message + '\n\nتنهي الرحلة برضه؟')) { return null; }
+        if (!window.confirm(j.message + '\n\n' + {{ _('trip.end_anyway')|tojson }})) { return null; }
         return endTrip(true);
       }
       return j;
     }).then(function (j) {
       if (!j) { return; }
-      if (!j.success) { return toast(j.message || 'تعذّر إنهاء الرحلة', false); }
+      if (!j.success) { return toast(j.message || {{ _('trip.end_failed')|tojson }}, false); }
       stopWatch();
       if (wakeLock) { wakeLock.release(); wakeLock = null; }
       tripId = null;
       buffer = []; saveBuffer();
       $('btnStart').style.display = 'block';
       $('btnStop').style.display = 'none';
-      $('tripState').textContent = 'انتهت الرحلة';
+      $('tripState').textContent = {{ _('trip.ended')|tojson }};
       applySummary(j.summary);
       if (j.summary && j.summary.missed && j.summary.missed.length) {
-        toast('لم تُزَر: ' + j.summary.missed.join('، '), false);
+        toast({{ _('trip.not_visited')|tojson }} + j.summary.missed.join({{ _('x.comma_space')|tojson }}), false);
       }
-    }).catch(function () { toast('مفيش اتصال — الرحلة لسه شغّالة، جرّب تاني', false); });
+    }).catch(function () { toast({{ _('trip.offline_still_running')|tojson }}, false); });
   });
 
   function deviceId() {

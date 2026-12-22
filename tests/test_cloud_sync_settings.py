@@ -109,8 +109,13 @@ def test_the_screen_says_what_does_not_leave_the_premises():
     # بطولٍ سحريّ تسقط حين تكبر البطاقةُ سطرًا — وقد سقطت فعلًا حين
     # أُضيف زرُّ «ارفع الآن»، والنصُّ المطلوب لم يتغيّر.
     card = html[i:html.index('id="msg-gateway"')]
-    assert 'ولا يُرفع' in card
-    assert 'مفتاح الترخيص' in card
+    # النص صار مفتاح ترجمة؛ العربية نفسها في ملف الترجمة.
+    assert "_('gA.not_uploaded')" in card
+    po = open(os.path.join(ROOT, 'translations', 'ar', 'LC_MESSAGES', 'messages.po'), encoding='utf-8').read()
+    assert 'msgid "gA.not_uploaded"\nmsgstr "ولا يُرفع"' in po
+    assert "_('gA.not_uploaded_items')" in card
+    items = po.split('msgid "gA.not_uploaded_items"', 1)[1].split('msgid', 1)[0]
+    assert 'مفتاح الترخيص' in items
 
 
 if __name__ == '__main__':
