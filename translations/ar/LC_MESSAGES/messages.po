@@ -17325,3 +17325,6 @@ msgstr "تغيير الوقت"
 
 msgid "gE.pe_act_delete"
 msgstr "إزالة"
+
+msgid "gC.geofence_max_hint"
+msgstr "حتى 250000 متر (250 كم) — يغطي الكويت كلها من أي فرع فيها."

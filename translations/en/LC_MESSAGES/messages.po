@@ -17364,3 +17364,6 @@ msgstr "Time changed"
 
 msgid "gE.pe_act_delete"
 msgstr "Removed"
+
+msgid "gC.geofence_max_hint"
+msgstr "Up to 250,000 m (250 km), which covers all of Kuwait from any branch in it."
