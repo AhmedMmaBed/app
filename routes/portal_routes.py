@@ -534,11 +534,17 @@ def api_attendance():
             extra.append(gettext('portal.late_n_min', n=d['late_mins']))
         if d.get('early_mins'):
             extra.append(gettext('portal.early_leave_n_min', n=d['early_mins']))
+        # الإضافي زي الكشف: المستحق، والمعلّق للموافقة لوحده (مايبانش إنه اتشال)
+        if d.get('ot_mins'):
+            extra.append(gettext('portal.ot_n_min', n=d['ot_mins']))
+        if d.get('ot_pending_mins'):
+            extra.append(gettext('portal.ot_pending_n_min', n=d['ot_pending_mins']))
         if extra:
             label += ' — ' + gettext('x.comma_space').join(extra)
         data.append({'date': d['date'], 'check_in': fmt(d.get('check_in')), 'check_out': fmt(d.get('check_out')),
                      'punches_count': d.get('punch_count') or 0, 'status': label, 'status_code': st,
-                     'late_mins': d.get('late_mins') or 0})
+                     'late_mins': d.get('late_mins') or 0,
+                     'ot_mins': d.get('ot_mins') or 0, 'ot_pending_mins': d.get('ot_pending_mins') or 0})
     per = res.get('period') or {}
     return jsonify({'success': True, 'month': month, 'year': year, 'period': per, 'records': data})
 
@@ -581,7 +587,7 @@ def api_request_leave():
     # المتداخلان يُعتمدان كلاهما فيُخصم الرصيد مرتين عن الأيام نفسها.
     clash = conn.execute('''
         SELECT id, start_date, end_date FROM leave_requests
-        WHERE employee_id = ? AND status IN ('pending', 'approved')
+        WHERE employee_id = ? AND status IN ('pending', 'approved') AND COALESCE(is_deleted, 0) = 0
           AND DATE(start_date) <= DATE(?) AND DATE(end_date) >= DATE(?)
         LIMIT 1
     ''', (emp_id, end_date, start_date)).fetchone()

@@ -38,7 +38,7 @@ SHIFT_SQL = ('SELECT id, name, start_time, end_time, COALESCE(hours_per_day, 8) 
              'FROM shift_types')
 WINDOW_BEFORE = 240     # دقائقُ قبل بداية الشفت الليليّ
 WINDOW_AFTER = 240      # وبعد نهايته
-DOUBLE_TAP_MINUTES = 10  # بصمتان أقربُ من كده = بصمةٌ واحدة
+DOUBLE_TAP_MINUTES = 3   # افتراضي «نافذة التكرار» لو السياسة مش متاحة (punch_duplicate_window_minutes)
 OVERFLOW_UNTIL = 360    # آخرُ دقيقةٍ بعد نصّ الليل تتبع يومَ شفتٍ غير ليليّ
 BASE_DATE = '0001-01-01'
 
@@ -148,7 +148,7 @@ def build(conn, employees, p_start, p_end, net_span_hours):
     """{موظّف: {'views': {يوم: DayView}, 'rec': {يوم: سجلّ}}}.
 
     السجلّ: (ساعات، أوّل، آخر، [الأوقات]، مقسّمٌ ناقص، [الأوقات الحقيقيّة]،
-    [التواريخ الحقيقيّة])
+    [التواريخ الحقيقيّة]، {'dropped': [بصمات اتشالت كمكرّرة]، 'ambiguous': بصمتين قريبتين؟})
     — والأوقاتُ بالساعة المُدارة؛ و(آخر) None إن لم تكن بصمتان صالحتان."""
     shifts = load_shifts(conn)
     ids = [e['id'] for e in employees]
@@ -170,6 +170,11 @@ def build(conn, employees, p_start, p_end, net_span_hours):
             if t is not None:
                 stamps.setdefault(r['employee_id'], []).append(t)
 
+    try:
+        from utils.policies import load as _load_policies
+        P = _load_policies(conn)
+    except Exception:
+        P = None
     out = {}
     for emp in employees:
         eid = emp['id']
@@ -218,14 +223,27 @@ def build(conn, employees, p_start, p_end, net_span_hours):
             used.update(picks)
             if dd < p_start or not picks:
                 continue
-            # بصمةٌ مكرّرة (الجهاز سجّل مرّتين في دقائق) تُعدّ بصمةً واحدة، وإلّا قُرئتا دخولًا وخروجًا
-            # فطلع «انصراف بدري» يومًا كاملًا بدل بصمةٍ ناقصة.
-            _kept = []
+            # تطبيع البصمات قبل الحساب (السجلّ الخام مابيتلمسش — الحذف هنا للحساب بس، ومتسجّل في trace):
+            # ١) بصمة مكرّرة: نفس الوقت (استيراد مكرّر) أو بعد اللي قبلها بأقل من «نافذة التكرار» (سياسة،
+            #    أي جهاز) = بصمة واحدة. ٢) بصمتين بس بينهم أقل من «حد البصمتين القريبتين» (سياسة) = ملتبس:
+            #    مايتقراش دخول وخروج (كان بيطلع «انصراف بدري» قرب يوم كامل) — بيتعامل بصمة ناقصة ويتعلّم مراجعة،
+            #    إلا لو السياسة «زي ما هي».
+            _dup_w = _pol_num(P, 'punch_duplicate_window_minutes', eid, dd, DOUBLE_TAP_MINUTES)
+            _kept, _dropped = [], []
             for j in picks:
-                if _kept and (pts[j] - pts[_kept[-1]]).total_seconds() < DOUBLE_TAP_MINUTES * 60:
+                if _kept and (pts[j] - pts[_kept[-1]]).total_seconds() < _dup_w * 60:
+                    _dropped.append(pts[j].strftime('%Y-%m-%d %H:%M:%S'))
                     continue
                 _kept.append(j)
             picks = _kept
+            _ambiguous = False
+            if len(picks) == 2 and not (v.get('is_split') and v.get('periods')):
+                _amb = _pol_num(P, 'punch_short_pair_minutes', eid, dd, 30)
+                _act = (P.get('punch_short_pair_action', eid, dd) if P is not None else None) or 'missing_punch'
+                if (pts[picks[1]] - pts[picks[0]]).total_seconds() < _amb * 60:
+                    _ambiguous = True
+                    if _act == 'missing_punch':
+                        picks = picks[:1]
             off = v['_offset']
             mins = [int((pts[j] - base).total_seconds() // 60) - off for j in picks]
             # الشفت الليليّ ساعتُه مُدارة فتلتفّ؛ غيرُه بعد نصّ الليل يُكتب 24:30 لا 00:30
@@ -254,9 +272,19 @@ def build(conn, employees, p_start, p_end, net_span_hours):
             else:
                 span = 0.0
             rec[dd.isoformat()] = (span, f_t, l_t, times, split_incomplete, real,
-                                   [pts[j] for j in picks])
+                                   [pts[j] for j in picks],
+                                   {'dropped': _dropped, 'ambiguous': _ambiguous})
         out[eid] = {'views': {x.isoformat(): views[x] for x in days}, 'rec': rec}
     return out
+
+
+def _pol_num(P, key, eid, day, default):
+    if P is None:
+        return float(default)
+    try:
+        return float(P.get(key, eid, day) or default)
+    except (TypeError, ValueError):
+        return float(default)
 
 
 def _dt(v):

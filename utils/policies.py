@@ -69,7 +69,8 @@ _R = [
     ('late_wage_base', 'wage', lazy_gettext('gC.pol_r_late_wage_base'), 'choice',
      [('wage', lazy_gettext('gC.pol_c_late_wage_base_wage')), ('basic', lazy_gettext('gC.pol_c_late_wage_base_basic'))], 'wage', True, False),
     ('overtime_wage_base', 'wage', lazy_gettext('gC.pol_r_overtime_wage_base'), 'choice',
-     [('wage', lazy_gettext('gC.pol_c_late_wage_base_wage')), ('basic', lazy_gettext('gC.pol_c_late_wage_base_basic'))], 'wage', True, False),
+     [('wage', lazy_gettext('gC.pol_c_late_wage_base_wage')), ('basic', lazy_gettext('gC.pol_c_late_wage_base_basic')),
+      ('saudi_107', lazy_gettext('gC.pol_c_overtime_wage_base_saudi_107'))], 'wage', True, False),
     ('penalty_wage_base', 'wage', lazy_gettext('gC.pol_r_penalty_wage_base'), 'choice',
      [('wage', lazy_gettext('gC.pol_c_late_wage_base_wage')), ('basic', lazy_gettext('gC.pol_c_late_wage_base_basic'))], 'wage', True, False),
     ('loan_cap_wage_base', 'wage', lazy_gettext('gC.pol_r_loan_cap_wage_base'), 'choice',
@@ -89,6 +90,17 @@ _R = [
     ('missing_punch_penalty_1', 'attendance', lazy_gettext('gC.pol_r_missing_punch_penalty_1'), 'number', None, '0', False, False),
     ('missing_punch_penalty_2', 'attendance', lazy_gettext('gC.pol_r_missing_punch_penalty_2'), 'number', None, '0.25', False, False),
     ('missing_punch_penalty_3', 'attendance', lazy_gettext('gC.pol_r_missing_punch_penalty_3'), 'number', None, '1.0', False, False),
+    # تطبيع البصمات (utils/workday): المكرّر يتشال للحساب بس، والسجلّ الخام زي ما هو.
+    ('punch_duplicate_window_minutes', 'attendance', lazy_gettext('gC.pol_r_punch_duplicate_window_minutes'), 'number', None, '3', False, True),
+    ('punch_short_pair_minutes', 'attendance', lazy_gettext('gC.pol_r_punch_short_pair_minutes'), 'number', None, '30', False, True),
+    ('punch_short_pair_action', 'attendance', lazy_gettext('gC.pol_r_punch_short_pair_action'), 'choice',
+     [('missing_punch', lazy_gettext('gC.pol_c_punch_short_pair_action_missing_punch')),
+      ('as_recorded', lazy_gettext('gC.pol_c_punch_short_pair_action_as_recorded'))], 'missing_punch', False, True),
+    # الشفت المرن «ساعات ثابتة»: النقص عن ساعات اليوم. «يومي» = انصراف بنفس سماح وسياسة الانصراف؛
+    # «لا» = السلوك القديم (مابيتحسبش). القواعد اللي كانت موجودة قبل v69 اتثبّتت على «لا».
+    ('flex_shortfall_mode', 'attendance', lazy_gettext('gC.pol_r_flex_shortfall_mode'), 'choice',
+     [('daily', lazy_gettext('gC.pol_c_flex_shortfall_mode_daily')), ('none', lazy_gettext('gC.pol_c_flex_shortfall_mode_none'))],
+     'daily', False, True),
     ('presence_missing_policy', 'attendance', lazy_gettext('gC.pol_r_presence_missing_policy'), 'choice',
      [('warning', lazy_gettext('gC.pol_c_presence_missing_policy_warning')), ('deduct_fraction', lazy_gettext('gC.pol_c_presence_missing_policy_deduct_fraction')), ('penalty_tiered', lazy_gettext('gC.pol_c_presence_missing_policy_penalty_tiered'))], 'warning', False, False),
     ('presence_penalty_day_fraction', 'attendance', lazy_gettext('gC.pol_r_presence_penalty_day_fraction'), 'number', None, '0.25', False, False),
@@ -126,6 +138,11 @@ _R = [
     ('comp_rest_policy', 'overtime', lazy_gettext('gC.pol_r_comp_rest_policy'), 'choice',
      [('none', lazy_gettext('gC.pol_c_comp_rest_policy_none')), ('track', lazy_gettext('gC.pol_c_comp_rest_policy_track'))], 'none', True, False),
     ('comp_rest_min_hours', 'overtime', lazy_gettext('gC.pol_r_comp_rest_min_hours'), 'number', None, '4', True, False),
+    # رمضان (المادة 64): الشغل بعد حدّ الـ6 ساعات بيتسجّل دايمًا؛ «تنبيه» = قرار HR (الافتراضي، زي ما كان)،
+    # «ادفع» = إضافي من حدّ رمضان.
+    ('ramadan_overtime_mode', 'overtime', lazy_gettext('gC.pol_r_ramadan_overtime_mode'), 'choice',
+     [('warn', lazy_gettext('gC.pol_c_ramadan_overtime_mode_warn')), ('pay', lazy_gettext('gC.pol_c_ramadan_overtime_mode_pay'))],
+     'warn', True, True),
     ('weekday_ot_multiplier', 'overtime', lazy_gettext('gC.pol_r_weekday_ot_multiplier'), 'number', None, '1.25', True, False),
     ('weekend_ot_multiplier', 'overtime', lazy_gettext('gC.pol_r_weekend_ot_multiplier'), 'number', None, '1.5', True, False),
     ('holiday_ot_multiplier', 'overtime', lazy_gettext('gC.pol_r_holiday_ot_multiplier'), 'number', None, '2.0', True, False),
@@ -528,7 +545,7 @@ def comp_rest_balance(conn, year=None, employee_id=None, min_hours=None):
     try:
         for r in conn.execute('''SELECT lr.employee_id, COALESCE(SUM(lr.days_count), 0) AS n FROM leave_requests lr
                                  JOIN leave_types lt ON lt.id = lr.leave_type_id
-                                 WHERE lr.status = 'approved' AND lt.law_kind = 'comp_rest'
+                                 WHERE lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0 AND lt.law_kind = 'comp_rest'
                                    AND substr(lr.start_date, 1, 4) = ? GROUP BY lr.employee_id''', (str(year),)):
             if employee_id and int(r['employee_id']) != int(employee_id):
                 continue

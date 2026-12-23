@@ -118,8 +118,9 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
     # الأجرُ اليوميّ ← ما يعادله شهريًّا (× 26)؛ ومنه اليوميُّ نفسُه أجرًا لليوم.
     from utils.pay_history import monthly_equivalent, salary_history, salary_on
     # الراتبُ الساري يومَ انتهاء الخدمة، لا ما في الملفّ الآن (زيادةٌ لاحقة أو تصحيحٌ بعد التاريخ)
-    _sal = salary_on(salary_history(conn, [employee_id]).get(employee_id), emp['salary'],
-                     str(termination_date)[:10])
+    _hist = salary_history(conn, [employee_id]).get(employee_id)
+    _sal = salary_on(_hist, emp['salary'], str(termination_date)[:10])
+    _sal_src = 'history' if any(eff <= str(termination_date)[:10] for eff, _ in (_hist or ())) else 'file'
     basic = monthly_equivalent(emp, _sal, 26.0)
     wage_lines = [{'name_ar': 'الراتب الأساسي', 'name_en': 'Basic salary',
                    'amount': round(basic, 3)}]
@@ -199,6 +200,14 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
 
     net = gratuity + leave_amount - loans_total - balances_total + notice_amt
     return {'employee_id': employee_id,
+            # نسخة التصفية: بتتحفظ كاملة في breakdown_json وقت الحفظ، والطباعة بتقرا منها
+            # (مابتتحسبش تاني من الملف الحالي).
+            'calc_version': 'kw-eos-2026.12',
+            'hire_date': hire.strftime('%Y-%m-%d'),
+            'termination_date': term.strftime('%Y-%m-%d'),
+            'salary_on_termination': round(float(_sal or 0), 3),
+            'salary_source': _sal_src,
+            'salary_in_file_now': round(float(emp['salary'] or 0), 3),
             'wage_lines': wage_lines,
             'monthly_wage': round(wage, 3),
             'daily_rate': round(daily, 3),

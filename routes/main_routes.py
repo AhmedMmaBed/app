@@ -45,7 +45,7 @@ def index():
         'total_employees': conn.execute('SELECT COUNT(*) FROM employees').fetchone()[0],
         'on_leave': conn.execute('''
             SELECT COUNT(*) FROM leave_requests 
-            WHERE status = 'approved' 
+            WHERE status = 'approved' AND COALESCE(is_deleted, 0) = 0 
             AND DATE('now') BETWEEN start_date AND end_date
         ''').fetchone()[0],
         'attendance_today': conn.execute('''

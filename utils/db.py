@@ -135,7 +135,7 @@ def set_setting(setting_key, setting_value):
 # database on every init_db() run, which makes "which build wrote this file"
 # answerable after the fact — the single hardest question during a support
 # call on a client machine.
-SCHEMA_VERSION = 68
+SCHEMA_VERSION = 69
 
 
 def get_schema_version(conn):
@@ -1998,6 +1998,22 @@ def init_db():
         pass                    # oracledb مش متثبّت: مفيش مزامنة أوراكل أصلًا
     except Exception as _oe:
         print(f"Oracle schema: {_oe}")
+
+    # v69: سلوك اتصلح وبيقلّل صافي موظفين (نقص الشفت المرن «ساعات ثابتة» بقى يتخصم). القاعدة اللي
+    # كانت شغالة قبل كده بتتثبّت على السلوك القديم كسياسة شركة مسجّلة (تقدر تتلغي من شاشة السياسات بعد
+    # مراجعة tools/payroll_impact.py) — مابيتغيّرش صافي حد في الصمت. التثبيت الجديد ياخد الصح على طول.
+    try:
+        if _version_before and int(_version_before) < 69:
+            from utils.policies import ensure_schema as _pol_schema, BASE_DATE as _BD
+            _pol_schema(conn)
+            for _k, _v in (('flex_shortfall_mode', 'none'),):
+                if not cursor.execute('SELECT 1 FROM payroll_policies WHERE key = ? AND revoked_at IS NULL',
+                                      (_k,)).fetchone():
+                    cursor.execute("INSERT INTO payroll_policies (key, value, scope, effective_from, note) "
+                                   "VALUES (?, ?, 'company', ?, ?)",
+                                   (_k, _v, _BD, 'v69: preserved previous behavior on upgrade — review impact before changing'))
+    except Exception as e:
+        print(f'v69 policy pin failed: {e}')
 
     # Stamp the schema version last: reaching this point means every
     # migration above completed without raising.

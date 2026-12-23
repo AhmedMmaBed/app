@@ -17364,3 +17364,66 @@ msgstr "Time changed"
 
 msgid "gE.pe_act_delete"
 msgstr "Removed"
+
+msgid "x.lw_rest_review"
+msgstr "{n} rest day(s) at the cycle boundary need review — no attendance data before the cycle, so not deducted"
+
+msgid "x.lw_ambiguous_punch"
+msgstr "{n} day(s) with ambiguous punches (two punches close together) — review attendance"
+
+msgid "x.lw_ramadan_extra"
+msgstr "{mins} minute(s) worked past the Ramadan limit (6 hours) — recorded, pending a pay decision"
+
+msgid "gC.pol_r_punch_duplicate_window_minutes"
+msgstr "Duplicate punch window (minutes): a punch closer than this to the previous one counts as the same punch"
+
+msgid "gC.pol_r_punch_short_pair_minutes"
+msgstr "Short punch pair limit (minutes): a day with only two punches closer than this is ambiguous and needs review"
+
+msgid "gC.pol_r_punch_short_pair_action"
+msgstr "How a short punch pair is treated"
+
+msgid "gC.pol_c_punch_short_pair_action_missing_punch"
+msgstr "Missing punch + review (no early-leave deduction)"
+
+msgid "gC.pol_c_punch_short_pair_action_as_recorded"
+msgstr "As recorded: in and out + review"
+
+msgid "gC.pol_r_ramadan_overtime_mode"
+msgstr "Work past the Ramadan limit (6 hours)"
+
+msgid "gC.pol_c_ramadan_overtime_mode_warn"
+msgstr "Warn and review (recorded, not paid automatically)"
+
+msgid "gC.pol_c_ramadan_overtime_mode_pay"
+msgstr "Overtime from the Ramadan limit (Art. 64)"
+
+msgid "x.lw_ramadan_week_36h"
+msgstr "{n} week(s) in Ramadan over 36 hours (Art. 64)"
+
+msgid "gC.pol_r_flex_shortfall_mode"
+msgstr "Hours shortfall on flexible fixed-hours shifts"
+
+msgid "gC.pol_c_flex_shortfall_mode_daily"
+msgstr "Counted daily as early leave (same grace and policy)"
+
+msgid "gC.pol_c_flex_shortfall_mode_none"
+msgstr "Not counted (previous behavior)"
+
+msgid "x.ot_pending_short"
+msgstr "Overtime pending approval"
+
+msgid "x.punch_ambiguous_short"
+msgstr "Ambiguous punches — review"
+
+msgid "x.rest_review_short"
+msgstr "Rest day needs review"
+
+msgid "portal.ot_n_min"
+msgstr "overtime %(n)s min"
+
+msgid "portal.ot_pending_n_min"
+msgstr "overtime pending approval %(n)s min"
+
+msgid "gC.pol_c_overtime_wage_base_saudi_107"
+msgstr "Saudi Art. 107: actual wage + (multiplier − 1) × basic"
