@@ -40,6 +40,8 @@ WINDOW_BEFORE = 240     # دقائقُ قبل بداية الشفت الليلي
 WINDOW_AFTER = 240      # وبعد نهايته
 DOUBLE_TAP_MINUTES = 3   # افتراضي «نافذة التكرار» لو السياسة مش متاحة (punch_duplicate_window_minutes)
 OVERFLOW_UNTIL = 360    # آخرُ دقيقةٍ بعد نصّ الليل تتبع يومَ شفتٍ غير ليليّ
+# أقصى مدة بين آخر بصمة في اليوم والخروج بعد نص الليل عشان يتحسب نفس الوردية (08:00 → 02:00).
+OVERFLOW_MAX_SPAN = 18 * 60
 BASE_DATE = '0001-01-01'
 
 
@@ -216,10 +218,21 @@ def build(conn, employees, p_start, p_end, net_span_hours):
                 nxt = views.get(dd + timedelta(days=1))
                 if nxt is not None and not nxt['_overnight'] and _m(nxt.get('shift_start')) is not None:
                     cut = min(cut, _m(nxt['shift_start']) - WINDOW_BEFORE)
-                if cut > 0:
+                # بس لو اليوم «مفتوح» (عدد بصماته فردي = دخول من غير خروج)، وبصمة واحدة بس (الخروج)،
+                # وفي حدود شغل متصل (OVERFLOW_MAX_SPAN من آخر بصمة). يوم مكتمل مابياخدش حاجة: الدخول
+                # بدري لشفت بكرة أو شغل يوم الراحة قبل 06:00 يفضل ليومه.
+                _dw = _pol_num(P, 'punch_duplicate_window_minutes', eid, dd, DOUBLE_TAP_MINUTES) * 60
+                _open = []
+                for j in picks:                    # العدّ بعد شيل التكرار (08:00 و08:01 = بصمة واحدة)
+                    if not _open or (pts[j] - pts[_open[-1]]).total_seconds() >= _dw:
+                        _open.append(j)
+                if cut > 0 and len(_open) % 2 == 1:
                     nb = base + timedelta(days=1)
-                    picks += [j for j, t in enumerate(pts)
-                              if j not in used and j not in picks and nb <= t < nb + timedelta(minutes=cut)]
+                    _last = pts[_open[-1]]
+                    _ov = [j for j, t in enumerate(pts)
+                           if j not in used and j not in picks and nb <= t < nb + timedelta(minutes=cut)
+                           and (t - _last).total_seconds() <= OVERFLOW_MAX_SPAN * 60]
+                    picks += _ov[:1]
             used.update(picks)
             if dd < p_start or not picks:
                 continue

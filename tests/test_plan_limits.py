@@ -476,3 +476,23 @@ def test_device_pull_fills_the_room_then_adds_inactive(lic, tmp_path):
     got = {n: row(path, n) for n in ('901', '902', '903')}
     assert all(got.values()), 'كلُّ مستخدمي الجهاز صاروا موظفين — لا بصمةَ بلا صاحب'
     assert [got[n]['is_active'] for n in ('901', '902', '903')] == [1, 0, 0]
+
+
+def test_import_salary_change_is_recorded_in_salary_history(web):
+    """تعديل الراتب بالاستيراد بيتسجّل في employee_salary_history (القديم + الجديد من النهارده)، زي الشاشة —
+    عشان الكشف ونهاية الخدمة مايفضلوش على الراتب القديم."""
+    _hold(web, 10)
+    seed(web['path'], 3)
+    con = sqlite3.connect(web['path'])
+    con.execute("UPDATE employees SET salary = 300 WHERE employee_number = 'S2'")
+    con.commit()
+    con.close()
+    web['c'].post('/employees/import', data={'file': (_xlsx(['S2']), 'e.xlsx')},
+                  content_type='multipart/form-data')
+    con = sqlite3.connect(web['path'])
+    eid = con.execute("SELECT id FROM employees WHERE employee_number = 'S2'").fetchone()[0]
+    hist = con.execute('SELECT salary, effective_from FROM employee_salary_history WHERE employee_id = ? '
+                       'ORDER BY effective_from', (eid,)).fetchall()
+    con.close()
+    assert [h[0] for h in hist] == [300, 500]
+    assert hist[-1][1] == date.today().isoformat()

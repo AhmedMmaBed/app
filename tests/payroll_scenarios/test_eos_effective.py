@@ -70,3 +70,14 @@ def test_E13_saved_settlement_prints_snapshot(env):
     conn.commit()
     saved = json.loads(conn.execute('SELECT breakdown_json FROM end_of_service_records').fetchone()[0])
     assert saved['gratuity'] == ap(1270) and saved['salary_on_termination'] == ap(260)
+
+
+def test_E14_file_drift_flagged(env):
+    """التاريخ آخره 300 (سطر الترحيل) والملف 400 (اتغيّر من غير تاريخ): المكافأة على 400 والمصدر «file_drift»
+    عشان يتراجع. 127 × 400/26 = 1953.846."""
+    conn, _ = env
+    emp(conn, 1, hire='2019-08-31', salary=400)
+    conn.execute("INSERT INTO employee_salary_history (employee_id, salary, effective_from) VALUES (1, 300, '0001-01-01')")
+    conn.commit()
+    c = _eos(conn, 1, '2026-08-31', 'termination', leave_days=0)
+    assert c['salary_source'] == 'file_drift' and c['gratuity'] == ap(127 * 400 / 26)

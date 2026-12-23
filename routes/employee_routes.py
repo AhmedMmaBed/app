@@ -1074,6 +1074,17 @@ def import_employees():
                                            vals + [existing['id']])
                             emp_id = existing['id']
                             updated_count += 1
+                            # الراتب اتغيّر بالاستيراد: يتسجّل في تاريخ الرواتب (ساري من النهارده — الملف
+                            # مافيهوش تاريخ سريان)، عشان الكشف ونهاية الخدمة يشوفوه زي التعديل من الشاشة.
+                            try:
+                                _old_sal = float(_before_row['salary'] or 0)
+                                _new_sal = float(row[column_mapping['salary']])
+                                if abs(_new_sal - _old_sal) > 0.0005:
+                                    from utils.pay_history import record_salary_change
+                                    record_salary_change(conn, emp_id, _new_sal, datetime.now().date().isoformat(),
+                                                         session.get('user_id'), previous=_old_sal)
+                            except Exception as _e:
+                                print(f'salary history on import failed: {_e}')
                             try:
                                 from utils.payroll_engine import log_employee_changes
                                 _after_row = conn.execute(

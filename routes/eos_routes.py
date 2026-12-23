@@ -119,8 +119,13 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
     from utils.pay_history import monthly_equivalent, salary_history, salary_on
     # الراتبُ الساري يومَ انتهاء الخدمة، لا ما في الملفّ الآن (زيادةٌ لاحقة أو تصحيحٌ بعد التاريخ)
     _hist = salary_history(conn, [employee_id]).get(employee_id)
-    _sal = salary_on(_hist, emp['salary'], str(termination_date)[:10])
-    _sal_src = 'history' if any(eff <= str(termination_date)[:10] for eff, _ in (_hist or ())) else 'file'
+    _td = str(termination_date)[:10]
+    _sal = salary_on(_hist, emp['salary'], _td)
+    _sal_src = 'history' if any(eff <= _td for eff, _ in (_hist or ())) else 'file'
+    # الملف اتغيّر من غير سطر في التاريخ (بيانات قديمة: الاستيراد ماكانش بيسجّل): آخر سطر في التاريخ
+    # مش هو الملف، فتاريخ التغيير مش معروف — والملف أحدث دليل لأي تاريخ بعد آخر سطر. بيتعلّم للمراجعة.
+    if _hist and _hist[-1][0] <= _td and abs(float(emp['salary'] or 0) - _hist[-1][1]) > 0.0005:
+        _sal, _sal_src = float(emp['salary'] or 0), 'file_drift'
     basic = monthly_equivalent(emp, _sal, 26.0)
     wage_lines = [{'name_ar': 'الراتب الأساسي', 'name_en': 'Basic salary',
                    'amount': round(basic, 3)}]

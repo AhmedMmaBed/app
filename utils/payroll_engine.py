@@ -289,19 +289,52 @@ def _flex_shortfall(span_h, hpd_day, sal, perm_h=0.0):
 
 
 def _ramadan_view(ev):
-    """يوم رمضان (المادة 64: 6 ساعات): نهاية الشفت للانصراف = البداية + 6 ساعات (+ البريك).
+    """يوم رمضان (المادة 64: 6 ساعات): الشفت الفعّال للانصراف.
 
-    لو الشركة عاملة شفت رمضان (ساعاته 6 أو أقل) مابيتغيرش حاجة. الإضافي لسه بيتحسب من نهاية الشفت
-    العادي — دفع الساعات من 6 لـ 8 قرار شركة، والنظام بينبّه بيها (ramadan_6h)."""
+    - عادي: النهاية = البداية + 6 ساعات (+ البريك)، **ومش بعد نهاية الشفت الحقيقية** (شفت 08–12 يفضل 12).
+    - مقسّم: الفترات بالترتيب لحد ما مجموعها 6 ساعات؛ الفترة اللي بتعدّي بتتقص، واللي بعدها بتتشال.
+    - شفت ساعاته 6 أو أقل (أو شفت رمضان مسجّل) مابيتغيرش.
+    الإضافي بيتحسب حسب سياسة ramadan_overtime_mode."""
     keys = ev.keys()
     hpd = float((ev['hours_per_day'] if 'hours_per_day' in keys else 8) or 8)
-    if hpd <= RAMADAN_DAY_HOURS or (ev['is_split'] if 'is_split' in keys else False):
+    if hpd <= RAMADAN_DAY_HOURS:
         return ev
+    lim = int(RAMADAN_DAY_HOURS * 60)
+    periods = ev['periods'] if 'periods' in keys else None
+    if (ev['is_split'] if 'is_split' in keys else False):
+        if not periods:
+            return ev
+        left, out_p = lim, []
+        for per in periods:
+            if left <= 0:
+                break
+            ps_ = _t2m(per['start_time'], '00:00')
+            pe_ = _t2m(per['end_time'], '00:00')
+            if pe_ < ps_:
+                pe_ += 1440
+            take = min(pe_ - ps_, left)
+            left -= take
+            e_ = ps_ + take
+            out_p.append({'start_time': per['start_time'], 'end_time': f'{(e_ % 1440) // 60:02d}:{e_ % 60:02d}'})
+        if left > 0:                       # الفترات أصلًا 6 ساعات أو أقل
+            return ev
+        out = dict(ev)
+        out['periods'] = out_p
+        out['shift_end'] = out_p[-1]['end_time']
+        out['hours_per_day'] = RAMADAN_DAY_HOURS
+        return out
     st = _t2m(ev['shift_start'] if 'shift_start' in keys else None,
               (ev['default_start_time'] if 'default_start_time' in keys
                and ev['default_start_time'] else '08:00'))
+    real_end = _t2m(ev['shift_end'] if 'shift_end' in keys else None,
+                    (ev['default_end_time'] if 'default_end_time' in keys
+                     and ev['default_end_time'] else '16:00'))
+    if real_end <= st:
+        real_end += 1440                   # ليلي (لو مش مُدار)
     brk = _break_of(ev)
-    end = st + int(RAMADAN_DAY_HOURS * 60) + brk
+    end = st + lim + brk
+    if end >= real_end:
+        return ev
     out = dict(ev)
     out['shift_end'] = f'{end // 60:02d}:{end % 60:02d}'
     out['hours_per_day'] = RAMADAN_DAY_HOURS
@@ -787,7 +820,9 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 _pf = _t2m(_wday.rotate(ev, hp[1]), '00:00')
                 _pt = _t2m(_wday.rotate(ev, hp[2]), '00:00')
                 hp_touch_start = _pf <= _sh_s + _gl
-                hp_touch_end = _pt >= _sh_e - _ge
+                # الاستئذان لآخر اليوم: نهاية اليوم الفعّالة (رمضان = نهاية الـ6 ساعات)
+                _sh_e_hp = _t2m(_ramadan_view(ev)['shift_end'], '16:00') if ds in _ram else _sh_e
+                hp_touch_end = _pt >= _sh_e_hp - _ge
                 if pres_on:
                     hp_cover_pres = not (_pt <= _t2m(pres_ps, '00:00')
                                          or _pf >= _t2m(pres_pe, '00:00'))
@@ -832,7 +867,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                     _ot_week_days[_wk] = _ot_week_days.get(_wk, 0) + 1
             if punched and flex == 'none':
                 if ev['is_split'] if 'is_split' in ev.keys() else False:
-                    lm, em = _split_late_early(rec[3], ev, _sd)
+                    lm, em = _split_late_early(rec[3], _evr, _sd)     # رمضان: الفترات المقصوصة
                 else:
                     lm, em = _charged_late_early(rec[1], rec[2], _evr, _sd)
                 if _late_cover:
@@ -2768,17 +2803,17 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
         _grp = emp['branch_location'] if 'branch_location' in emp.keys() else None
         _sdd = _Pd.day_view(sal, employee_id, d, _grp)      # سياسات اليوم ده — زي حساب الشهر
         if recs and flex == 'none':
+            _evd = _ramadan_view(ev) if ds in _ramd else ev
             if ev['is_split'] if 'is_split' in ev.keys() else False:
-                d_late, d_early = _split_late_early(times, ev, _sdd)
+                d_late, d_early = _split_late_early(times, _evd, _sdd)
             else:
-                d_late, d_early = _charged_late_early(first_t, last_t,
-                                                      _ramadan_view(ev) if ds in _ramd else ev, _sdd)
-                if str(_sdd.get('overtime_net_of_late', '0')).strip() == '1':
-                    # نفس حساب الشهر: التأخير اللي اتعوّض بالبقاء يتشال من التأخير كمان
-                    _shs0 = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
-                    _cov = _late_covered(first_t, last_t, _shs0,
-                                         _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00')))
-                    d_late = _net_late_charge(d_late, _cov, first_t, _shs0, _sdd)
+                d_late, d_early = _charged_late_early(first_t, last_t, _evd, _sdd)
+            if str(_sdd.get('overtime_net_of_late', '0')).strip() == '1':
+                # نفس حساب الشهر (المقسّم كمان): التأخير اللي اتعوّض بالبقاء يتشال من التأخير
+                _shs0 = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
+                _cov = _late_covered(first_t, last_t, _shs0,
+                                     _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00')))
+                d_late = _net_late_charge(d_late, _cov, first_t, _shs0, _sdd)
             if exc and exc.get('side') == 'in':
                 d_late = 0
             if exc and exc.get('side') == 'out':
@@ -2787,7 +2822,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                 _pf = _t2m(_wday.rotate(ev, hp['from']), '00:00')
                 _pt = _t2m(_wday.rotate(ev, hp['to']), '00:00')
                 _shs = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
-                _she = _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00'))
+                _she = _t2m(_evd['shift_end'], (ev['default_end_time'] or '16:00'))   # رمضان: نهاية الـ6 ساعات
                 _gl = int(float(_sdd.get('grace_late_minutes', 10) or 10))
                 _ge = int(float(_sdd.get('early_departure_grace_minutes',
                                          _sdd.get('grace_early_minutes', 5)) or 5))
@@ -2800,7 +2835,9 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
             if nursing_on(emp, d):
                 d_late, d_early = nursing_waive(d_late, d_early)
         elif recs and flex == 'fixed_hours' and span_h > 0 and not split_incomplete and not exc \
+                and not _is_rest and not _is_hol and not _leave_day \
                 and str(_sdd.get('flex_shortfall_mode', 'daily')) == 'daily':
+            # يوم شغل بس (زي الشهر): الراحة والعطلة والإجازة (ونص اليوم) مافيهاش «نقص»
             # نفس حساب الشهر: النقص عن ساعات اليوم في المرن = انصراف
             _hpd_v = float(ev['hours_per_day'] or 8)
             if ds in _ramd:
