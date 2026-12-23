@@ -387,3 +387,75 @@ def test_S29_import_raise_writes_salary_history(env):
     conn.commit()
     assert _eos_basic(conn, 1, '2026-06-30') == pytest.approx(400)
     assert _eos_basic(conn, 1, '2026-05-31') == pytest.approx(300)
+
+
+# ====================================================================== الضمّ بعد نص الليل: حالات زيادة
+
+def test_S01b_missing_checkout_then_early_arrival_next_day(env):
+    """شفت 10:00–18:00. الأحد دخول بس (نسي الخروج)، الاثنين دخول بدري 05:45 وخروج 18:00.
+    05:45 دخول الاثنين (من غيرها الاثنين مالوش غير بصمة 18:00) → الأحد بصمة ناقصة، الاثنين حاضر،
+    ومافيش إضافي وهمي (الإضافي بعد نهاية الشفت بس = 0)."""
+    conn, pe = env
+    shift(conn, 'S10', '10:00', '18:00')
+    emp(conn, 1, 'S10')
+    attend(conn, 1, t_in='10:00', t_out='18:00',
+           override={'2026-08-02': ('10:00',), '2026-08-03': ('05:45', '18:00')})
+    m, dd = metrics(pe, conn, 1), days(pe, conn, 1)
+    assert dd['2026-08-02']['status'] == 'partial'
+    assert dd['2026-08-03']['status'] == 'present' and dd['2026-08-03']['check_in'] == '05:45'
+    assert m['ot_weekday_mins'] == 0 and m['partial_days'] == 1
+
+
+def test_S01c_long_overtime_past_midnight_still_joins(env):
+    """شفت 10:00–18:00. الأحد 10:00 وخروج 02:00 الاثنين، والاثنين عادي 10:00–18:00.
+    يدويًا: إضافي الأحد = 02:00 − 18:00 = 8 ساعات = 480 د، والاثنين حاضر من غير إضافي."""
+    conn, pe = env
+    shift(conn, 'S10', '10:00', '18:00')
+    emp(conn, 1, 'S10')
+    attend(conn, 1, t_in='10:00', t_out='18:00',
+           override={'2026-08-02': ('10:00', next_day('2026-08-02', '02:00'))})
+    m, dd = metrics(pe, conn, 1), days(pe, conn, 1)
+    assert dd['2026-08-02']['ot_mins'] == 480 and dd['2026-08-03']['status'] == 'present'
+    assert m['ot_weekday_mins'] == 480 and m['partial_days'] == 0
+
+
+def test_S01d_overtime_past_midnight_with_presence_punch(env):
+    """نافذة تواجد 12:00–13:00. الاثنين 08:00، تواجد 12:00، خروج 00:30 الثلاثاء؛ الثلاثاء 08:00، 12:00، 16:00.
+    يدويًا: إضافي الاثنين 510 د، والثلاثاء حاضر 8 ساعات من غير إضافي."""
+    conn, pe = env
+    shift(conn, 'PR', '08:00', '16:00', presence=('12:00', '13:00'))
+    emp(conn, 1, 'PR')
+    attend(conn, 1, override={'2026-08-03': ('08:00', '12:00', next_day('2026-08-03', '00:30'))},
+           t_in='08:00', t_out='16:00')
+    for d in workdays():
+        if d != '2026-08-03':
+            punch(conn, 1, f'{d} 12:00')
+    m, dd = metrics(pe, conn, 1), days(pe, conn, 1)
+    assert dd['2026-08-03']['ot_mins'] == 510 and dd['2026-08-04']['status'] == 'present'
+    assert m['ot_weekday_mins'] == 510 and m['partial_days'] == 0 and m['presence_missing'] == 0
+
+
+def test_S01e_early_leave_does_not_take_next_dawn(env):
+    """شفت 10:00–18:00. الأحد 10:00–14:00 (مشي بدري)، الاثنين دخول بدري 05:45 وخروج 18:00.
+    يدويًا: الأحد 4 ساعات وانصراف 240 د، الاثنين حاضر ومافيش إضافي."""
+    conn, pe = env
+    shift(conn, 'S10', '10:00', '18:00')
+    emp(conn, 1, 'S10')
+    attend(conn, 1, t_in='10:00', t_out='18:00',
+           override={'2026-08-02': ('10:00', '14:00'), '2026-08-03': ('05:45', '18:00')})
+    m, dd = metrics(pe, conn, 1), days(pe, conn, 1)
+    assert dd['2026-08-02']['early_mins'] == 240 and dd['2026-08-03']['check_in'] == '05:45'
+    assert m['ot_weekday_mins'] == 0
+
+
+def test_S01f_double_tapped_exit_after_midnight(env):
+    """الاثنين 08:00 وخروج 00:30 اتسجّل مرتين (00:30 و00:31)، والثلاثاء عادي 08:00–16:00.
+    يدويًا: إضافي الاثنين 510 د، والثلاثاء أول بصمة 08:00 (التكرار مايبقاش دخوله) ومن غير انصراف."""
+    conn, pe = env
+    emp(conn, 1)
+    attend(conn, 1, override={'2026-08-03': ('08:00', next_day('2026-08-03', '00:30'),
+                                             next_day('2026-08-03', '00:31'))})
+    dd = days(pe, conn, 1)
+    assert dd['2026-08-03']['ot_mins'] == 510
+    assert dd['2026-08-04']['check_in'] == '08:00' and dd['2026-08-04']['early_mins'] == 0
+

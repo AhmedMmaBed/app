@@ -211,28 +211,7 @@ def build(conn, employees, p_start, p_end, net_span_hours):
                 hi_t = base + timedelta(days=1) - timedelta(seconds=1)
             picks = [j for j, t in enumerate(pts) if j not in used and lo_t <= t <= hi_t]
             if picks and not v['_overnight']:
-                # خروجٌ بعد نصّ الليل في شفتٍ نهاريّ/مسائيّ (إضافي طويل) يتبع يومَه، لا اليومَ التالي:
-                # بصماتُ الفجر قبل حدٍّ آمن — 06:00، أو 4 ساعات قبل بداية شفت الغد لو أبكر —
-                # تُضمّ لليوم اللي فيه دخول. يومٌ بلا بصمات لا يأخذ شيئًا.
-                cut = OVERFLOW_UNTIL
-                nxt = views.get(dd + timedelta(days=1))
-                if nxt is not None and not nxt['_overnight'] and _m(nxt.get('shift_start')) is not None:
-                    cut = min(cut, _m(nxt['shift_start']) - WINDOW_BEFORE)
-                # بس لو اليوم «مفتوح» (عدد بصماته فردي = دخول من غير خروج)، وبصمة واحدة بس (الخروج)،
-                # وفي حدود شغل متصل (OVERFLOW_MAX_SPAN من آخر بصمة). يوم مكتمل مابياخدش حاجة: الدخول
-                # بدري لشفت بكرة أو شغل يوم الراحة قبل 06:00 يفضل ليومه.
-                _dw = _pol_num(P, 'punch_duplicate_window_minutes', eid, dd, DOUBLE_TAP_MINUTES) * 60
-                _open = []
-                for j in picks:                    # العدّ بعد شيل التكرار (08:00 و08:01 = بصمة واحدة)
-                    if not _open or (pts[j] - pts[_open[-1]]).total_seconds() >= _dw:
-                        _open.append(j)
-                if cut > 0 and len(_open) % 2 == 1:
-                    nb = base + timedelta(days=1)
-                    _last = pts[_open[-1]]
-                    _ov = [j for j, t in enumerate(pts)
-                           if j not in used and j not in picks and nb <= t < nb + timedelta(minutes=cut)
-                           and (t - _last).total_seconds() <= OVERFLOW_MAX_SPAN * 60]
-                    picks += _ov[:1]
+                picks += _overflow_picks(pts, used, picks, v, views.get(dd + timedelta(days=1)), base)
             used.update(picks)
             if dd < p_start or not picks:
                 continue
@@ -289,6 +268,53 @@ def build(conn, employees, p_start, p_end, net_span_hours):
                                    {'dropped': _dropped, 'ambiguous': _ambiguous})
         out[eid] = {'views': {x.isoformat(): views[x] for x in days}, 'rec': rec}
     return out
+
+
+def _overflow_picks(pts, used, own, v, nxt, base):
+    """بصماتُ فجر الغد اللي تخصّ اليوم ده (خروجٌ بعد نصّ الليل في شفتٍ نهاريّ/مسائيّ = إضافي طويل).
+
+    بتتضمّ بس لو الاتنين صح:
+    ١) اليومُ مالوش خروج بعد نهاية الشفت: آخر بصمة فيه قبل النهاية (دخول بس، أو دخول وتواجد). يومٌ
+       خرج في ميعاده أو بعده مابياخدش حاجة — وإلا دخولُ الغد البدري (05:45 لشفت 10:00) كان بيتسحب
+       ويطلع إضافي وهمي بالساعات.
+    ٢) الغدُ مش محتاجها كدخول: يا إما مافيهوش بصمات تانية، يا إما فيه دخول تاني قبل نصّ شفته. لو كل
+       بصمات الغد الباقية في نصّ شفته التاني، فهي دخولُه (جه بدري) — مش خروج إمبارح، واليوم ده يفضل
+       «بصمة ناقصة» (مش إضافي وهمي).
+    الحالة اللي لسه ملتبسة: يوم ناقصه خروج **و**بكرة شغل بيبدأ قبل الحد وفيه بصمة تانية في نصّه الأول —
+    بتتضمّ لليوم. ده عيبين في يومين ورا بعض، ومالوش حل من البصمات لوحدها.
+    والنافذة: من نصّ الليل لحد 06:00، أو 4 ساعات قبل بداية شفت الغد لو أبكر، ومش أبعد من
+    OVERFLOW_MAX_SPAN بعد آخر بصمة في اليوم (شغل متصل). وبتتاخد بصمة واحدة بس (الخروج)."""
+    own_end = _m(v.get('shift_end'))
+    if own_end is None:
+        return []
+    last_own = int((pts[own[-1]] - base).total_seconds() // 60)
+    if last_own >= own_end:
+        return []
+    cut = OVERFLOW_UNTIL
+    nxt_night = nxt is not None and nxt['_overnight']
+    if nxt is not None and not nxt_night and _m(nxt.get('shift_start')) is not None:
+        cut = min(cut, _m(nxt['shift_start']) - WINDOW_BEFORE)
+    if cut <= 0:
+        return []
+    nb = base + timedelta(days=1)
+    lim = nb + timedelta(minutes=cut)
+    last_t = pts[own[-1]]
+    cand = [j for j, t in enumerate(pts) if j not in used and j not in own and nb <= t < lim
+            and (t - last_t).total_seconds() <= OVERFLOW_MAX_SPAN * 60]
+    if not cand:
+        return []
+    # بصمة واحدة (الخروج) — ومعاها تكرارها لو الجهاز سجّلها مرتين، عشان التكرار مايبقاش «دخول» الغد
+    cand = [j for j in cand if (pts[j] - pts[cand[0]]).total_seconds() < DOUBLE_TAP_MINUTES * 60]
+    # بصماتُ الغد بعد النافذة (لحد ما تبدأ نافذةُ شفته الليليّ لو ليليّ)
+    rest_hi = (nb + timedelta(minutes=_m(nxt['shift_start']) + nxt['_offset'] - WINDOW_BEFORE)
+               if nxt_night else nb + timedelta(days=1))
+    rest = [j for j, t in enumerate(pts) if j not in used and j not in cand and nb <= t < rest_hi]
+    if not rest:
+        return cand
+    ns, ne = (None, None) if nxt is None or nxt_night else (_m(nxt.get('shift_start')), _m(nxt.get('shift_end')))
+    mid = (ns + ne) // 2 if ns is not None and ne is not None and ne > ns else 12 * 60
+    has_in = any((pts[j] - nb).total_seconds() // 60 < mid for j in rest)
+    return cand if has_in else []
 
 
 def _pol_num(P, key, eid, day, default):
