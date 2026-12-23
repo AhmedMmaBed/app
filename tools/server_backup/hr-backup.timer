@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly HR backup, 02:17 Kuwait
+
+[Timer]
+OnCalendar=*-*-* 02:17:00 Asia/Kuwait
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=HR tenants off-site backup
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/hr-backup/hr_backup.py
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=3h
+PrivateTmp=no
