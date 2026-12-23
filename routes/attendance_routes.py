@@ -1452,6 +1452,92 @@ def punch_reconcile_page():
                            fields=pr.FIELDS, history=pr.history(conn, user_id or None, 30))
 
 
+@attendance_bp.route('/attendance/punch-edit', methods=['GET', 'POST'])
+@login_required
+@require_permission('page.punch_edit')
+def punch_edit_page():
+    """«تعديل البصمة»: نفس خانات تسوية البصمة من غير رقم كتاب. البصمة المعدّلة بتفضل بصمة جهاز
+    في العرض وبتروح أوراكل، والتعديل متسجّل في سجل منفصل بصلاحية لوحده (utils/punch_edit)."""
+    from flask import session
+    from datetime import date as _date
+    from utils import punch_reconcile as pr, punch_edit as pe
+    from utils.auth import get_allowed_department_name
+    from utils.rbac import RBACService
+    src = request.form if request.method == 'POST' else request.args
+    today = _date.today()
+    try:
+        month = int(src.get('month') or today.month)
+        year = int(src.get('year') or today.year)
+        if not (1 <= month <= 12 and 2000 <= year <= 2100):
+            raise ValueError
+    except ValueError:
+        month, year = today.month, today.year
+    user_id = (src.get('user_id') or '').strip()
+    windows, cfg_error = pr.parse_windows(src)
+    codes = {k: (src.get(f'ct_{k}') or '').strip() for k in ('in', 'pres', 'out')}
+    suggest = {k: src.get(f'suggest_{k}') for k in ('in', 'pres', 'out')}
+    conn = get_db_connection()
+    db_error = None
+    if user_id:
+        # مدير القسم: موظفين قسمه بس.
+        dept = get_allowed_department_name()
+        emp = pr._employee(conn, user_id)
+        if emp and dept is not None and (emp['department'] or '') != dept:
+            db_error = gettext('gB.pr_no_emp', n=user_id)
+            user_id = ''
+
+    keep = ('user_id', 'month', 'year', 'in_from', 'in_to', 'pres_from', 'pres_to', 'out_from', 'out_to',
+            'ct_in', 'ct_pres', 'ct_out', 'suggest_in', 'suggest_pres', 'suggest_out')
+    if request.method == 'POST' and request.form.get('action') == 'save' and not cfg_error and user_id:
+        picks = set(request.form.getlist('pick'))
+        values = {k: request.form.get(k, '') for k in picks}
+        built = pr.build(conn, user_id, month, year, windows, codes, suggest)
+        res = pe.save(conn, user_id, values, windows, built.get('codes', codes), session.get('user_id'))
+        if res.get('saved') or res.get('cleared'):
+            flash(gettext('gE.pe_saved', n=res.get('saved', 0), c=res.get('cleared', 0)), 'success')
+        elif not (res.get('errors') or res.get('locked')):
+            flash(gettext('gB.no_changes_save'), 'warning')
+        if res.get('locked'):
+            flash(gettext('gB.ar_locked_days') + ' ' + (gettext('x.comma') + ' ').join(res['locked']), 'warning')
+        for e in res.get('errors', [])[:15]:
+            flash(e, 'error')
+        return redirect(url_for('attendance.punch_edit_page',
+                                **{k: v for k, v in request.form.items() if k in keep}))
+
+    data = {}
+    if user_id and not cfg_error:
+        try:
+            data = pr.build(conn, user_id, month, year, windows, codes, suggest)
+            if data.get('error'):
+                db_error, data = data['error'], {}
+        except Exception as e:                  # noqa: BLE001
+            db_error = str(e)[:300]
+    return render_template('punch_edit.html', user_id=user_id, month=month, year=year,
+                           windows=windows, cfg_error=cfg_error, db_error=db_error, data=data,
+                           codes=data.get('codes', codes), suggest=data.get('suggest', pr.DEFAULT_SUGGEST),
+                           fields=pr.FIELDS,
+                           can_log=RBACService.has_permission(session.get('user_id'), 'attendance.punch_edit_log'))
+
+
+@attendance_bp.route('/attendance/punch-edit/log')
+@login_required
+@require_permission('attendance.punch_edit_log')
+def punch_edit_log_page():
+    """سجل تعديل البصمة: مش ظاهر في أي صفحة حضور ولا تقرير، بصلاحية لوحده."""
+    import json as _json
+    from utils import punch_edit as pe
+    user_id = (request.args.get('user_id') or '').strip()
+    rows = []
+    for r in pe.history(get_db_connection(), user_id or None, 500):
+        d = dict(r)
+        try:
+            d['old_list'] = _json.loads(d.get('old_times') or '[]')
+        except ValueError:
+            d['old_list'] = []
+        rows.append(d)
+    return render_template('punch_edit_log.html', history=rows, user_id=user_id)
+
+
 @attendance_bp.route('/attendance/oracle/toggle', methods=['POST'])
 @login_required
 @require_permission('attendance.edit')

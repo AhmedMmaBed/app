@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('gE.pe_title') }}{% endblock %}
+
+{% block content %}
+<style>
+    .rc-mono { font-family: Consolas, "Courier New", monospace; direction: ltr; unicode-bidi: embed; }
+    .rc-table td { vertical-align: middle; }
+    .rc-table tr.rc-rest { color: #9aa5b1; }
+    .rc-table tr.rc-holed { box-shadow: inset -3px 0 0 #b45309; }
+    .rc-table input.rc-time { width: 110px; direction: ltr; text-align: left; font-family: Consolas, monospace;
+                              font-size: 12px; border-color: #b45309; background: #fffbeb; }
+    .rc-commit { position: sticky; bottom: 0; z-index: 5; background: var(--bs-body-bg, #fff);
+                 border-top: 1px solid #d5dce3; padding: 10px 14px; }
+    .rc-tally { border-inline-end: 3px solid #b45309 !important; }
+    .rc-adj { font-size: 10px; }
+    .rc-hide { display: none; }
+</style>
+{% set AR = [_('day.sunday'),_('day.monday'),_('day.tuesday'),_('day.wednesday'),_('day.thursday'),_('day.friday'),_('day.saturday')] %}
+{% set FL = {'in': _('attendance.check_in'), 'pres': _('x.presence'), 'out': _('attendance.check_out')} %}
+<div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-2 mb-3 border-bottom gap-2">
+    <div>
+        <h1 class="h2 mb-0"><i class="fas fa-pen me-2"></i>{{ _('gE.pe_title') }}</h1>
+        <div class="report-desc">{{ _('gE.pe_desc') }}</div>
+    </div>
+    {% if can_log %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('attendance.punch_edit_log_page', user_id=user_id or None) }}">
+        <i class="fas fa-history me-1"></i>{{ _('gE.pe_log_title') }}</a>
+    {% endif %}
+</div>
+{% if cfg_error %}<div class="alert alert-danger">{{ _('gB.pr_cfg_error') }} <span class="rc-mono">{{ cfg_error }}</span></div>{% endif %}
+{% if db_error %}<div class="alert alert-danger">{{ db_error }}</div>{% endif %}
+
+<form method="get" class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-auto"><label class="form-label small">{{ _('label.employee_number') }}</label>
+                <input name="user_id" class="form-control rc-mono" style="width:130px" value="{{ user_id or '' }}" required autofocus></div>
+            <div class="col-auto"><label class="form-label small">{{ _('label.salary_month') }}</label>
+                <input name="month" type="number" min="1" max="12" class="form-control" style="width:80px" value="{{ month }}"></div>
+            <div class="col-auto"><label class="form-label small">{{ _('label.salary_year') }}</label>
+                <input name="year" type="number" min="2000" max="2100" class="form-control" style="width:100px" value="{{ year }}"></div>
+            <div class="col-auto"><button class="btn btn-primary"><i class="fas fa-calendar-alt me-1"></i>{{ _('gB.pr_show_month') }}</button></div>
+        </div>
+
+        <details class="mt-3" {{ 'open' if cfg_error }}>
+            <summary class="small fw-bold text-muted">{{ _('gB.pr_windows_summary') }}</summary>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-4">
+                    <div class="small text-muted mb-1">{{ _('gB.pr_windows_hint') }}</div>
+                    {% for f, key, label in fields %}
+                    <div class="input-group input-group-sm mb-1">
+                        <span class="input-group-text" style="width:70px">{{ FL[key] }}</span>
+                        <input name="{{ key }}_from" type="number" min="0" max="24" class="form-control" value="{{ windows[key][0] }}">
+                        <span class="input-group-text">{{ _('label.to') }}</span>
+                        <input name="{{ key }}_to" type="number" min="0" max="24" class="form-control" value="{{ windows[key][1] }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="col-lg-4">
+                    <div class="small text-muted mb-1">{{ _('gB.pr_codes_hint') }}</div>
+                    {% for f, key, label in fields %}
+                    <div class="input-group input-group-sm mb-1">
+                        <span class="input-group-text" style="width:70px">{{ FL[key] }}</span>
+                        <input name="ct_{{ key }}" class="form-control rc-mono" value="{{ codes.get(key, '') }}">
+                        <span class="input-group-text small rc-mono">
+                            {% for c, n in (data.code_dist.get(key, []) if data else []) %}{{ c if c != '' else 'NULL' }}×{{ n }}{{ _('x.comma') ~ ' ' if not loop.last }}{% else %}—{% endfor %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="col-lg-4">
+                    <div class="small text-muted mb-1">{{ _('gB.pr_suggest_hint') }}</div>
+                    {% for f, key, label in fields %}
+                    <div class="input-group input-group-sm mb-1">
+                        <span class="input-group-text" style="width:70px">{{ FL[key] }}</span>
+                        <input name="suggest_{{ key }}" class="form-control rc-mono" value="{{ suggest[key] }}">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </details>
+    </div>
+</form>
+
+{% if data and data.orphans %}
+<div class="alert alert-warning small">{{ _('gB.pr_orphans') }}
+    <span class="rc-mono">{% for o in data.orphans %}{{ o.date }} {{ o.time }} ({{ _('gB.pr_type', t=o.type or 'NULL') }}){{ _('x.comma') ~ ' ' if not loop.last }}{% endfor %}</span></div>
+{% endif %}
+
+{% if not user_id %}
+<div class="alert alert-light border">{{ _('gB.pr_enter_emp') }}</div>
+{% elif data and data.calendar %}
+<div class="mb-2"><b>{{ data.employee['name'] }}</b> <span class="text-muted">— {{ data.employee['employee_number'] }} · {{ data.employee['department'] or '' }}</span></div>
+<form method="post" id="rcSave">
+    <input type="hidden" name="action" value="save">
+    <input type="hidden" name="user_id" value="{{ user_id }}">
+    <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}">
+    {% for f, key, label in fields %}
+    <input type="hidden" name="{{ key }}_from" value="{{ windows[key][0] }}"><input type="hidden" name="{{ key }}_to" value="{{ windows[key][1] }}">
+    <input type="hidden" name="ct_{{ key }}" value="{{ codes[key] }}"><input type="hidden" name="suggest_{{ key }}" value="{{ suggest[key] }}">
+    {% endfor %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0 rc-table">
+                <thead class="table-light"><tr>
+                    <th style="width:34px"><input type="checkbox" class="form-check-input" id="rcPickAll" title="{{ _('gB.pr_all_missing') }}"></th>
+                    <th style="width:150px">{{ _('tbl.header.day') }}</th><th>{{ _('attendance.check_in') }}</th><th>{{ _('x.presence') }}</th><th>{{ _('attendance.check_out') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for day in data.calendar %}
+                <tr class="{{ 'rc-rest' if day.is_weekend }} {{ 'rc-holed' if day.holed }}">
+                    <td><input type="checkbox" class="form-check-input rc-pick" title="{{ _('gB.pr_day_missing') }}" {{ 'data-hole=1' if day.holed }}></td>
+                    <td><div class="rc-mono small">{{ day.date }}</div><div class="small text-muted">{{ AR[day.dow] }}{{ ' · ' ~ _('x.leave') if day.is_weekend }}</div></td>
+                    {% for f, key, label in fields %}
+                    {% set actual = day['actual_' ~ f] %}{% set sugg = day['s_' ~ f] %}
+                    <td><div class="d-flex align-items-center gap-1">
+                        {# كل خانة لوحدها: اللي متعلّم عليها بس هي اللي بتتحفظ #}
+                        <input type="checkbox" class="form-check-input rc-cell flex-shrink-0" name="pick" value="{{ f }}_{{ day.date }}"
+                               title="{{ _('gB.pr_fix_cell', f=FL[key]) }}" {{ 'data-missing=1' if not actual and not day.is_weekend }}>
+                        {% if actual %}
+                            <span class="rc-mono small rc-shown">{{ actual }}</span>
+                                                        <button type="button" class="btn btn-link btn-sm p-0 rc-edit rc-shown" title="{{ _('tooltip.edit') }}" aria-label="{{ _('tooltip.edit') }}"><i class="fas fa-pen"></i></button>
+                            <input type="text" class="form-control form-control-sm rc-time rc-hide" name="{{ f }}_{{ day.date }}" value="{{ actual }}" disabled placeholder="{{ sugg }}">
+                        {% elif day.is_weekend %}
+                            <span class="text-muted rc-shown">—</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 rc-edit rc-shown">{{ _('btn.add') }}</button>
+                            <input type="text" class="form-control form-control-sm rc-time rc-hide" name="{{ f }}_{{ day.date }}" value="" disabled placeholder="{{ sugg }}">
+                        {% else %}
+                            <input type="text" class="form-control form-control-sm rc-time" name="{{ f }}_{{ day.date }}" value="{{ sugg }}">
+                        {% endif %}
+                    </div></td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="rc-commit d-flex flex-wrap gap-3 align-items-center justify-content-center">
+            <button class="btn btn-success"><i class="fas fa-save me-1"></i>{{ _('gB.pr_save_selected') }}</button>
+            <small class="text-muted">{{ _('gE.pe_save_note') }}
+                <b>{{ _('gE.pe_empty_note') }}</b></small>
+        </div>
+    </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.rc-edit').forEach(function (b) {
+    b.addEventListener('click', function () {
+        var cell = b.closest('td');
+        cell.querySelectorAll('.rc-shown').forEach(function (el) { el.classList.add('rc-hide'); });
+        var inp = cell.querySelector('input[type=text]');
+        inp.classList.remove('rc-hide'); inp.disabled = false;
+        if (!inp.value) inp.value = inp.placeholder;
+        inp.focus();
+        cell.querySelector('.rc-cell').checked = true;
+    });
+});
+// الكتابة في خانة بتعلّم الخانة دي بس — مش اليوم كله.
+document.querySelectorAll('#rcSave input[type=text]').forEach(function (i) {
+    i.addEventListener('input', function () { i.closest('td').querySelector('.rc-cell').checked = true; });
+});
+// علامة الخانة على خانة موجودة (من غير «تعديل») بتفتحها للتعديل.
+document.querySelectorAll('.rc-cell').forEach(function (c) {
+    c.addEventListener('change', function () {
+        var inp = c.closest('td').querySelector('input[type=text]');
+        if (c.checked && inp && inp.disabled) {
+            c.closest('td').querySelectorAll('.rc-shown').forEach(function (el) { el.classList.add('rc-hide'); });
+            inp.classList.remove('rc-hide'); inp.disabled = false;
+            if (!inp.value) inp.value = inp.placeholder;
+        }
+    });
+});
+// علامة اليوم = الخانات الناقصة في اليوم ده (مش الموجودة).
+document.querySelectorAll('.rc-pick').forEach(function (d) {
+    d.addEventListener('change', function () {
+        d.closest('tr').querySelectorAll('.rc-cell[data-missing]').forEach(function (c) { c.checked = d.checked; });
+    });
+});
+var all = document.getElementById('rcPickAll');
+if (all) all.addEventListener('change', function () {
+    document.querySelectorAll('.rc-pick[data-hole]').forEach(function (d) {
+        d.checked = all.checked;
+        d.closest('tr').querySelectorAll('.rc-cell[data-missing]').forEach(function (c) { c.checked = all.checked; });
+    });
+});
+var f = document.getElementById('rcSave');
+if (f) f.addEventListener('submit', function (e) {
+    var n = document.querySelectorAll('.rc-cell:checked').length;
+    if (!n) { e.preventDefault(); alert({{ _('gB.pr_check_one')|tojson }}); return; }
+    var empty = Array.prototype.filter.call(document.querySelectorAll('.rc-cell:checked'), function (c) {
+        var i = c.closest('td').querySelector('.rc-time'); return i && !i.value.trim();
+    }).length;
+    var msg = {{ _('gE.pe_confirm_n')|tojson }}.replace('{n}', n);
+    if (empty) msg += {{ _('gE.pe_confirm_empty')|tojson }}.replace('{n}', empty);
+    if (!confirm(msg + {{ _('gB.sp_continue')|tojson }})) e.preventDefault();
+});
+</script>
+{% endblock %}

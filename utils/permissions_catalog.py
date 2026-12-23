@@ -32,6 +32,7 @@ CODE_INFO = {
     'attendance.view': ('قراءة الحضور', 'سجل الحركات والأعذار وسجل المزامنة وطباعة أول/آخر حركة'),
     'attendance.edit': ('تعديل الحضور', 'تعديل يدوي، أعذار ومهام، أوامر الأجهزة، والإرسال لأوراكل'),
     'attendance.devices': ('أجهزة البصمة', 'إضافة الأجهزة وإعدادها ومزامنتها ورفع المستخدمين عليها'),
+    'attendance.punch_edit_log': ('سجل تعديل البصمة', 'مين عدّل بصمة، وإمتى، والوقت القديم والجديد. مش ظاهر في أي صفحة حضور ولا تقرير'),
     # الإجازات
     'leave.view': ('قراءة الإجازات', 'عرض طلبات الإجازات والأرصدة'),
     'leave.manage': ('إدارة الإجازات', 'إضافة طلبات الإجازة واعتمادها ورفضها وإلغاؤها وتعديل الأرصدة'),
@@ -68,6 +69,7 @@ PAGE_ACTIONS = {
     # الحضور والأجهزة
     'attendance.fingerprint': {'view': ['attendance.view'], 'edit': ['attendance.devices']},
     'attendance.punches_log': {'edit': ['attendance.edit']},
+    'attendance.punch_edit_page': {'view': ['attendance.punch_edit_log']},
     'attendance.devices': {'edit': ['attendance.edit'], 'delete': ['admin.danger']},
     'first_last.index': {'export': ['attendance.view']},
     'attendance_excuses.index': {'edit': ['attendance.edit']},

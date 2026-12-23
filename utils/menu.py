@@ -94,6 +94,7 @@ GROUPS = [
     ('menuAtt', 'fa-fingerprint', 'menu.attendance', [
         ('attendance.fingerprint', 'fa-fingerprint', 'nav.fingerprint', _page('attendance.fingerprint'), ''),
         ('attendance.punches_log', 'fa-stream', 'menu.punches_log', _page('attendance.punches_log'), ''),
+        ('attendance.punch_edit_page', 'fa-pen', 'gE.pe_title', _page('attendance.punch_edit_page'), ''),
         ('attendance.devices', 'fa-hdd', 'menu.devices', _page('attendance.devices'), ''),
         ('first_last.index', 'fa-clock', 'x.fl_title', _page('first_last.index'), ''),
         ('attendance_excuses.index', 'fa-clipboard-check', 'nav.attendance_excuses', _page('attendance_excuses.index'), ''),
@@ -175,6 +176,7 @@ PARENTS = {
     'attendance.oracle_history': 'attendance.oracle_control',
     'attendance.sync_queue': 'attendance.oracle_control',
     'attendance.punch_reconcile_page': 'attendance.oracle_control',
+    'attendance.punch_edit_log_page': 'attendance.punch_edit_page',
     # الرواتب
     'payroll.hours_approval_print': 'payroll.hours_approval',
     'payroll.monthly_print': 'payroll.monthly_sheet',
