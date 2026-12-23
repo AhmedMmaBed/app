@@ -38,6 +38,7 @@ SHIFT_SQL = ('SELECT id, name, start_time, end_time, COALESCE(hours_per_day, 8) 
              'FROM shift_types')
 WINDOW_BEFORE = 240     # دقائقُ قبل بداية الشفت الليليّ
 WINDOW_AFTER = 240      # وبعد نهايته
+DOUBLE_TAP_MINUTES = 10  # بصمتان أقربُ من كده = بصمةٌ واحدة
 OVERFLOW_UNTIL = 360    # آخرُ دقيقةٍ بعد نصّ الليل تتبع يومَ شفتٍ غير ليليّ
 BASE_DATE = '0001-01-01'
 
@@ -217,6 +218,14 @@ def build(conn, employees, p_start, p_end, net_span_hours):
             used.update(picks)
             if dd < p_start or not picks:
                 continue
+            # بصمةٌ مكرّرة (الجهاز سجّل مرّتين في دقائق) تُعدّ بصمةً واحدة، وإلّا قُرئتا دخولًا وخروجًا
+            # فطلع «انصراف بدري» يومًا كاملًا بدل بصمةٍ ناقصة.
+            _kept = []
+            for j in picks:
+                if _kept and (pts[j] - pts[_kept[-1]]).total_seconds() < DOUBLE_TAP_MINUTES * 60:
+                    continue
+                _kept.append(j)
+            picks = _kept
             off = v['_offset']
             mins = [int((pts[j] - base).total_seconds() // 60) - off for j in picks]
             # الشفت الليليّ ساعتُه مُدارة فتلتفّ؛ غيرُه بعد نصّ الليل يُكتب 24:30 لا 00:30

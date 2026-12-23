@@ -116,8 +116,11 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
 
     from utils.payroll_engine import fetch_fixed_earnings
     # الأجرُ اليوميّ ← ما يعادله شهريًّا (× 26)؛ ومنه اليوميُّ نفسُه أجرًا لليوم.
-    from utils.pay_history import monthly_equivalent
-    basic = monthly_equivalent(emp, emp['salary'], 26.0)
+    from utils.pay_history import monthly_equivalent, salary_history, salary_on
+    # الراتبُ الساري يومَ انتهاء الخدمة، لا ما في الملفّ الآن (زيادةٌ لاحقة أو تصحيحٌ بعد التاريخ)
+    _sal = salary_on(salary_history(conn, [employee_id]).get(employee_id), emp['salary'],
+                     str(termination_date)[:10])
+    basic = monthly_equivalent(emp, _sal, 26.0)
     wage_lines = [{'name_ar': 'الراتب الأساسي', 'name_en': 'Basic salary',
                    'amount': round(basic, 3)}]
     wage = basic

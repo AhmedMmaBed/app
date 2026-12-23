@@ -90,16 +90,25 @@ def test_C06_termination_mid_month_26(env):
     assert amt(r['deductions'], 'post_service_days') == ap(70) and r['net'] == ap(190)
 
 
-@pytest.mark.xfail(strict=True, reason='قاسم 30: السبت 1/8 بيتخصم «راحة غير مستحقة» لأن أسبوعه بيبدأ في يوليو بره الدورة '
-                                       '(payroll_engine.py:826 و1624)')
 def test_C07_termination_mid_month_30(env):
     """نهاية خدمة 20/8، قاسم 30: 11 يوم تقويمي بعدها × 8.667 = 95.333 → 164.667.
-    المحرك بيخصم كمان يوم راحة (1/8) = 8.667 → 156."""
+    (كان بيخصم كمان يوم راحة 1/8 = 8.667 → 156 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1, end_of_service_date='2026-08-20', is_active=0)
     setp(conn, daily_rate_basis=30)
     attend(conn, 1, days=workdays(end=20))
     assert row(pe, conn, 1)['net'] == ap(260 - 11 * 260 / 30)
+
+
+def test_C09b_day_view_first_saturday_not_unpaid_rest(env):
+    """رجوع: عرض اليوم بقاسم 30 — السبت 1/8 مش «راحة غير مدفوعة»، وراحة أسبوع الغياب (14، 15) لسه غير مدفوعة."""
+    conn, pe = env
+    emp(conn, 1)
+    setp(conn, daily_rate_basis=30)
+    attend(conn, 1, skip=set(workdays(start=9, end=13)))
+    dv = days(pe, conn, 1)
+    assert dv['2026-08-01']['rest_unpaid'] is False
+    assert dv['2026-08-14']['rest_unpaid'] is True and dv['2026-08-15']['rest_unpaid'] is True
 
 
 def test_C08_suspension_then_reactivation(env):
@@ -114,10 +123,8 @@ def test_C08_suspension_then_reactivation(env):
     assert amt(r['deductions'], 'absence_deduction') == ap(100) and r['net'] == ap(160)
 
 
-@pytest.mark.xfail(strict=True, reason='قاسم 30: موظف حاضر الشهر كله بيتخصم منه يوم راحة (السبت 1/8) — '
-                                       'الأسبوع بيتقيّم من جوه الدورة بس (payroll_engine.py:826 و1624)')
 def test_C09_full_month_basis_30(env):
-    """حضور كامل بقاسم 30 → 260. المحرك: 251.333 (خصم «أيام راحة غير مستحقة» 8.667)."""
+    """حضور كامل بقاسم 30 → 260. (كان 251.333 بخصم «راحة غير مستحقة» للسبت 1/8 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     setp(conn, daily_rate_basis=30)
@@ -265,14 +272,20 @@ def test_L14_missing_punch_invalid_policy(env):
     assert amt(row(pe, conn, 1)['deductions'], 'missing_punch_penalty') == ap(10)
 
 
-@pytest.mark.xfail(strict=True, reason='بصمتين ورا بعض (08:00 و08:02) بيتقروا دخول وخروج: «انصراف بدري 478 د» بدل بصمة ناقصة '
-                                       '(workday.py:212 — مافيش حد أدنى بين البصمتين)')
 def test_L15_double_tap_is_a_missing_punch(env):
-    """الجهاز سجّل 08:00 و08:02 ونسي الخروج: الصح بصمة ناقصة (أول مرة مجانية) → 260. المحرك: خصم 9.958."""
+    """الجهاز سجّل 08:00 و08:02 ونسي الخروج: الصح بصمة ناقصة (أول مرة مجانية) → 260. (كان خصم 9.958 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     attend(conn, 1, override={W[0]: ('08:00', '08:02')})
     assert row(pe, conn, 1)['net'] == ap(260)
+
+
+def test_L15b_double_tap_then_normal_checkout(env):
+    """رجوع: 08:00 و08:02 وخروج 16:00 → يوم عادي، مافيش انصراف ولا بصمة ناقصة."""
+    conn, pe = env
+    emp(conn, 1)
+    attend(conn, 1, override={W[0]: ('08:00', '08:02', '16:00')})
+    assert row(pe, conn, 1)['net'] == ap(260) and metrics(pe, conn, 1)['partial_days'] == 0
 
 
 def test_L16_missing_presence_punch(env):
@@ -345,16 +358,24 @@ def test_L22_half_day_policy_hits_penalty_cap(env):
     assert r['unexecuted'][0]['remaining'] == ap(50.833)
 
 
-@pytest.mark.xfail(strict=True, reason='رمضان: المحرك عارف إن اليوم 6 ساعات (بيقلل الساعات المطلوبة) لكن بيحسب الانصراف '
-                                       'من نهاية الشفت العادي (payroll_engine.py:705 مقابل 771)')
 def test_L23_ramadan_six_hours_is_not_early_leave(env):
     """رمضان 16–31/8، الشفت 08–16 من غير شفت رمضان، مشي 14:00 (6 ساعات = حد المادة 64) → صفر.
-    المحرك: «انصراف بدري» 120 د × 12 يوم = 30."""
+    (كان «انصراف بدري» 120 د × 12 يوم = 30 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     ramadan(conn, '2026-08-16', '2026-08-31')
     attend(conn, 1, override={d: ('08:00', '14:00') for d in workdays(start=16)})
     assert row(pe, conn, 1)['net'] == ap(260)
+
+
+def test_L23b_ramadan_leaving_before_six_hours(env):
+    """رجوع: رمضان 16–31/8، مشي 13:00 (5 ساعات) يوم واحد → انصراف 60 د من 14:00 = 1.25."""
+    conn, pe = env
+    emp(conn, 1)
+    ramadan(conn, '2026-08-16', '2026-08-31')
+    attend(conn, 1, override={d: ('08:00', '14:00') for d in workdays(start=16)} | {'2026-08-17': ('08:00', '13:00')})
+    assert row(pe, conn, 1)['net'] == ap(260 - 1.25)
+    assert days(pe, conn, 1)['2026-08-17']['early_mins'] == 60
 
 
 # ====================================================================== ٣. الإضافي
@@ -534,15 +555,24 @@ def test_O15_flex_hours_overtime(env):
     assert amt(row(pe, conn, 1)['allowances'], 'overtime') == ap(3.125)
 
 
-@pytest.mark.xfail(strict=True, reason='الشفت المرن «ساعات ثابتة»: النقص عن ساعات اليوم مابيتحسبش خالص — مافيش تأخير ولا انصراف '
-                                       'ولا نقص ساعات (payroll_engine.py:767 بيحسب للشفت الثابت بس)')
 def test_O16_flex_hours_shortfall(env):
-    """مرن 8 ساعات، يوم 09:00–13:00 (4 ساعات): الناقص 4 س × 1.25 = 5 → 255. المحرك: 260."""
+    """مرن 8 ساعات، يوم 09:00–13:00 (4 ساعات): الناقص 4 س × 1.25 = 5 → 255. (كان 260 — اتصلح.)"""
     conn, pe = env
     shift(conn, 'مرن8', '08:00', '16:00', flex='fixed_hours')
     emp(conn, 1, 'مرن8')
     attend(conn, 1, override={W[0]: ('09:00', '13:00')})
     assert row(pe, conn, 1)['net'] == ap(255)
+
+
+def test_O16b_flex_shortfall_inside_grace(env):
+    """رجوع: مرن 8 ساعات، 09:00–16:57 (نقص 3 د جوه سماح الانصراف 5) → مافيش خصم؛ وعرض اليوم زي الكشف."""
+    conn, pe = env
+    shift(conn, 'مرن8ب', '08:00', '16:00', flex='fixed_hours')
+    emp(conn, 1, 'مرن8ب')
+    attend(conn, 1, override={W[0]: ('09:00', '16:57'), W[1]: ('09:00', '13:00')})
+    assert row(pe, conn, 1)['net'] == ap(255)
+    dv = days(pe, conn, 1)
+    assert dv[W[0]]['early_mins'] == 0 and dv[W[1]]['early_mins'] == 240
 
 
 def test_O17_break_is_excluded(env):
@@ -577,8 +607,6 @@ def test_O19_ramadan_extra_hours_only_warned(env):
     assert 'ramadan_6h' in {w['code'] for w in r['law_warnings']}
 
 
-@pytest.mark.xfail(strict=True, reason='عرض اليوم مابيطبقش حد المراجعة (15 د): بيعرض إضافي 10 د والكشف بيدفع صفر '
-                                       '(payroll_engine.py:2692 مقابل _ot_gate)')
 def test_O20_day_view_matches_payroll_for_short_overtime(env):
     """إضافي 10 د: عرض اليوم لازم يقول نفس اللي الكشف بيدفعه (صفر لحد الموافقة)."""
     conn, pe = env
@@ -647,10 +675,8 @@ def test_V05_sick_tiers_with_prior_sick(env):
     assert amt(row(pe, conn, 1)['deductions'], 'sick_tier_deduction') == ap(12.5)
 
 
-@pytest.mark.xfail(strict=True, reason='المرضية الممسوحة (is_deleted=1) بتتعد في رصيد الشرائح السابق '
-                                       '(payroll_engine.py:1000–1004 و1283–1285 مافيهاش شرط is_deleted)')
 def test_V06_deleted_sick_leave_not_counted(env):
-    """مرضية مارس–أبريل اتمسحت، و5 أيام مرضي في أغسطس → أول 15 يوم بـ100% → صفر. المحرك: 50."""
+    """مرضية مارس–أبريل اتمسحت، و5 أيام مرضي في أغسطس → أول 15 يوم بـ100% → صفر. (كان 50 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     leave(conn, 1, 'sick', '2026-03-01', '2026-04-30')
@@ -714,10 +740,9 @@ def test_V12_absence_whole_week_26(env):
     assert row(pe, conn, 1)['net'] == ap(210)
 
 
-@pytest.mark.xfail(strict=True, reason='قاسم 30: بيتخصم يوم راحة زيادة (السبت 1/8) — نفس عيب C09 (payroll_engine.py:826)')
 def test_V13_absence_whole_week_30(env):
     """غياب أسبوع 9–13 بقاسم 30: 5 أيام + راحة الأسبوع (14، 15) = 7 × 8.667 = 60.667 → 199.333.
-    المحرك: 8 أيام (فيهم 1/8) → 190.667."""
+    (كان 8 أيام، فيهم 1/8 → 190.667 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     setp(conn, daily_rate_basis=30)
@@ -907,11 +932,9 @@ def test_E05_daily_paid_worker(env):
     assert _eos(conn, 1, '2026-08-31', 'termination', leave_days=0)['gratuity'] == ap(800)
 
 
-@pytest.mark.xfail(strict=True, reason='نهاية الخدمة بتقرا الراتب الحالي في ملف الموظف مش الراتب الساري يوم انتهاء الخدمة '
-                                       '(routes/eos_routes.py:120)')
 def test_E06_eos_uses_salary_on_termination_date(env):
     """الراتب 260 لحد 30/9/2026، وزيادة لـ 400 من 1/10 (الملف بقى 400). نهاية خدمة 31/8 → 127 × 10 = 1270.
-    المحرك: 127 × 400/26 = 1953.846."""
+    (كان 127 × 400/26 = 1953.846 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1, hire='2019-08-31', salary=400)
     from utils.pay_history import record_salary_change
