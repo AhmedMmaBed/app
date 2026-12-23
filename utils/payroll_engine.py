@@ -236,6 +236,28 @@ def _split_late_early(times, emp, sal):
             convert(early, sal.get('early_departure_policy', 'actual_time')))
 
 
+def _late_covered(first_t, last_t, sh_start, sh_end):
+    """دقائق التأخير اللي عوّضها الموظف بالبقاء بعد نهاية الشفت (سياسة «التأخير يُخصم من الإضافي»)."""
+    if not first_t or not last_t:
+        return 0
+    late = max(0, _t2m(first_t, '00:00') - sh_start)
+    over = max(0, _t2m(last_t, '00:00') - sh_end)
+    return min(late, over)
+
+
+def _net_late_charge(lm, covered, first_t, sh_start, sal):
+    """التأخير المحتسب بعد خصم ما عُوِّض منه بالإضافي.
+
+    «الوقت الفعلي»: يقلّ بالدقائق المعوَّضة. سياسات الكسور (ربع/نص/يوم): تسقط لو التأخير
+    اتعوّض كله، وتفضل زي ما هي لو اتعوّض جزء منه."""
+    if not lm or not covered:
+        return lm
+    if sal.get('late_arrival_policy', 'actual_time') in ('actual_time', None, ''):
+        return max(0, lm - covered)
+    late = max(0, _t2m(first_t, '00:00') - sh_start)
+    return 0 if covered >= late else lm
+
+
 def _actual_late(first_t, emp):
     """الدقائقُ من بداية الشفت إلى أوّل بصمة — للعرض بجوار المحتسَب."""
     if not first_t:
@@ -717,6 +739,10 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 if pres_on:
                     hp_cover_pres = not (_pt <= _t2m(pres_ps, '00:00')
                                          or _pf >= _t2m(pres_pe, '00:00'))
+            # «التأخير يُخصم من الإضافي»: الدقائق اللي عوّضها بالبقاء بعد نهاية الشفت تتشال
+            # من الإضافي ومن التأخير معًا — مش من الاتنين فوق بعض (كانت بتتخصم مرتين).
+            _late_cover = _late_covered(rec[1], rec[2], _sh_s, _sh_e) \
+                if (_ot_net_late and flex == 'none' and punched) else 0
             if span is not None and span > 0:
                 m['actual_days'] += 1
                 m['actual_hours'] += span
@@ -743,6 +769,8 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                     lm, em = _split_late_early(rec[3], ev, _sd)
                 else:
                     lm, em = _charged_late_early(rec[1], rec[2], ev, _sd)
+                if _late_cover:
+                    lm = _net_late_charge(lm, _late_cover, rec[1], _sh_s, _sd)
                 _hp_reduce = str(_sd.get('hourly_perm_effect', 'cancel')) == 'reduce'
                 _hp_m = int(round(hp[0] * 60)) if hp else 0
                 if exc_side == 'in':
@@ -2582,6 +2610,12 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                 d_late, d_early = _split_late_early(times, ev, _sdd)
             else:
                 d_late, d_early = _charged_late_early(first_t, last_t, ev, _sdd)
+                if str(_sdd.get('overtime_net_of_late', '0')).strip() == '1':
+                    # نفس حساب الشهر: التأخير اللي اتعوّض بالبقاء يتشال من التأخير كمان
+                    _shs0 = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
+                    _cov = _late_covered(first_t, last_t, _shs0,
+                                         _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00')))
+                    d_late = _net_late_charge(d_late, _cov, first_t, _shs0, _sdd)
             if exc and exc.get('side') == 'in':
                 d_late = 0
             if exc and exc.get('side') == 'out':

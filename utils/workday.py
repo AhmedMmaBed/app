@@ -38,6 +38,7 @@ SHIFT_SQL = ('SELECT id, name, start_time, end_time, COALESCE(hours_per_day, 8) 
              'FROM shift_types')
 WINDOW_BEFORE = 240     # دقائقُ قبل بداية الشفت الليليّ
 WINDOW_AFTER = 240      # وبعد نهايته
+OVERFLOW_UNTIL = 360    # آخرُ دقيقةٍ بعد نصّ الليل تتبع يومَ شفتٍ غير ليليّ
 BASE_DATE = '0001-01-01'
 
 
@@ -201,12 +202,27 @@ def build(conn, employees, p_start, p_end, net_span_hours):
                 lo_t = base
                 hi_t = base + timedelta(days=1) - timedelta(seconds=1)
             picks = [j for j, t in enumerate(pts) if j not in used and lo_t <= t <= hi_t]
+            if picks and not v['_overnight']:
+                # خروجٌ بعد نصّ الليل في شفتٍ نهاريّ/مسائيّ (إضافي طويل) يتبع يومَه، لا اليومَ التالي:
+                # بصماتُ الفجر قبل حدٍّ آمن — 06:00، أو 4 ساعات قبل بداية شفت الغد لو أبكر —
+                # تُضمّ لليوم اللي فيه دخول. يومٌ بلا بصمات لا يأخذ شيئًا.
+                cut = OVERFLOW_UNTIL
+                nxt = views.get(dd + timedelta(days=1))
+                if nxt is not None and not nxt['_overnight'] and _m(nxt.get('shift_start')) is not None:
+                    cut = min(cut, _m(nxt['shift_start']) - WINDOW_BEFORE)
+                if cut > 0:
+                    nb = base + timedelta(days=1)
+                    picks += [j for j, t in enumerate(pts)
+                              if j not in used and j not in picks and nb <= t < nb + timedelta(minutes=cut)]
             used.update(picks)
             if dd < p_start or not picks:
                 continue
             off = v['_offset']
             mins = [int((pts[j] - base).total_seconds() // 60) - off for j in picks]
-            times = [_hhmm(x) for x in mins]
+            # الشفت الليليّ ساعتُه مُدارة فتلتفّ؛ غيرُه بعد نصّ الليل يُكتب 24:30 لا 00:30
+            # حتى يُحسب الإضافيّ والانصراف من نهاية الشفت صحيحًا.
+            times = [_hhmm(x) if v['_overnight'] or x < 1440 else f'{x // 60:02d}:{x % 60:02d}'
+                     for x in mins]
             real = [pts[j].strftime('%H:%M') for j in picks]
             f_t = times[0]
             l_t = times[-1] if len(mins) >= 2 and mins[-1] > mins[0] else None

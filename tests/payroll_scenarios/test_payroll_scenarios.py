@@ -91,7 +91,7 @@ def test_C06_termination_mid_month_26(env):
 
 
 @pytest.mark.xfail(strict=True, reason='قاسم 30: السبت 1/8 بيتخصم «راحة غير مستحقة» لأن أسبوعه بيبدأ في يوليو بره الدورة '
-                                       '(payroll_engine.py:798 و1596)')
+                                       '(payroll_engine.py:826 و1624)')
 def test_C07_termination_mid_month_30(env):
     """نهاية خدمة 20/8، قاسم 30: 11 يوم تقويمي بعدها × 8.667 = 95.333 → 164.667.
     المحرك بيخصم كمان يوم راحة (1/8) = 8.667 → 156."""
@@ -115,7 +115,7 @@ def test_C08_suspension_then_reactivation(env):
 
 
 @pytest.mark.xfail(strict=True, reason='قاسم 30: موظف حاضر الشهر كله بيتخصم منه يوم راحة (السبت 1/8) — '
-                                       'الأسبوع بيتقيّم من جوه الدورة بس (payroll_engine.py:798 و1596)')
+                                       'الأسبوع بيتقيّم من جوه الدورة بس (payroll_engine.py:826 و1624)')
 def test_C09_full_month_basis_30(env):
     """حضور كامل بقاسم 30 → 260. المحرك: 251.333 (خصم «أيام راحة غير مستحقة» 8.667)."""
     conn, pe = env
@@ -180,11 +180,9 @@ def test_L06_late_and_stay_late_without_netting(env):
     assert amt(r['allowances'], 'overtime') == ap(H * 1.25)
 
 
-@pytest.mark.xfail(strict=True, reason='«الإضافي يتخصم منه التأخير» بيطرح التأخير من الإضافي ويخصمه كمان من الراتب — '
-                                       'خصم مرتين (payroll_engine.py:726–727 مابيلمسش late_mins في 759)')
 def test_L07_late_offset_by_overtime_full(env):
     """09:00–17:00 والإعداد = أيوه: اشتغل 8 ساعات كاملة → مافيش إضافي ومافيش خصم → 260.
-    المحرك: الإضافي صفر وخصم تأخير 1.25 → 258.75."""
+    كان المحرك بيخصم التأخير مرتين (258.75) — اتصلح."""
     conn, pe = env
     emp(conn, 1)
     setp(conn, overtime_net_of_late=1)
@@ -192,9 +190,8 @@ def test_L07_late_offset_by_overtime_full(env):
     assert row(pe, conn, 1)['net'] == ap(260)
 
 
-@pytest.mark.xfail(strict=True, reason='خصم مرتين: التأخير اتعوض نصه بالبقاء ومع ذلك اتخصم كله (payroll_engine.py:726)')
 def test_L08_late_offset_by_overtime_partial(env):
-    """09:00–16:30 والإعداد = أيوه: تأخير 60 اتعوض منه 30 → الصافي 30 د = 0.625 → 259.375. المحرك: 258.75."""
+    """09:00–16:30 والإعداد = أيوه: تأخير 60 اتعوض منه 30 → الصافي 30 د = 0.625 → 259.375. (كان 258.75 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     setp(conn, overtime_net_of_late=1)
@@ -202,15 +199,28 @@ def test_L08_late_offset_by_overtime_partial(env):
     assert row(pe, conn, 1)['net'] == ap(260 - 30 * H / 60)
 
 
-@pytest.mark.xfail(strict=True, reason='خصم مرتين: الإضافي اتنقص 30 د بالتأخير والتأخير اتخصم كمان (payroll_engine.py:726)')
 def test_L09_late_offset_by_overtime_with_ot_left(env):
     """08:30–18:00 والإعداد = أيوه: إضافي 120 − 30 = 90 د × 1.25 × 1.25 = 2.344 ومافيش خصم → 262.344.
-    المحرك: 2.344 إضافي − 0.625 تأخير = 261.719."""
+    (كان 2.344 إضافي − 0.625 تأخير = 261.719 — اتصلح.)"""
     conn, pe = env
     emp(conn, 1)
     setp(conn, overtime_net_of_late=1)
     attend(conn, 1, override={W[0]: ('08:30', '18:00')})
     assert row(pe, conn, 1)['net'] == ap(260 + 1.5 * H * 1.25)
+
+
+def test_L09b_net_of_late_quarter_day_policy(env):
+    """رجوع: سياسة التأخير «ربع يوم» مع «الإضافي يتخصم منه التأخير»:
+    09:00–17:00 (اتعوّض كله) → مافيش خصم؛ 09:00–16:30 (اتعوّض نصه) → ربع يوم 2.5 يفضل."""
+    conn, pe = env
+    emp(conn, 1)
+    setp(conn, overtime_net_of_late=1, late_arrival_policy='quarter_day')
+    attend(conn, 1, override={W[0]: ('09:00', '17:00'), W[1]: ('09:00', '16:30')})
+    r = row(pe, conn, 1)
+    assert amt(r['deductions'], 'lateness_deduction') == ap(2.5)
+    assert amt(r['allowances'], 'overtime') == ap(0)
+    dv = days(pe, conn, 1)
+    assert dv[W[0]]['late_mins'] == 0 and dv[W[1]]['late_mins'] > 0
 
 
 def test_L10_missing_checkout_first_is_free(env):
@@ -336,7 +346,7 @@ def test_L22_half_day_policy_hits_penalty_cap(env):
 
 
 @pytest.mark.xfail(strict=True, reason='رمضان: المحرك عارف إن اليوم 6 ساعات (بيقلل الساعات المطلوبة) لكن بيحسب الانصراف '
-                                       'من نهاية الشفت العادي (payroll_engine.py:683 مقابل 745)')
+                                       'من نهاية الشفت العادي (payroll_engine.py:705 مقابل 771)')
 def test_L23_ramadan_six_hours_is_not_early_leave(env):
     """رمضان 16–31/8، الشفت 08–16 من غير شفت رمضان، مشي 14:00 (6 ساعات = حد المادة 64) → صفر.
     المحرك: «انصراف بدري» 120 د × 12 يوم = 30."""
@@ -437,28 +447,48 @@ def test_O09_long_overtime_same_day(env):
     assert 'ot_day_2h' in {w['code'] for w in r['law_warnings']}
 
 
-@pytest.mark.xfail(strict=True, reason='شفت نهاري: بصمة الخروج بعد نص الليل بتروح لليوم اللي بعده (نافذة اليوم 00:00–23:59) '
-                                       '→ اليوم «بصمة ناقصة» والإضافي يضيع (workday.py:200–202)')
 def test_O10_day_shift_overtime_past_midnight(env):
     """الاثنين 3/8 من 08:00 لحد 01:00 الثلاثاء → 9 س إضافي × 1.25 × 1.25 = 14.0625.
-    المحرك: صفر، واليوم «بصمة ناقصة»، والثلاثاء بقى من 01:00 لـ 16:00 (15 ساعة)."""
+    كان المحرك بيدي صفر واليوم «بصمة ناقصة» (الخروج راح للثلاثاء) — اتصلح."""
     conn, pe = env
     emp(conn, 1)
     attend(conn, 1, override={'2026-08-03': ('08:00', next_day('2026-08-03', '01:00'))})
     assert amt(row(pe, conn, 1)['allowances'], 'overtime') == ap(9 * H * 1.25)
 
 
-@pytest.mark.xfail(strict=True, reason='شفت مسائي 14–22: الخروج 00:30 بيروح لليوم اللي بعده، فاليوم ده بصمة ناقصة واليوم '
-                                       'اللي بعده يبان «خروج 14:00» = انصراف بدري 480 د (workday.py:200–202)')
 def test_O11_evening_shift_checkout_after_midnight(env):
     """مسائي 14:00–22:00، خرج 00:30 ثلاث ليالي (3–5/8) → إضافي 3 × 2.5 س × 1.25 × 1.25 = 11.719.
-    المحرك: صفر إضافي وخصم «انصراف بدري» 960 د = 20 → الصافي 240 بدل 271.719."""
+    كان المحرك بيدي صفر إضافي وخصم «انصراف بدري» 960 د → 240 — اتصلح."""
     conn, pe = env
     shift(conn, 'مساء', '14:00', '22:00')
     emp(conn, 1, 'مساء')
     late = {d: ('14:00', next_day(d, '00:30')) for d in ('2026-08-03', '2026-08-04', '2026-08-05')}
     attend(conn, 1, t_in='14:00', t_out='22:00', override=late)
     assert row(pe, conn, 1)['net'] == ap(260 + 7.5 * H * 1.25)
+
+
+def test_O11b_next_day_early_arrival_not_taken(env):
+    """رجوع: نهاري 08–16، الثلاثاء 4/8 دخل 05:50 — بعد حد ضمّ بصمات الفجر (04:00 = 4 ساعات قبل الشفت)،
+    فيفضل دخول الثلاثاء ومايتضمّش لخروج الاثنين.
+    الاثنين 3/8 عادي 08–16؛ مافيش بصمات ناقصة ولا إضافي ولا خصم."""
+    conn, pe = env
+    emp(conn, 1)
+    attend(conn, 1, override={'2026-08-04': ('05:50', '16:00')})
+    m = metrics(pe, conn, 1)
+    assert m['partial_days'] == 0 and m['ot_weekday_mins'] == 0
+    dv = days(pe, conn, 1)
+    assert dv['2026-08-03']['status'] == 'present' and dv['2026-08-04']['status'] == 'present'
+    assert row(pe, conn, 1)['net'] == ap(260)
+
+
+def test_O11c_day_view_shows_after_midnight_checkout(env):
+    """رجوع: عرض اليوم لنفس حالة O10 — الاثنين حاضر بإضافي 540 د، والثلاثاء عادي من غير انصراف بدري."""
+    conn, pe = env
+    emp(conn, 1)
+    attend(conn, 1, override={'2026-08-03': ('08:00', next_day('2026-08-03', '01:00'))})
+    dv = days(pe, conn, 1)
+    assert dv['2026-08-03']['status'] == 'present' and dv['2026-08-03']['ot_mins'] == 540
+    assert dv['2026-08-04']['early_mins'] == 0 and dv['2026-08-04']['late_mins'] == 0
 
 
 def test_O12_night_shift_crossing_midnight(env):
@@ -505,7 +535,7 @@ def test_O15_flex_hours_overtime(env):
 
 
 @pytest.mark.xfail(strict=True, reason='الشفت المرن «ساعات ثابتة»: النقص عن ساعات اليوم مابيتحسبش خالص — مافيش تأخير ولا انصراف '
-                                       'ولا نقص ساعات (payroll_engine.py:741 بيحسب للشفت الثابت بس)')
+                                       'ولا نقص ساعات (payroll_engine.py:767 بيحسب للشفت الثابت بس)')
 def test_O16_flex_hours_shortfall(env):
     """مرن 8 ساعات، يوم 09:00–13:00 (4 ساعات): الناقص 4 س × 1.25 = 5 → 255. المحرك: 260."""
     conn, pe = env
@@ -548,7 +578,7 @@ def test_O19_ramadan_extra_hours_only_warned(env):
 
 
 @pytest.mark.xfail(strict=True, reason='عرض اليوم مابيطبقش حد المراجعة (15 د): بيعرض إضافي 10 د والكشف بيدفع صفر '
-                                       '(payroll_engine.py:2658 مقابل _ot_gate)')
+                                       '(payroll_engine.py:2692 مقابل _ot_gate)')
 def test_O20_day_view_matches_payroll_for_short_overtime(env):
     """إضافي 10 د: عرض اليوم لازم يقول نفس اللي الكشف بيدفعه (صفر لحد الموافقة)."""
     conn, pe = env
@@ -618,7 +648,7 @@ def test_V05_sick_tiers_with_prior_sick(env):
 
 
 @pytest.mark.xfail(strict=True, reason='المرضية الممسوحة (is_deleted=1) بتتعد في رصيد الشرائح السابق '
-                                       '(payroll_engine.py:972–976 و1255–1257 مافيهاش شرط is_deleted)')
+                                       '(payroll_engine.py:1000–1004 و1283–1285 مافيهاش شرط is_deleted)')
 def test_V06_deleted_sick_leave_not_counted(env):
     """مرضية مارس–أبريل اتمسحت، و5 أيام مرضي في أغسطس → أول 15 يوم بـ100% → صفر. المحرك: 50."""
     conn, pe = env
@@ -684,7 +714,7 @@ def test_V12_absence_whole_week_26(env):
     assert row(pe, conn, 1)['net'] == ap(210)
 
 
-@pytest.mark.xfail(strict=True, reason='قاسم 30: بيتخصم يوم راحة زيادة (السبت 1/8) — نفس عيب C09 (payroll_engine.py:798)')
+@pytest.mark.xfail(strict=True, reason='قاسم 30: بيتخصم يوم راحة زيادة (السبت 1/8) — نفس عيب C09 (payroll_engine.py:826)')
 def test_V13_absence_whole_week_30(env):
     """غياب أسبوع 9–13 بقاسم 30: 5 أيام + راحة الأسبوع (14، 15) = 7 × 8.667 = 60.667 → 199.333.
     المحرك: 8 أيام (فيهم 1/8) → 190.667."""
