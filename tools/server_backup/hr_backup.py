@@ -18,7 +18,6 @@
 """
 import argparse
 import base64
-import fcntl
 import fnmatch
 import hashlib
 import json
@@ -364,6 +363,7 @@ def main():
         return 0
 
     cfg = load_config(a.config)
+    import fcntl      # هنا لا فوق: hr_restore يستورد هذا الملف على ويندوز
     lock = open(os.path.join(a.work_dir, 'hr-backup.lock'), 'w')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
