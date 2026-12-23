@@ -17268,3 +17268,60 @@ msgstr "كلمتا المرور الجديدتان غير متطابقتين"
 
 msgid "gB.pr_pw_legacy"
 msgstr "هذه كلمة المرور الافتراضية القديمة، اختر غيرها"
+
+msgid "gE.pe_title"
+msgstr "تعديل البصمة"
+
+msgid "gE.pe_desc"
+msgstr "دخول · تواجد · خروج — تعديل بصمات موظف داخل النظام. البصمة المعدّلة تظهر كبصمة جهاز عادية في الحضور والتقارير، وتصل إلى أوراكل."
+
+msgid "gE.pe_save_note"
+msgstr "تُحفظ الخانة المعلَّمة فقط (دخول أو تواجد أو خروج) — لا يتغيّر باقي اليوم. علامة اليوم تعلّم الخانات الناقصة فيه."
+
+msgid "gE.pe_empty_note"
+msgstr "خانة معلَّمة وفارغة = تُزال بصمتها من النظام ومن أوراكل."
+
+msgid "gE.pe_confirm_n"
+msgstr "سيتم حفظ {n} خانة."
+
+msgid "gE.pe_confirm_empty"
+msgstr "\n{n} خانة فارغة: ستُزال بصمتها من النظام ومن أوراكل."
+
+msgid "gE.pe_saved"
+msgstr "تم الحفظ: %(n)s بصمة، وأُزيلت %(c)s."
+
+msgid "gE.pe_log_title"
+msgstr "سجل تعديل البصمة"
+
+msgid "gE.pe_log_desc"
+msgstr "كل تعديل من صفحة «تعديل البصمة»: من عدّل، ومتى، والوقت القديم والجديد. لا يظهر في أي صفحة حضور أو تقرير."
+
+msgid "gE.pe_log_empty"
+msgstr "لا توجد تعديلات."
+
+msgid "gE.pe_when"
+msgstr "الوقت"
+
+msgid "gE.pe_by"
+msgstr "بواسطة"
+
+msgid "gE.pe_slot"
+msgstr "الخانة"
+
+msgid "gE.pe_action"
+msgstr "الإجراء"
+
+msgid "gE.pe_old"
+msgstr "قبل"
+
+msgid "gE.pe_new"
+msgstr "بعد"
+
+msgid "gE.pe_act_add"
+msgstr "إضافة"
+
+msgid "gE.pe_act_change"
+msgstr "تغيير الوقت"
+
+msgid "gE.pe_act_delete"
+msgstr "إزالة"

@@ -17307,3 +17307,60 @@ msgstr "The new passwords do not match"
 
 msgid "gB.pr_pw_legacy"
 msgstr "That is the old default password; choose another one"
+
+msgid "gE.pe_title"
+msgstr "Punch Edit"
+
+msgid "gE.pe_desc"
+msgstr "Check-in · presence · check-out — edit an employee's punches in the system. An edited punch shows as a normal device punch in attendance and reports, and is sent to Oracle."
+
+msgid "gE.pe_save_note"
+msgstr "Only the checked cells are saved (check-in, presence or check-out); the rest of the day stays as it is. The day checkbox checks its missing cells."
+
+msgid "gE.pe_empty_note"
+msgstr "A checked empty cell removes its punch from the system and from Oracle."
+
+msgid "gE.pe_confirm_n"
+msgstr "{n} cell(s) will be saved."
+
+msgid "gE.pe_confirm_empty"
+msgstr "\n{n} empty cell(s): their punch will be removed from the system and from Oracle."
+
+msgid "gE.pe_saved"
+msgstr "Saved: %(n)s punch(es), %(c)s removed."
+
+msgid "gE.pe_log_title"
+msgstr "Punch edit log"
+
+msgid "gE.pe_log_desc"
+msgstr "Every change made on the Punch Edit page: who, when, and the old and new time. It does not appear on any attendance page or report."
+
+msgid "gE.pe_log_empty"
+msgstr "No edits."
+
+msgid "gE.pe_when"
+msgstr "When"
+
+msgid "gE.pe_by"
+msgstr "By"
+
+msgid "gE.pe_slot"
+msgstr "Slot"
+
+msgid "gE.pe_action"
+msgstr "Action"
+
+msgid "gE.pe_old"
+msgstr "Before"
+
+msgid "gE.pe_new"
+msgstr "After"
+
+msgid "gE.pe_act_add"
+msgstr "Added"
+
+msgid "gE.pe_act_change"
+msgstr "Time changed"
+
+msgid "gE.pe_act_delete"
+msgstr "Removed"

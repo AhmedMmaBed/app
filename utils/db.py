@@ -1862,6 +1862,8 @@ def init_db():
             ('page.shift', 'إدارة الورديات (Shifts)', 'Pages', 'Access Manage Shifts page'),
             ('page.attendance', 'الحضور والانصراف (Attendance)', 'Pages', 'Access Fingerprint Dashboard page'),
             ('page.oracle_control', 'أوراكل كنترول (Oracle)', 'Pages', 'Access Oracle Control page'),
+            ('page.punch_edit', 'تعديل البصمة (Punch Edit)', 'Pages', 'Access Punch Edit page'),
+            ('attendance.punch_edit_log', 'سجل تعديل البصمة', 'Attendance', 'Hidden log of punch edits'),
             ('page.leaves', 'طلبات الإجازة (Leave Requests)', 'Pages', 'Access Leaves page'),
             ('page.leave_balance', 'رصيد الإجازات (Leave Balance)', 'Pages', 'Access Leave Balance page'),
             ('page.hourly_perms', 'الأذونات بالساعة (Hourly Perms)', 'Pages', 'Access Hourly Permissions page'),
