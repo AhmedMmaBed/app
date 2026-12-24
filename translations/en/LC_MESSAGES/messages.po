@@ -17427,3 +17427,6 @@ msgstr "overtime pending approval %(n)s min"
 
 msgid "gC.pol_c_overtime_wage_base_saudi_107"
 msgstr "Saudi Art. 107: actual wage + (multiplier − 1) × basic"
+
+msgid "gC.geofence_max_hint"
+msgstr "Up to 250,000 m (250 km), which covers all of Kuwait from any branch in it."

@@ -17388,3 +17388,6 @@ msgstr "إضافي معلّق للموافقة %(n)s دقيقة"
 
 msgid "gC.pol_c_overtime_wage_base_saudi_107"
 msgstr "السعودية م107: الأجر الفعلي + (المعامل − 1) × الأساسي"
+
+msgid "gC.geofence_max_hint"
+msgstr "حتى 250000 متر (250 كم) — يغطي الكويت كلها من أي فرع فيها."

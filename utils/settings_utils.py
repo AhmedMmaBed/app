@@ -161,6 +161,19 @@ def get_default_salary_data(days_worked, total_work_days, total_work_hours):
         'salary_settings': {}
     }
 
+# أقصى نطاق للبصمة من الموبايل: 250 كم. الكويت كلها تقريبًا 200 × 170 كم، فأي فرع فيها بنطاق
+# 250 كم بيغطي البلد كله (من الوفرة للعبدلي ومن السالمي لرأس الأرض). كان 5000 متر.
+GEOFENCE_MIN_METERS = 20
+GEOFENCE_MAX_METERS = 250000
+
+
+def clamp_geofence_radius(value, default=150):
+    try:
+        return max(GEOFENCE_MIN_METERS, min(GEOFENCE_MAX_METERS, int(float(value))))
+    except (TypeError, ValueError):
+        return default
+
+
 def get_portal_attendance_settings(conn=None):
     """جلب إعدادات البصمة الذاتية عبر البوابة وتحديد النطاق الجغرافي"""
     if conn is None:
@@ -183,7 +196,7 @@ def get_portal_attendance_settings(conn=None):
             'geofence_enabled': d.get('portal_attendance_geofence_enabled', '1') == '1',
             'latitude': float(lat_val) if lat_val and lat_val.strip() else None,
             'longitude': float(lon_val) if lon_val and lon_val.strip() else None,
-            'radius': float(d.get('geofence_radius_meters') or 150),
+            'radius': float(clamp_geofence_radius(d.get('geofence_radius_meters') or 150)),
             'cooldown_minutes': int(d.get('portal_attendance_cooldown_minutes') or 5),
             'allowed_ips': (d.get('portal_attendance_allowed_ips') or '').strip()
         }
