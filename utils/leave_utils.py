@@ -45,8 +45,8 @@ def calculate_leave_balance(conn, employee_id, month, year):
             FROM leave_requests lr
             JOIN leave_types lt ON lr.leave_type_id = lt.id
             WHERE lr.employee_id = ? 
-            AND lr.status = 'approved'
-            AND (lt.name LIKE '%سنوية%' OR lt.name LIKE '%طارئة%')
+            AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
+            AND (lt.law_kind IN ('annual', 'emergency') OR lt.name LIKE '%سنوية%' OR lt.name LIKE '%طارئة%')
             AND lr.end_date <= ?
         '''
         used_res = conn.execute(used_query, (employee_id, target_date.strftime('%Y-%m-%d'))).fetchone()
@@ -63,8 +63,8 @@ def calculate_leave_balance(conn, employee_id, month, year):
             FROM leave_requests lr
             JOIN leave_types lt ON lr.leave_type_id = lt.id
             WHERE lr.employee_id = ? 
-            AND lr.status = 'approved'
-            AND (lt.name LIKE '%سنوية%' OR lt.name LIKE '%طارئة%')
+            AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
+            AND (lt.law_kind IN ('annual', 'emergency') OR lt.name LIKE '%سنوية%' OR lt.name LIKE '%طارئة%')
             AND strftime('%Y-%m', lr.start_date) = ?
         '''
         month_str = f'{year:04d}-{month:02d}'

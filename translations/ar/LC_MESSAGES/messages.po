@@ -17328,3 +17328,66 @@ msgstr "إزالة"
 
 msgid "gC.geofence_max_hint"
 msgstr "حتى 250000 متر (250 كم) — يغطي الكويت كلها من أي فرع فيها."
+
+msgid "x.lw_rest_review"
+msgstr "{n} يوم راحة على حدّ الدورة محتاج مراجعة — مافيش بيانات حضور قبل الدورة تحكم عليه، فماتخصمش"
+
+msgid "x.lw_ambiguous_punch"
+msgstr "{n} يوم بصماته ملتبسة (بصمتين قريبين من بعض) — راجع الحضور"
+
+msgid "x.lw_ramadan_extra"
+msgstr "{mins} دقيقة شغل بعد حدّ رمضان (6 ساعات) — مسجّلة ومحتاجة قرار دفع"
+
+msgid "gC.pol_r_punch_duplicate_window_minutes"
+msgstr "نافذة البصمة المكرّرة (دقايق): بصمة بعد اللي قبلها بأقل من كده تتحسب بصمة واحدة"
+
+msgid "gC.pol_r_punch_short_pair_minutes"
+msgstr "حد البصمتين القريبتين (دقايق): يوم فيه بصمتين بس بينهم أقل من كده = ملتبس ومحتاج مراجعة"
+
+msgid "gC.pol_r_punch_short_pair_action"
+msgstr "البصمتين القريبتين تتحسب إزاي"
+
+msgid "gC.pol_c_punch_short_pair_action_missing_punch"
+msgstr "بصمة ناقصة + مراجعة (مايتخصمش انصراف بدري)"
+
+msgid "gC.pol_c_punch_short_pair_action_as_recorded"
+msgstr "زي ما هي: دخول وخروج + مراجعة"
+
+msgid "gC.pol_r_ramadan_overtime_mode"
+msgstr "الشغل بعد حدّ رمضان (6 ساعات)"
+
+msgid "gC.pol_c_ramadan_overtime_mode_warn"
+msgstr "تنبيه ومراجعة (بيتسجّل، مابيتدفعش لوحده)"
+
+msgid "gC.pol_c_ramadan_overtime_mode_pay"
+msgstr "إضافي من حدّ رمضان (المادة 64)"
+
+msgid "x.lw_ramadan_week_36h"
+msgstr "{n} أسبوع في رمضان تجاوز 36 ساعة (المادة 64)"
+
+msgid "gC.pol_r_flex_shortfall_mode"
+msgstr "نقص الساعات في الشفت المرن «ساعات ثابتة»"
+
+msgid "gC.pol_c_flex_shortfall_mode_daily"
+msgstr "يتحسب يوم بيوم «انصراف» (بنفس السماح والسياسة)"
+
+msgid "gC.pol_c_flex_shortfall_mode_none"
+msgstr "مايتحسبش (السلوك القديم)"
+
+msgid "x.ot_pending_short"
+msgstr "إضافي معلّق للموافقة"
+
+msgid "x.punch_ambiguous_short"
+msgstr "بصمات ملتبسة — راجع"
+
+msgid "x.rest_review_short"
+msgstr "راحة محتاجة مراجعة"
+
+msgid "portal.ot_n_min"
+msgstr "إضافي %(n)s دقيقة"
+
+msgid "portal.ot_pending_n_min"
+msgstr "إضافي معلّق للموافقة %(n)s دقيقة"
+
+msgid "gC.pol_c_overtime_wage_base_saudi_107"
+msgstr "السعودية م107: الأجر الفعلي + (المعامل − 1) × الأساسي"

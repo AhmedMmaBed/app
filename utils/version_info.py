@@ -32,17 +32,17 @@
 """
 
 VERSION_MAJOR = 2
-VERSION_MINOR = 47
+VERSION_MINOR = 48
 VERSION_PATCH = 0
 VERSION_BUILD = 0
 
 CURRENT_VERSION = f"{VERSION_MAJOR}.{VERSION_MINOR}.{VERSION_PATCH}.{VERSION_BUILD}"
 
 # تاريخ البناء — يُحدَّث مع BUILD
-BUILD_DATE = "2026-12-23"
+BUILD_DATE = "2026-12-24"
 
 # اسم الإصدار الداخلي: يُذكر في الدعم الفني ليُعرف ما يحمله العميل
-RELEASE_NAME = "صفحة تعديل البصمة"
+RELEASE_NAME = "تصحيحات حساب الرواتب، ونطاق البصمة من الموبايل"
 
 # True = نسخة تجريبية: الإصدار على GitHub بيتعلّم pre-release.
 # نسخة مستقرة رايحة main.

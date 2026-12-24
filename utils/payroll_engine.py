@@ -30,6 +30,10 @@ METRIC_FIELDS = ('required_days', 'actual_days', 'required_hours', 'actual_hours
                  'unentitled_rest_days')
 
 SICK_NAME_HINTS = ('مرض', 'sick')
+
+# الإجازة اللي تتحسب: معتمدة ومش ممسوحة. شرط واحد لكل الاستعلامات (الشهر، رصيد المرضي، حدّ الدورة)،
+# بدل ما كل استعلام يكتب شرطه — المرضية الممسوحة كانت بتتعد في الشرائح لأن استعلامين نسيوا is_deleted.
+LEAVE_ELIGIBLE_SQL = "lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0"
 _INTERNAL_WEIGHTS = frozenset(('late_w', 'early_w', 'ot_weekday_w', 'ot_weekend_w', 'ot_holiday_w',
                                'late_ws', 'early_ws', 'ot_weekday_ws', 'ot_weekend_ws', 'ot_holiday_ws',
                                'absent_f', 'unpaid_f'))
@@ -43,9 +47,12 @@ LAW_METRIC_FIELDS = ('late_actual_mins', 'early_actual_mins',
                      'late_ws', 'early_ws', 'ot_weekday_ws', 'ot_weekend_ws', 'ot_holiday_ws',
                      'absent_f', 'unpaid_f',
                      'ot_days_over_2h', 'ot_weeks_over_3d', 'ot_days',
-                     'ramadan_over_6h', 'paid_leave_days')
+                     'ramadan_over_6h', 'paid_leave_days',
+                     # محتاج مراجعة (مش فلوس): راحة على حدّ الدورة من غير بيانات تحكم عليها،
+                     # أيام بصماتها ملتبسة، ودقايق اشتغلها بعد حدّ رمضان.
+                     'rest_review_days', 'ambiguous_punch_days', 'ramadan_extra_mins', 'ramadan_weeks_over_36h')
 
-from utils.labor_law import (OT_DAY_MAX_MINS, OT_WEEK_MAX_DAYS,  # noqa: E402
+from utils.labor_law import (OT_DAY_MAX_MINS, OT_WEEK_MAX_DAYS, RAMADAN_WEEK_HOURS,  # noqa: E402
                              OT_YEAR_MAX_HOURS, OT_YEAR_MAX_DAYS,
                              RAMADAN_DAY_HOURS, NURSING_MINUTES,
                              net_span_hours, ramadan_dates, nursing_on,
@@ -234,6 +241,104 @@ def _split_late_early(times, emp, sal):
                 'full_day': shift_mins}.get(policy, int(m))
     return (convert(late, sal.get('late_arrival_policy', 'actual_time')),
             convert(early, sal.get('early_departure_policy', 'actual_time')))
+
+
+def _late_covered(first_t, last_t, sh_start, sh_end):
+    """دقائق التأخير اللي عوّضها الموظف بالبقاء بعد نهاية الشفت (سياسة «التأخير يُخصم من الإضافي»)."""
+    if not first_t or not last_t:
+        return 0
+    late = max(0, _t2m(first_t, '00:00') - sh_start)
+    over = max(0, _t2m(last_t, '00:00') - sh_end)
+    return min(late, over)
+
+
+def _net_late_charge(lm, covered, first_t, sh_start, sal):
+    """التأخير المحتسب بعد خصم ما عُوِّض منه بالإضافي.
+
+    «الوقت الفعلي»: يقلّ بالدقائق المعوَّضة. سياسات الكسور (ربع/نص/يوم): تسقط لو التأخير
+    اتعوّض كله، وتفضل زي ما هي لو اتعوّض جزء منه."""
+    if not lm or not covered:
+        return lm
+    if sal.get('late_arrival_policy', 'actual_time') in ('actual_time', None, ''):
+        return max(0, lm - covered)
+    late = max(0, _t2m(first_t, '00:00') - sh_start)
+    return 0 if covered >= late else lm
+
+
+def _flex_shortfall(span_h, hpd_day, sal, perm_h=0.0):
+    """الشفت المرن «ساعات ثابتة»: النقص عن ساعات اليوم بيتحسب «انصراف» بنفس سماح وسياسة الانصراف.
+
+    الزيادة كانت بتتدفع إضافي والنقص مابيتحسبش خالص. الاستئذان بالساعة بيغطي مدته."""
+    short = int(round((float(hpd_day) - float(span_h or 0) - float(perm_h or 0)) * 60))
+    grace = int(float(sal.get('early_departure_grace_minutes', sal.get('grace_early_minutes', 5)) or 5))
+    if short <= grace:
+        return 0
+    if str(sal.get('early_count_from', 'shift_end')) == 'grace_end':
+        short -= grace
+    pol = sal.get('early_departure_policy', 'actual_time')
+    shift_mins = int(float(hpd_day or 8) * 60)
+    if pol == 'warning':
+        return 0
+    if pol == 'quarter_day':
+        return int(shift_mins * 0.25)
+    if pol == 'half_day':
+        return int(shift_mins * 0.50)
+    if pol == 'full_day':
+        return shift_mins
+    return short
+
+
+def _ramadan_view(ev):
+    """يوم رمضان (المادة 64: 6 ساعات): الشفت الفعّال للانصراف.
+
+    - عادي: النهاية = البداية + 6 ساعات (+ البريك)، **ومش بعد نهاية الشفت الحقيقية** (شفت 08–12 يفضل 12).
+    - مقسّم: الفترات بالترتيب لحد ما مجموعها 6 ساعات؛ الفترة اللي بتعدّي بتتقص، واللي بعدها بتتشال.
+    - شفت ساعاته 6 أو أقل (أو شفت رمضان مسجّل) مابيتغيرش.
+    الإضافي بيتحسب حسب سياسة ramadan_overtime_mode."""
+    keys = ev.keys()
+    hpd = float((ev['hours_per_day'] if 'hours_per_day' in keys else 8) or 8)
+    if hpd <= RAMADAN_DAY_HOURS:
+        return ev
+    lim = int(RAMADAN_DAY_HOURS * 60)
+    periods = ev['periods'] if 'periods' in keys else None
+    if (ev['is_split'] if 'is_split' in keys else False):
+        if not periods:
+            return ev
+        left, out_p = lim, []
+        for per in periods:
+            if left <= 0:
+                break
+            ps_ = _t2m(per['start_time'], '00:00')
+            pe_ = _t2m(per['end_time'], '00:00')
+            if pe_ < ps_:
+                pe_ += 1440
+            take = min(pe_ - ps_, left)
+            left -= take
+            e_ = ps_ + take
+            out_p.append({'start_time': per['start_time'], 'end_time': f'{(e_ % 1440) // 60:02d}:{e_ % 60:02d}'})
+        if left > 0:                       # الفترات أصلًا 6 ساعات أو أقل
+            return ev
+        out = dict(ev)
+        out['periods'] = out_p
+        out['shift_end'] = out_p[-1]['end_time']
+        out['hours_per_day'] = RAMADAN_DAY_HOURS
+        return out
+    st = _t2m(ev['shift_start'] if 'shift_start' in keys else None,
+              (ev['default_start_time'] if 'default_start_time' in keys
+               and ev['default_start_time'] else '08:00'))
+    real_end = _t2m(ev['shift_end'] if 'shift_end' in keys else None,
+                    (ev['default_end_time'] if 'default_end_time' in keys
+                     and ev['default_end_time'] else '16:00'))
+    if real_end <= st:
+        real_end += 1440                   # ليلي (لو مش مُدار)
+    brk = _break_of(ev)
+    end = st + lim + brk
+    if end >= real_end:
+        return ev
+    out = dict(ev)
+    out['shift_end'] = f'{end // 60:02d}:{end % 60:02d}'
+    out['hours_per_day'] = RAMADAN_DAY_HOURS
+    return out
 
 
 def _actual_late(first_t, emp):
@@ -461,8 +566,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                lr.leave_duration_type, lr.start_time, lr.end_time
         FROM leave_requests lr
         JOIN leave_types lt ON lt.id = lr.leave_type_id
-        WHERE lr.status = 'approved'
-          AND COALESCE(lr.is_deleted, 0) = 0
+        WHERE ''' + LEAVE_ELIGIBLE_SQL + '''
           AND NOT (DATE(lr.end_date) < ? OR DATE(lr.start_date) > ?)
     ''', (start_iso, end_iso)).fetchall()
     leaves_map = {}
@@ -520,6 +624,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         # والباقي تنبيهاتُ المادة 66.
         for _k in LAW_METRIC_FIELDS:
             m[_k] = 0
+        _ram_week_h = {}
         _ot_week_days = {}
         _day_log = []
         emp_hperm = hperm_map.get(emp_id, {})
@@ -663,6 +768,8 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 continue  # not required either way
 
             punched = rec is not None
+            if punched and len(rec) > 7 and rec[7].get('ambiguous'):
+                m['ambiguous_punch_days'] += 1
             exc_side = emp_excuses.get(ds, '__none__')
             excused = exc_side != '__none__'
 
@@ -713,22 +820,42 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 _pf = _t2m(_wday.rotate(ev, hp[1]), '00:00')
                 _pt = _t2m(_wday.rotate(ev, hp[2]), '00:00')
                 hp_touch_start = _pf <= _sh_s + _gl
-                hp_touch_end = _pt >= _sh_e - _ge
+                # الاستئذان لآخر اليوم: نهاية اليوم الفعّالة (رمضان = نهاية الـ6 ساعات)
+                _sh_e_hp = _t2m(_ramadan_view(ev)['shift_end'], '16:00') if ds in _ram else _sh_e
+                hp_touch_end = _pt >= _sh_e_hp - _ge
                 if pres_on:
                     hp_cover_pres = not (_pt <= _t2m(pres_ps, '00:00')
                                          or _pf >= _t2m(pres_pe, '00:00'))
+            # «التأخير يُخصم من الإضافي»: الدقائق اللي عوّضها بالبقاء بعد نهاية الشفت تتشال
+            # من الإضافي ومن التأخير معًا — مش من الاتنين فوق بعض (كانت بتتخصم مرتين).
+            _late_cover = _late_covered(rec[1], rec[2], _sh_s, _sh_e) \
+                if (_ot_net_late and flex == 'none' and punched) else 0
+            # رمضان: الشفت الفعّال (6 ساعات). الدقايق بعد حدّه بتتسجّل دايمًا (ramadan_extra_mins)،
+            # وبتتدفع إضافي من الحد ده لو السياسة «ادفع» — غير كده تنبيه وقرار HR (مابتضيعش في الصمت).
+            _evr = _ramadan_view(ev) if ds in _ram else ev
+            _ram_pay = _evr is not ev and str(_sd.get('ramadan_overtime_mode', 'warn')) == 'pay'
+            _sh_e_ot = _t2m(_evr['shift_end'], '16:00') if _ram_pay else _sh_e
+            _hpd_ot = min(hpd, RAMADAN_DAY_HOURS) if (_ram_pay or (ds in _ram and flex == 'fixed_hours')) else hpd
             if span is not None and span > 0:
                 m['actual_days'] += 1
                 m['actual_hours'] += span
+                if ds in _ram:
+                    _ram_week_h[_wk] = _ram_week_h.get(_wk, 0.0) + span
+                    if _evr is not ev and flex == 'none' and rec[2]:
+                        _x_ram = min(_t2m(rec[2], '00:00'), _sh_e) - _t2m(_evr['shift_end'], '16:00')
+                        if _x_ram > 0:
+                            m['ramadan_extra_mins'] += _x_ram
+                    elif flex == 'fixed_hours' and hpd > RAMADAN_DAY_HOURS and span > RAMADAN_DAY_HOURS:
+                        m['ramadan_extra_mins'] += int(round((min(span, hpd) - RAMADAN_DAY_HOURS) * 60))
                 _d_ot = 0
                 if flex == 'none' and rec[2]:
-                    _ot_raw = _t2m(rec[2], '00:00') - _sh_e
+                    _ot_raw = _t2m(rec[2], '00:00') - _sh_e_ot
                     if _ot_net_late and rec[1]:
                         _ot_raw -= max(0, _t2m(rec[1], '00:00') - _sh_s)
                     if _ot_raw > 0:
                         _d_ot = _ot_round(_ot_raw, _ot_step)
-                elif flex == 'fixed_hours' and span > hpd:
-                    _d_ot = _ot_round((span - hpd) * 60, _ot_step)
+                elif flex == 'fixed_hours' and span > _hpd_ot and (ds not in _ram or _ram_pay or span > hpd):
+                    _d_ot = _ot_round((span - (_hpd_ot if _ram_pay else hpd)) * 60, _ot_step)
                 _d_ot = _ot_gate(_d_ot, emp_id, ds, _sd)
                 if _d_ot > 0:
                     m['ot_weekday_mins'] += _d_ot
@@ -740,9 +867,11 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                     _ot_week_days[_wk] = _ot_week_days.get(_wk, 0) + 1
             if punched and flex == 'none':
                 if ev['is_split'] if 'is_split' in ev.keys() else False:
-                    lm, em = _split_late_early(rec[3], ev, _sd)
+                    lm, em = _split_late_early(rec[3], _evr, _sd)     # رمضان: الفترات المقصوصة
                 else:
-                    lm, em = _charged_late_early(rec[1], rec[2], ev, _sd)
+                    lm, em = _charged_late_early(rec[1], rec[2], _evr, _sd)
+                if _late_cover:
+                    lm = _net_late_charge(lm, _late_cover, rec[1], _sh_s, _sd)
                 _hp_reduce = str(_sd.get('hourly_perm_effect', 'cancel')) == 'reduce'
                 _hp_m = int(round(hp[0] * 60)) if hp else 0
                 if exc_side == 'in':
@@ -764,7 +893,15 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 if lm:
                     m['late_actual_mins'] += min(lm, _actual_late(rec[1], ev))
                 if em:
-                    m['early_actual_mins'] += min(em, _actual_early(rec[2], ev))
+                    m['early_actual_mins'] += min(em, _actual_early(rec[2], _evr))
+            elif punched and flex == 'fixed_hours' and span and span > 0 and not excused \
+                    and str(_sd.get('flex_shortfall_mode', 'daily')) == 'daily':
+                em = _flex_shortfall(span, _hpd_day, _sd, hp[0] if hp else 0.0)
+                if em:
+                    m['early_mins'] += em
+                    m['early_w'] += em / _hr
+                    m['early_ws'] += em / _hr * _f
+                    m['early_actual_mins'] += em
             if punched and pres_on and not excused and not hp_cover_pres \
                     and _presence_missing(rec[3], pres_ps, pres_pe):
                 # A documented excuse for the day waives its presence
@@ -794,13 +931,83 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         m['hourly_perm_hours'] = round(m['hourly_perm_hours'], 2)
         m['ot_weeks_over_3d'] = sum(1 for n in _ot_week_days.values()
                                     if n > OT_WEEK_MAX_DAYS)
+        m['ramadan_weeks_over_36h'] = sum(1 for h in _ram_week_h.values() if h > RAMADAN_WEEK_HOURS + 1e-9)
         m['ot_pending_review'] = sorted((d_, n_) for (e_, d_), n_ in _OT_PEND.items() if e_ == emp_id)
         _credited_weeks = {w for (w, k, c) in _day_log if c}
+        _skip = set()
+        for _w, _has_work in _boundary_weeks(_day_log, p_start, p_end, _credited_weeks).items():
+            _st = _boundary_rest_status(conn, emp, _w, p_start, p_end, _WO, hire_dt, eos_dt)
+            if _st == 'absent' or (_st in ('unknown', 'not_required') and _has_work):
+                continue                       # الأسبوع كله غياب فعلًا: الراحة غير مستحقة زي أي أسبوع
+            _skip.add(_w)
+            if _st == 'unknown':
+                m['rest_review_days'] += sum(1 for (w, k, c) in _day_log if w == _w and k == 'rest' and not c)
         m['unentitled_rest_days'] = sum(
             1 for (w, k, c) in _day_log
-            if k == 'rest' and not c and w not in _credited_weeks)
+            if k == 'rest' and not c and w not in _credited_weeks and w not in _skip)
         out[emp_id] = m
     return out
+
+
+def _boundary_weeks(day_log, p_start, p_end, credited):
+    """أسابيع بيقطعها أول الدورة أو آخرها ومااستحقتش جوه الدورة: {الأسبوع: فيه أيام شغل جوه الدورة؟}.
+
+    الأسبوع بيبدأ الأحد. مثال: أغسطس 2026 بيبدأ سبت، فأسبوع السبت 1/8 بيبدأ الأحد 26/7 —
+    أيام شغله كلها في يوليو، ومن جوه الدورة بس كان بيبان «مااستحقش» فالسبت بيتخصم على قاسم 30."""
+    ps, pe_ = p_start.isoformat(), p_end.isoformat()
+    out = {}
+    for (w, k, _c) in day_log:
+        if w in credited:
+            continue
+        if w < ps or (_parse_d(w) + timedelta(days=6)).isoformat() > pe_:
+            out[w] = out.get(w, False) or k == 'work'
+    return out
+
+
+def _boundary_rest_status(conn, emp, week_iso, p_start, p_end, WO, hire_dt=None, eos_dt=None, today=None):
+    """حكم أيام الأسبوع اللي بره الدورة (قبل بدايتها أو بعد نهايتها) على راحة الأسبوع:
+
+    - 'credited'     : اشتغل أو كان في إجازة مدفوعة/مرضية أو عنده عذر في يوم شغل منها
+    - 'absent'       : كان مطلوب يشتغل ومافيش أي حاجة من دول، والبيانات موجودة (فيه حضور قبل كده)
+    - 'not_required' : مافيش يوم شغل مطلوب بره الدورة (قبل التعيين، بعد نهاية الخدمة، راحة، عطلة)
+    - 'unknown'      : الأيام في المستقبل، أو النظام مافيهوش بيانات حضور للموظف قبل الدورة —
+                       مايتخصمش، ويتعلّم «محتاج مراجعة» (rest_review_days)
+    """
+    today = today or date.today()
+    w0 = _parse_d(week_iso)
+    out_days = [w0 + timedelta(days=i) for i in range(7)]
+    out_days = [d for d in out_days if d < p_start or d > p_end]
+    hol = {str(r['date'])[:10] for r in conn.execute(
+        'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
+        (out_days[0].isoformat(), out_days[-1].isoformat())).fetchall()} if out_days else set()
+    req = [d for d in out_days
+           if not (hire_dt and d < hire_dt) and not (eos_dt and d > eos_dt)
+           and (d.isoweekday() % 7) not in WO.on(emp, d) and d.isoformat() not in hol]
+    if not req:
+        return 'not_required'
+    eid = emp['id']
+    for d in req:
+        ds = d.isoformat()
+        if conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND DATE(check_time) = ? LIMIT 1',
+                        (eid, ds)).fetchone():
+            return 'credited'
+        if conn.execute('SELECT 1 FROM attendance_excuses WHERE employee_id = ? AND DATE(date) = ? LIMIT 1',
+                        (eid, ds)).fetchone():
+            return 'credited'
+        for r in conn.execute('SELECT COALESCE(lr.is_paid_leave, 0) AS is_paid, lt.name AS type_name, '
+                              'lt.law_kind AS law_kind, lr.leave_duration_type FROM leave_requests lr '
+                              'JOIN leave_types lt ON lt.id = lr.leave_type_id WHERE lr.employee_id = ? AND '
+                              + LEAVE_ELIGIBLE_SQL + ' AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?',
+                              (eid, ds, ds)).fetchall():
+            if (r['leave_duration_type'] or '') != 'hourly' and \
+                    (r['is_paid'] or _leave_kind(r['law_kind'], r['type_name']) == 'sick'):
+                return 'credited'
+    if any(d > today for d in req):
+        return 'unknown'
+    first = min(req).isoformat()
+    has_data = conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND DATE(check_time) < ? LIMIT 1',
+                            (eid, first)).fetchone()
+    return 'absent' if has_data else 'unknown'
 
 
 def get_hours_approvals(conn, month, year):
@@ -972,7 +1179,7 @@ def _prior_sick_map(conn, employees, p_start, basis='calendar', count='working')
     rows = conn.execute("""
         SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name, lt.law_kind AS law_kind
         FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
-        WHERE lr.status = 'approved'
+        WHERE """ + LEAVE_ELIGIBLE_SQL + """
           AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?""",
         (cutoff, min_ys.isoformat())).fetchall()
     off_by_emp = {e['id']: _weekly_off_set(e) for e in employees}
@@ -1254,7 +1461,8 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
         # ترتيب كل يوم مرضي في الدورة بالتقويم؛ الخصم بعد كده على أيام الشغل بس، كل يوم بشريحته.
         for r in conn.execute('''SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name, lt.law_kind
                                  FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
-                                 WHERE lr.status = 'approved' AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?
+                                 WHERE ''' + LEAVE_ELIGIBLE_SQL + '''
+                                   AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?
                                  ORDER BY lr.start_date''', (p_end.isoformat(), p_start.isoformat())).fetchall():
             if _leave_kind(r['law_kind'], r['type_name']) != 'sick':
                 continue
@@ -1396,7 +1604,11 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
         _wk = '_ws' if _day_mode else '_w'
         _late_f = ((basic + _fx('late', str(sal_e.get('late_wage_base', 'wage')), True)) / basic
                    if basic > MONEY_EPS else 1.0)
-        _ot_f = ((basic + _fx('overtime', str(sal_e.get('overtime_wage_base', 'wage')), True)) / basic
+        _ot_base = str(sal_e.get('overtime_wage_base', 'wage'))
+        # السعودية (المادة 107): ساعة الإضافي = أجر الساعة الفعلي (الشامل) + 50% من أجر الساعة الأساسي —
+        # مش 1.5 × الشامل ولا 1.5 × الأساسي. معمّمة: الفعلي + (المعامل − 1) × الأساسي (المعامل 1.5 = النص).
+        _ot_saudi = _ot_base == 'saudi_107'
+        _ot_f = ((basic + _fx('overtime', 'wage' if _ot_saudi else _ot_base, True)) / basic
                  if basic > MONEY_EPS else 1.0)
         # الجزاءات بالأيام (البصمة الناقصة، التواجد) وشرائح المرضية: بأجر اليوم الشامل زي الغياب (سياسة).
         _pen_f = ((basic + _fx('absence', str(sal_e.get('penalty_wage_base', 'wage')), True)) / basic
@@ -1542,6 +1754,15 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
                     law_warnings.append({'code': 'ot_year_90d', 'n': _ytd_d})
             if live.get('ramadan_over_6h', 0):
                 law_warnings.append({'code': 'ramadan_6h', 'n': live['ramadan_over_6h']})
+            # «محتاج مراجعة» — مش فلوس: النظام ماخصمش، وبيطلب من HR يحكم.
+            if live.get('rest_review_days', 0):
+                law_warnings.append({'code': 'rest_review', 'n': live['rest_review_days']})
+            if live.get('ambiguous_punch_days', 0):
+                law_warnings.append({'code': 'ambiguous_punch', 'n': live['ambiguous_punch_days']})
+            if live.get('ramadan_extra_mins', 0) and str(sal_e.get('ramadan_overtime_mode', 'warn')) != 'pay':
+                law_warnings.append({'code': 'ramadan_extra', 'mins': live['ramadan_extra_mins']})
+            if live.get('ramadan_weeks_over_36h', 0):
+                law_warnings.append({'code': 'ramadan_week_36h', 'n': live['ramadan_weeks_over_36h']})
             if ot_total > MONEY_EPS and daily_rate > MONEY_EPS:
                 _hn = hpd_of.get(emp_id, 8.0)
                 m_wk = float(sal_e.get('weekday_ot_multiplier', 1.25) or 0)
@@ -1549,6 +1770,9 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
                 m_ho = float(sal_e.get('holiday_ot_multiplier', 2.0) or 0)
                 # كل ساعة إضافي بأجر ساعة يومها (شفت اليوم)، مش شفت آخر الشهر.
                 _r = daily_rate * _ot_f
+                if _ot_saudi:
+                    # معامل فعّال لكل نوع: (الشامل + (م − 1) × الأساسي) ÷ الشامل، فالباقي زي ما هو
+                    m_wk, m_we, m_ho = ((_ot_f + m - 1.0) / _ot_f for m in (m_wk, m_we, m_ho))
                 # الإضافي دايمًا بالأجر الساري في يومه (زيادة في نص الشهر: الأيام بعدها بالراتب الجديد) —
                 # مش بمتوسط الشهر، أيًّا كانت سياسة «الراتب المستخدم» للخصومات.
                 _wd = '_ws'
@@ -2483,6 +2707,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
 
     # شفتُ كلّ يومٍ وبصماتُه من المصدر نفسِه الذي يقرؤه الحسابُ الشهريّ.
     from utils import workday as _wday
+    _ramd = ramadan_dates(conn, p_start, p_end)
     _W = _wday.build(conn, [emp], p_start, p_end, net_span_hours).get(emp['id'],
                                                                        {'views': {}, 'rec': {}})
     manual = {str(r['check_time'])[:16] for r in conn.execute(
@@ -2502,8 +2727,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                lr.reason AS leave_reason, lt.name AS type_name, lt.law_kind AS law_kind,
                lr.leave_duration_type, lr.start_time, lr.end_time
         FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
-        WHERE lr.employee_id = ? AND lr.status = 'approved'
-          AND COALESCE(lr.is_deleted, 0) = 0
+        WHERE lr.employee_id = ? AND ''' + LEAVE_ELIGIBLE_SQL + '''
           AND NOT (DATE(lr.end_date) < ? OR DATE(lr.start_date) > ?)''',
         (emp['id'], start_iso, end_iso)).fetchall():
         s, e = _parse_d(r['start_date']), _parse_d(r['end_date'])
@@ -2551,6 +2775,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
         split_incomplete = bool(wrec and wrec[4])
         recs = times
         has_manual = bool(wrec) and any(t.strftime('%Y-%m-%d %H:%M') in manual for t in wrec[6])
+        _trace = wrec[7] if wrec and len(wrec) > 7 else {}
 
         leave_hit = next((lv for lv in leaves if lv[0] <= d <= lv[1]), None)
         # نفس قاعدة حساب الشهر: سياسة نوع الإجازة مع الراحة والعطلة والبصمة (utils/policies.leave_rules).
@@ -2578,10 +2803,17 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
         _grp = emp['branch_location'] if 'branch_location' in emp.keys() else None
         _sdd = _Pd.day_view(sal, employee_id, d, _grp)      # سياسات اليوم ده — زي حساب الشهر
         if recs and flex == 'none':
+            _evd = _ramadan_view(ev) if ds in _ramd else ev
             if ev['is_split'] if 'is_split' in ev.keys() else False:
-                d_late, d_early = _split_late_early(times, ev, _sdd)
+                d_late, d_early = _split_late_early(times, _evd, _sdd)
             else:
-                d_late, d_early = _charged_late_early(first_t, last_t, ev, _sdd)
+                d_late, d_early = _charged_late_early(first_t, last_t, _evd, _sdd)
+            if str(_sdd.get('overtime_net_of_late', '0')).strip() == '1':
+                # نفس حساب الشهر (المقسّم كمان): التأخير اللي اتعوّض بالبقاء يتشال من التأخير
+                _shs0 = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
+                _cov = _late_covered(first_t, last_t, _shs0,
+                                     _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00')))
+                d_late = _net_late_charge(d_late, _cov, first_t, _shs0, _sdd)
             if exc and exc.get('side') == 'in':
                 d_late = 0
             if exc and exc.get('side') == 'out':
@@ -2590,7 +2822,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                 _pf = _t2m(_wday.rotate(ev, hp['from']), '00:00')
                 _pt = _t2m(_wday.rotate(ev, hp['to']), '00:00')
                 _shs = _t2m(ev['shift_start'], (ev['default_start_time'] or '08:00'))
-                _she = _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00'))
+                _she = _t2m(_evd['shift_end'], (ev['default_end_time'] or '16:00'))   # رمضان: نهاية الـ6 ساعات
                 _gl = int(float(_sdd.get('grace_late_minutes', 10) or 10))
                 _ge = int(float(_sdd.get('early_departure_grace_minutes',
                                          _sdd.get('grace_early_minutes', 5)) or 5))
@@ -2602,6 +2834,17 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                     d_early = max(0, d_early - _hm) if _red else 0
             if nursing_on(emp, d):
                 d_late, d_early = nursing_waive(d_late, d_early)
+        elif recs and flex == 'fixed_hours' and span_h > 0 and not split_incomplete and not exc \
+                and not _is_rest and not _is_hol and not _leave_day \
+                and str(_sdd.get('flex_shortfall_mode', 'daily')) == 'daily':
+            # يوم شغل بس (زي الشهر): الراحة والعطلة والإجازة (ونص اليوم) مافيهاش «نقص»
+            # نفس حساب الشهر: النقص عن ساعات اليوم في المرن = انصراف
+            _hpd_v = float(ev['hours_per_day'] or 8)
+            if ds in _ramd:
+                _hpd_v = min(_hpd_v, RAMADAN_DAY_HOURS)
+            if nursing_on(emp, d):
+                _hpd_v = max(0.0, _hpd_v - NURSING_MINUTES / 60.0)
+            d_early = _flex_shortfall(span_h, _hpd_v, _sdd, hp['hours'] if hp else 0.0)
 
         if hire_dt and d < hire_dt:
             status = 'not_hired'
@@ -2632,8 +2875,9 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
             status = 'present'
             span_h = float(ev['hours_per_day'] or 8)
 
-        _ot_step_d = int(float(sal.get('overtime_round_to_minutes', 0) or 0))
-        _ot_net_late_d = str(sal.get('overtime_net_of_late', '0')).strip() == '1'
+        # من سياسة اليوم — زي حساب الشهر — مش من الإعداد العام بس
+        _ot_step_d = int(float(_sdd.get('overtime_round_to_minutes', 0) or 0))
+        _ot_net_late_d = str(_sdd.get('overtime_net_of_late', '0')).strip() == '1'
         if recs and span_h > 0:
             if status == 'weekly_off':
                 d_ot = _ot_round(span_h * 60, _ot_step_d); d_ot_kind = 'weekend'
@@ -2642,6 +2886,8 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
             elif status in ('present', 'partial') and flex != 'any_time':
                 if flex == 'none' and last_t:
                     _she2 = _t2m(ev['shift_end'], (ev['default_end_time'] or '16:00'))
+                    if ds in _ramd and str(_sdd.get('ramadan_overtime_mode', 'warn')) == 'pay':
+                        _she2 = _t2m(_ramadan_view(ev)['shift_end'], '16:00')   # نفس حساب الشهر
                     _raw = _t2m(last_t, '00:00') - _she2
                     if _ot_net_late_d and first_t:
                         _raw -= max(0, _t2m(first_t, '00:00')
@@ -2650,15 +2896,25 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                         d_ot = _ot_round(_raw, _ot_step_d); d_ot_kind = 'weekday'
                 elif flex == 'fixed_hours':
                     _hpdx = float(ev['hours_per_day'] or 8)
+                    if ds in _ramd and str(_sdd.get('ramadan_overtime_mode', 'warn')) == 'pay':
+                        _hpdx = min(_hpdx, RAMADAN_DAY_HOURS)
                     if span_h > _hpdx:
                         d_ot = _ot_round((span_h - _hpdx) * 60, _ot_step_d); d_ot_kind = 'weekday'
 
+        # الإضافي على مراحل: الفعلي (من البصمات)، والمعتمد، والمعلّق (محتاج موافقة/مراجعة)، والمستحق
+        # الدفع (d_ot بعد البوابة — نفس اللي الكشف بيدفعه). العرض بيبيّن الكل، مش صفر وخلاص.
+        d_ot_actual = d_ot
+        d_ot_approved = _OTAd.get((int(employee_id), ds)) if d_ot else None
         if d_ot:
             # نفس بوابة الإضافي في حساب الشهر: أقل حد والموافقة (utils/policies).
             if d_ot < float(_Pd.get('overtime_min_minutes', employee_id, d) or 0):
                 d_ot = 0
             elif not raw_ot and str(_Pd.get('overtime_requires_approval', employee_id, d)) == '1':
                 d_ot = min(d_ot, _OTAd.get((int(employee_id), ds), 0))
+            elif not raw_ot and d_ot < float(_sdd.get('overtime_review_minutes', 15) or 0):
+                # الإضافي القصير: زي الكشف (_ot_gate) — مابيتعرضش مدفوع لحد ما يتوافق عليه
+                _apd = _OTAd.get((int(employee_id), ds))
+                d_ot = min(d_ot, _apd) if _apd is not None else 0
         _hp_pres = False
         if hp and pres_on:
             _pf = _t2m(_wday.rotate(ev, hp['from']), '00:00')
@@ -2679,6 +2935,13 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                      'presence_in': p_in, 'presence_out': p_out,
                      'hourly_perm': hp,
                      'ot_mins': d_ot, 'ot_kind': d_ot_kind,
+                     'ot_actual_mins': d_ot_actual,
+                     'ot_approved_mins': d_ot_approved,
+                     # المعلّق: اشتغله ولسه ماتوافقش عليه (تحت حد المراجعة، أو السياسة بتطلب موافقة).
+                     # تحت «أقل حد للإضافي» مش معلّق — السياسة بتلغيه.
+                     'ot_pending_mins': (max(0, d_ot_actual - d_ot) if (d_ot_actual and d_ot_approved is None
+                                         and d_ot_actual >= float(_Pd.get('overtime_min_minutes', employee_id, d) or 0))
+                                         else 0),
                      'holiday_name': holidays.get(ds),
                      'leave_type': leave_hit[3] if leave_hit else None,
                      'leave_kind': leave_hit[5] if leave_hit else None,
@@ -2694,7 +2957,10 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                      # تأخيرَ 13 دقيقة «120 د» — والرقمان معًا يشرحان نفسيهما.
                      'late_actual': _actual_late(first_t, ev) if d_late else 0,
                      'late_policy': _sdd.get('late_arrival_policy', 'actual_time') if d_late else None,
-                     'has_manual': has_manual})
+                     'has_manual': has_manual,
+                     # تطبيع البصمات: اللي اتشال كمكرّر (السجلّ الخام موجود)، وبصمتين قريبتين محتاجين مراجعة
+                     'punch_dropped': list(_trace.get('dropped') or []),
+                     'punch_ambiguous': bool(_trace.get('ambiguous'))})
         d += timedelta(days=1)
 
     return {'presence_required': any_presence,
@@ -2704,11 +2970,14 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
                          'department': emp['department'] or '',
                          'position': emp['position'] or ''},
             'period': {'start': start_iso, 'end': end_iso},
-            'days': _rest_flag_days(days)}
+            'days': _rest_flag_days(days, lambda w: _boundary_rest_status(
+                conn, emp, w, p_start, p_end, _WOd, hire_dt, eos_dt))}
 
 
-def _rest_flag_days(days):
-    """Post-pass: flag weekly_off/holiday rows whose week earned no credit."""
+def _rest_flag_days(days, boundary=None):
+    """Post-pass: flag weekly_off/holiday rows whose week earned no credit.
+
+    boundary(week_iso) → حكم أيام الأسبوع اللي بره الدورة (_boundary_rest_status)."""
     cred = set()
     for _dd in days:
         _wd = _parse_d(_dd['date'])
@@ -2719,9 +2988,25 @@ def _rest_flag_days(days):
            or (_dd['status'] in ('weekly_off', 'holiday')
                and (_dd.get('hours') or 0) > 0):
             cred.add(_wkk)
+    # أسبوعٌ بيقطعه أول الدورة أو آخرها ومااستحقش جوه الدورة: بيتحكم عليه بأيامه اللي بره الدورة
+    # (نفس _boundary_rest_status في حساب الشهر).
+    _has_work = {_dd['_wk'] for _dd in days
+                 if _dd['status'] not in ('weekly_off', 'holiday', 'not_hired', 'ended')}
+    skip, review = set(), set()
+    if days and boundary is not None:
+        _first, _last = days[0]['date'], days[-1]['date']
+        for w in {_dd['_wk'] for _dd in days}:
+            if w in cred or not (w < _first or (_parse_d(w) + timedelta(days=6)).isoformat() > _last):
+                continue
+            st = boundary(w)
+            if st == 'absent' or (st in ('unknown', 'not_required') and w in _has_work):
+                continue
+            skip.add(w)
+            if st == 'unknown':
+                review.add(w)
     for _dd in days:
-        _dd['rest_unpaid'] = (_dd['status'] in ('weekly_off', 'holiday')
-                              and (_dd.get('hours') or 0) <= 0
-                              and _dd['_wk'] not in cred)
+        _off = _dd['status'] in ('weekly_off', 'holiday') and (_dd.get('hours') or 0) <= 0
+        _dd['rest_unpaid'] = _off and _dd['_wk'] not in cred and _dd['_wk'] not in skip
+        _dd['rest_review'] = _off and _dd['_wk'] in review
         _dd.pop('_wk', None)
     return days

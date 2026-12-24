@@ -134,6 +134,19 @@ def main():
             except sqlite3.Error:
                 pass
 
+        # قاعدة قديمة ماكانش فيها الجداول دي، فأكيد ماكانش فيها triggers بتقرا منها (قفل الشهر بيقرا
+        # payroll_runs، وطابور السحابة بيراقب جداول الرواتب). لو فضلت، SQLite بيرفض أي RENAME بعدها
+        # («error in trigger ... no such table») — ده خلل في المحاكاة مش في الترحيل. init_db بيعيد إنشاءها.
+        gone = set(dropped)
+        orphan = [n for n, sql in conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type IN ('trigger', 'view')")
+            if sql and any(re.search(r'\b' + re.escape(t) + r'\b', sql) for t in gone)]
+        for n in orphan:
+            kind = conn.execute('SELECT type FROM sqlite_master WHERE name = ?', (n,)).fetchone()[0]
+            conn.execute(f'DROP {kind.upper()} IF EXISTS "{n}"')
+        if orphan:
+            print(f'  شِيلت {len(orphan)} trigger/view بيعتمدوا على الجداول المحذوفة')
+
         trimmed = []
         for tbl, cols in LATE_COLUMNS.items():
             existing = {r[1] for r in conn.execute(f'PRAGMA table_info({tbl})')}
@@ -160,11 +173,17 @@ def main():
                 if dflt is not None:
                     d += f' DEFAULT {dflt}'
                 keep_defs.append(d)
-            conn.execute(f'ALTER TABLE {tbl} RENAME TO {tbl}_old_sim')
-            conn.execute(f'CREATE TABLE {tbl} (\n  ' + ',\n  '.join(keep_defs) + '\n)')
+            # إعادة البناء بالطريقة الموثّقة في SQLite (جديد ← نسخ ← حذف القديم ← تسمية الجديد باسمه):
+            # RENAME للقديم كان بيعيد كتابة triggers الجداول التانية على الاسم المؤقت فتبوظ بعد حذفه.
+            conn.execute(f'CREATE TABLE {tbl}_new_sim (\n  ' + ',\n  '.join(keep_defs) + '\n)')
             cl = ', '.join(f'"{c}"' for c in keep)
-            conn.execute(f'INSERT INTO {tbl} ({cl}) SELECT {cl} FROM {tbl}_old_sim')
-            conn.execute(f'DROP TABLE {tbl}_old_sim')
+            conn.execute(f'INSERT INTO {tbl}_new_sim ({cl}) SELECT {cl} FROM {tbl}')
+            conn.execute(f'DROP TABLE {tbl}')
+            # التسمية بعد الحذف: SQLite الحديث بيتحقق من triggers الجداول التانية وقت التسمية والجدول
+            # لسه مش موجود؛ التوثيق بيقول legacy_alter_table للخطوة دي بالذات (المحاكاة بس، مش التطبيق).
+            conn.execute('PRAGMA legacy_alter_table=ON')
+            conn.execute(f'ALTER TABLE {tbl}_new_sim RENAME TO {tbl}')
+            conn.execute('PRAGMA legacy_alter_table=OFF')
             trimmed.append(f'{tbl}({len(cols)})')
         conn.execute("DELETE FROM app_settings WHERE setting_key = 'schema_version'")
         conn.commit()
@@ -184,6 +203,8 @@ def main():
             have = {r[1] for r in conn.execute(f'PRAGMA table_info({tbl})')}
             if set(cols) - have:
                 gaps[tbl] = sorted(set(cols) - have)
+        lost = [n for n in orphan if not conn.execute(
+            'SELECT 1 FROM sqlite_master WHERE name = ?', (n,)).fetchone()]
         ver = conn.execute("SELECT setting_value FROM app_settings "
                            "WHERE setting_key = 'schema_version'").fetchone()
         conn.close()
@@ -193,6 +214,11 @@ def main():
             failures.append('فقدان بيانات عند الترقية من مخطط قديم')
         else:
             print(f'  {OK} بيانات الموظف القديم سليمة')
+        if lost:
+            print(f'  {FAIL} triggers لم تُستعَد بعد الترقية: {lost}')
+            failures.append(f'triggers لم تُستعَد: {lost}')
+        elif orphan:
+            print(f'  {OK} الـ{len(orphan)} trigger اللي اتشالوا في المحاكاة رجعوا بعد الترقية')
         if missing:
             print(f'  {FAIL} جداول لم تُستعَد: {missing}')
             failures.append(f'جداول لم تُستعَد: {missing}')

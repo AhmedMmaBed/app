@@ -175,6 +175,9 @@
         hpBadTimes: {{ _('x.err_hp_times')|tojson }},
         hpBadge: {{ _('x.n_hperm')|tojson }},
         nOT: {{ _('x.n_ot')|tojson }},
+        otPending: {{ _('x.ot_pending_short')|tojson }},
+        punchAmbiguous: {{ _('x.punch_ambiguous_short')|tojson }},
+        restReview: {{ _('x.rest_review_short')|tojson }},
         restUnpaid: {{ _('x.n_rest_unpaid')|tojson }},
         manualBadge: {{ _('x.act_manual_badge')|tojson }},
         confirmBtn: {{ _('x.pm_confirm_btn')|tojson }},
@@ -435,6 +438,9 @@
                         }
                         if (d.rest_unpaid) info += ` <span class="badge bg-danger">${esc(HT.restUnpaid)}</span>`;
                         if (d.ot_mins) info += ` <span class="badge bg-white border text-success">${esc(HT.nOT)} ${d.ot_mins} ${esc(HT.minUnit)}</span>`;
+                        if (d.ot_pending_mins) info += ` <span class="badge bg-white border text-warning">${esc(HT.otPending)} ${d.ot_pending_mins} ${esc(HT.minUnit)}</span>`;
+                        if (d.punch_ambiguous) info += ` <span class="badge bg-white border text-warning">${esc(HT.punchAmbiguous)}</span>`;
+                        if (d.rest_review) info += ` <span class="badge bg-white border text-warning">${esc(HT.restReview)}</span>`;
                         if (d.hourly_perm) info += ` <span class="badge bg-info text-dark">${esc(HT.hpBadge)} ${d.hourly_perm.hours} (${esc(d.hourly_perm.from)}-${esc(d.hourly_perm.to)})</span>`;
                         if (d.late_mins) {
                             // التأخيرُ الفعليّ، وما يُحسب به حين تكون السياسةُ «ربع يوم» ونحوها.

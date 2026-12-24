@@ -1170,14 +1170,14 @@ def day_off_reason(conn, employee_id, day):
     except Exception:
         pass
     try:
-        if conn.execute("""SELECT 1 FROM leave_requests WHERE employee_id = ? AND status = 'approved'
+        if conn.execute("""SELECT 1 FROM leave_requests WHERE employee_id = ? AND status = 'approved' AND COALESCE(is_deleted, 0) = 0
                           AND DATE(start_date) <= DATE(?) AND DATE(end_date) >= DATE(?)
                           AND COALESCE(leave_duration_type, 'full_day') != 'hourly'""",
                         (employee_id, day, day)).fetchone():
             return 'leave'
     except Exception:
         try:
-            if conn.execute("""SELECT 1 FROM leave_requests WHERE employee_id = ? AND status = 'approved'
+            if conn.execute("""SELECT 1 FROM leave_requests WHERE employee_id = ? AND status = 'approved' AND COALESCE(is_deleted, 0) = 0
                               AND DATE(start_date) <= DATE(?) AND DATE(end_date) >= DATE(?)""",
                             (employee_id, day, day)).fetchone():
                 return 'leave'

@@ -116,8 +116,17 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
 
     from utils.payroll_engine import fetch_fixed_earnings
     # الأجرُ اليوميّ ← ما يعادله شهريًّا (× 26)؛ ومنه اليوميُّ نفسُه أجرًا لليوم.
-    from utils.pay_history import monthly_equivalent
-    basic = monthly_equivalent(emp, emp['salary'], 26.0)
+    from utils.pay_history import monthly_equivalent, salary_history, salary_on
+    # الراتبُ الساري يومَ انتهاء الخدمة، لا ما في الملفّ الآن (زيادةٌ لاحقة أو تصحيحٌ بعد التاريخ)
+    _hist = salary_history(conn, [employee_id]).get(employee_id)
+    _td = str(termination_date)[:10]
+    _sal = salary_on(_hist, emp['salary'], _td)
+    _sal_src = 'history' if any(eff <= _td for eff, _ in (_hist or ())) else 'file'
+    # الملف اتغيّر من غير سطر في التاريخ (بيانات قديمة: الاستيراد ماكانش بيسجّل): آخر سطر في التاريخ
+    # مش هو الملف، فتاريخ التغيير مش معروف — والملف أحدث دليل لأي تاريخ بعد آخر سطر. بيتعلّم للمراجعة.
+    if _hist and _hist[-1][0] <= _td and abs(float(emp['salary'] or 0) - _hist[-1][1]) > 0.0005:
+        _sal, _sal_src = float(emp['salary'] or 0), 'file_drift'
+    basic = monthly_equivalent(emp, _sal, 26.0)
     wage_lines = [{'name_ar': 'الراتب الأساسي', 'name_en': 'Basic salary',
                    'amount': round(basic, 3)}]
     wage = basic
@@ -196,6 +205,14 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
 
     net = gratuity + leave_amount - loans_total - balances_total + notice_amt
     return {'employee_id': employee_id,
+            # نسخة التصفية: بتتحفظ كاملة في breakdown_json وقت الحفظ، والطباعة بتقرا منها
+            # (مابتتحسبش تاني من الملف الحالي).
+            'calc_version': 'kw-eos-2026.12',
+            'hire_date': hire.strftime('%Y-%m-%d'),
+            'termination_date': term.strftime('%Y-%m-%d'),
+            'salary_on_termination': round(float(_sal or 0), 3),
+            'salary_source': _sal_src,
+            'salary_in_file_now': round(float(emp['salary'] or 0), 3),
             'wage_lines': wage_lines,
             'monthly_wage': round(wage, 3),
             'daily_rate': round(daily, 3),
