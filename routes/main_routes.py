@@ -45,7 +45,7 @@ def index():
         'total_employees': conn.execute('SELECT COUNT(*) FROM employees').fetchone()[0],
         'on_leave': conn.execute('''
             SELECT COUNT(*) FROM leave_requests 
-            WHERE status = 'approved' 
+            WHERE status = 'approved' AND COALESCE(is_deleted, 0) = 0 
             AND DATE('now') BETWEEN start_date AND end_date
         ''').fetchone()[0],
         'attendance_today': conn.execute('''
@@ -318,7 +318,8 @@ def update_settings():
     geofence_enabled = '1' if request.form.get('portal_attendance_geofence_enabled') in ('1', 'on', 'true') else '0'
     comp_lat = request.form.get('company_latitude', '').strip()
     comp_lon = request.form.get('company_longitude', '').strip()
-    geo_radius = request.form.get('geofence_radius_meters', '150').strip()
+    from utils.settings_utils import clamp_geofence_radius
+    geo_radius = str(clamp_geofence_radius(request.form.get('geofence_radius_meters', '150').strip()))
     cooldown = request.form.get('portal_attendance_cooldown_minutes', '5').strip()
     allowed_ips = request.form.get('portal_attendance_allowed_ips', '').strip()
 
@@ -530,7 +531,8 @@ def setup_wizard_save():
     geofence_enabled = '1' if f.get('portal_attendance_geofence_enabled') in ('1', 'on', 'true') else '0'
     comp_lat = f.get('company_latitude', '').strip()
     comp_lon = f.get('company_longitude', '').strip()
-    geo_radius = f.get('geofence_radius_meters', '150').strip()
+    from utils.settings_utils import clamp_geofence_radius
+    geo_radius = str(clamp_geofence_radius(f.get('geofence_radius_meters', '150').strip()))
 
     portal_dict = {
         'portal_attendance_enabled': portal_enabled,

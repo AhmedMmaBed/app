@@ -475,7 +475,7 @@ def api_leave_balance_alerts():
                     FROM leave_requests lr
                     JOIN leave_types lt ON lr.leave_type_id = lt.id
                     WHERE lr.employee_id = ? 
-                    AND lr.status = 'approved'
+                    AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
                     AND lr.is_paid_leave = 0
                     AND lt.name NOT IN ('إجازة أسبوعية', 'عطلة أسبوعية')  -- استبعاد العطلة الأسبوعية
                 ''', (employee['id'],)).fetchone()

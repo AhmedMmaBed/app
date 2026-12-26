@@ -30,7 +30,7 @@ def get_cumulative_leave_days(conn, employee_id, leave_type_id, year):
         FROM leave_requests 
         WHERE employee_id = ? 
         AND leave_type_id = ? 
-        AND status = 'approved'
+        AND status = 'approved' AND COALESCE(is_deleted, 0) = 0
         AND start_date BETWEEN ? AND ?
     ''', (employee_id, leave_type_id, start_of_year, end_of_year)).fetchone()
     

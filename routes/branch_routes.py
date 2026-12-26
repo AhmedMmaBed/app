@@ -95,7 +95,8 @@ def save_branch():
 
     try:
         if radius_raw not in (None, ''):
-            geofence_radius = max(20, min(5000, int(radius_raw)))
+            from utils.settings_utils import clamp_geofence_radius
+            geofence_radius = clamp_geofence_radius(radius_raw)
     except (ValueError, TypeError):
         geofence_radius = 150
 

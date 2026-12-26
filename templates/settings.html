@@ -466,8 +466,9 @@
                                     </div>
                                     <div class="col-md-4">
                                         <label class="small text-muted">{{ _('gA.allowed_radius_m') }}</label>
-                                        <input type="number" min="20" max="5000" step="10" class="form-control form-control-sm" name="geofence_radius_meters"
+                                        <input type="number" min="20" max="250000" step="10" class="form-control form-control-sm" name="geofence_radius_meters"
                                                value="{{ sal.get('geofence_radius_meters', '150') }}">
+                                        <div class="form-text" style="font-size: 0.75rem;">{{ _('gC.geofence_max_hint') }}</div>
                                     </div>
                                     <div class="col-md-6 mt-2">
                                         <label class="small text-muted">{{ _('gA.min_between_punches') }}</label>

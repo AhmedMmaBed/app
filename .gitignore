@@ -94,3 +94,4 @@ logs/
 *.txt.log
 sync_log_universal.txt
 sync_agent.log
+.venv-test/

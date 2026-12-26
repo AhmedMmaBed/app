@@ -1004,7 +1004,7 @@ def custom_employees_report_api():
             SELECT lr.employee_id as emp_id, lr.start_date, lr.end_date, COALESCE(lr.is_paid_leave, 0) as is_paid,
                    COALESCE(lt.name, '') AS type_name, lt.law_kind AS law_kind
             FROM leave_requests lr LEFT JOIN leave_types lt ON lt.id = lr.leave_type_id
-            WHERE lr.status = 'approved' AND lr.start_date <= ? AND lr.end_date >= ?
+            WHERE lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0 AND lr.start_date <= ? AND lr.end_date >= ?
         '''
         leaves_rows = conn.execute(leaves_query, (end_date, start_date)).fetchall()
         # العطلات الرسمية من جدولها مباشرةً — لا من نصّ حالة التقرير الذكي.
@@ -1341,7 +1341,7 @@ def salary_report_api():
             FROM leave_requests lr
             JOIN leave_types lt ON lr.leave_type_id = lt.id
             WHERE lr.employee_id = ? 
-            AND lr.status = 'approved'
+            AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
             AND (strftime('%Y-%m', lr.start_date) = ? OR strftime('%Y-%m', lr.end_date) = ?)
             ORDER BY lr.start_date
         ''', (employee_id, f"{year:04d}-{month:02d}", f"{year:04d}-{month:02d}")).fetchall()

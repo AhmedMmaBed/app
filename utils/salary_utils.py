@@ -432,7 +432,7 @@ def calculate_leave_deductions_v2(conn, employee_id, month, year, daily_salary, 
             FROM leave_requests lr
             JOIN leave_types lt ON lr.leave_type_id = lt.id
             WHERE lr.employee_id = ? 
-            AND lr.status = 'approved'
+            AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
             AND strftime('%Y-%m', lr.start_date) = ?
         ''', (employee_id, month_str)).fetchall()
         
@@ -476,7 +476,7 @@ def calculate_leave_deductions_v2(conn, employee_id, month, year, daily_salary, 
                     FROM leave_requests
                     WHERE employee_id = ?
                     AND leave_type_id = ?
-                    AND status = 'approved'
+                    AND status = 'approved' AND COALESCE(is_deleted, 0) = 0
                     AND start_date >= ?
                     AND start_date < ? -- نعتبر التاريخ بداية الطلب. 
                     -- ملاحظة: هذا تقريب إذا كان هناك تداخل معقد، لكنه مقبول للطلبات المتتابعة.
@@ -658,7 +658,7 @@ def calculate_salary_for_employee_v3(conn, employee_id, month, year):
             SELECT start_date, end_date, lt.name as leave_type_name 
             FROM leave_requests lr
             JOIN leave_types lt ON lr.leave_type_id = lt.id
-            WHERE employee_id = ? AND status = 'approved'
+            WHERE employee_id = ? AND status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
             AND (strftime('%Y-%m', start_date) = ? OR strftime('%Y-%m', end_date) = ?)
         ''', (employee_id, month_str, month_str)).fetchall()
         
@@ -988,7 +988,7 @@ def generate_salary_anomalies_report(conn, employee_id, month, year):
         FROM leave_requests lr
         JOIN attendance_records ar ON lr.employee_id = ar.employee_id
         WHERE lr.employee_id = ? 
-        AND lr.status = 'approved'
+        AND lr.status = 'approved' AND COALESCE(lr.is_deleted, 0) = 0
         AND strftime('%Y-%m', lr.start_date) = ?
         AND ar.date BETWEEN lr.start_date AND lr.end_date
     ''', (employee_id, month_str)).fetchall()
