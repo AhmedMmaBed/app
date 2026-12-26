@@ -44,6 +44,9 @@
             {% if can_open('main.setup_wizard') %}
             <a href="{{ url_for('main.setup_wizard') }}"><i class="fas fa-wand-magic-sparkles"></i> {{ _('gA.setup_wizard') }}</a>
             {% endif %}
+            {% if demo_mode %}
+            <a href="{{ url_for('demo.index') }}"><i class="fas fa-robot"></i> {{ _('demo.title') }}</a>
+            {% endif %}
         </div>
     </nav>
     <div class="stg-main">

@@ -17538,3 +17538,105 @@ msgstr "Recorded %(p)s punches and %(l)s leaves."
 
 msgid "demo.f_saved"
 msgstr "Saved."
+
+msgid "demo.presets"
+msgstr "Presets"
+
+msgid "demo.presets_help"
+msgstr "Changes the lateness, absence and leave rates in one go (calm = default, medium = double, active = 4x). You can then adjust any number by hand."
+
+msgid "demo.preset_calm"
+msgstr "Calm"
+
+msgid "demo.preset_medium"
+msgstr "Medium"
+
+msgid "demo.preset_active"
+msgstr "Active"
+
+msgid "demo.g_times"
+msgstr "Times"
+
+msgid "demo.g_behaviour"
+msgstr "Employee behaviour"
+
+msgid "demo.g_behaviour_help"
+msgstr "These rates are per employee per working day."
+
+msgid "demo.g_leaves"
+msgstr "Leaves"
+
+msgid "demo.u_min"
+msgstr "min"
+
+msgid "demo.u_days"
+msgstr "days"
+
+msgid "demo.k_settings"
+msgstr "Settings"
+
+msgid "demo.f_spread_in"
+msgstr "Check-in up to this long after shift start"
+
+msgid "demo.f_spread_out"
+msgstr "Check-out up to this long after shift end"
+
+msgid "demo.f_late_min"
+msgstr "Lateness: beyond the spread, from"
+
+msgid "demo.f_late_max"
+msgstr "Lateness: up to"
+
+msgid "demo.f_early_min"
+msgstr "Early leave: before shift end, from"
+
+msgid "demo.f_early_max"
+msgstr "Early leave: up to"
+
+msgid "demo.f_ot_min"
+msgstr "Overtime: after shift end, from"
+
+msgid "demo.f_ot_max"
+msgstr "Overtime: up to"
+
+msgid "demo.f_loose_share"
+msgstr "Share of employees who are often late"
+
+msgid "demo.f_late_punctual"
+msgstr "Lateness, punctual employees"
+
+msgid "demo.f_late_loose"
+msgstr "Lateness, often-late employees"
+
+msgid "demo.f_absent"
+msgstr "Absence without leave"
+
+msgid "demo.f_early"
+msgstr "Early leave"
+
+msgid "demo.f_overtime"
+msgstr "Overtime"
+
+msgid "demo.f_forgot_out"
+msgstr "Forgets to check out"
+
+msgid "demo.f_presence_skip"
+msgstr "Forgets the presence punch"
+
+msgid "demo.f_face_share"
+msgstr "Face punches (the rest are fingerprint)"
+
+msgid "demo.f_annual"
+msgstr "Starts an annual leave"
+
+msgid "demo.f_annual_max_days"
+msgstr "Longest annual leave"
+
+msgid "demo.f_sick"
+msgstr "Sick leave"
+
+msgid "demo.f_sick_max_days"
+msgstr "Longest sick leave"
+
+msgid "demo.f_emergency"
+msgstr "Emergency leave"

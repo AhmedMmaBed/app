@@ -17499,3 +17499,105 @@ msgstr "اتسجّل %(p)s بصمة و%(l)s إجازة."
 
 msgid "demo.f_saved"
 msgstr "اتحفظ."
+
+msgid "demo.presets"
+msgstr "ضبط جاهز"
+
+msgid "demo.presets_help"
+msgstr "بيغيّر معدّلات التأخير والغياب والإجازات مرة واحدة (هادية = الافتراضي، متوسطة = الضعف، نشيطة = 4 أضعاف). بعدها تقدر تعدّل أي رقم بإيدك."
+
+msgid "demo.preset_calm"
+msgstr "هادية"
+
+msgid "demo.preset_medium"
+msgstr "متوسطة"
+
+msgid "demo.preset_active"
+msgstr "نشيطة"
+
+msgid "demo.g_times"
+msgstr "المواعيد"
+
+msgid "demo.g_behaviour"
+msgstr "سلوك الموظفين"
+
+msgid "demo.g_behaviour_help"
+msgstr "النسب دي لكل موظف في كل يوم شغل."
+
+msgid "demo.g_leaves"
+msgstr "الإجازات"
+
+msgid "demo.u_min"
+msgstr "دقيقة"
+
+msgid "demo.u_days"
+msgstr "يوم"
+
+msgid "demo.k_settings"
+msgstr "إعدادات"
+
+msgid "demo.f_spread_in"
+msgstr "الدخول بعد بداية الشفت بحد أقصى"
+
+msgid "demo.f_spread_out"
+msgstr "الخروج بعد نهاية الشفت بحد أقصى"
+
+msgid "demo.f_late_min"
+msgstr "التأخير: بعد المدى من"
+
+msgid "demo.f_late_max"
+msgstr "التأخير: لحد"
+
+msgid "demo.f_early_min"
+msgstr "الانصراف البدري: قبل النهاية من"
+
+msgid "demo.f_early_max"
+msgstr "الانصراف البدري: لحد"
+
+msgid "demo.f_ot_min"
+msgstr "الإضافي: بعد النهاية من"
+
+msgid "demo.f_ot_max"
+msgstr "الإضافي: لحد"
+
+msgid "demo.f_loose_share"
+msgstr "نسبة الموظفين اللي بيتأخروا كتير"
+
+msgid "demo.f_late_punctual"
+msgstr "التأخير للموظف المنضبط"
+
+msgid "demo.f_late_loose"
+msgstr "التأخير للموظف اللي بيتأخر كتير"
+
+msgid "demo.f_absent"
+msgstr "غياب من غير إذن"
+
+msgid "demo.f_early"
+msgstr "انصراف بدري"
+
+msgid "demo.f_overtime"
+msgstr "إضافي"
+
+msgid "demo.f_forgot_out"
+msgstr "نسيان بصمة الخروج"
+
+msgid "demo.f_presence_skip"
+msgstr "نسيان بصمة التواجد"
+
+msgid "demo.f_face_share"
+msgstr "بصمات بالوجه (والباقي بالإصبع)"
+
+msgid "demo.f_annual"
+msgstr "بداية إجازة سنوية"
+
+msgid "demo.f_annual_max_days"
+msgstr "أطول إجازة سنوية"
+
+msgid "demo.f_sick"
+msgstr "إجازة مرضية"
+
+msgid "demo.f_sick_max_days"
+msgstr "أطول مرضية"
+
+msgid "demo.f_emergency"
+msgstr "إجازة طارئة"

@@ -286,3 +286,73 @@ def test_admin_page_toggle_and_banner(env):
     assert 'demo.' not in body                      # مفيش مفتاح ترجمة خام
     c.post('/demo/toggle', data={'on': '0'})
     assert not bot.is_on(conn)
+
+
+# ------------------------------------------------------------ الإعدادات
+
+def test_config_defaults_bounds_and_presets(env):
+    conn, bot, _ = env
+    cfg = bot.config(conn)
+    assert cfg['spread_in'] == 30 and cfg['sick'] == bot.RATES['sick']
+    c = bot.clean_config({'spread_in': 9999, 'absent': 5, 'late_min': 50, 'late_max': 10, 'sick': 'x'})
+    assert c['spread_in'] == 180 and c['absent'] == 1.0
+    assert (c['late_min'], c['late_max']) == (10, 50)
+    assert c['sick'] == bot.RATES['sick']
+    act = bot.preset_config('active')
+    assert act['late_punctual'] == pytest.approx(bot.RATES['late_punctual'] * 4)
+    assert act['loose_share'] == bot.RATES['loose_share']
+
+
+def test_saved_settings_drive_the_bot(env):
+    conn, bot, monkeypatch = env
+    _on(conn, bot, monkeypatch)
+    bot.save_config(conn, {'spread_in': 10, 'spread_out': 5, 'late_punctual': 0, 'late_loose': 0,
+                           'early': 0, 'overtime': 0, 'absent': 0, 'forgot_out': 0,
+                           'annual': 0, 'sick': 0, 'emergency': 0, 'face_share': 1})
+    conn.commit()
+    bot.run_once(conn, now=NIGHT)
+    rows = conn.execute('SELECT check_time, check_type, verify_code FROM attendance_records').fetchall()
+    assert rows
+    for r in rows:
+        hm = r['check_time'][11:]
+        if r['check_type'] == 0:
+            assert '08:00:00' <= hm <= '08:10:00', hm
+        else:
+            assert '16:00:00' <= hm <= '16:05:00', hm
+        assert r['verify_code'] == 15
+    assert conn.execute('SELECT COUNT(*) FROM demo_leaves').fetchone()[0] == 0
+
+
+def test_settings_form_saves_everything(env):
+    conn, bot, monkeypatch = env
+    monkeypatch.setenv('HR_DEMO_MODE', '1')
+    import utils.auth as auth
+    importlib.reload(auth)
+    auth.get_current_license_info = lambda: {'ok': True}
+    import app as A
+    importlib.reload(A)
+    A.app.before_request_funcs[None] = [
+        f for f in A.app.before_request_funcs.get(None, []) if f.__name__ != 'check_license_globally']
+    A.app.config['TESTING'] = True
+    admin = conn.execute("SELECT id FROM users WHERE role='admin'").fetchone()[0]
+    c = A.app.test_client()
+    with c.session_transaction() as s:
+        s['user_id'] = admin
+        s['role'] = 'admin'
+        s['username'] = 'admin'
+    body = c.get('/demo/').get_data(as_text=True)
+    for k in list(bot.INT_FIELDS) + list(bot.PCT_FIELDS):
+        assert f'name="{k}"' in body, k
+    assert 'demo.' not in body
+    r = c.post('/demo/settings', data={'spread_in': '12', 'ot_max': '200', 'sick': '5',
+                                       'face_share': '50', 'start_from': '2026-08-03'})
+    assert r.status_code == 302
+    cfg = bot.config(conn)
+    assert cfg['spread_in'] == 12 and cfg['ot_max'] == 200
+    assert cfg['sick'] == pytest.approx(0.05) and cfg['face_share'] == pytest.approx(0.5)
+    assert cfg['spread_out'] == 30                     # اللي ماتبعتش يفضل زي ما هو
+    assert bot.get_state(conn, 'start_from') == '2026-08-03'
+    c.post('/demo/preset', data={'name': 'medium'})
+    assert bot.config(conn)['sick'] == pytest.approx(bot.RATES['sick'] * 2)
+    st = c.get('/settings')
+    assert st.status_code == 200 and 'href="/demo/"' in st.get_data(as_text=True)

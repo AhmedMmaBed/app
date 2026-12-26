@@ -44,17 +44,90 @@
     </div>
   </div>
 
-  <form method="POST" action="{{ url_for('demo.settings') }}" class="card mb-4">
-    <div class="card-body">
-      <h5 class="card-title">{{ _('demo.settings') }}</h5>
-      <label class="form-label" for="spread">{{ _('demo.spread') }}</label>
-      <div class="d-flex gap-2" style="max-width: 320px;">
-        <input type="number" min="1" max="120" class="form-control" id="spread" name="spread" value="{{ spread }}">
-        <button class="btn btn-outline-secondary">{{ _('demo.save') }}</button>
-      </div>
-      <p class="text-muted small mt-2 mb-0">{{ _('demo.spread_help') }}</p>
+  {% macro num(key, unit) %}
+  <div class="col-sm-6 col-lg-4">
+    <label class="form-label small mb-1" for="f_{{ key }}">{{ _('demo.f_' + key) }}</label>
+    <div class="input-group input-group-sm">
+      <input type="number" class="form-control" id="f_{{ key }}" name="{{ key }}" value="{{ cfg[key] }}"
+             min="{{ limits[key][0] }}" max="{{ limits[key][1] }}" step="1">
+      <span class="input-group-text">{{ unit }}</span>
     </div>
-  </form>
+  </div>
+  {% endmacro %}
+  {% macro pctf(key) %}
+  <div class="col-sm-6 col-lg-4">
+    <label class="form-label small mb-1" for="f_{{ key }}">{{ _('demo.f_' + key) }}</label>
+    <div class="input-group input-group-sm">
+      <input type="number" class="form-control" id="f_{{ key }}" name="{{ key }}" value="{{ pct[key] }}"
+             min="0" max="100" step="0.1">
+      <span class="input-group-text">%</span>
+    </div>
+  </div>
+  {% endmacro %}
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h5 class="card-title mb-0">{{ _('demo.settings') }}</h5>
+        <span class="text-muted small ms-auto">{{ _('demo.presets') }}:</span>
+        {% for name in ['calm', 'medium', 'active'] %}
+        <form method="POST" action="{{ url_for('demo.preset') }}">
+          <input type="hidden" name="name" value="{{ name }}">
+          <button class="btn btn-sm btn-outline-secondary">{{ _('demo.preset_' + name) }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="text-muted small">{{ _('demo.presets_help') }}</p>
+
+      <form method="POST" action="{{ url_for('demo.settings') }}">
+        <h6 class="mt-3">{{ _('demo.g_times') }}</h6>
+        <div class="row g-3">
+          {{ num('spread_in', _('demo.u_min')) }}
+          {{ num('spread_out', _('demo.u_min')) }}
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label small mb-1" for="f_start_from">{{ _('demo.start_from') }}</label>
+            <input type="date" class="form-control form-control-sm" id="f_start_from" name="start_from" value="{{ start_from }}">
+          </div>
+          {{ num('late_min', _('demo.u_min')) }}
+          {{ num('late_max', _('demo.u_min')) }}
+          <div class="col-lg-4"></div>
+          {{ num('early_min', _('demo.u_min')) }}
+          {{ num('early_max', _('demo.u_min')) }}
+          <div class="col-lg-4"></div>
+          {{ num('ot_min', _('demo.u_min')) }}
+          {{ num('ot_max', _('demo.u_min')) }}
+        </div>
+        <p class="text-muted small mt-2 mb-0">{{ _('demo.spread_help') }}</p>
+
+        <h6 class="mt-4">{{ _('demo.g_behaviour') }}</h6>
+        <p class="text-muted small mb-2">{{ _('demo.g_behaviour_help') }}</p>
+        <div class="row g-3">
+          {{ pctf('loose_share') }}
+          {{ pctf('late_punctual') }}
+          {{ pctf('late_loose') }}
+          {{ pctf('absent') }}
+          {{ pctf('early') }}
+          {{ pctf('overtime') }}
+          {{ pctf('forgot_out') }}
+          {{ pctf('presence_skip') }}
+          {{ pctf('face_share') }}
+        </div>
+
+        <h6 class="mt-4">{{ _('demo.g_leaves') }}</h6>
+        <div class="row g-3">
+          {{ pctf('annual') }}
+          {{ num('annual_max_days', _('demo.u_days')) }}
+          <div class="col-lg-4"></div>
+          {{ pctf('sick') }}
+          {{ num('sick_max_days', _('demo.u_days')) }}
+          <div class="col-lg-4"></div>
+          {{ pctf('emergency') }}
+        </div>
+
+        <button class="btn btn-primary mt-4">{{ _('demo.save') }}</button>
+      </form>
+    </div>
+  </div>
 
   <div class="alert alert-info small">
     <b>{{ _('demo.safety_title') }}</b> {{ _('demo.safety_body') }} <code>{{ env_var }}</code>
@@ -79,6 +152,7 @@
               {% if r['kind'] == 'punch' %}<span class="badge bg-secondary">{{ _('demo.k_punch') }}</span>
               {% elif r['kind'] == 'leave' %}<span class="badge bg-info">{{ _('demo.k_leave') }}</span>
               {% elif r['kind'] == 'absent' %}<span class="badge bg-warning">{{ _('demo.k_absent') }}</span>
+              {% elif r['kind'] == 'settings' %}<span class="badge bg-secondary">{{ _('demo.k_settings') }}</span>
               {% else %}<span class="badge bg-dark">{{ _('demo.k_switch') }}</span>{% endif %}
             </td>
             <td class="small">{{ r['day'] }}</td>

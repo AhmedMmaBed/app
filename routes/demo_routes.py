@@ -41,10 +41,13 @@ def demo_admin(f):
 def index():
     conn = get_db_connection()
     demo_bot.ensure_schema(conn)
+    cfg = demo_bot.config(conn)
+    # النِّسَب تتعرض نسبة مئوية (0.02 ← 2)
+    pct = {k: round(cfg[k] * 100, 2) for k in demo_bot.PCT_FIELDS}
     return render_template(
         'demo_mode.html',
         running=demo_bot.is_on(conn),
-        spread=demo_bot.spread(conn),
+        cfg=cfg, pct=pct, limits=demo_bot.INT_FIELDS,
         start_from=demo_bot.get_state(conn, 'start_from') or '',
         last_tick=demo_bot.get_state(conn, 'last_tick') or '',
         stats=demo_bot.stats(conn),
@@ -96,11 +99,44 @@ def refill():
 def settings():
     conn = get_db_connection()
     demo_bot.ensure_schema(conn)
-    try:
-        v = int(request.form.get('spread', demo_bot.DEFAULT_SPREAD))
-    except (TypeError, ValueError):
-        v = demo_bot.DEFAULT_SPREAD
-    demo_bot.set_state(conn, 'spread', max(1, min(v, 120)))
+    raw = {}
+    for k in demo_bot.INT_FIELDS:
+        if request.form.get(k, '').strip():
+            raw[k] = request.form[k]
+    for k in demo_bot.PCT_FIELDS:
+        v = request.form.get(k, '').strip()
+        if v:
+            try:
+                raw[k] = float(v) / 100.0
+            except ValueError:
+                pass
+    old = demo_bot.config(conn)
+    raw = {**old, **raw}
+    demo_bot.save_config(conn, raw)
+    sf = request.form.get('start_from', '').strip()
+    if sf and sf != (demo_bot.get_state(conn, 'start_from') or ''):
+        try:
+            from datetime import datetime as _dt
+            demo_bot.set_start(conn, _dt.strptime(sf, '%Y-%m-%d').date())
+        except ValueError:
+            pass
+    demo_bot._log(conn, 'settings', None, '', 'saved')
+    conn.commit()
+    flash(gettext('demo.f_saved'), 'success')
+    return redirect(url_for('demo.index'))
+
+
+@demo_bp.route('/preset', methods=['POST'])
+@login_required
+@demo_admin
+def preset():
+    conn = get_db_connection()
+    demo_bot.ensure_schema(conn)
+    name = request.form.get('name', 'calm')
+    if name not in demo_bot.PRESETS:
+        name = 'calm'
+    demo_bot.save_config(conn, demo_bot.preset_config(name))
+    demo_bot._log(conn, 'settings', None, '', 'preset ' + name)
     conn.commit()
     flash(gettext('demo.f_saved'), 'success')
     return redirect(url_for('demo.index'))

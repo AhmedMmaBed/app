@@ -120,12 +120,97 @@ def is_on(conn):
     return available() and get_state(conn, 'enabled') == '1'
 
 
-def spread(conn):
+# ------------------------------------------------------------ الإعدادات
+#
+# كلُّ حاجة في البوت قابلة للضبط من صفحته. النِّسَب بتتخزّن كسور (0.02) وتتعرض
+# في الصفحة نسبة مئوية (2%). المحفوظ في demo_state['config'] (JSON) والناقص منه
+# بيتاخد من الافتراضي — فإضافة إعداد جديد بعدين مابتكسرش قاعدة قديمة.
+
+# (المفتاح، أقل، أكبر) — دقايق أو أيام أو نسبة مئوية للعرض
+INT_FIELDS = {
+    'spread_in': (1, 180),        # الدخول بين بداية الشفت وبعدها بكام دقيقة
+    'spread_out': (1, 180),       # الخروج بين نهاية الشفت وبعدها بكام دقيقة
+    'late_min': (1, 240),         # التأخير: كام دقيقة بعد المدى (من)
+    'late_max': (1, 240),         # (إلى)
+    'early_min': (1, 240),        # الانصراف البدري: قبل النهاية بكام دقيقة (من)
+    'early_max': (1, 240),
+    'ot_min': (1, 480),           # الإضافي: بعد النهاية بكام دقيقة (من)
+    'ot_max': (1, 480),
+    'annual_max_days': (1, 15),   # أطول إجازة سنوية (أيام عمل)
+    'sick_max_days': (1, 10),     # أطول مرضية
+}
+PCT_FIELDS = ('loose_share', 'late_punctual', 'late_loose', 'absent', 'early', 'overtime',
+              'forgot_out', 'presence_skip', 'annual', 'sick', 'emergency', 'face_share')
+DEFAULTS = {
+    'spread_in': DEFAULT_SPREAD, 'spread_out': DEFAULT_SPREAD,
+    'late_min': 5, 'late_max': 45, 'early_min': 15, 'early_max': 60, 'ot_min': 45, 'ot_max': 120,
+    'annual_max_days': 3, 'sick_max_days': 2,
+}
+EXTRA_RATES = {'face_share': 0.30}   # نسبة البصمات بالوجه (والباقي بصمة إصبع)
+# الضبط الجاهز: مضاعف لمعدّلات الأحداث (مش نسبة الموظفين المتسيّبين ولا الوجه)
+PRESETS = {'calm': 1.0, 'medium': 2.0, 'active': 4.0}
+_EVENT_RATES = ('late_punctual', 'late_loose', 'absent', 'early', 'overtime', 'forgot_out',
+                'presence_skip', 'annual', 'sick', 'emergency')
+
+
+def default_config():
+    cfg = dict(DEFAULTS)
+    cfg.update(RATES)            # يُقرأ وقت النداء (الاختبارات بتعدّل RATES)
+    cfg.update(EXTRA_RATES)
+    return cfg
+
+
+def clean_config(raw):
+    """أي dict ← إعدادات سليمة: أرقام في حدودها، ونِسَب بين 0 و1، والـ(من) ≤ (إلى)."""
+    cfg = default_config()
+    raw = raw or {}
+    for k, (lo, hi) in INT_FIELDS.items():
+        try:
+            cfg[k] = max(lo, min(hi, int(float(raw.get(k, cfg[k])))))
+        except (TypeError, ValueError):
+            pass
+    for k in PCT_FIELDS:
+        try:
+            cfg[k] = max(0.0, min(1.0, float(raw.get(k, cfg[k]))))
+        except (TypeError, ValueError):
+            pass
+    for a, b in (('late_min', 'late_max'), ('early_min', 'early_max'), ('ot_min', 'ot_max')):
+        if cfg[a] > cfg[b]:
+            cfg[a], cfg[b] = cfg[b], cfg[a]
+    return cfg
+
+
+def config(conn):
+    import json
+    raw = {}
     try:
-        v = int(get_state(conn, 'spread', DEFAULT_SPREAD))
+        raw = json.loads(get_state(conn, 'config') or '{}')
     except (TypeError, ValueError):
-        v = DEFAULT_SPREAD
-    return max(1, min(v, 120))
+        raw = {}
+    old = get_state(conn, 'spread')            # الإصدار الأول كان بيخزّن المدى لوحده
+    if old and 'spread_in' not in raw:
+        raw['spread_in'] = raw['spread_out'] = old
+    return clean_config(raw)
+
+
+def save_config(conn, raw):
+    import json
+    cfg = clean_config(raw)
+    set_state(conn, 'config', json.dumps(cfg, sort_keys=True))
+    return cfg
+
+
+def preset_config(name):
+    """ضبط جاهز (هادية/متوسطة/نشيطة): المعدّلات الافتراضية × المضاعف، والباقي افتراضي."""
+    cfg = default_config()
+    mult = PRESETS.get(name, 1.0)
+    for k in _EVENT_RATES:
+        cfg[k] = min(1.0, cfg[k] * mult)
+    return clean_config(cfg)
+
+
+def spread(conn):
+    return config(conn)['spread_in']
 
 
 def set_enabled(conn, on, today=None):
@@ -143,6 +228,16 @@ def set_enabled(conn, on, today=None):
     else:
         set_state(conn, 'enabled', '0')
     _log(conn, 'on' if on else 'off', None, today.isoformat(), '')
+    conn.commit()
+
+
+def set_start(conn, d, today=None):
+    """«يملأ من يوم»: يوم في الماضي (أو النهارده) — ويرجع يملأ من عنده."""
+    today = today or date.today()
+    d = min(d, today)
+    set_state(conn, 'start_from', d.isoformat())
+    set_state(conn, 'last_run_day', d.isoformat())
+    _log(conn, 'settings', None, today.isoformat(), 'start_from ' + d.isoformat())
     conn.commit()
 
 
@@ -199,9 +294,10 @@ def _rng(seed, *parts):
     return random.Random('|'.join([str(seed)] + [str(p) for p in parts]))
 
 
-def plan_day(seed, emp_id, d, sh, spread_in=DEFAULT_SPREAD, spread_out=DEFAULT_SPREAD, rates=None):
+def plan_day(seed, emp_id, d, sh, cfg=None):
     """خطةُ يوم عمل: {'status', 'punches': [(وقت، خانة، نوع البصمة)]} — حتميّة."""
-    rates = rates or RATES
+    rates = cfg = cfg or default_config()
+    spread_in, spread_out = cfg['spread_in'], cfg['spread_out']
     per = periods_of(sh, d)
     if not per:
         return {'status': 'no_shift', 'punches': []}
@@ -220,15 +316,15 @@ def plan_day(seed, emp_id, d, sh, spread_in=DEFAULT_SPREAD, spread_out=DEFAULT_S
     for i, (s, e) in enumerate(per):
         first, last = i == 0, i == n - 1
         if first and late:
-            off = spread_in * 60 + rng.randint(5 * 60, 45 * 60)
+            off = spread_in * 60 + rng.randint(cfg['late_min'] * 60, cfg['late_max'] * 60)
         else:
             off = rng.randint(0, spread_in * 60)
         off = min(off, int((e - s).total_seconds() // 3))
         t_in = s + timedelta(seconds=off)
         if last and early:
-            t_out = e - timedelta(seconds=rng.randint(15 * 60, 60 * 60))
+            t_out = e - timedelta(seconds=rng.randint(cfg['early_min'] * 60, cfg['early_max'] * 60))
         elif last and ot:
-            t_out = e + timedelta(seconds=rng.randint(45 * 60, 120 * 60))
+            t_out = e + timedelta(seconds=rng.randint(cfg['ot_min'] * 60, cfg['ot_max'] * 60))
         else:
             room = spread_out * 60
             if not last:
@@ -258,16 +354,16 @@ def plan_day(seed, emp_id, d, sh, spread_in=DEFAULT_SPREAD, spread_out=DEFAULT_S
     return {'status': status, 'punches': punches}
 
 
-def leave_roll(seed, emp_id, d, rates=None):
+def leave_roll(seed, emp_id, d, cfg=None):
     """(نوع، أيام عمل) لو اليوم ده بداية إجازة، وإلا None — حتميّ."""
-    rates = rates or RATES
+    rates = cfg = cfg or default_config()
     rng = _rng(seed, emp_id, d.isoformat(), 'leave')
     r = rng.random()
     if r < rates['annual']:
-        return 'annual', rng.randint(1, 3)
+        return 'annual', rng.randint(1, cfg['annual_max_days'])
     r -= rates['annual']
     if r < rates['sick']:
-        return 'sick', 2 if rng.random() < 0.2 else 1
+        return 'sick', 1 if rng.random() < 0.8 else rng.randint(1, cfg['sick_max_days'])
     r -= rates['sick']
     if r < rates['emergency']:
         return 'emergency', 1
@@ -390,7 +486,7 @@ def _create_leave(conn, ctx, emp, kind, n_days, d):
     return lr_id, end
 
 
-def _employee_day(conn, ctx, emp, d, now, seed, spr, counts):
+def _employee_day(conn, ctx, emp, d, now, seed, cfg, counts):
     eid, ds = emp['id'], d.isoformat()
     hire = _d(emp['hire_date'])
     eos = _d(emp['end_of_service_date']) if 'end_of_service_date' in emp.keys() else None
@@ -399,13 +495,13 @@ def _employee_day(conn, ctx, emp, d, now, seed, spr, counts):
     sh = ctx.shift_for(emp, d)
     if not sh or not ctx.workday(emp, d) or ctx.locked(d) or _on_leave(conn, eid, d):
         return
-    plan = plan_day(seed, eid, d, sh, spr, spr)
+    plan = plan_day(seed, eid, d, sh, cfg)
     if not plan['punches'] and plan['status'] != 'absent':
         return
     day_start = periods_of(sh, d)[0][0]
     if now < day_start - timedelta(hours=3):
         return                   # اليوم لسه مابدأش
-    roll = leave_roll(seed, eid, d)
+    roll = leave_roll(seed, eid, d, cfg)
     if roll and (eid, ds, 'leave') not in ctx.done and not _has_punches(conn, eid, day_start):
         got = _create_leave(conn, ctx, emp, roll[0], roll[1], d)
         if got:
@@ -425,7 +521,7 @@ def _employee_day(conn, ctx, emp, d, now, seed, spr, counts):
         ts = t.strftime('%Y-%m-%d %H:%M:%S')
         if not conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND check_time = ?',
                             (eid, ts)).fetchone():
-            verify = 15 if _rng(seed, eid, 'verify').random() < 0.3 else 1   # وجه أو بصمة
+            verify = 15 if _rng(seed, eid, 'verify').random() < cfg['face_share'] else 1   # وجه أو بصمة
             conn.execute('INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, '
                          'verify_code, source) VALUES (?, 0, ?, ?, ?, ?)', (eid, ts, ctype, verify, SOURCE))
             counts['punches'] += 1
@@ -455,13 +551,13 @@ def run_once(conn=None, now=None):
             if d0 > today:
                 d0 = today
             seed = get_state(conn, 'seed') or '0'
-            spr = spread(conn)
+            cfg = config(conn)
             ctx = _Ctx(conn, d0, today, today)
             counts = {'punches': 0, 'leaves': 0, 'absent': 0}
             d = d0
             while d <= today:
                 for emp in ctx.emps:
-                    _employee_day(conn, ctx, emp, d, now, seed, spr, counts)
+                    _employee_day(conn, ctx, emp, d, now, seed, cfg, counts)
                 d += timedelta(days=1)
             set_state(conn, 'last_run_day', today.isoformat())
             set_state(conn, 'last_tick', now.strftime('%Y-%m-%d %H:%M:%S'))
