@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ _('demo.title') }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1000px;">
+
+  <h3 class="mb-1">{{ _('demo.title') }}</h3>
+  <p class="text-muted">{{ _('demo.intro') }}</p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <h5 class="card-title mb-0">{{ _('demo.status') }}</h5>
+        {% if running %}
+        <span class="badge bg-success">{{ _('demo.banner_running') }}</span>
+        {% else %}
+        <span class="badge bg-secondary">{{ _('demo.banner_stopped') }}</span>
+        {% endif %}
+        <form method="POST" action="{{ url_for('demo.toggle') }}" class="ms-auto">
+          {% if running %}
+          <input type="hidden" name="on" value="0">
+          <button class="btn btn-outline-danger">{{ _('demo.turn_off') }}</button>
+          {% else %}
+          <input type="hidden" name="on" value="1">
+          <button class="btn btn-primary">{{ _('demo.turn_on') }}</button>
+          {% endif %}
+        </form>
+      </div>
+      <ul class="small text-muted mt-3 mb-0">
+        <li>{{ _('demo.start_from') }}: <b>{{ start_from or '—' }}</b></li>
+        <li>{{ _('demo.last_tick') }}: <b>{{ last_tick or '—' }}</b></li>
+        <li>{{ _('demo.total_punches') }}: <b>{{ stats.punches }}</b> · {{ _('demo.total_leaves') }}: <b>{{ stats.leaves }}</b></li>
+      </ul>
+      {% if running %}
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <form method="POST" action="{{ url_for('demo.run_now') }}">
+          <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-play"></i> {{ _('demo.run_now') }}</button>
+        </form>
+        <form method="POST" action="{{ url_for('demo.refill') }}">
+          <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-rotate"></i> {{ _('demo.refill') }}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('demo.settings') }}" class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ _('demo.settings') }}</h5>
+      <label class="form-label" for="spread">{{ _('demo.spread') }}</label>
+      <div class="d-flex gap-2" style="max-width: 320px;">
+        <input type="number" min="1" max="120" class="form-control" id="spread" name="spread" value="{{ spread }}">
+        <button class="btn btn-outline-secondary">{{ _('demo.save') }}</button>
+      </div>
+      <p class="text-muted small mt-2 mb-0">{{ _('demo.spread_help') }}</p>
+    </div>
+  </form>
+
+  <div class="alert alert-info small">
+    <b>{{ _('demo.safety_title') }}</b> {{ _('demo.safety_body') }} <code>{{ env_var }}</code>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ _('demo.recent') }}</h5>
+      {% if log %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr>
+            <th>{{ _('demo.col_at') }}</th><th>{{ _('demo.col_emp') }}</th>
+            <th>{{ _('demo.col_kind') }}</th><th>{{ _('demo.col_day') }}</th><th>{{ _('demo.col_detail') }}</th>
+          </tr></thead>
+          <tbody>
+          {% for r in log %}
+          <tr>
+            <td class="small text-muted">{{ r['at'] }}</td>
+            <td>{{ r['emp_name'] or '—' }}{% if r['employee_number'] %} <span class="text-muted small">({{ r['employee_number'] }})</span>{% endif %}</td>
+            <td>
+              {% if r['kind'] == 'punch' %}<span class="badge bg-secondary">{{ _('demo.k_punch') }}</span>
+              {% elif r['kind'] == 'leave' %}<span class="badge bg-info">{{ _('demo.k_leave') }}</span>
+              {% elif r['kind'] == 'absent' %}<span class="badge bg-warning">{{ _('demo.k_absent') }}</span>
+              {% else %}<span class="badge bg-dark">{{ _('demo.k_switch') }}</span>{% endif %}
+            </td>
+            <td class="small">{{ r['day'] }}</td>
+            <td class="small" dir="ltr">{{ r['detail'] }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">{{ _('demo.empty') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

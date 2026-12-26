@@ -98,7 +98,13 @@ LATE_TABLES = {
 DRAFTS_STATE = 'server:payroll_drafts'
 _RUN_VISIBLE = ("status = 'approved' OR (status = 'saved' AND EXISTS ("
                 "SELECT 1 FROM cloud_sync_state WHERE k = '" + DRAFTS_STATE + "' AND v = '1'))")
+# وضع العرض (utils/demo_bot): بصماتُ البوت وإجازاتُه لا تغادر الجهاز أبدًا.
+# `demo_leaves` يُنشئه `install` نفسُه، فالترشيحُ لا يسقط على قاعدةٍ قديمة.
+_NOT_DEMO_PUNCH = "COALESCE(source, '') != 'demo'"
+_NOT_DEMO_LEAVE = "id NOT IN (SELECT leave_request_id FROM demo_leaves)"
 SYNC_FILTERS = {
+    'attendance_records': _NOT_DEMO_PUNCH,
+    'leave_requests': _NOT_DEMO_LEAVE,
     'payroll_runs': _RUN_VISIBLE,
     'payroll_run_lines':
         f"run_id IN (SELECT id FROM payroll_runs WHERE {_RUN_VISIBLE})",
@@ -149,6 +155,11 @@ def install(conn):
     الجدول معه — فلو لم يُعَد التثبيت لصمت الدفتر عن كل تغييرٍ بعدها
     ولا شيء يُنبّه.
     """
+    try:
+        from utils.demo_bot import ensure_schema as _demo_schema
+        _demo_schema(conn)       # يقرؤه ترشيحُ leave_requests
+    except Exception as e:
+        logger.warning('demo schema: %s', e)
     conn.execute(f'''CREATE TABLE IF NOT EXISTS {OUTBOX_TABLE} (
         seq        INTEGER PRIMARY KEY AUTOINCREMENT,
         table_name TEXT NOT NULL,

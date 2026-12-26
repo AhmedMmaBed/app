@@ -1,0 +1,521 @@
+# -*- coding: utf-8 -*-
+"""وضع العرض (الديمو): موظّفون «حقيقيّون» يبصمون ويأخذون إجازات وحدهم.
+
+## لمن هذا
+
+لتركيبة عرضٍ يراها عميلٌ محتمل: يضيف صاحبُ العرض موظّفين ويعطي كلًّا شفتًا،
+والبوت يبصم عنهم كل يوم عمل كما يبصم الناس — دخولٌ بين بداية الشفت وبعدها بنصف
+ساعة (قابلة للضبط)، كلُّ موظّف بدقائق وثوانٍ مختلفة كل يوم، وخروجٌ مثله عند
+النهاية — ويأخذون إجازاتٍ سنويّة ومرضيّة وطارئة بمعدّلاتٍ هادئة.
+
+## الأمان: مستحيلٌ أن يعمل عند عميلٍ بالغلط
+
+١) **متغيّر البيئة `HR_DEMO_MODE=1` شرطٌ أوّل.** بدونه لا يبدأ الخيطُ، ولا تفتح
+   الصفحةُ (404)، ولا يُكتب شيء حتى لو كان الزرار «مُفعَّلًا» في قاعدةٍ نُقلت من
+   تركيبة عرض. التركيبة العاديّة لا تضبطه أبدًا.
+٢) **ثم زرارٌ في الصفحة** — مطفأٌ افتراضًا.
+٣) **لافتةٌ في كل صفحة** طول ما المتغيّر مضبوط: «تركيبة عرض».
+
+## ولا شيء يخرج من الجهاز
+
+- البصمةُ مصدرُها `demo`، وتريجرات أوراكل (utils/oracle_db) تطابق قائمةَ مصادر
+  ليس فيها `demo` — فلا تدخل طابورَ أوراكل ولو كانت المزامنةُ مفعّلة. و`run_once`
+  يرفض العمل لو أُضيف `demo` لتلك القائمة يومًا.
+- والرفعُ السحابيّ (utils/cloud_outbox) يرشّح بصمات `demo` وإجازاتِ البوت
+  (`demo_leaves`) فلا تُرفع.
+
+## مثل البصمة الحقيقيّة
+
+تُكتب في `attendance_records` كما يكتبها ADMS (نفس الأعمدة، ومنع التكرار بالموظّف
+والوقت)، والشفتُ يُقرأ من تاريخ الشفتات (utils/workday) فالمقسّم والليليّ يعملان،
+وأيامُ الراحة من `_WeeklyOff` (المحرّك نفسه)، والعطلاتُ الرسميّة والإجازاتُ
+المعتمدة لا بصمة فيها، والشهرُ المقفول لا يُلمس. والإجازة تُنشأ كما تنشئها صفحةُ
+الإجازات: `calculate_actual_leave_days` ثم `leave_decision` ثم `save_leave_balance`.
+
+## «شغّال دايمًا» وبلا تكرار
+
+الخطةُ حتميّة: عشوائيّةٌ مبذورةٌ بـ(بذرة التركيبة، الموظّف، اليوم) — فإعادةُ
+التشغيل تعيد الأوقاتَ نفسها. وكلُّ خانةٍ نُفّذت تُسجَّل في `demo_done`، فلا
+تتكرّر، ولو حذف المسؤولُ بصمةً بيده لا يعيدها البوت. وبعد إعادة التشغيل يكمّل
+من آخر يومٍ اشتغل فيه (وأوّل تفعيلٍ يملأ من أول الشهر).
+"""
+import logging
+import os
+import random
+import secrets
+import threading
+import time
+from datetime import date, datetime, timedelta
+
+logger = logging.getLogger(__name__)
+
+ENV_VAR = 'HR_DEMO_MODE'
+SOURCE = 'demo'
+DEFAULT_SPREAD = 30          # دقائق بعد بداية الشفت / نهايته
+TICK_SECONDS = 60
+LOG_KEEP = 500
+
+# معدّلات «هادية» (اختيار صاحب العرض). لكل يوم عمل، أو لكل موظّف.
+RATES = {
+    'loose_share': 0.30,      # نسبة الموظفين «المتسيّبين» شوية
+    'late_punctual': 0.02,    # تأخير للموظف المنضبط
+    'late_loose': 0.12,       # تأخير للمتسيّب
+    'absent': 0.005,          # غياب بدون إذن
+    'early': 0.02,            # انصراف بدري
+    'overtime': 0.06,         # إضافي بعد الشفت
+    'forgot_out': 0.005,      # نسي بصمة الخروج
+    'presence_skip': 0.02,    # نسي بصمة التواجد (لو الشفت فيه نافذة)
+    'annual': 0.011,          # بداية إجازة سنوية (1–3 أيام)
+    'sick': 0.022,            # مرضية (يوم، وأحيانًا يومين)
+    'emergency': 0.004,       # طارئة (يوم)
+}
+
+_LOCK = threading.Lock()
+_STARTED = False
+
+
+# ------------------------------------------------------------ التشغيل
+
+def available():
+    """متغيّر البيئة مضبوط؟ — الشرطُ الأوّل لأي شيء في هذه الوحدة."""
+    return os.environ.get(ENV_VAR, '').strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def ensure_schema(conn):
+    conn.execute('CREATE TABLE IF NOT EXISTS demo_state (key TEXT PRIMARY KEY, value TEXT)')
+    conn.execute('''CREATE TABLE IF NOT EXISTS demo_done (
+        employee_id INTEGER NOT NULL,
+        day TEXT NOT NULL,
+        slot TEXT NOT NULL,
+        at TEXT,
+        PRIMARY KEY (employee_id, day, slot))''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS demo_leaves (
+        leave_request_id INTEGER PRIMARY KEY,
+        employee_id INTEGER,
+        kind TEXT,
+        created_at TEXT DEFAULT (datetime('now', 'localtime')))''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS demo_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at TEXT DEFAULT (datetime('now', 'localtime')),
+        kind TEXT,
+        employee_id INTEGER,
+        day TEXT,
+        detail TEXT)''')
+
+
+def get_state(conn, key, default=None):
+    try:
+        r = conn.execute('SELECT value FROM demo_state WHERE key = ?', (key,)).fetchone()
+    except Exception:
+        return default
+    return r[0] if r and r[0] is not None else default
+
+
+def set_state(conn, key, value):
+    conn.execute('INSERT INTO demo_state (key, value) VALUES (?, ?) '
+                 'ON CONFLICT(key) DO UPDATE SET value = excluded.value', (key, str(value)))
+
+
+def is_on(conn):
+    return available() and get_state(conn, 'enabled') == '1'
+
+
+def spread(conn):
+    try:
+        v = int(get_state(conn, 'spread', DEFAULT_SPREAD))
+    except (TypeError, ValueError):
+        v = DEFAULT_SPREAD
+    return max(1, min(v, 120))
+
+
+def set_enabled(conn, on, today=None):
+    """تشغيل/إيقاف من الصفحة. أوّل تشغيل يملأ من أول الشهر الحالي."""
+    ensure_schema(conn)
+    if on and not available():
+        raise RuntimeError('demo mode is not available: %s is not set' % ENV_VAR)
+    today = today or date.today()
+    if on:
+        if not get_state(conn, 'seed'):
+            set_state(conn, 'seed', secrets.token_hex(8))
+        if not get_state(conn, 'start_from'):
+            set_state(conn, 'start_from', today.replace(day=1).isoformat())
+        set_state(conn, 'enabled', '1')
+    else:
+        set_state(conn, 'enabled', '0')
+    _log(conn, 'on' if on else 'off', None, today.isoformat(), '')
+    conn.commit()
+
+
+def refill(conn):
+    """«املأ الأيام الفايتة»: يعيد المرور من أول يوم — آمن لأن المنفَّذ مسجّل."""
+    start = get_state(conn, 'start_from')
+    if start:
+        set_state(conn, 'last_run_day', start)
+        conn.commit()
+
+
+def _oracle_guard():
+    """`demo` لازم مايكونش من مصادر أوراكل — وإلا البوت يرفض يكتب."""
+    try:
+        from utils import oracle_db
+    except Exception:
+        return True              # oracledb مش متثبّت: مفيش أوراكل أصلًا
+    src = getattr(oracle_db, '_SOURCES', '')
+    return ("'%s'" % SOURCE) not in src
+
+
+# ------------------------------------------------------------ الخطة
+
+def _m(t):
+    try:
+        h, mi = str(t)[:5].split(':')
+        return int(h) * 60 + int(mi)
+    except (TypeError, ValueError):
+        return None
+
+
+def periods_of(sh, d):
+    """[(بداية، نهاية)] حقيقيّة لشفت اليوم d — الليليّ نهايتُه بكرة، والمقسّم فتراته."""
+    base = datetime(d.year, d.month, d.day)
+    raw = ([(p['start_time'], p['end_time']) for p in sh.get('periods') or []]
+           if sh.get('is_split') else [(sh['start_time'], sh['end_time'])])
+    out, prev = [], None
+    for s, e in raw:
+        sm, em = _m(s), _m(e)
+        if sm is None or em is None:
+            continue
+        s_dt = base + timedelta(minutes=sm)
+        while prev is not None and s_dt < prev:
+            s_dt += timedelta(days=1)
+        e_dt = s_dt.replace(hour=0, minute=0) + timedelta(minutes=em)
+        while e_dt <= s_dt:
+            e_dt += timedelta(days=1)
+        out.append((s_dt, e_dt))
+        prev = e_dt
+    return out
+
+
+def _rng(seed, *parts):
+    return random.Random('|'.join([str(seed)] + [str(p) for p in parts]))
+
+
+def plan_day(seed, emp_id, d, sh, spread_in=DEFAULT_SPREAD, spread_out=DEFAULT_SPREAD, rates=None):
+    """خطةُ يوم عمل: {'status', 'punches': [(وقت، خانة، نوع البصمة)]} — حتميّة."""
+    rates = rates or RATES
+    per = periods_of(sh, d)
+    if not per:
+        return {'status': 'no_shift', 'punches': []}
+    rng = _rng(seed, emp_id, d.isoformat())
+    loose = _rng(seed, emp_id, 'trait').random() < rates['loose_share']
+    absent = rng.random() < rates['absent']
+    late = rng.random() < (rates['late_loose'] if loose else rates['late_punctual'])
+    early = rng.random() < rates['early']
+    ot = rng.random() < rates['overtime']
+    forgot = rng.random() < rates['forgot_out']
+    skip_presence = rng.random() < rates['presence_skip']
+    if absent:
+        return {'status': 'absent', 'punches': []}
+    punches = []
+    n = len(per)
+    for i, (s, e) in enumerate(per):
+        first, last = i == 0, i == n - 1
+        if first and late:
+            off = spread_in * 60 + rng.randint(5 * 60, 45 * 60)
+        else:
+            off = rng.randint(0, spread_in * 60)
+        off = min(off, int((e - s).total_seconds() // 3))
+        t_in = s + timedelta(seconds=off)
+        if last and early:
+            t_out = e - timedelta(seconds=rng.randint(15 * 60, 60 * 60))
+        elif last and ot:
+            t_out = e + timedelta(seconds=rng.randint(45 * 60, 120 * 60))
+        else:
+            room = spread_out * 60
+            if not last:
+                room = min(room, int((per[i + 1][0] - e).total_seconds() * 0.6))
+            t_out = e + timedelta(seconds=rng.randint(0, max(0, room)))
+        if t_out <= t_in + timedelta(minutes=30):
+            t_out = t_in + timedelta(minutes=30, seconds=rng.randint(0, 600))
+        punches.append((t_in, 'in%d' % (i + 1), 0))
+        if not (last and forgot):
+            punches.append((t_out, 'out%d' % (i + 1), 1))
+    ps, pe = _m(sh.get('presence_start_time')), _m(sh.get('presence_end_time'))
+    if ps is not None and pe is not None and not skip_presence:
+        base = datetime(d.year, d.month, d.day)
+        a = base + timedelta(minutes=ps)
+        if a < per[0][0]:
+            a += timedelta(days=1)
+        b = a.replace(hour=0, minute=0) + timedelta(minutes=pe)
+        while b <= a:
+            b += timedelta(days=1)
+        lo = max(a, punches[0][0] + timedelta(minutes=10))
+        hi = min(b, (punches[-1][0] if punches[-1][2] == 1 else per[-1][1]) - timedelta(minutes=10))
+        if hi > lo:
+            t = lo + timedelta(seconds=rng.randint(0, int((hi - lo).total_seconds())))
+            punches.append((t, 'presence', 0))
+    punches.sort(key=lambda p: p[0])
+    status = 'late' if late else ('early' if early else ('overtime' if ot else 'on_time'))
+    return {'status': status, 'punches': punches}
+
+
+def leave_roll(seed, emp_id, d, rates=None):
+    """(نوع، أيام عمل) لو اليوم ده بداية إجازة، وإلا None — حتميّ."""
+    rates = rates or RATES
+    rng = _rng(seed, emp_id, d.isoformat(), 'leave')
+    r = rng.random()
+    if r < rates['annual']:
+        return 'annual', rng.randint(1, 3)
+    r -= rates['annual']
+    if r < rates['sick']:
+        return 'sick', 2 if rng.random() < 0.2 else 1
+    r -= rates['sick']
+    if r < rates['emergency']:
+        return 'emergency', 1
+    return None
+
+
+# ------------------------------------------------------------ التنفيذ
+
+class _Ctx:
+    def __init__(self, conn, d_from, d_to, today):
+        from utils import workday
+        from utils.payroll_engine import _WeeklyOff
+        self.conn = conn
+        self.shifts = workday.load_shifts(conn)
+        self.emps = [r for r in conn.execute(
+            'SELECT * FROM employees WHERE COALESCE(is_active, 1) = 1 ORDER BY id').fetchall()]
+        self.hist = workday.shift_history(conn, [e['id'] for e in self.emps])
+        self.holidays = {str(r[0])[:10] for r in conn.execute(
+            'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
+            ((d_from - timedelta(days=7)).isoformat(), (d_to + timedelta(days=30)).isoformat()))}
+        try:
+            from utils.policies import load as _lp
+            default_off = _lp(conn).get('default_weekly_off', day=today)
+        except Exception:
+            default_off = None
+        self.wo = _WeeklyOff(conn, default_off)
+        self.done = {(r[0], r[1], r[2]) for r in conn.execute(
+            'SELECT employee_id, day, slot FROM demo_done WHERE day >= ?',
+            ((d_from - timedelta(days=1)).isoformat(),))}
+        self._locked = {}
+
+    def shift_for(self, emp, d):
+        from utils import workday
+        cur = emp['shift_type'] if 'shift_type' in emp.keys() else None
+        return self.shifts.get(workday.shift_on(self.hist.get(emp['id']), cur, d.isoformat()))
+
+    def workday(self, emp, d):
+        if d.isoformat() in self.holidays:
+            return False
+        return (d.isoweekday() % 7) not in self.wo.on(emp, d)
+
+    def locked(self, d):
+        if d not in self._locked:
+            try:
+                from utils.payroll_engine import date_period_locked
+                self._locked[d] = bool(date_period_locked(self.conn, d))
+            except Exception:
+                self._locked[d] = False
+        return self._locked[d]
+
+
+def _d(v):
+    try:
+        return datetime.strptime(str(v)[:10], '%Y-%m-%d').date()
+    except (TypeError, ValueError):
+        return None
+
+
+def _on_leave(conn, emp_id, d):
+    return conn.execute(
+        "SELECT 1 FROM leave_requests WHERE employee_id = ? AND status = 'approved' "
+        "AND COALESCE(is_deleted, 0) = 0 AND COALESCE(leave_duration_type, 'full_day') = 'full_day' "
+        "AND DATE(start_date) <= ? AND DATE(end_date) >= ?",
+        (emp_id, d.isoformat(), d.isoformat())).fetchone() is not None
+
+
+def _has_punches(conn, emp_id, day_start):
+    """بصمةٌ في نافذة يوم الشفت (مش خروج شفت ليلي إمبارح الصبح)."""
+    lo = (day_start - timedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')
+    hi = (day_start + timedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')
+    return conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND check_time >= ? '
+                        'AND check_time < ?', (emp_id, lo, hi)).fetchone() is not None
+
+
+def _log(conn, kind, emp_id, day, detail):
+    conn.execute('INSERT INTO demo_log (kind, employee_id, day, detail) VALUES (?, ?, ?, ?)',
+                 (kind, emp_id, day, detail))
+
+
+def _mark(conn, ctx, emp_id, day, slot, at=''):
+    conn.execute('INSERT OR IGNORE INTO demo_done (employee_id, day, slot, at) VALUES (?, ?, ?, ?)',
+                 (emp_id, day, slot, at))
+    ctx.done.add((emp_id, day, slot))
+
+
+def _create_leave(conn, ctx, emp, kind, n_days, d):
+    """إجازة معتمدة بنفس طريق صفحة الإجازات. يرجّع (رقم الطلب، النهاية) أو None."""
+    lt = conn.execute('SELECT * FROM leave_types WHERE law_kind = ? AND COALESCE(is_deleted, 0) = 0 '
+                      'ORDER BY id LIMIT 1', (kind,)).fetchone()
+    if not lt:
+        return None
+    end, left, x = d, n_days, d
+    while left > 0 and (x - d).days < 14:
+        if ctx.workday(emp, x):
+            end = x
+            left -= 1
+        x += timedelta(days=1)
+    if any(ctx.locked(d + timedelta(days=i)) for i in range((end - d).days + 1)):
+        return None
+    from utils.leave_utils import calculate_actual_leave_days, save_leave_balance
+    from utils.labor_law import leave_decision
+    s_iso, e_iso = d.isoformat(), end.isoformat()
+    days_count = calculate_actual_leave_days(conn, s_iso, e_iso, emp['id'], lt['id'])
+    if not days_count or days_count <= 0:
+        return None
+    dec = leave_decision(conn, emp['id'], lt, s_iso, e_iso, days_count)
+    if dec['error']:
+        return None
+    if kind in ('annual', 'emergency') and (not dec['paid'] or dec['warning']):
+        return None              # مفيش رصيد (أو سلفة) — الموظف مايطلبهاش
+    cur = conn.execute(
+        'INSERT INTO leave_requests (employee_id, leave_type_id, start_date, end_date, days_count, '
+        'leave_duration_type, start_time, end_time, attachment_path, reason, is_paid_leave, status, '
+        "current_step) VALUES (?, ?, ?, ?, ?, 'full_day', NULL, NULL, NULL, '', ?, 'approved', 1)",
+        (emp['id'], lt['id'], s_iso, e_iso, days_count, 1 if dec['paid'] else 0))
+    lr_id = cur.lastrowid
+    conn.execute('INSERT OR IGNORE INTO demo_leaves (leave_request_id, employee_id, kind) VALUES (?, ?, ?)',
+                 (lr_id, emp['id'], kind))
+    save_leave_balance(conn, emp['id'], d.month, d.year)
+    return lr_id, end
+
+
+def _employee_day(conn, ctx, emp, d, now, seed, spr, counts):
+    eid, ds = emp['id'], d.isoformat()
+    hire = _d(emp['hire_date'])
+    eos = _d(emp['end_of_service_date']) if 'end_of_service_date' in emp.keys() else None
+    if (hire and d < hire) or (eos and d > eos):
+        return
+    sh = ctx.shift_for(emp, d)
+    if not sh or not ctx.workday(emp, d) or ctx.locked(d) or _on_leave(conn, eid, d):
+        return
+    plan = plan_day(seed, eid, d, sh, spr, spr)
+    if not plan['punches'] and plan['status'] != 'absent':
+        return
+    day_start = periods_of(sh, d)[0][0]
+    if now < day_start - timedelta(hours=3):
+        return                   # اليوم لسه مابدأش
+    roll = leave_roll(seed, eid, d)
+    if roll and (eid, ds, 'leave') not in ctx.done and not _has_punches(conn, eid, day_start):
+        got = _create_leave(conn, ctx, emp, roll[0], roll[1], d)
+        if got:
+            _mark(conn, ctx, eid, ds, 'leave', str(got[0]))
+            _log(conn, 'leave', eid, ds, '%s %s→%s' % (roll[0], ds, got[1].isoformat()))
+            counts['leaves'] += 1
+            return
+    if plan['status'] == 'absent':
+        if now >= day_start + timedelta(hours=2) and (eid, ds, 'absent') not in ctx.done:
+            _mark(conn, ctx, eid, ds, 'absent')
+            _log(conn, 'absent', eid, ds, '')
+            counts['absent'] += 1
+        return
+    for t, slot, ctype in plan['punches']:
+        if t > now or (eid, ds, slot) in ctx.done:
+            continue
+        ts = t.strftime('%Y-%m-%d %H:%M:%S')
+        if not conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND check_time = ?',
+                            (eid, ts)).fetchone():
+            verify = 15 if _rng(seed, eid, 'verify').random() < 0.3 else 1   # وجه أو بصمة
+            conn.execute('INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, '
+                         'verify_code, source) VALUES (?, 0, ?, ?, ?, ?)', (eid, ts, ctype, verify, SOURCE))
+            counts['punches'] += 1
+            _log(conn, 'punch', eid, ds, '%s %s' % (slot, ts[11:]))
+        _mark(conn, ctx, eid, ds, slot, ts)
+
+
+def run_once(conn=None, now=None):
+    """دورةٌ واحدة: كل خانةٍ فات وقتُها ولم تُنفَّذ تُنفَّذ. يرجّع العدّادات أو None لو مطفأ."""
+    own = conn is None
+    if own:
+        from utils.db import get_db_connection
+        conn = get_db_connection()
+    try:
+        ensure_schema(conn)
+        if not is_on(conn):
+            return None
+        if not _oracle_guard():
+            logger.error('demo bot refused: %r is an Oracle source', SOURCE)
+            return None
+        now = now or datetime.now()
+        today = now.date()
+        with _LOCK:
+            start = _d(get_state(conn, 'start_from')) or today.replace(day=1)
+            last = _d(get_state(conn, 'last_run_day')) or start
+            d0 = max(start, last - timedelta(days=1))
+            if d0 > today:
+                d0 = today
+            seed = get_state(conn, 'seed') or '0'
+            spr = spread(conn)
+            ctx = _Ctx(conn, d0, today, today)
+            counts = {'punches': 0, 'leaves': 0, 'absent': 0}
+            d = d0
+            while d <= today:
+                for emp in ctx.emps:
+                    _employee_day(conn, ctx, emp, d, now, seed, spr, counts)
+                d += timedelta(days=1)
+            set_state(conn, 'last_run_day', today.isoformat())
+            set_state(conn, 'last_tick', now.strftime('%Y-%m-%d %H:%M:%S'))
+            conn.execute('DELETE FROM demo_log WHERE id <= (SELECT MAX(id) FROM demo_log) - ?', (LOG_KEEP,))
+            conn.commit()
+            return counts
+    finally:
+        if own:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def recent(conn, limit=100):
+    ensure_schema(conn)
+    return conn.execute(
+        'SELECT l.at, l.kind, l.day, l.detail, l.employee_id, '
+        'COALESCE(e.arabic_name, e.name) AS emp_name, e.employee_number '
+        'FROM demo_log l LEFT JOIN employees e ON e.id = l.employee_id '
+        'ORDER BY l.id DESC LIMIT ?', (limit,)).fetchall()
+
+
+def stats(conn):
+    ensure_schema(conn)
+    return {
+        'punches': conn.execute('SELECT COUNT(*) FROM attendance_records WHERE source = ?',
+                                (SOURCE,)).fetchone()[0],
+        'leaves': conn.execute('SELECT COUNT(*) FROM demo_leaves').fetchone()[0],
+    }
+
+
+# ------------------------------------------------------------ الخلفيّة
+
+def background_worker(interval=TICK_SECONDS):
+    """يدور مع التطبيق: كل دقيقة دورة. مطفأ = لا يكتب شيئًا."""
+    from utils.db import _create_new_connection
+    while True:
+        try:
+            conn = _create_new_connection()
+            try:
+                run_once(conn)
+            finally:
+                conn.close()
+        except Exception as e:
+            logger.warning('demo bot tick failed: %s', e)
+        time.sleep(interval)
+
+
+def start_background():
+    """من app.main (السيرفر وويندوز معًا). بلا متغيّر البيئة لا يبدأ خيط أصلًا."""
+    global _STARTED
+    if not available() or _STARTED:
+        return False
+    _STARTED = True
+    threading.Thread(target=background_worker, name='demo-bot', daemon=True).start()
+    return True

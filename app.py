@@ -252,6 +252,10 @@ app.register_blueprint(field_bp)
 from routes.labor_law_routes import labor_law_bp
 app.register_blueprint(labor_law_bp)
 
+# وضع العرض: الصفحة 404 بلا HR_DEMO_MODE (routes/demo_routes.py).
+from routes.demo_routes import demo_bp
+app.register_blueprint(demo_bp)
+
 # لوحة الإدارة كتطبيق قابل للتثبيت: manifest وعامل الخدمة وصفحة «لا يوجد اتصال».
 from routes.pwa_routes import pwa_bp, PUBLIC_ENDPOINTS as PWA_PUBLIC_ENDPOINTS
 app.register_blueprint(pwa_bp)
@@ -296,6 +300,19 @@ def inject_optional_modules():
         return dict(field_module_on=field.module_enabled())
     except Exception:
         return dict(field_module_on=False)
+
+
+@app.context_processor
+def inject_demo_mode():
+    """لافتة «تركيبة عرض» في كل صفحة — طول ما HR_DEMO_MODE مضبوط (utils/demo_bot)."""
+    try:
+        from utils import demo_bot
+        if not demo_bot.available():
+            return dict(demo_mode=None)
+        from utils.db import get_db_connection
+        return dict(demo_mode={'running': demo_bot.is_on(get_db_connection())})
+    except Exception:
+        return dict(demo_mode=None)
 
 
 @app.context_processor
@@ -570,6 +587,14 @@ def main():
     # «مزامنة الآن» و«مزامنة المستخدمين» وحدهما كلَّ ساعة (utils/device_autosync.py).
     from utils.device_autosync import background_worker as _device_autosync_worker
     threading.Thread(target=_device_autosync_worker, name='مزامنة-الأجهزة-كل-ساعة', daemon=True).start()
+
+    # وضع العرض (utils/demo_bot): بلا HR_DEMO_MODE=1 في البيئة لا يبدأ أصلًا.
+    try:
+        from utils.demo_bot import start_background as _demo_start
+        if _demo_start():
+            print('*** DEMO MODE: HR_DEMO_MODE is set — demo bot thread started ***')
+    except Exception as e:
+        print(f'demo bot: {e}')
 
     # مزامنة أوراكل أول بأول (utils/oracle_db) — بتشتغل بس لو أوراكل مفتوح ومضبوط.
     try:

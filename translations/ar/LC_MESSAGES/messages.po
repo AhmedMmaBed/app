@@ -17391,3 +17391,111 @@ msgstr "إضافي معلّق للموافقة %(n)s دقيقة"
 
 msgid "gC.pol_c_overtime_wage_base_saudi_107"
 msgstr "السعودية م107: الأجر الفعلي + (المعامل − 1) × الأساسي"
+
+msgid "demo.title"
+msgstr "وضع العرض (الديمو)"
+
+msgid "demo.intro"
+msgstr "بوت بيبصم عن الموظفين اللي ضفتهم حسب شفت كل واحد، وبياخد عنهم إجازات سنوية ومرضية وطارئة بمعدلات هادية — عشان تركيبة العرض تبان شغالة."
+
+msgid "demo.status"
+msgstr "الحالة"
+
+msgid "demo.banner_title"
+msgstr "تركيبة عرض"
+
+msgid "demo.banner_running"
+msgstr "البوت شغال ويبصم عن الموظفين"
+
+msgid "demo.banner_stopped"
+msgstr "البوت متوقف"
+
+msgid "demo.manage"
+msgstr "إدارة وضع العرض"
+
+msgid "demo.turn_on"
+msgstr "تشغيل البوت"
+
+msgid "demo.turn_off"
+msgstr "إيقاف البوت"
+
+msgid "demo.start_from"
+msgstr "بيملأ من يوم"
+
+msgid "demo.last_tick"
+msgstr "آخر دورة"
+
+msgid "demo.total_punches"
+msgstr "بصمات البوت"
+
+msgid "demo.total_leaves"
+msgstr "إجازات البوت"
+
+msgid "demo.run_now"
+msgstr "شغّل دورة دلوقتي"
+
+msgid "demo.refill"
+msgstr "املأ الأيام الفايتة"
+
+msgid "demo.settings"
+msgstr "الإعدادات"
+
+msgid "demo.spread"
+msgstr "مدى البصمة بعد بداية ونهاية الشفت (دقايق)"
+
+msgid "demo.spread_help"
+msgstr "مثال: 30 مع شفت 08:00 = دخول بين 08:00 و08:30، وكل موظف بدقايق وثواني مختلفة كل يوم."
+
+msgid "demo.save"
+msgstr "حفظ"
+
+msgid "demo.safety_title"
+msgstr "أمان:"
+
+msgid "demo.safety_body"
+msgstr "الصفحة دي والبوت مابيشتغلوش إلا لو متغيّر البيئة ده مضبوط على 1. بصمات البوت وإجازاته مابتروحش أوراكل ولا الرفع السحابي."
+
+msgid "demo.recent"
+msgstr "آخر اللي عمله البوت"
+
+msgid "demo.col_at"
+msgstr "وقت التسجيل"
+
+msgid "demo.col_emp"
+msgstr "الموظف"
+
+msgid "demo.col_kind"
+msgstr "النوع"
+
+msgid "demo.col_day"
+msgstr "اليوم"
+
+msgid "demo.col_detail"
+msgstr "التفاصيل"
+
+msgid "demo.k_punch"
+msgstr "بصمة"
+
+msgid "demo.k_leave"
+msgstr "إجازة"
+
+msgid "demo.k_absent"
+msgstr "غياب"
+
+msgid "demo.k_switch"
+msgstr "تشغيل/إيقاف"
+
+msgid "demo.empty"
+msgstr "لسه مفيش حاجة."
+
+msgid "demo.f_on"
+msgstr "البوت اشتغل."
+
+msgid "demo.f_off"
+msgstr "البوت متوقف."
+
+msgid "demo.f_ran"
+msgstr "اتسجّل %(p)s بصمة و%(l)s إجازة."
+
+msgid "demo.f_saved"
+msgstr "اتحفظ."

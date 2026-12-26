@@ -17430,3 +17430,111 @@ msgstr "overtime pending approval %(n)s min"
 
 msgid "gC.pol_c_overtime_wage_base_saudi_107"
 msgstr "Saudi Art. 107: actual wage + (multiplier − 1) × basic"
+
+msgid "demo.title"
+msgstr "Demo mode"
+
+msgid "demo.intro"
+msgstr "A bot that punches for the employees you added according to each one's shift, and takes annual, sick and emergency leaves for them at calm rates, so a demo install looks alive."
+
+msgid "demo.status"
+msgstr "Status"
+
+msgid "demo.banner_title"
+msgstr "Demo install"
+
+msgid "demo.banner_running"
+msgstr "The bot is running and punching for employees"
+
+msgid "demo.banner_stopped"
+msgstr "The bot is stopped"
+
+msgid "demo.manage"
+msgstr "Manage demo mode"
+
+msgid "demo.turn_on"
+msgstr "Turn the bot on"
+
+msgid "demo.turn_off"
+msgstr "Turn the bot off"
+
+msgid "demo.start_from"
+msgstr "Fills from"
+
+msgid "demo.last_tick"
+msgstr "Last run"
+
+msgid "demo.total_punches"
+msgstr "Bot punches"
+
+msgid "demo.total_leaves"
+msgstr "Bot leaves"
+
+msgid "demo.run_now"
+msgstr "Run now"
+
+msgid "demo.refill"
+msgstr "Fill missed days"
+
+msgid "demo.settings"
+msgstr "Settings"
+
+msgid "demo.spread"
+msgstr "Punch spread after shift start and end (minutes)"
+
+msgid "demo.spread_help"
+msgstr "Example: 30 with an 08:00 shift = check-in between 08:00 and 08:30, with different minutes and seconds for each employee every day."
+
+msgid "demo.save"
+msgstr "Save"
+
+msgid "demo.safety_title"
+msgstr "Safety:"
+
+msgid "demo.safety_body"
+msgstr "This page and the bot only work when this environment variable is set to 1. Bot punches and leaves are never sent to Oracle or the cloud upload."
+
+msgid "demo.recent"
+msgstr "What the bot did recently"
+
+msgid "demo.col_at"
+msgstr "Logged at"
+
+msgid "demo.col_emp"
+msgstr "Employee"
+
+msgid "demo.col_kind"
+msgstr "Type"
+
+msgid "demo.col_day"
+msgstr "Day"
+
+msgid "demo.col_detail"
+msgstr "Details"
+
+msgid "demo.k_punch"
+msgstr "Punch"
+
+msgid "demo.k_leave"
+msgstr "Leave"
+
+msgid "demo.k_absent"
+msgstr "Absence"
+
+msgid "demo.k_switch"
+msgstr "On/off"
+
+msgid "demo.empty"
+msgstr "Nothing yet."
+
+msgid "demo.f_on"
+msgstr "The bot is on."
+
+msgid "demo.f_off"
+msgstr "The bot is off."
+
+msgid "demo.f_ran"
+msgstr "Recorded %(p)s punches and %(l)s leaves."
+
+msgid "demo.f_saved"
+msgstr "Saved."
