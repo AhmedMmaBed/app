@@ -113,6 +113,31 @@ jobs:
           open('release-notes.md', 'w', encoding='utf-8').write(body + '\n')
           PY
 
+      # نسخة العرض: إصدارٌ منفصل (demo-v<الإصدار>، تجريبيّ، مش «الأحدث») برابط تنزيل مباشر
+      # بلا تسجيل دخول — الـartifact محتاج حساب GitHub. التحديث التلقائي مابيقراش إصدارات GitHub.
+      - name: Demo release (demo branch only)
+        if: github.ref == 'refs/heads/demo'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.ver.outputs.v }}"
+          tag="demo-v$v"
+          cp "dist/HRSystem-$v.zip" "dist/HRSystem-DEMO-$v.zip"
+          (cd dist && sha256sum "HRSystem-DEMO-$v.zip" > "HRSystem-DEMO-$v.sha256.txt")
+          files=("dist/HRSystem-DEMO-$v.zip" "dist/HRSystem-DEMO-$v.sha256.txt")
+          printf '%s\n' "نسخة عرض (ديمو) — مش للعملاء." "" \
+            "البوت بيشتغل لوحده أول تشغيل: بيبصم عن الموظفين حسب شفتاتهم وبياخد إجازات." \
+            "" "Demo build — not for customers. Built from the demo branch at ${{ github.sha }}." > demo-notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+            gh release edit "$tag" --notes-file demo-notes.md --prerelease --latest=false
+          else
+            gh release create "$tag" "${files[@]}" --target "${{ github.sha }}" --prerelease --latest=false \
+              --title "HRSystem DEMO $v" --notes-file demo-notes.md
+          fi
+          echo "https://github.com/${{ github.repository }}/releases/download/$tag/HRSystem-DEMO-$v.zip"
+
       - name: GitHub Release
         if: startsWith(github.ref, 'refs/heads/v')
         shell: bash
