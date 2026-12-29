@@ -91,7 +91,10 @@ jobs:
           Write-Host 'HRSystem.exe started and served / (signed ${{ steps.ver.outputs.v }})'
 
       # بعد اختبار التشغيل لا قبله: لا يُنشر بناءٌ لا يقوم.
+      # والإصدارُ لفروع الإصدار وحدها: تشغيلٌ يدويّ من فرعٍ آخر (demo مثلًا) يحمل رقمَ آخر
+      # إصدار، فكان يستبدل ملفّاتِ إصدار العملاء ببنائه — يبقى artifact فقط.
       - name: Release notes
+        if: startsWith(github.ref, 'refs/heads/v')
         shell: bash
         run: |
           python - <<'PY'
@@ -104,6 +107,7 @@ jobs:
           PY
 
       - name: GitHub Release
+        if: startsWith(github.ref, 'refs/heads/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
