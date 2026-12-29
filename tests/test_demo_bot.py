@@ -356,3 +356,43 @@ def test_settings_form_saves_everything(env):
     assert bot.config(conn)['sick'] == pytest.approx(bot.RATES['sick'] * 2)
     st = c.get('/settings')
     assert st.status_code == 200 and 'href="/demo/"' in st.get_data(as_text=True)
+
+
+# ------------------------------------------------------------ نسخة العرض (exe من فرع demo)
+
+def _frozen(monkeypatch, tmp_path, marker):
+    exe_dir = tmp_path / 'HRSystem'
+    exe_dir.mkdir(exist_ok=True)
+    if marker:
+        (exe_dir / 'DEMO_BUILD').write_text('demo build')
+    monkeypatch.setattr(sys, 'frozen', True, raising=False)
+    monkeypatch.setattr(sys, 'executable', str(exe_dir / 'HRSystem.exe'))
+
+
+def test_marker_is_ignored_outside_a_built_exe(env, tmp_path, monkeypatch):
+    conn, bot, _ = env
+    (tmp_path / 'DEMO_BUILD').write_text('x')
+    monkeypatch.setattr(sys, 'executable', str(tmp_path / 'python'))
+    assert not bot.demo_build() and not bot.available()
+
+
+def test_exe_without_marker_is_a_customer_build(env, tmp_path, monkeypatch):
+    conn, bot, _ = env
+    _frozen(monkeypatch, tmp_path, marker=False)
+    assert not bot.available()
+    assert bot.auto_enable(conn) is False
+    assert bot.get_state(conn, 'enabled') is None
+
+
+def test_demo_exe_turns_itself_on_once(env, tmp_path, monkeypatch):
+    conn, bot, _ = env
+    _frozen(monkeypatch, tmp_path, marker=True)
+    assert bot.available()
+    assert bot.auto_enable(conn, today=TODAY) is True
+    assert bot.is_on(conn) and bot.get_state(conn, 'start_from') == '2026-08-01'
+    bot.set_state(conn, 'seed', 'test-seed')
+    assert bot.run_once(conn, now=NIGHT)['punches'] > 0
+    # لو المسؤول طفاه، مايرجعش يشتغل لوحده
+    bot.set_enabled(conn, False, today=TODAY)
+    assert bot.auto_enable(conn, today=TODAY) is False
+    assert not bot.is_on(conn)

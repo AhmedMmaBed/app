@@ -49,6 +49,13 @@ jobs:
       - name: Build
         run: python build_app.py
 
+      # نسخة العرض (utils/demo_bot.demo_build): ملف علامة جنب البرنامج — من فرع demo وحده،
+      # فبناء العملاء (main وفروع الإصدار) مايبقاش فيه أبدًا ولو اتدمج الكود.
+      - name: Demo marker (demo branch only)
+        if: github.ref == 'refs/heads/demo'
+        shell: bash
+        run: echo "demo build $(date -u +%F)" > dist/HRSystem/DEMO_BUILD
+
       - name: Package update (dry run, nothing is sent)
         shell: bash
         run: |

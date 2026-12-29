@@ -43,6 +43,7 @@ import logging
 import os
 import random
 import secrets
+import sys
 import threading
 import time
 from datetime import date, datetime, timedelta
@@ -76,9 +77,34 @@ _STARTED = False
 
 # ------------------------------------------------------------ التشغيل
 
+MARKER = 'DEMO_BUILD'
+
+
+def demo_build():
+    """نسخة ويندوز مبنيّة من فرع demo؟ — ملف DEMO_BUILD جنب HRSystem.exe.
+
+    الملف مش في الريبو: الـAction «Build Windows» بيكتبه بس لو البناء من فرع demo
+    (refs/heads/demo). فبناء main أو فرع إصدار مايبقاش فيه أبدًا، حتى لو الكود ده
+    اتدمج هناك. ونسخة غير مجمّعة (سيرفر/تطوير) مابتقراهوش خالص."""
+    if not getattr(sys, 'frozen', False):
+        return False
+    return os.path.isfile(os.path.join(os.path.dirname(sys.executable), MARKER))
+
+
 def available():
-    """متغيّر البيئة مضبوط؟ — الشرطُ الأوّل لأي شيء في هذه الوحدة."""
-    return os.environ.get(ENV_VAR, '').strip().lower() in ('1', 'true', 'yes', 'on')
+    """متغيّر البيئة مضبوط، أو نسخة عرض مبنيّة؟ — الشرطُ الأوّل لأي شيء في هذه الوحدة."""
+    if os.environ.get(ENV_VAR, '').strip().lower() in ('1', 'true', 'yes', 'on'):
+        return True
+    return demo_build()
+
+
+def auto_enable(conn, today=None):
+    """نسخة العرض: البوت يشتغل لوحده أول مرة (لو حد طفاه بيفضل مطفي)."""
+    ensure_schema(conn)
+    if demo_build() and get_state(conn, 'enabled') is None:
+        set_enabled(conn, True, today=today)
+        return True
+    return False
 
 
 def ensure_schema(conn):
@@ -599,6 +625,7 @@ def background_worker(interval=TICK_SECONDS):
         try:
             conn = _create_new_connection()
             try:
+                auto_enable(conn)
                 run_once(conn)
             finally:
                 conn.close()

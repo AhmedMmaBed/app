@@ -17492,7 +17492,7 @@ msgid "demo.safety_title"
 msgstr "Safety:"
 
 msgid "demo.safety_body"
-msgstr "This page and the bot only work when this environment variable is set to 1. Bot punches and leaves are never sent to Oracle or the cloud upload."
+msgstr "This page and the bot only work in the demo build (an exe built from the demo branch) or when this environment variable is set to 1. Bot punches and leaves are never sent to Oracle or the cloud upload."
 
 msgid "demo.recent"
 msgstr "What the bot did recently"
