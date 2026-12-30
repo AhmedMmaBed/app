@@ -35,6 +35,8 @@ services:
       - APP_PORT=5000
       - TZ=${TZ:-Asia/Kuwait}
       - COMPANY_NAME=${COMPANY}
+      # وضع العرض (utils/demo_bot): فاضي افتراضًا = مطفي. تركيبة عرض بس: HR_DEMO_MODE=1 في .env
+      - HR_DEMO_MODE=${HR_DEMO_MODE:-}
     command: python app.py
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5000/login"]
