@@ -127,7 +127,10 @@ jobs:
           (cd dist && sha256sum "HRSystem-DEMO-$v.zip" > "HRSystem-DEMO-$v.sha256.txt")
           files=("dist/HRSystem-DEMO-$v.zip" "dist/HRSystem-DEMO-$v.sha256.txt")
           printf '%s\n' "نسخة عرض (ديمو) — مش للعملاء." "" \
-            "البوت بيشتغل لوحده أول تشغيل: بيبصم عن الموظفين حسب شفتاتهم وبياخد إجازات." \
+            "على قاعدة جديدة فاضية البوت بيشتغل لوحده، وبيبصم عن الموظفين حسب شفتاتهم وبياخد إجازات." \
+            "على قاعدة فيها بيانات بيفضل مطفي، ومابيلمسش أي موظف ليه بصمة حقيقية." \
+            "إعدادات النظام ← وضع العرض: تشغيل وإيقاف، وزرار «امسح بيانات البوت»." \
+            "" "آخر بناء: $(date -u +%F) — الملفات بتتبدّل على نفس الإصدار، فتاريخه فوق هو تاريخ أول نشر." \
             "" "Demo build — not for customers. Built from the demo branch at ${{ github.sha }}." > demo-notes.md
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
