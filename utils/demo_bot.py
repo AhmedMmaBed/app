@@ -136,6 +136,19 @@ def auto_enable(conn, today=None):
     return True
 
 
+def include_real(conn):
+    """«كمّل على البيانات الحقيقية» مفعّل؟ — مطفي افتراضًا، وبيتفعّل بزرار وتأكيد بس."""
+    return get_state(conn, 'include_real') == '1'
+
+
+def set_include_real(conn, on, today=None):
+    ensure_schema(conn)
+    set_state(conn, 'include_real', '1' if on else '0')
+    _log(conn, 'settings', None, (today or date.today()).isoformat(),
+         'include real employees: %s' % ('on' if on else 'off'))
+    conn.commit()
+
+
 def real_employees(conn):
     """موظفين ليهم بصمة مش من البوت (جهاز، بوابة، يدوي...) — البوت مايلمسهمش أبدًا."""
     return {r[0] for r in conn.execute(
@@ -164,6 +177,7 @@ def purge(conn, today=None):
     conn.execute('DELETE FROM demo_done')
     conn.execute('DELETE FROM demo_log')
     set_state(conn, 'enabled', '0')
+    set_state(conn, 'include_real', '0')
     set_state(conn, 'auto_checked', 'purged')
     conn.execute("DELETE FROM demo_state WHERE key IN ('start_from', 'last_run_day', 'last_tick')")
     _log(conn, 'settings', None, today.isoformat(),
@@ -476,9 +490,15 @@ class _Ctx:
         self.shifts = workday.load_shifts(conn)
         self.emps = [r for r in conn.execute(
             'SELECT * FROM employees WHERE COALESCE(is_active, 1) = 1 ORDER BY id').fetchall()]
-        # موظف حقيقي (ليه بصمة مش من البوت) مايتلمسش — ولو البوت اتشغّل على قاعدة حيّة
-        real = real_employees(conn)
-        self.emps = [e for e in self.emps if e['id'] not in real]
+        # موظف حقيقي (ليه بصمة مش من البوت) مايتلمسش — ولو البوت اتشغّل على قاعدة حيّة —
+        # إلا لو المسؤول فعّل «كمّل على البيانات الحقيقية» بنفسه (include_real).
+        # ساعتها البوت بيكمّل لكل موظف حقيقي من اليوم اللي بعد آخر بصمة حقيقية ليه،
+        # ومابيلمسش أي يوم قبلها ولا أي يوم فيه بصمة حقيقية.
+        self.last_real = {r[0]: _d(str(r[1])[:10]) for r in conn.execute(
+            "SELECT employee_id, MAX(check_time) FROM attendance_records "
+            "WHERE COALESCE(source, 'device') != ? GROUP BY employee_id", (SOURCE,))}
+        if not include_real(conn):
+            self.emps = [e for e in self.emps if e['id'] not in self.last_real]
         self.hist = workday.shift_history(conn, [e['id'] for e in self.emps])
         self.holidays = {str(r[0])[:10] for r in conn.execute(
             'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
@@ -529,12 +549,17 @@ def _on_leave(conn, emp_id, d):
         (emp_id, d.isoformat(), d.isoformat())).fetchone() is not None
 
 
-def _has_punches(conn, emp_id, day_start):
-    """بصمةٌ في نافذة يوم الشفت (مش خروج شفت ليلي إمبارح الصبح)."""
+def _has_punches(conn, emp_id, day_start, real_only=False):
+    """بصمةٌ في نافذة يوم الشفت (مش خروج شفت ليلي إمبارح الصبح). real_only: مش من البوت."""
     lo = (day_start - timedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')
     hi = (day_start + timedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')
-    return conn.execute('SELECT 1 FROM attendance_records WHERE employee_id = ? AND check_time >= ? '
-                        'AND check_time < ?', (emp_id, lo, hi)).fetchone() is not None
+    sql = ('SELECT 1 FROM attendance_records WHERE employee_id = ? AND check_time >= ? '
+           'AND check_time < ?')
+    args = [emp_id, lo, hi]
+    if real_only:
+        sql += " AND COALESCE(source, 'device') != ?"
+        args.append(SOURCE)
+    return conn.execute(sql, args).fetchone() is not None
 
 
 def _log(conn, kind, emp_id, day, detail):
@@ -591,10 +616,15 @@ def _employee_day(conn, ctx, emp, d, now, seed, cfg, counts):
     eos = _d(emp['end_of_service_date']) if 'end_of_service_date' in emp.keys() else None
     if (hire and d < hire) or (eos and d > eos):
         return
+    last = ctx.last_real.get(eid)
+    if last and d <= last:
+        return                   # تاريخ حقيقي: البوت بيكمّل بعده بس
     sh = ctx.shift_for(emp, d)
     if not sh or not ctx.workday(emp, d) or ctx.locked(d) or _on_leave(conn, eid, d):
         return
     plan = plan_day(seed, eid, d, sh, cfg)
+    if last and _has_punches(conn, eid, periods_of(sh, d)[0][0], real_only=True):
+        return                   # بصمة حقيقية وصلت النهارده: اليوم ده للموظف مش للبوت
     if not plan['punches'] and plan['status'] != 'absent':
         return
     day_start = periods_of(sh, d)[0][0]

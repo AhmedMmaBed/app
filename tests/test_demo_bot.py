@@ -286,6 +286,14 @@ def test_admin_page_toggle_and_banner(env):
     assert 'demo.' not in body                      # مفيش مفتاح ترجمة خام
     c.post('/demo/toggle', data={'on': '0'})
     assert not bot.is_on(conn)
+    # «كمّل على البيانات الحقيقية»: من غير تأكيد مايتفعّلش
+    c.post('/demo/include-real', data={'on': '1'})
+    assert not bot.include_real(conn)
+    c.post('/demo/include-real', data={'on': '1', 'confirm': 'yes'})
+    assert bot.include_real(conn)
+    assert 'demo.' not in c.get('/demo/').get_data(as_text=True)
+    c.post('/demo/include-real', data={'on': '0'})
+    assert not bot.include_real(conn)
 
 
 # ------------------------------------------------------------ الإعدادات
@@ -462,3 +470,52 @@ def test_old_auto_start_on_live_data_is_stopped_after_update(env, tmp_path, monk
     conn.commit()
     assert bot.auto_enable(conn, today=TODAY) is False
     assert not bot.is_on(conn)
+
+
+# ------------------------------------------------------------ كمّل على البيانات الحقيقية
+
+def test_include_real_continues_after_last_real_punch(env):
+    conn, bot, monkeypatch = env
+    # موظف 1: آخر بصمة حقيقية يوم 2026-08-10
+    for ts in ('2026-08-09 08:03:00', '2026-08-10 08:05:00', '2026-08-10 16:02:00'):
+        conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                     "VALUES (1, 1, ?, 0, 'device')", (ts,))
+    conn.commit()
+    _on(conn, bot, monkeypatch)
+    bot.run_once(conn, now=NIGHT)
+    assert [p for p in _punches(conn, 1) if p['source'] == 'demo'] == []   # مطفي افتراضًا
+
+    bot.set_include_real(conn, True, today=TODAY)
+    bot.run_once(conn, now=NIGHT)
+    demo = [p for p in _punches(conn, 1) if p['source'] == 'demo']
+    assert demo and min(str(p['check_time'])[:10] for p in demo) > '2026-08-10'
+    assert len([p for p in _punches(conn, 1) if p['source'] == 'device']) == 3       # الحقيقي زي ما هو
+
+
+def test_include_real_leaves_a_day_with_a_real_punch_alone(env):
+    conn, bot, monkeypatch = env
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-08-03 08:05:00', 0, 'device')")
+    conn.commit()
+    _on(conn, bot, monkeypatch)
+    bot.set_include_real(conn, True, today=TODAY)
+    bot.run_once(conn, now=NIGHT)
+    # جت بصمة حقيقية يوم جاي (بعد دورة البوت) ← اليوم ده مايتلمسش في الدورة الجاية
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-08-20 08:01:00', 0, 'adms')")
+    conn.commit()
+    conn.execute("DELETE FROM attendance_records WHERE source = 'demo' AND employee_id = 1 "
+                 "AND check_time LIKE '2026-08-20%'")
+    conn.execute("DELETE FROM demo_done WHERE employee_id = 1 AND day = '2026-08-20'")
+    conn.commit()
+    bot.run_once(conn, now=NIGHT)
+    assert [p for p in _punches(conn, 1) if p['source'] == 'demo' and str(p['check_time']).startswith('2026-08-20')] == []
+
+
+def test_purge_turns_include_real_off(env):
+    conn, bot, monkeypatch = env
+    _on(conn, bot, monkeypatch)
+    bot.set_include_real(conn, True, today=TODAY)
+    assert bot.include_real(conn)
+    bot.purge(conn, today=TODAY)
+    assert not bot.include_real(conn)

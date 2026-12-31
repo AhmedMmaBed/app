@@ -31,6 +31,25 @@
         <li>{{ _('demo.last_tick') }}: <b>{{ last_tick or '—' }}</b></li>
         <li>{{ _('demo.total_punches') }}: <b>{{ stats.punches }}</b> · {{ _('demo.total_leaves') }}: <b>{{ stats.leaves }}</b></li>
       </ul>
+      <div class="border rounded p-3 mt-3 {{ 'border-warning' if include_real else '' }}">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <b>{{ _('demo.real_title') }}</b>
+          {% if include_real %}
+          <span class="badge bg-warning text-dark">{{ _('demo.real_on') }}</span>
+          {% else %}
+          <span class="badge bg-secondary">{{ _('demo.real_off') }}</span>
+          {% endif %}
+          <form method="POST" action="{{ url_for('demo.include_real') }}" class="ms-auto"
+                {% if not include_real %}onsubmit="return confirm({{ _('demo.real_confirm') | tojson }});"{% endif %}>
+            <input type="hidden" name="on" value="{{ '0' if include_real else '1' }}">
+            <input type="hidden" name="confirm" value="yes">
+            <button class="btn btn-sm {{ 'btn-outline-secondary' if include_real else 'btn-outline-warning' }}">
+              {{ _('demo.real_disable') if include_real else _('demo.real_enable') }}
+            </button>
+          </form>
+        </div>
+        <p class="small text-muted mb-0 mt-2">{{ _('demo.real_help', n=real_count) }}</p>
+      </div>
       {% if running %}
       <div class="d-flex flex-wrap gap-2 mt-3">
         <form method="POST" action="{{ url_for('demo.run_now') }}">

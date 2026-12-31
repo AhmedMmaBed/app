@@ -17655,3 +17655,30 @@ msgstr "Are you sure? All bot punches and leaves will be deleted for good."
 
 msgid "demo.f_purged"
 msgstr "Removed %(p)s bot punches and %(l)s bot leaves; the bot is off."
+
+msgid "demo.real_title"
+msgstr "Continue on real data"
+
+msgid "demo.real_on"
+msgstr "On"
+
+msgid "demo.real_off"
+msgstr "Off"
+
+msgid "demo.real_enable"
+msgstr "Turn on"
+
+msgid "demo.real_disable"
+msgstr "Turn off"
+
+msgid "demo.real_help"
+msgstr "If you load a copy of a database with real punches, the bot continues for each employee from the day after their last real punch, so reports look real. Nothing before that is changed or deleted, and a day with a real punch is left alone. Employees with real punches in this database: %(n)s. Use it on a demo copy only, never on a live customer database."
+
+msgid "demo.real_confirm"
+msgstr "The bot will add punches and leaves for employees who have real punches. Is this a demo copy and not a live customer database?"
+
+msgid "demo.f_real_on"
+msgstr "The bot will continue on real data after each employee's last real punch."
+
+msgid "demo.f_real_off"
+msgstr "The bot will not touch employees with real punches."

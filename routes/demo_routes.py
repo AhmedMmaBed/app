@@ -48,6 +48,7 @@ def index():
         'demo_mode.html',
         running=demo_bot.is_on(conn),
         cfg=cfg, pct=pct, limits=demo_bot.INT_FIELDS,
+        include_real=demo_bot.include_real(conn), real_count=len(demo_bot.real_employees(conn)),
         start_from=demo_bot.get_state(conn, 'start_from') or '',
         last_tick=demo_bot.get_state(conn, 'last_tick') or '',
         stats=demo_bot.stats(conn),
@@ -151,4 +152,17 @@ def purge():
         return redirect(url_for('demo.index'))
     res = demo_bot.purge(conn)
     flash(gettext('demo.f_purged', p=res['punches'], l=res['leaves']), 'success')
+    return redirect(url_for('demo.index'))
+
+
+@demo_bp.route('/include-real', methods=['POST'])
+@login_required
+@demo_admin
+def include_real():
+    conn = get_db_connection()
+    on = request.form.get('on') == '1'
+    if on and request.form.get('confirm') != 'yes':
+        return redirect(url_for('demo.index'))
+    demo_bot.set_include_real(conn, on)
+    flash(gettext('demo.f_real_on') if on else gettext('demo.f_real_off'), 'success')
     return redirect(url_for('demo.index'))
