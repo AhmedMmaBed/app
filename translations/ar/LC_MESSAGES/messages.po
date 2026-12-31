@@ -17643,3 +17643,81 @@ msgstr "البوت هيكمّل على البيانات الحقيقية من ب
 
 msgid "demo.f_real_off"
 msgstr "البوت مش هيلمس الموظفين اللي ليهم بصمات حقيقية."
+
+msgid "demo.emps_title"
+msgstr "الموظفين في البوت"
+
+msgid "demo.emps_help"
+msgstr "اختار البوت يعمل إيه لكل موظف وطبعه في الحضور. التغيير بيسري من الدورة الجاية، ومابيمسحش حاجة البوت عملها قبل كده."
+
+msgid "demo.emps_all"
+msgstr "للكل (الظاهرين)"
+
+msgid "demo.emps_save"
+msgstr "احفظ اختيار الموظفين"
+
+msgid "demo.emps_none"
+msgstr "مفيش موظفين نشطين لسه. ضيف موظفين وحدّد لهم شفتات."
+
+msgid "demo.col_shift"
+msgstr "الشفت النهارده"
+
+msgid "demo.col_mode"
+msgstr "البوت يعمل"
+
+msgid "demo.col_profile"
+msgstr "الطبع"
+
+msgid "demo.col_does"
+msgstr "الحالة دلوقتي"
+
+msgid "demo.col_done"
+msgstr "عمل لحد دلوقتي"
+
+msgid "demo.mode_full"
+msgstr "بصمات وإجازات"
+
+msgid "demo.mode_punches"
+msgstr "بصمات بس"
+
+msgid "demo.mode_off"
+msgstr "ولا حاجة"
+
+msgid "demo.profile_auto"
+msgstr "تلقائي"
+
+msgid "demo.profile_punctual"
+msgstr "منضبط"
+
+msgid "demo.profile_loose"
+msgstr "بيتأخر كتير"
+
+msgid "demo.profile_perfect"
+msgstr "مثالي (دايمًا في ميعاده)"
+
+msgid "demo.does_full"
+msgstr "بيبصم وبياخد إجازات"
+
+msgid "demo.does_punches"
+msgstr "بيبصم بس"
+
+msgid "demo.does_off"
+msgstr "مابيلمسوش"
+
+msgid "demo.does_no_shift"
+msgstr "مالوش شفت"
+
+msgid "demo.does_protected"
+msgstr "محمي: ليه بصمات حقيقية"
+
+msgid "demo.real_until"
+msgstr "بصمات حقيقية لحد %(d)s"
+
+msgid "demo.continues_after"
+msgstr "البوت بيكمّل بعدها"
+
+msgid "demo.done_counts"
+msgstr "%(p)s بصمة · %(l)s إجازة"
+
+msgid "demo.f_emps_saved"
+msgstr "اتحفظ اختيار %(n)s موظف."

@@ -294,6 +294,13 @@ def test_admin_page_toggle_and_banner(env):
     assert 'demo.' not in c.get('/demo/').get_data(as_text=True)
     c.post('/demo/include-real', data={'on': '0'})
     assert not bot.include_real(conn)
+    # اختيار الموظفين من الصفحة
+    body = c.get('/demo/').get_data(as_text=True)
+    assert 'id="demoEmployees"' in body and 'name="mode_1"' in body
+    c.post('/demo/employees', data={'mode_1': 'off', 'profile_1': 'auto',
+                                    'mode_2': 'punches', 'profile_2': 'perfect',
+                                    'mode_3': 'full', 'profile_3': 'auto'})
+    assert bot.employee_choices(conn) == {1: ('off', 'auto'), 2: ('punches', 'perfect')}
 
 
 # ------------------------------------------------------------ الإعدادات
@@ -519,3 +526,53 @@ def test_purge_turns_include_real_off(env):
     assert bot.include_real(conn)
     bot.purge(conn, today=TODAY)
     assert not bot.include_real(conn)
+
+
+# ------------------------------------------------------------ اختيار الموظفين
+
+def test_employee_modes(env):
+    conn, bot, monkeypatch = env
+    monkeypatch.setitem(bot.RATES, 'sick', 0.5)
+    bot.set_employee_choices(conn, {1: ('off', 'auto'), 2: ('punches', 'auto')}, today=TODAY)
+    _on(conn, bot, monkeypatch)
+    bot.run_once(conn, now=NIGHT)
+    assert [p for p in _punches(conn, 1) if p['source'] == 'demo'] == []
+    assert [p for p in _punches(conn, 2) if p['source'] == 'demo']
+    assert not conn.execute('SELECT 1 FROM demo_leaves WHERE employee_id = 2').fetchone()
+    assert conn.execute('SELECT 1 FROM demo_leaves WHERE employee_id = 3').fetchone()
+
+
+def test_perfect_profile_is_always_on_time():
+    from utils import demo_bot as bot
+    cfg = bot.default_config()
+    for k in ('late_punctual', 'late_loose', 'absent', 'early', 'forgot_out', 'overtime'):
+        cfg[k] = 1.0
+    sh = {'start_time': '08:00', 'end_time': '16:00'}
+    for i in range(30):
+        d = date(2026, 8, 3) + timedelta(days=i)
+        plan = bot.plan_day('s', 7, d, sh, cfg, 'perfect')
+        assert plan['status'] == 'on_time'
+        ins = [t for t, slot, _ in plan['punches'] if slot == 'in1']
+        outs = [t for t, slot, _ in plan['punches'] if slot == 'out1']
+        assert ins and outs
+        assert ins[0] - datetime(d.year, d.month, d.day, 8) <= timedelta(minutes=cfg['spread_in'])
+        assert timedelta(0) <= outs[0] - datetime(d.year, d.month, d.day, 16) <= timedelta(minutes=cfg['spread_out'])
+    loose = bot.plan_day('s', 7, date(2026, 8, 3), sh, dict(cfg, absent=0), 'loose')
+    assert loose['status'] == 'late'
+
+
+def test_employees_overview_says_what_the_bot_does(env):
+    conn, bot, monkeypatch = env
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-08-05 08:01:00', 0, 'device')")
+    conn.commit()
+    bot.set_employee_choices(conn, {2: ('off', 'auto'), 3: ('punches', 'loose')}, today=TODAY)
+    rows = {r['id']: r for r in bot.employees_overview(conn, today=TODAY)}
+    assert rows[1]['does'] == 'protected' and rows[1]['real_last'] == '2026-08-05'
+    assert rows[2]['does'] == 'off'
+    assert rows[3]['does'] == 'punches' and rows[3]['profile'] == 'loose'
+    bot.set_include_real(conn, True, today=TODAY)
+    assert {r['id']: r for r in bot.employees_overview(conn, today=TODAY)}[1]['does'] == 'full'
+    # الرجوع للافتراضي بيمسح السطر
+    bot.set_employee_choices(conn, {3: ('full', 'auto'), 2: ('bogus', 'x')}, today=TODAY)
+    assert bot.employee_choices(conn) == {}

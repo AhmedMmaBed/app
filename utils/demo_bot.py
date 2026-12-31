@@ -136,6 +136,81 @@ def auto_enable(conn, today=None):
     return True
 
 
+MODES = ('full', 'punches', 'off')          # بصمات وإجازات | بصمات بس | مايلمسوش
+PROFILES = ('auto', 'punctual', 'loose', 'perfect')
+
+
+def employee_choices(conn):
+    """{employee_id: (mode, profile)} للموظفين اللي اتحدّد لهم حاجة."""
+    ensure_schema(conn)
+    return {r[0]: (r[1], r[2]) for r in conn.execute(
+        'SELECT employee_id, mode, profile FROM demo_employees')}
+
+
+def set_employee_choices(conn, choices, today=None):
+    """choices: {employee_id: (mode, profile)} — قيم غلط بترجع للافتراضي."""
+    ensure_schema(conn)
+    n = 0
+    for eid, (mode, profile) in choices.items():
+        mode = mode if mode in MODES else 'full'
+        profile = profile if profile in PROFILES else 'auto'
+        if mode == 'full' and profile == 'auto':
+            conn.execute('DELETE FROM demo_employees WHERE employee_id = ?', (int(eid),))
+        else:
+            conn.execute('INSERT OR REPLACE INTO demo_employees (employee_id, mode, profile) VALUES (?, ?, ?)',
+                         (int(eid), mode, profile))
+        n += 1
+    _log(conn, 'settings', None, (today or date.today()).isoformat(), 'employees saved: %d' % n)
+    conn.commit()
+
+
+def employees_overview(conn, today=None):
+    """كل موظف نشط: شفته، بياناته الحقيقية، اختياره، والبوت هيعمل له إيه، وعمل إيه لحد دلوقتي."""
+    from utils import workday
+    ensure_schema(conn)
+    today = today or date.today()
+    shifts = workday.load_shifts(conn)
+    emps = conn.execute('SELECT * FROM employees WHERE COALESCE(is_active, 1) = 1 '
+                        'ORDER BY CAST(employee_number AS INTEGER), employee_number, id').fetchall()
+    hist = workday.shift_history(conn, [e['id'] for e in emps])
+    last_real = {r[0]: str(r[1])[:10] for r in conn.execute(
+        "SELECT employee_id, MAX(check_time) FROM attendance_records "
+        "WHERE COALESCE(source, 'device') != ? GROUP BY employee_id", (SOURCE,))}
+    punches = {r[0]: (r[1], str(r[2])[:16]) for r in conn.execute(
+        'SELECT employee_id, COUNT(*), MAX(check_time) FROM attendance_records WHERE source = ? '
+        'GROUP BY employee_id', (SOURCE,))}
+    leaves = {r[0]: r[1] for r in conn.execute(
+        'SELECT employee_id, COUNT(*) FROM demo_leaves GROUP BY employee_id')}
+    choices = employee_choices(conn)
+    real_ok = include_real(conn)
+    out = []
+    for e in emps:
+        eid = e['id']
+        cur = e['shift_type'] if 'shift_type' in e.keys() else None
+        sh_name = workday.shift_on(hist.get(eid), cur, today.isoformat())
+        mode, profile = choices.get(eid, ('full', 'auto'))
+        real = last_real.get(eid)
+        if mode == 'off':
+            does = 'off'
+        elif real and not real_ok:
+            does = 'protected'
+        elif not sh_name or sh_name not in shifts:
+            does = 'no_shift'
+        else:
+            does = mode
+        keys = e.keys()
+        out.append({
+            'id': eid, 'number': e['employee_number'],
+            'name': (e['arabic_name'] if 'arabic_name' in keys and e['arabic_name'] else e['name']),
+            'department': e['department'] if 'department' in keys else '',
+            'shift': sh_name or '', 'mode': mode, 'profile': profile,
+            'real_last': real or '', 'does': does,
+            'punches': punches.get(eid, (0, ''))[0], 'last_punch': punches.get(eid, (0, ''))[1],
+            'leaves': leaves.get(eid, 0),
+        })
+    return out
+
+
 def include_real(conn):
     """«كمّل على البيانات الحقيقية» مفعّل؟ — مطفي افتراضًا، وبيتفعّل بزرار وتأكيد بس."""
     return get_state(conn, 'include_real') == '1'
@@ -204,6 +279,11 @@ def ensure_schema(conn):
         employee_id INTEGER,
         kind TEXT,
         created_at TEXT DEFAULT (datetime('now', 'localtime')))''')
+    # اختيار الموظفين: البوت يعمل إيه لكل موظف (فاضي = افتراضي: بصمات وإجازات، طبع تلقائي)
+    conn.execute('''CREATE TABLE IF NOT EXISTS demo_employees (
+        employee_id INTEGER PRIMARY KEY,
+        mode TEXT NOT NULL DEFAULT 'full',
+        profile TEXT NOT NULL DEFAULT 'auto')''')
     conn.execute('''CREATE TABLE IF NOT EXISTS demo_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         at TEXT DEFAULT (datetime('now', 'localtime')),
@@ -404,8 +484,11 @@ def _rng(seed, *parts):
     return random.Random('|'.join([str(seed)] + [str(p) for p in parts]))
 
 
-def plan_day(seed, emp_id, d, sh, cfg=None):
-    """خطةُ يوم عمل: {'status', 'punches': [(وقت، خانة، نوع البصمة)]} — حتميّة."""
+def plan_day(seed, emp_id, d, sh, cfg=None, profile='auto'):
+    """خطةُ يوم عمل: {'status', 'punches': [(وقت، خانة، نوع البصمة)]} — حتميّة.
+
+    profile: auto (عشوائي حسب loose_share) | punctual (منضبط) | loose (بيتأخر كتير)
+    | perfect (دايمًا في ميعاده: لا تأخير ولا غياب ولا انصراف بدري ولا نسيان)."""
     rates = cfg = cfg or default_config()
     spread_in, spread_out = cfg['spread_in'], cfg['spread_out']
     per = periods_of(sh, d)
@@ -413,12 +496,18 @@ def plan_day(seed, emp_id, d, sh, cfg=None):
         return {'status': 'no_shift', 'punches': []}
     rng = _rng(seed, emp_id, d.isoformat())
     loose = _rng(seed, emp_id, 'trait').random() < rates['loose_share']
+    if profile in ('punctual', 'perfect'):
+        loose = False
+    elif profile == 'loose':
+        loose = True
     absent = rng.random() < rates['absent']
     late = rng.random() < (rates['late_loose'] if loose else rates['late_punctual'])
     early = rng.random() < rates['early']
     ot = rng.random() < rates['overtime']
     forgot = rng.random() < rates['forgot_out']
     skip_presence = rng.random() < rates['presence_skip']
+    if profile == 'perfect':
+        absent = late = early = ot = forgot = skip_presence = False
     if absent:
         return {'status': 'absent', 'punches': []}
     punches = []
@@ -499,6 +588,8 @@ class _Ctx:
             "WHERE COALESCE(source, 'device') != ? GROUP BY employee_id", (SOURCE,))}
         if not include_real(conn):
             self.emps = [e for e in self.emps if e['id'] not in self.last_real]
+        self.choice = employee_choices(conn)
+        self.emps = [e for e in self.emps if self.choice.get(e['id'], ('full',))[0] != 'off']
         self.hist = workday.shift_history(conn, [e['id'] for e in self.emps])
         self.holidays = {str(r[0])[:10] for r in conn.execute(
             'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
@@ -622,7 +713,8 @@ def _employee_day(conn, ctx, emp, d, now, seed, cfg, counts):
     sh = ctx.shift_for(emp, d)
     if not sh or not ctx.workday(emp, d) or ctx.locked(d) or _on_leave(conn, eid, d):
         return
-    plan = plan_day(seed, eid, d, sh, cfg)
+    mode, profile = ctx.choice.get(eid, ('full', 'auto'))
+    plan = plan_day(seed, eid, d, sh, cfg, profile)
     if last and _has_punches(conn, eid, periods_of(sh, d)[0][0], real_only=True):
         return                   # بصمة حقيقية وصلت النهارده: اليوم ده للموظف مش للبوت
     if not plan['punches'] and plan['status'] != 'absent':
@@ -630,7 +722,7 @@ def _employee_day(conn, ctx, emp, d, now, seed, cfg, counts):
     day_start = periods_of(sh, d)[0][0]
     if now < day_start - timedelta(hours=3):
         return                   # اليوم لسه مابدأش
-    roll = leave_roll(seed, eid, d, cfg)
+    roll = leave_roll(seed, eid, d, cfg) if mode == 'full' else None
     if roll and (eid, ds, 'leave') not in ctx.done and not _has_punches(conn, eid, day_start):
         got = _create_leave(conn, ctx, emp, roll[0], roll[1], d)
         if got:

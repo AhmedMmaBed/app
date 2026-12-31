@@ -52,6 +52,7 @@ def index():
         start_from=demo_bot.get_state(conn, 'start_from') or '',
         last_tick=demo_bot.get_state(conn, 'last_tick') or '',
         stats=demo_bot.stats(conn),
+        employees=demo_bot.employees_overview(conn), modes=demo_bot.MODES, profiles=demo_bot.PROFILES,
         log=demo_bot.recent(conn, 150),
         env_var=demo_bot.ENV_VAR)
 
@@ -166,3 +167,19 @@ def include_real():
     demo_bot.set_include_real(conn, on)
     flash(gettext('demo.f_real_on') if on else gettext('demo.f_real_off'), 'success')
     return redirect(url_for('demo.index'))
+
+
+@demo_bp.route('/employees', methods=['POST'])
+@login_required
+@demo_admin
+def employees():
+    """اختيار الموظفين: لكل موظف mode_<id> وprofile_<id>."""
+    conn = get_db_connection()
+    choices = {}
+    for key, val in request.form.items():
+        if key.startswith('mode_') and key[5:].isdigit():
+            eid = int(key[5:])
+            choices[eid] = (val, request.form.get('profile_%d' % eid, 'auto'))
+    demo_bot.set_employee_choices(conn, choices)
+    flash(gettext('demo.f_emps_saved', n=len(choices)), 'success')
+    return redirect(url_for('demo.index') + '#demoEmployees')

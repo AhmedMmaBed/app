@@ -17682,3 +17682,81 @@ msgstr "The bot will continue on real data after each employee's last real punch
 
 msgid "demo.f_real_off"
 msgstr "The bot will not touch employees with real punches."
+
+msgid "demo.emps_title"
+msgstr "Employees in the bot"
+
+msgid "demo.emps_help"
+msgstr "Choose what the bot does for each employee and how they behave. Changes apply from the next cycle and do not delete anything the bot already did."
+
+msgid "demo.emps_all"
+msgstr "For all (shown)"
+
+msgid "demo.emps_save"
+msgstr "Save employee choices"
+
+msgid "demo.emps_none"
+msgstr "No active employees yet. Add employees and give them shifts."
+
+msgid "demo.col_shift"
+msgstr "Shift today"
+
+msgid "demo.col_mode"
+msgstr "Bot does"
+
+msgid "demo.col_profile"
+msgstr "Behaviour"
+
+msgid "demo.col_does"
+msgstr "Status now"
+
+msgid "demo.col_done"
+msgstr "Done so far"
+
+msgid "demo.mode_full"
+msgstr "Punches and leaves"
+
+msgid "demo.mode_punches"
+msgstr "Punches only"
+
+msgid "demo.mode_off"
+msgstr "Nothing"
+
+msgid "demo.profile_auto"
+msgstr "Automatic"
+
+msgid "demo.profile_punctual"
+msgstr "Punctual"
+
+msgid "demo.profile_loose"
+msgstr "Often late"
+
+msgid "demo.profile_perfect"
+msgstr "Perfect (always on time)"
+
+msgid "demo.does_full"
+msgstr "Punches and takes leaves"
+
+msgid "demo.does_punches"
+msgstr "Punches only"
+
+msgid "demo.does_off"
+msgstr "Not touched"
+
+msgid "demo.does_no_shift"
+msgstr "No shift"
+
+msgid "demo.does_protected"
+msgstr "Protected: has real punches"
+
+msgid "demo.real_until"
+msgstr "Real punches until %(d)s"
+
+msgid "demo.continues_after"
+msgstr "the bot continues after"
+
+msgid "demo.done_counts"
+msgstr "%(p)s punches · %(l)s leaves"
+
+msgid "demo.f_emps_saved"
+msgstr "Saved choices for %(n)s employees."

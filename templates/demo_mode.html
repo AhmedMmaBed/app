@@ -148,6 +148,81 @@
     </div>
   </div>
 
+  <div class="card mb-4" id="demoEmployees">
+    <div class="card-body">
+      <h5 class="card-title">{{ _('demo.emps_title') }}</h5>
+      <p class="text-muted small">{{ _('demo.emps_help') }}</p>
+      {% if employees %}
+      <form method="POST" action="{{ url_for('demo.employees') }}">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2 small">
+          <span>{{ _('demo.emps_all') }}:</span>
+          {% for m in modes %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="demoSetAll('mode', '{{ m }}')">{{ _('demo.mode_' + m) }}</button>
+          {% endfor %}
+        </div>
+        <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+          <table class="table table-sm align-middle small mb-2" id="demoEmpTable">
+            <thead class="table-light" style="position: sticky; top: 0;">
+              <tr>
+                <th>{{ _('demo.col_emp') }}</th>
+                <th>{{ _('demo.col_shift') }}</th>
+                <th>{{ _('demo.col_mode') }}</th>
+                <th>{{ _('demo.col_profile') }}</th>
+                <th>{{ _('demo.col_does') }}</th>
+                <th class="text-center">{{ _('demo.col_done') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in employees %}
+              <tr>
+                <td><b>{{ e.name }}</b><div class="text-muted">{{ e.number }}{% if e.department %} · {{ e.department }}{% endif %}</div></td>
+                <td>{{ e.shift or '—' }}</td>
+                <td>
+                  <select class="form-select form-select-sm" style="min-width: 9.5rem" name="mode_{{ e.id }}" data-kind="mode">
+                    {% for m in modes %}<option value="{{ m }}" {{ 'selected' if e.mode == m }}>{{ _('demo.mode_' + m) }}</option>{% endfor %}
+                  </select>
+                </td>
+                <td>
+                  <select class="form-select form-select-sm" style="min-width: 9.5rem" name="profile_{{ e.id }}" data-kind="profile">
+                    {% for p in profiles %}<option value="{{ p }}" {{ 'selected' if e.profile == p }}>{{ _('demo.profile_' + p) }}</option>{% endfor %}
+                  </select>
+                </td>
+                <td>
+                  {% if e.does == 'full' %}<span class="badge bg-success">{{ _('demo.does_full') }}</span>
+                  {% elif e.does == 'punches' %}<span class="badge bg-info text-dark">{{ _('demo.does_punches') }}</span>
+                  {% elif e.does == 'off' %}<span class="badge bg-secondary">{{ _('demo.does_off') }}</span>
+                  {% elif e.does == 'no_shift' %}<span class="badge bg-warning text-dark">{{ _('demo.does_no_shift') }}</span>
+                  {% else %}<span class="badge bg-dark">{{ _('demo.does_protected') }}</span>{% endif %}
+                  {% if e.real_last %}
+                  <div class="text-muted">{{ _('demo.real_until', d=('<span dir="ltr" class="text-nowrap">'|safe ~ e.real_last ~ '</span>'|safe)) }}{% if e.does in ('full', 'punches') %} · {{ _('demo.continues_after') }}{% endif %}</div>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  {{ _('demo.done_counts', p=e.punches, l=e.leaves) }}
+                  {% if e.last_punch %}<div class="text-muted">{{ e.last_punch }}</div>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary btn-sm">{{ _('demo.emps_save') }}</button>
+      </form>
+      <script>
+        function demoSetAll(kind, v) {
+          document.querySelectorAll('#demoEmpTable tbody tr').forEach(function (tr) {
+            if (tr.style.display === 'none') return;
+            var sel = tr.querySelector('select[data-kind="' + kind + '"]');
+            if (sel) sel.value = v;
+          });
+        }
+      </script>
+      {% else %}
+      <p class="text-muted mb-0">{{ _('demo.emps_none') }}</p>
+      {% endif %}
+    </div>
+  </div>
+
   <div class="card mb-4 border-danger">
     <div class="card-body">
       <h5 class="card-title">{{ _('demo.purge_title') }}</h5>
