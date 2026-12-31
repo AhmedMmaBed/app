@@ -140,3 +140,15 @@ def preset():
     conn.commit()
     flash(gettext('demo.f_saved'), 'success')
     return redirect(url_for('demo.index'))
+
+
+@demo_bp.route('/purge', methods=['POST'])
+@login_required
+@demo_admin
+def purge():
+    conn = get_db_connection()
+    if request.form.get('confirm') != 'yes':
+        return redirect(url_for('demo.index'))
+    res = demo_bot.purge(conn)
+    flash(gettext('demo.f_purged', p=res['punches'], l=res['leaves']), 'success')
+    return redirect(url_for('demo.index'))

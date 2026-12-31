@@ -276,7 +276,7 @@ def test_admin_page_toggle_and_banner(env):
         s['username'] = 'admin'
     r = c.get('/demo/')
     assert r.status_code == 200
-    assert 'id="demoBanner"' in r.get_data(as_text=True)
+    assert 'id="demoBanner"' not in r.get_data(as_text=True)   # مفيش لافتة في الصفحات
     assert not bot.is_on(conn)
     r = c.post('/demo/toggle', data={'on': '1'})
     assert r.status_code == 302
@@ -386,13 +386,79 @@ def test_exe_without_marker_is_a_customer_build(env, tmp_path, monkeypatch):
 
 def test_demo_exe_turns_itself_on_once(env, tmp_path, monkeypatch):
     conn, bot, _ = env
+    conn.execute('DELETE FROM employees')          # قاعدة عرض جديدة فاضية
+    conn.commit()
     _frozen(monkeypatch, tmp_path, marker=True)
     assert bot.available()
     assert bot.auto_enable(conn, today=TODAY) is True
     assert bot.is_on(conn) and bot.get_state(conn, 'start_from') == '2026-08-01'
+    for i in range(1, 4):
+        kit.emp(conn, i)
     bot.set_state(conn, 'seed', 'test-seed')
     assert bot.run_once(conn, now=NIGHT)['punches'] > 0
     # لو المسؤول طفاه، مايرجعش يشتغل لوحده
     bot.set_enabled(conn, False, today=TODAY)
+    assert bot.auto_enable(conn, today=TODAY) is False
+    assert not bot.is_on(conn)
+
+
+# ------------------------------------------------------------ قاعدة حيّة
+
+def test_demo_exe_on_a_live_database_stays_off(env, tmp_path, monkeypatch):
+    conn, bot, _ = env                              # فيها موظفين
+    _frozen(monkeypatch, tmp_path, marker=True)
+    assert bot.auto_enable(conn, today=TODAY) is False
+    assert not bot.is_on(conn)
+    assert bot.get_state(conn, 'auto_checked') == 'existing_data'
+    conn.execute('DELETE FROM employees')           # حتى لو فضيت بعدين: القرار اتاخد مرة
+    conn.commit()
+    assert bot.auto_enable(conn, today=TODAY) is False
+
+
+def test_real_employees_are_never_touched(env):
+    conn, bot, monkeypatch = env
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-07-30 08:01:00', 0, 'adms')")
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type) "
+                 "VALUES (2, 1, '2026-07-30 08:02:00', 0)")
+    conn.commit()
+    monkeypatch.setitem(bot.RATES, 'sick', 0.5)
+    _on(conn, bot, monkeypatch)
+    bot.run_once(conn, now=NIGHT)
+    for e in (1, 2):
+        assert [p for p in _punches(conn, e) if p['source'] == 'demo'] == []
+        assert not conn.execute('SELECT 1 FROM demo_leaves WHERE employee_id = ?', (e,)).fetchone()
+    assert [p for p in _punches(conn, 3) if p['source'] == 'demo']
+
+
+def test_purge_removes_everything_the_bot_did(env):
+    conn, bot, monkeypatch = env
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-07-30 08:01:00', 0, 'adms')")
+    lt = conn.execute("SELECT id FROM leave_types WHERE law_kind = 'annual'").fetchone()[0]
+    conn.execute("INSERT INTO leave_requests (employee_id, leave_type_id, start_date, end_date, days_count, "
+                 "status) VALUES (1, ?, '2026-08-12', '2026-08-12', 1, 'approved')", (lt,))
+    conn.commit()
+    monkeypatch.setitem(bot.RATES, 'sick', 0.5)
+    _on(conn, bot, monkeypatch)
+    bot.run_once(conn, now=NIGHT)
+    assert conn.execute("SELECT COUNT(*) FROM attendance_records WHERE source = 'demo'").fetchone()[0] > 0
+    assert conn.execute('SELECT COUNT(*) FROM demo_leaves').fetchone()[0] > 0
+    res = bot.purge(conn, today=TODAY)
+    assert res['punches'] > 0 and res['leaves'] > 0
+    assert conn.execute("SELECT COUNT(*) FROM attendance_records WHERE source = 'demo'").fetchone()[0] == 0
+    assert conn.execute('SELECT COUNT(*) FROM attendance_records').fetchone()[0] == 1     # الحقيقية فاضلة
+    assert conn.execute('SELECT COUNT(*) FROM leave_requests').fetchone()[0] == 1          # إجازة الموظف الحقيقية
+    assert not bot.is_on(conn)
+    assert bot.run_once(conn, now=NIGHT) is None
+
+
+def test_old_auto_start_on_live_data_is_stopped_after_update(env, tmp_path, monkeypatch):
+    conn, bot, _ = env
+    _frozen(monkeypatch, tmp_path, marker=True)
+    bot.set_state(conn, 'enabled', '1')             # الإصدار الأول شغّله لوحده
+    conn.execute("INSERT INTO attendance_records (employee_id, device_id, check_time, check_type, source) "
+                 "VALUES (1, 1, '2026-07-30 08:01:00', 0, 'device')")
+    conn.commit()
     assert bot.auto_enable(conn, today=TODAY) is False
     assert not bot.is_on(conn)

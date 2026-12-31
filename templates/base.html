@@ -425,16 +425,6 @@
                 </script>
 
 
-                {# تركيبة عرض (utils/demo_bot): طول ما HR_DEMO_MODE مضبوط — مستحيل تتلخبط مع تركيبة عميل #}
-                {% if demo_mode and session.user_id %}
-                <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2 small" id="demoBanner">
-                    <i class="fas fa-robot"></i>
-                    <b>{{ _('demo.banner_title') }}</b>
-                    <span>{{ _('demo.banner_running') if demo_mode.running else _('demo.banner_stopped') }}</span>
-                    <a href="{{ url_for('demo.index') }}" class="btn btn-sm btn-outline-dark ms-auto">{{ _('demo.manage') }}</a>
-                </div>
-                {% endif %}
-
                 {# النسخة المجانية / التجربة الكاملة (utils/plan_features.edition) #}
                 {% if edition_info and edition_info.edition == 'trial' and session.user_id %}
                 <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 small" id="editionBanner">

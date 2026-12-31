@@ -17640,3 +17640,18 @@ msgstr "Longest sick leave"
 
 msgid "demo.f_emergency"
 msgstr "Emergency leave"
+
+msgid "demo.purge_title"
+msgstr "Remove everything the bot did"
+
+msgid "demo.purge_help"
+msgstr "Deletes all bot punches, leaves and log from the database, recalculates leave balances and turns the bot off. Real punches (device, portal, manual) are not touched. If a payroll sheet was calculated over these days, recalculate it."
+
+msgid "demo.purge_btn"
+msgstr "Remove bot data"
+
+msgid "demo.purge_confirm"
+msgstr "Are you sure? All bot punches and leaves will be deleted for good."
+
+msgid "demo.f_purged"
+msgstr "Removed %(p)s bot punches and %(l)s bot leaves; the bot is off."

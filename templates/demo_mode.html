@@ -129,6 +129,18 @@
     </div>
   </div>
 
+  <div class="card mb-4 border-danger">
+    <div class="card-body">
+      <h5 class="card-title">{{ _('demo.purge_title') }}</h5>
+      <p class="text-muted small">{{ _('demo.purge_help') }}</p>
+      <form method="POST" action="{{ url_for('demo.purge') }}"
+            onsubmit="return confirm({{ _('demo.purge_confirm') | tojson }});">
+        <input type="hidden" name="confirm" value="yes">
+        <button class="btn btn-outline-danger"><i class="fas fa-eraser"></i> {{ _('demo.purge_btn') }}</button>
+      </form>
+    </div>
+  </div>
+
   <div class="alert alert-info small">
     <b>{{ _('demo.safety_title') }}</b> {{ _('demo.safety_body') }} <code>{{ env_var }}</code>
   </div>

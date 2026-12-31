@@ -98,13 +98,83 @@ def available():
     return demo_build()
 
 
+def fresh_database(conn):
+    """قاعدة جديدة فاضية؟ — مفيش بصمات ولا إجازات ولا موظفين."""
+    for t in ('attendance_records', 'leave_requests', 'employees'):
+        try:
+            if conn.execute(f'SELECT 1 FROM {t} LIMIT 1').fetchone():
+                return False
+        except Exception:
+            pass
+    return True
+
+
 def auto_enable(conn, today=None):
-    """نسخة العرض: البوت يشتغل لوحده أول مرة (لو حد طفاه بيفضل مطفي)."""
+    """نسخة العرض: البوت يشتغل لوحده — **على قاعدة جديدة فاضية بس**، ومرة واحدة.
+
+    نسخة العرض اتفتحت مرة على قاعدة عميل حيّة فبصم وعمل إجازات لموظفين حقيقيين.
+    فالقرار بيتاخد أول إقلاع بس (`auto_checked`): قاعدة فيها موظفين أو بصمات أو
+    إجازات ← البوت يفضل مطفي، ومايشتغلش غير بزرار من صفحته. ولو حد طفاه بيفضل مطفي."""
     ensure_schema(conn)
-    if demo_build() and get_state(conn, 'enabled') is None:
-        set_enabled(conn, True, today=today)
-        return True
-    return False
+    if not demo_build() or get_state(conn, 'auto_checked'):
+        return False
+    if get_state(conn, 'enabled') is not None:
+        # قاعدة شغّلها الإصدار الأول لوحده: لو فيها بصمات حقيقية يتطفي البوت.
+        if get_state(conn, 'enabled') == '1' and real_employees(conn):
+            set_state(conn, 'enabled', '0')
+            set_state(conn, 'auto_checked', 'existing_data')
+            _log(conn, 'off', None, (today or date.today()).isoformat(), 'auto-stopped: real punches found')
+            conn.commit()
+        return False
+    fresh = fresh_database(conn)
+    set_state(conn, 'auto_checked', 'fresh' if fresh else 'existing_data')
+    if not fresh:
+        _log(conn, 'settings', None, (today or date.today()).isoformat(), 'auto-start skipped: existing data')
+        conn.commit()
+        return False
+    set_enabled(conn, True, today=today)
+    return True
+
+
+def real_employees(conn):
+    """موظفين ليهم بصمة مش من البوت (جهاز، بوابة، يدوي...) — البوت مايلمسهمش أبدًا."""
+    return {r[0] for r in conn.execute(
+        "SELECT DISTINCT employee_id FROM attendance_records WHERE COALESCE(source, 'device') != ?",
+        (SOURCE,))}
+
+
+def purge(conn, today=None):
+    """«امسح كل اللي عمله البوت»: بصماته وإجازاته وسجلّه، ويرجع يحسب أرصدة الإجازات.
+
+    ويطفي البوت، ويعلّم القاعدة إنها مش قاعدة عرض جديدة فمايشتغلش لوحده تاني."""
+    ensure_schema(conn)
+    today = today or date.today()
+    out = {'punches': 0, 'leaves': 0}
+    out['punches'] = conn.execute('DELETE FROM attendance_records WHERE source = ?', (SOURCE,)).rowcount
+    affected = set()
+    for r in conn.execute('SELECT lr.id, lr.employee_id, lr.start_date, lr.end_date FROM leave_requests lr '
+                          'WHERE lr.id IN (SELECT leave_request_id FROM demo_leaves)').fetchall():
+        for v in (r['start_date'], r['end_date']):
+            dd = _d(v)
+            if dd:
+                affected.add((r['employee_id'], dd.month, dd.year))
+    out['leaves'] = conn.execute(
+        'DELETE FROM leave_requests WHERE id IN (SELECT leave_request_id FROM demo_leaves)').rowcount
+    conn.execute('DELETE FROM demo_leaves')
+    conn.execute('DELETE FROM demo_done')
+    conn.execute('DELETE FROM demo_log')
+    set_state(conn, 'enabled', '0')
+    set_state(conn, 'auto_checked', 'purged')
+    conn.execute("DELETE FROM demo_state WHERE key IN ('start_from', 'last_run_day', 'last_tick')")
+    _log(conn, 'settings', None, today.isoformat(),
+         'purged %d punches, %d leaves' % (out['punches'], out['leaves']))
+    conn.commit()
+    if affected:
+        from utils.leave_utils import save_leave_balance
+        for eid, m, y in sorted(affected):
+            save_leave_balance(conn, eid, m, y)
+        conn.commit()
+    return out
 
 
 def ensure_schema(conn):
@@ -406,6 +476,9 @@ class _Ctx:
         self.shifts = workday.load_shifts(conn)
         self.emps = [r for r in conn.execute(
             'SELECT * FROM employees WHERE COALESCE(is_active, 1) = 1 ORDER BY id').fetchall()]
+        # موظف حقيقي (ليه بصمة مش من البوت) مايتلمسش — ولو البوت اتشغّل على قاعدة حيّة
+        real = real_employees(conn)
+        self.emps = [e for e in self.emps if e['id'] not in real]
         self.hist = workday.shift_history(conn, [e['id'] for e in self.emps])
         self.holidays = {str(r[0])[:10] for r in conn.execute(
             'SELECT date FROM official_holidays WHERE DATE(date) BETWEEN ? AND ?',
